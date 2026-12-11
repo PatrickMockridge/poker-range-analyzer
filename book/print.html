@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-f74ed2d3.js";
+            window.path_to_searchindex_js = "searchindex-7aad6809.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-529379b5.js"></script>
@@ -2382,13 +2382,29 @@ range back out.</li>
 existing range instead of replacing it.</li>
 </ol>
 <h3 id="the-variant-analyzers"><a class="header" href="#the-variant-analyzers">The variant analyzers</a></h3>
-<p>Omaha and draw use class lists instead of the 13×13 grid. The same ideas apply:</p>
+<p>Omaha and draw use pattern rows instead of the 13×13 grid. A pattern is a rank multiset with
+optional wildcards and an optional suit shape, such as <code>AA**</code>, <code>AKK*</code>, or <code>AKQJ/ds</code>. The
+starting range is the prior. Every row carries a relative weight from 0 (off) to 100 (full);
+weights are not shares, so 50 means half the normal density. The app reweights these same hands
+by the recorded action and the Profile trust to make the posterior. Omaha Hi-Lo scores high and
+low from the same hands; there is no separate low range.</p>
 <ol>
-<li>Start from <span class="ui" data-control="variant.range.preset">Preset</span>, or type class
-notation into <span class="ui" data-control="variant.range.notation">Notation</span> and press
+<li>Start from <span class="ui" data-control="variant.range.preset">Preset</span>, or use the
+advanced notation editor: type into
+<span class="ui" data-control="variant.range.notation">Notation</span> and press
 <span class="ui" data-control="variant.range.apply-notation">Replace starting range</span>.</li>
-<li>Filter the class list with <span class="ui" data-control="variant.range.search">Search classes</span>,
-then set each class’s weight with <span class="ui" data-control="variant.range.class-weight">class weight</span>.</li>
+<li>Add a hand pattern by choosing the ranks with
+<span class="ui" data-control="variant.range.pattern-ranks">rank slots</span> (Any is a
+wildcard), choosing an optional
+<span class="ui" data-control="variant.range.pattern-shape">suit shape</span>, and pressing
+<span class="ui" data-control="variant.range.add-pattern">Add pattern</span>. The builder
+reports the pattern’s combo count and disables Add when no hands match or the pattern is too
+broad.</li>
+<li>Set a pattern’s density with
+<span class="ui" data-control="variant.range.pattern-weight">pattern weight</span>. The slider
+updates the row in place: 0 turns the pattern off but keeps the row, so you can restore it.
+Remove a row or an exact-hand pin with
+<span class="ui" data-control="variant.range.remove-pattern">remove</span>.</li>
 <li>Choose <span class="ui" data-control="variant.range.source">Source</span> (Model, Carry, Chart,
 or Manual) and, for a chart, <span class="ui" data-control="variant.range.chart">Chart</span>.</li>
 <li>Pin the visible posterior with <span class="ui" data-control="variant.range.pin">Pin posterior range</span>,
@@ -2405,6 +2421,10 @@ and commit it with <span class="ui" data-control="variant.range.apply-manual">Se
 the notation, reports errors without changing the range, and applies only a valid parse. The
 source switch does not rewrite weights: it changes which range the next action uses, so you can
 keep a manual pin and switch back to the model without losing either.</p>
+<p>Variant rows are stored as pattern entries. Adding a pattern that is already present updates
+its row instead of duplicating it, and overlapping patterns give a hand the highest matching
+weight. A zero-weight row stays visible but contributes no hands. Exact hands from a scenario
+appear as chips under Exact hands rather than as patterns.</p>
 <p>Prior and posterior are two readings of the same node. The posterior is the prior reweighted by
 the likelihood of the action under the player’s profile and the trust level.</p>
 <h2 id="try-it-2"><a class="header" href="#try-it-2">Try it</a></h2>
@@ -2944,7 +2964,7 @@ intermediate states.</p>
 <li><strong>Blinds and ante:</strong> the small blind, big blind, and optional ante.</li>
 <li><strong>Button:</strong> which seat has the button.</li>
 <li><strong>Fixed-limit settings:</strong> small bet, big bet, and raise cap (when applicable).</li>
-<li><strong>Starting ranges:</strong> the Hold’em grid or the variant class list/notation editor.</li>
+<li><strong>Starting ranges:</strong> the Hold’em grid or the variant pattern-list/notation editor.</li>
 </ul>
 <p>Changing the game clears incompatible actions, hole cards, and ranges after confirmation. This
 is deliberate: a Hold’em action line cannot be replayed as Omaha, and a 5-card hand cannot be
@@ -3096,7 +3116,7 @@ profile. Trust controls how far the posterior moves:</p>
 </ul>
 <p>The update keeps the absolute likelihood scale. An action that is unlikely for most hands
 removes range mass; an action that is likely for many hands preserves it. The Composition tab
-shows the before/after mix, and the Range tab shows the class weights.</p>
+shows the before/after mix, and the Range tab shows the pattern weights.</p>
 <h2 id="features-why-a-hand-takes-an-action"><a class="header" href="#features-why-a-hand-takes-an-action">Features: why a hand takes an action</a></h2>
 <p>The model does not treat every hand in a bucket identically. It computes features from the
 board and the hand:</p>
@@ -3143,10 +3163,11 @@ combination with ten players would be wasteful and often impossible.</p>
 <li>dead-card filtering removes incompatible combinations;</li>
 <li>sampling uses a weighted sparse sampler.</li>
 </ul>
-<p>A class is a rank multiset plus a suit-shape partition (for example, <code>AAKK · 2,2</code> or
-<code>AAK72 · 4,1</code>). The range editor lets you set class weights and exact pins. A range that
-expands past the active-combination budget is rejected with an error rather than silently
-consuming memory.</p>
+<p>A pattern is a rank multiset with optional wildcards and an optional suit-shape partition (for
+example, <code>AA**</code>, <code>AAKK/ds</code>, or <code>AAK72/41</code>). The range editor lets you set pattern weights and
+exact pins; a pattern expands to every concrete class and combo it covers. Patterns may
+overlap, and a hand takes the highest weight among them. A range that expands past the
+active-combination budget is rejected with an error rather than silently consuming memory.</p>
 <h2 id="the-likelihood-scale"><a class="header" href="#the-likelihood-scale">The likelihood scale</a></h2>
 <p>The model computes a likelihood for each hand, not a probability normalized across the range.
 This is important: if an action is unlikely for every hand, the entire posterior mass
@@ -5032,7 +5053,7 @@ no-limit Hold’em, pot-limit Omaha Hi-Lo, fixed-limit 5-card draw. You can then
 betting structure for any hand.</p>
 <p>The inspector tabs stay the same in name, but their contents adapt:</p>
 <ul>
-<li><strong>Range:</strong> Hold’em uses the 13×13 grid; Omaha and draw use class lists and notation.</li>
+<li><strong>Range:</strong> Hold’em uses the 13×13 grid; Omaha and draw use pattern rows and notation.</li>
 <li><strong>Composition:</strong> Hold’em shows value/medium/draw/air; Omaha splits high and low; draw shows
 made/draw/air and the draw-count distribution.</li>
 <li><strong>Equity:</strong> Omaha adds high, low, scoop, and quartered; draw adds the postdraw-only rule.</li>
@@ -8620,7 +8641,7 @@ not.</li>
 in the familiar 13×13 layout.</p>
 <h2 id="omaha-hi-lo"><a class="header" href="#omaha-hi-lo">Omaha Hi-Lo</a></h2>
 <p>Omaha notation uses four rank slots. Each slot can be a rank or a <code>*</code> wildcard. An optional
-suit tag selects a suit-shape partition, and an optional weight sets the class weight.</p>
+suit tag selects a suit-shape partition, and an optional weight sets the pattern weight.</p>
 <pre><code>AA**         pair of aces plus any two cards
 A2**         an ace, a deuce, plus any two
 AA-99**      pair interval with two wildcards
@@ -8672,16 +8693,18 @@ AsKsQsJs9s       exact five-card pin
 </div>
 <p>A pair interval needs three wildcards: <code>99-22***</code>. Exact pins use five specific cards.</p>
 <h2 id="weights-and-merge-behavior"><a class="header" href="#weights-and-merge-behavior">Weights and merge behavior</a></h2>
-<p>Every notation can take a <code>:weight</code> suffix. The weight is a percentage from 0 to 100. The
-analyzer supports two import modes:</p>
+<p>Every notation can take a <code>:weight</code> suffix. The weight is a relative density from 0 to 100.
+The analyzer supports two import modes:</p>
 <ul>
 <li><strong>Replace:</strong> the new text replaces the current range.</li>
-<li><strong>Merge:</strong> the new text is merged with the current range. Weights are combined by the
-analyzer’s merge rule, not by simple addition.</li>
+<li><strong>Merge:</strong> the new text is merged with the current range. A token replaces an existing
+pattern with the same ranks and suit shape, so the last token wins. Overlapping patterns
+give a hand the highest matching weight.</li>
 </ul>
-<p>The Range tab’s notation editor has <strong>Import</strong>, <strong>Export / copy</strong>, and <strong>Merge</strong> controls. The
-export produces a notation string for the current Hold’em range; the variant range editors
-export the class/pin representation.</p>
+<p>A zero weight turns a pattern off but keeps its row in the editor; it adds no hands. The Range
+tab’s notation editor has <strong>Import</strong>, <strong>Export / copy</strong>, and <strong>Merge</strong> controls. The export
+produces a notation string for the current Hold’em range; the variant range editors export the
+pattern and exact-pin representation, using numeric suit tags such as <code>/22</code> and <code>/1111</code>.</p>
 <h2 id="range-size-limits"><a class="header" href="#range-size-limits">Range size limits</a></h2>
 <p>Omaha and draw ranges expand to sparse combinations. A range that expands past the active
 combination budget is rejected with an error instead of silently exhausting memory. The error

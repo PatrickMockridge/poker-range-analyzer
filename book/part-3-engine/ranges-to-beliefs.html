@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f74ed2d3.js";
+            window.path_to_searchindex_js = "../searchindex-7aad6809.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-529379b5.js"></script>
@@ -225,7 +225,7 @@ profile. Trust controls how far the posterior moves:</p>
 </ul>
 <p>The update keeps the absolute likelihood scale. An action that is unlikely for most hands
 removes range mass; an action that is likely for many hands preserves it. The Composition tab
-shows the before/after mix, and the Range tab shows the class weights.</p>
+shows the before/after mix, and the Range tab shows the pattern weights.</p>
 <h2 id="features-why-a-hand-takes-an-action"><a class="header" href="#features-why-a-hand-takes-an-action">Features: why a hand takes an action</a></h2>
 <p>The model does not treat every hand in a bucket identically. It computes features from the
 board and the hand:</p>
@@ -272,10 +272,11 @@ combination with ten players would be wasteful and often impossible.</p>
 <li>dead-card filtering removes incompatible combinations;</li>
 <li>sampling uses a weighted sparse sampler.</li>
 </ul>
-<p>A class is a rank multiset plus a suit-shape partition (for example, <code>AAKK · 2,2</code> or
-<code>AAK72 · 4,1</code>). The range editor lets you set class weights and exact pins. A range that
-expands past the active-combination budget is rejected with an error rather than silently
-consuming memory.</p>
+<p>A pattern is a rank multiset with optional wildcards and an optional suit-shape partition (for
+example, <code>AA**</code>, <code>AAKK/ds</code>, or <code>AAK72/41</code>). The range editor lets you set pattern weights and
+exact pins; a pattern expands to every concrete class and combo it covers. Patterns may
+overlap, and a hand takes the highest weight among them. A range that expands past the
+active-combination budget is rejected with an error rather than silently consuming memory.</p>
 <h2 id="the-likelihood-scale"><a class="header" href="#the-likelihood-scale">The likelihood scale</a></h2>
 <p>The model computes a likelihood for each hand, not a probability normalized across the range.
 This is important: if an action is unlikely for every hand, the entire posterior mass

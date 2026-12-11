@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f74ed2d3.js";
+            window.path_to_searchindex_js = "../searchindex-7aad6809.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-529379b5.js"></script>
@@ -210,7 +210,7 @@ not.</li>
 in the familiar 13×13 layout.</p>
 <h2 id="omaha-hi-lo"><a class="header" href="#omaha-hi-lo">Omaha Hi-Lo</a></h2>
 <p>Omaha notation uses four rank slots. Each slot can be a rank or a <code>*</code> wildcard. An optional
-suit tag selects a suit-shape partition, and an optional weight sets the class weight.</p>
+suit tag selects a suit-shape partition, and an optional weight sets the pattern weight.</p>
 <pre><code>AA**         pair of aces plus any two cards
 A2**         an ace, a deuce, plus any two
 AA-99**      pair interval with two wildcards
@@ -262,16 +262,18 @@ AsKsQsJs9s       exact five-card pin
 </div>
 <p>A pair interval needs three wildcards: <code>99-22***</code>. Exact pins use five specific cards.</p>
 <h2 id="weights-and-merge-behavior"><a class="header" href="#weights-and-merge-behavior">Weights and merge behavior</a></h2>
-<p>Every notation can take a <code>:weight</code> suffix. The weight is a percentage from 0 to 100. The
-analyzer supports two import modes:</p>
+<p>Every notation can take a <code>:weight</code> suffix. The weight is a relative density from 0 to 100.
+The analyzer supports two import modes:</p>
 <ul>
 <li><strong>Replace:</strong> the new text replaces the current range.</li>
-<li><strong>Merge:</strong> the new text is merged with the current range. Weights are combined by the
-analyzer’s merge rule, not by simple addition.</li>
+<li><strong>Merge:</strong> the new text is merged with the current range. A token replaces an existing
+pattern with the same ranks and suit shape, so the last token wins. Overlapping patterns
+give a hand the highest matching weight.</li>
 </ul>
-<p>The Range tab’s notation editor has <strong>Import</strong>, <strong>Export / copy</strong>, and <strong>Merge</strong> controls. The
-export produces a notation string for the current Hold’em range; the variant range editors
-export the class/pin representation.</p>
+<p>A zero weight turns a pattern off but keeps its row in the editor; it adds no hands. The Range
+tab’s notation editor has <strong>Import</strong>, <strong>Export / copy</strong>, and <strong>Merge</strong> controls. The export
+produces a notation string for the current Hold’em range; the variant range editors export the
+pattern and exact-pin representation, using numeric suit tags such as <code>/22</code> and <code>/1111</code>.</p>
 <h2 id="range-size-limits"><a class="header" href="#range-size-limits">Range size limits</a></h2>
 <p>Omaha and draw ranges expand to sparse combinations. A range that expands past the active
 combination budget is rejected with an error instead of silently exhausting memory. The error
