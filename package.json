@@ -17,7 +17,7 @@
     "bench": "vitest bench --run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "deploy": "npm run build && gh-pages -d dist -b gh-pages --git ./scripts/git-gh-pages.sh"
+    "deploy": "npm run build && gh-pages -d dist -b gh-pages --git \"$PWD/scripts/git-gh-pages.sh\""
   },
   "dependencies": {
     "react": "^19.3.1",
