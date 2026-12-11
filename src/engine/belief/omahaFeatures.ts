@@ -3,6 +3,7 @@ import { classifyDrawShape, type StraightDrawKind } from '../draws';
 import { CATEGORY, categoryOf, tiebreakRanks } from '../evaluator';
 import { evaluateOmahaHigh, evaluateOmahaLow, LOW_NONE, lowRankValue } from '../evaluatorOmaha';
 import { comboRank } from '../variant/combinadics';
+import { getCore } from '../../wasm/core';
 import { BUCKET, type Bucket } from './buckets';
 
 export type OmahaHighBucket = 'value' | 'medium' | 'draw' | 'air';
@@ -194,6 +195,31 @@ function boardKeyOf(board: readonly Card[]): string {
   return [...board].sort((a, b) => a - b).join(',');
 }
 
+const HIGH_BUCKETS: OmahaHighBucket[] = ['value', 'medium', 'draw', 'air'];
+const LOW_BUCKETS: OmahaLowBucket[] = ['made', 'draw', 'none'];
+
+function decodeFeature(packet: Float64Array, offset: number): OmahaFeature {
+  const highScore = packet[offset];
+  const highCategory = packet[offset + 1];
+  const highBucket = HIGH_BUCKETS[packet[offset + 2]] ?? 'air';
+  const lowScore = packet[offset + 3];
+  const lowBucket = LOW_BUCKETS[packet[offset + 4]] ?? 'none';
+  const twoWay = packet[offset + 5] !== 0;
+  const highDrawQuality = packet[offset + 6];
+  const lowDrawQuality = packet[offset + 7];
+  return {
+    highScore,
+    highCategory,
+    highBucket,
+    lowScore,
+    lowBucket,
+    twoWay,
+    highDrawQuality,
+    lowDrawQuality,
+    policyBucket: packet[offset + 8] as Bucket,
+  };
+}
+
 export class OmahaFeatureCache {
   private readonly boards = new Map<string, Map<number, OmahaFeature>>();
   private readonly limit: number;
@@ -202,7 +228,7 @@ export class OmahaFeatureCache {
     this.limit = limit;
   }
 
-  get(cards: readonly Card[], board: readonly Card[]): OmahaFeature {
+  private boardMap(board: readonly Card[]): Map<number, OmahaFeature> {
     const key = boardKeyOf(board);
     let map = this.boards.get(key);
     if (!map) {
@@ -213,11 +239,36 @@ export class OmahaFeatureCache {
         if (!first.done) this.boards.delete(first.value);
       }
     }
+    return map;
+  }
+
+  get(cards: readonly Card[], board: readonly Card[]): OmahaFeature {
+    const map = this.boardMap(board);
     const comboId = comboRank(cards);
     const cached = map.get(comboId);
     if (cached) return cached;
     const feature = omahaFeatureOf(cards, board);
     map.set(comboId, feature);
     return feature;
+  }
+
+  /**
+   * Fill missing combo features in one WASM call. The TypeScript path stays
+   * lazy when the engine is unavailable so fallback behavior is unchanged.
+   */
+  prefetch(comboIds: Uint32Array, holeSize: number, board: readonly Card[]): void {
+    const core = getCore();
+    if (!core || holeSize !== 4) return;
+    if (![0, 3, 4, 5].includes(board.length)) return;
+    const map = this.boardMap(board);
+    const missing: number[] = [];
+    for (let i = 0; i < comboIds.length; i++) {
+      if (!map.has(comboIds[i])) missing.push(comboIds[i]);
+    }
+    if (missing.length === 0) return;
+    const packet = core.omaha_feature_packet(Uint32Array.from(missing), 4, Uint8Array.from(board));
+    missing.forEach((comboId, index) => {
+      map.set(comboId, decodeFeature(packet, index * 9));
+    });
   }
 }

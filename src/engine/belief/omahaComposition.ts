@@ -37,6 +37,7 @@ export function omahaCompositionOf(
 ): OmahaComposition {
   const total = sparseMass(belief);
   if (total <= 0) return { ...ZERO };
+  cache.prefetch(belief.comboIds, belief.holeSize, board);
   const sums = {
     highValue: 0,
     highMedium: 0,
@@ -97,6 +98,10 @@ export function omahaCompositionSampled(
   const count = belief.comboIds.length;
   if (count <= maxCombos) return omahaCompositionOf(belief, board, cache);
   const stride = Math.ceil(count / maxCombos);
+  const sampledIds = new Uint32Array(Math.ceil(count / stride));
+  let sampledCount = 0;
+  for (let i = 0; i < count; i += stride) sampledIds[sampledCount++] = belief.comboIds[i];
+  cache.prefetch(sampledIds.subarray(0, sampledCount), belief.holeSize, board);
   const sums = {
     highValue: 0,
     highMedium: 0,

@@ -5,6 +5,7 @@ import { UsedCards } from '../sampling';
 import { comboRank, comboUnrank } from '../variant/combinadics';
 import { buildSparseSampler, fromWeightMap, sampleSparse } from '../variant/sparseRange';
 import type { SparseBelief } from '../variant/types';
+import { getCore } from '../../wasm/core';
 import type { DrawFeature } from './drawFeatures';
 
 const FLOOR = 0.002;
@@ -210,6 +211,26 @@ export function buildPostDrawBelief(
   rng: Rng,
 ): SparseBelief {
   if (preDraw.holeSize !== 5) throw new Error('Post-draw beliefs need five-card hands');
+  const core = getCore();
+  if (core) {
+    const packet = core.build_post_draw(
+      preDraw.comboIds,
+      preDraw.weights,
+      drawCount,
+      dead.lo,
+      dead.hi,
+      samples,
+      rng.seed,
+    );
+    const count = packet[0];
+    const comboIds = new Uint32Array(count);
+    const weights = new Float32Array(count);
+    for (let index = 0; index < count; index++) {
+      comboIds[index] = packet[1 + index];
+      weights[index] = packet[1 + count + index];
+    }
+    return { holeSize: 5, comboIds, weights };
+  }
   const counts = new Map<number, number>();
   const drawSampler = buildSparseSampler(preDraw);
   const used = new UsedCards();

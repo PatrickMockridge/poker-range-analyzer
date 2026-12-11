@@ -2,6 +2,7 @@ import { rankOf, suitOf, type Card } from '../cards';
 import { straightHigh } from '../evaluatorTables';
 import { CATEGORY, categoryOf, evaluate5, tiebreakRanks } from '../evaluator';
 import { comboRank } from '../variant/combinadics';
+import { getCore } from '../../wasm/core';
 import { BUCKET, type Bucket } from './buckets';
 
 export type DrawStraightDraw = 'none' | 'gutshot' | 'oesd' | 'double-gutshot';
@@ -96,6 +97,24 @@ export function drawFeatureOf(cards: readonly Card[]): DrawFeature {
   };
 }
 
+const STRAIGHT_DRAWS: DrawStraightDraw[] = ['none', 'gutshot', 'oesd', 'double-gutshot'];
+
+function decodeFeature(packet: Float64Array, offset: number): DrawFeature {
+  return {
+    score: packet[offset],
+    category: packet[offset + 1],
+    pairRank: packet[offset + 2],
+    tripsRank: packet[offset + 3],
+    maxSuit: packet[offset + 4],
+    flushDraw: packet[offset + 5] !== 0,
+    straightDraw: STRAIGHT_DRAWS[packet[offset + 6]] ?? 'none',
+    drawQuality: packet[offset + 7],
+    highCards: packet[offset + 8],
+    drawCountHint: packet[offset + 9],
+    bucket: packet[offset + 10] as Bucket,
+  };
+}
+
 export class DrawFeatureCache {
   private readonly cache = new Map<number, DrawFeature>();
   private readonly limit: number;
@@ -109,11 +128,30 @@ export class DrawFeatureCache {
     const cached = this.cache.get(id);
     if (cached) return cached;
     const feature = drawFeatureOf(cards);
+    this.store(id, feature);
+    return feature;
+  }
+
+  private store(id: number, feature: DrawFeature): void {
     this.cache.set(id, feature);
     if (this.cache.size > this.limit) {
       const first = this.cache.keys().next();
       if (!first.done) this.cache.delete(first.value);
     }
-    return feature;
+  }
+
+  /** Batch-fill missing features with one WASM call. */
+  prefetch(comboIds: Uint32Array, holeSize = 5): void {
+    const core = getCore();
+    if (!core || holeSize !== 5) return;
+    const missing: number[] = [];
+    for (let i = 0; i < comboIds.length; i++) {
+      if (!this.cache.has(comboIds[i])) missing.push(comboIds[i]);
+    }
+    if (missing.length === 0) return;
+    const packet = core.draw_feature_packet(Uint32Array.from(missing), 5);
+    missing.forEach((id, index) => {
+      this.store(id, decodeFeature(packet, index * 11));
+    });
   }
 }

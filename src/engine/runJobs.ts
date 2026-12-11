@@ -29,6 +29,13 @@ import {
   type EquityResult,
   type PlayerSpec,
 } from './equity';
+import { getCore } from '../wasm/core';
+import { WasmEquityEngine } from './wasm/equityAdapter';
+import { WasmEvEngine } from './wasm/evAdapter';
+import { WasmSidePotEngine } from './wasm/sidePotAdapter';
+import { WasmVariantEquityEngine } from './wasm/variantEquityAdapter';
+import { WasmVariantEvEngine } from './wasm/variantEvAdapter';
+import { runOutsWasm } from './wasm/outsAdapter';
 
 export interface JobProgress {
   done: number;
@@ -49,6 +56,11 @@ export interface OutsJobConfig {
   seed: number;
   threshold?: number;
   maxEvaluations?: number;
+}
+
+function disposeEngine(engine: unknown): void {
+  const dispose = (engine as { dispose?: () => void } | null)?.dispose;
+  if (typeof dispose === 'function') dispose.call(engine);
 }
 
 const yieldToEventLoop = (): Promise<void> =>
@@ -75,12 +87,16 @@ export async function runEquityJob(
     });
   }
 
-  const engine = new MonteCarloEngine(config);
+  const core = getCore();
+  const engine = core ? new WasmEquityEngine(config, core) : new MonteCarloEngine(config);
   let chunk = 2000;
   let lastProgress = 0;
 
   while (!engine.done) {
-    if (hooks.isCancelled?.()) throw new CancelledError();
+    if (hooks.isCancelled?.()) {
+      disposeEngine(engine);
+      throw new CancelledError();
+    }
 
     const chunkStart = Date.now();
     engine.step(chunk);
@@ -111,12 +127,16 @@ export async function runSidePotEquityJob(
   hooks: JobHooks = {},
 ): Promise<SidePotEquityResult> {
   const started = Date.now();
-  const engine = new SidePotEquityEngine(config);
+  const core = getCore();
+  const engine = core ? new WasmSidePotEngine(config, core) : new SidePotEquityEngine(config);
   let chunk = 2000;
   let lastProgress = 0;
 
   while (!engine.done) {
-    if (hooks.isCancelled?.()) throw new CancelledError();
+    if (hooks.isCancelled?.()) {
+      disposeEngine(engine);
+      throw new CancelledError();
+    }
     const chunkStart = Date.now();
     engine.step(chunk);
     const chunkMs = Date.now() - chunkStart;
@@ -145,12 +165,16 @@ export async function runEvJob(
   hooks: JobHooks = {},
 ): Promise<CandidateEvReport> {
   const started = Date.now();
-  const engine = new CandidateEvEngine(config);
+  const core = getCore();
+  const engine = core ? new WasmEvEngine(config, core) : new CandidateEvEngine(config);
   let chunk = 1000;
   let lastProgress = 0;
 
   while (!engine.done) {
-    if (hooks.isCancelled?.()) throw new CancelledError();
+    if (hooks.isCancelled?.()) {
+      disposeEngine(engine);
+      throw new CancelledError();
+    }
     const chunkStart = Date.now();
     engine.step(chunk);
     const chunkMs = Date.now() - chunkStart;
@@ -178,12 +202,16 @@ export async function runVariantEquityJob(
   hooks: JobHooks = {},
 ): Promise<VariantEquityResult> {
   const started = Date.now();
-  const engine = new VariantEquityEngine(config);
+  const core = getCore();
+  const engine = core ? new WasmVariantEquityEngine(config, core) : new VariantEquityEngine(config);
   let chunk = 500;
   let lastProgress = 0;
 
   while (!engine.done) {
-    if (hooks.isCancelled?.()) throw new CancelledError();
+    if (hooks.isCancelled?.()) {
+      disposeEngine(engine);
+      throw new CancelledError();
+    }
     const chunkStart = Date.now();
     engine.step(chunk);
     const chunkMs = Date.now() - chunkStart;
@@ -211,12 +239,16 @@ export async function runVariantEvJob(
   hooks: JobHooks = {},
 ): Promise<VariantEvReport> {
   const started = Date.now();
-  const engine = new VariantEvEngine(config);
+  const core = getCore();
+  const engine = core ? new WasmVariantEvEngine(config, core) : new VariantEvEngine(config);
   let chunk = 200;
   let lastProgress = 0;
 
   while (!engine.done) {
-    if (hooks.isCancelled?.()) throw new CancelledError();
+    if (hooks.isCancelled?.()) {
+      disposeEngine(engine);
+      throw new CancelledError();
+    }
     const chunkStart = Date.now();
     engine.step(chunk);
     const chunkMs = Date.now() - chunkStart;
@@ -244,11 +276,24 @@ export async function runOutsJob(
 ): Promise<OutsVsFieldReport> {
   if (hooks.isCancelled?.()) throw new CancelledError();
   hooks.onProgress?.({ done: 0, total: 1, elapsedMs: 0 });
-  const report = analyzeOutsVsField(config.hero, config.board, config.villains, {
-    seed: config.seed,
-    threshold: config.threshold,
-    maxEvaluations: config.maxEvaluations,
-  });
+  const core = getCore();
+  const report = core
+    ? runOutsWasm(
+        {
+          hero: config.hero,
+          board: config.board,
+          villains: config.villains,
+          seed: config.seed,
+          threshold: config.threshold,
+          maxEvaluations: config.maxEvaluations,
+        },
+        core,
+      )
+    : analyzeOutsVsField(config.hero, config.board, config.villains, {
+        seed: config.seed,
+        threshold: config.threshold,
+        maxEvaluations: config.maxEvaluations,
+      });
   hooks.onProgress?.({ done: 1, total: 1, elapsedMs: 0 });
   return report;
 }

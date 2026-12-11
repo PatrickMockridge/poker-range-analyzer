@@ -12,6 +12,7 @@ import {
   runVariantEvJob,
   type JobProgress,
 } from '../engine/runJobs';
+import { loadCore } from '../wasm/core';
 import {
   deserializePlayers,
   toEquityConfig,
@@ -133,6 +134,10 @@ async function handle(request: WorkerRequest): Promise<void> {
   }
 }
 
+// Each worker owns its own WASM instance. Messages are held until the module
+// resolves so the first job never races the fetch/instantiation.
+const ready = loadCore();
+
 ctx.onmessage = (event: MessageEvent<WorkerRequest>): void => {
-  void handle(event.data);
+  void ready.then(() => handle(event.data));
 };

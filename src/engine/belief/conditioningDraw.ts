@@ -79,6 +79,7 @@ const ZERO_COMPOSITION: DrawComposition = {
 
 export function drawCompositionOf(belief: SparseBelief, cache: DrawFeatureCache): DrawComposition {
   if (belief.weights.length === 0) return { ...ZERO_COMPOSITION };
+  cache.prefetch(belief.comboIds, belief.holeSize);
   const sums = { value: 0, medium: 0, draw: 0, air: 0 };
   let total = 0;
   for (let i = 0; i < belief.comboIds.length; i++) {
@@ -265,6 +266,7 @@ export function conditionDrawHand(options: DrawConditioningOptions): DrawConditi
       timeline.drawCount = drawCount;
       source = 'draw';
       if (!seat.fixedHand) {
+        featureCache.prefetch(prior.comboIds, prior.holeSize);
         const lik = new Float32Array(prior.comboIds.length);
         for (let i = 0; i < prior.comboIds.length; i++) {
           if (prior.weights[i] <= 0) continue;

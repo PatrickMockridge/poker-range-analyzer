@@ -3,12 +3,15 @@
  * Deterministic across platforms and runs; never uses Math.random().
  */
 export class Rng {
+  /** The 32-bit seed this generator was created from. */
+  readonly seed: number;
   private a: number;
   private b: number;
   private c: number;
   private d: number;
 
   constructor(seed: number) {
+    this.seed = seed >>> 0;
     let x = seed >>> 0;
     const splitmix = (): number => {
       x = (x + 0x9e3779b9) >>> 0;

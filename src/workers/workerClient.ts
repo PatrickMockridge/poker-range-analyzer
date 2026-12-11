@@ -1,10 +1,18 @@
 import type { OutsVsFieldReport } from '../engine/draws';
-import type { EquityResult } from '../engine/equity';
+import { isExactEligible, type EquityResult } from '../engine/equity';
 import type { SidePotEquityResult } from '../engine/equity/sidePotEquity';
 import type { CandidateEvReport } from '../engine/ev/candidateEv';
 import type { VariantEquityResult } from '../engine/equity/variantEquity';
 import type { VariantEvReport } from '../engine/ev/variantCandidateEv';
-import type { JobRequest, WorkerRequest, WorkerResponse, WorkerProgress } from './protocol';
+import { deriveShardSeed, mergeJobResults, shardCountFor, shardTrials } from './mergeResults';
+import {
+  toEquityConfig,
+  type JobPhase,
+  type JobRequest,
+  type WorkerProgress,
+  type WorkerRequest,
+  type WorkerResponse,
+} from './protocol';
 
 export type JobResult =
   | EquityResult
@@ -27,47 +35,265 @@ export interface JobHandlers {
   onCancelled: () => void;
 }
 
-export class EquityWorkerClient {
-  private worker: Worker | null = null;
-  private nextJobId = 1;
-  private activeJobId = 0;
-  private handlers: JobHandlers | null = null;
+interface PoolWorker {
+  worker: Worker;
+  busy: boolean;
+  jobId: number;
+}
 
-  private ensureWorker(): Worker {
-    if (!this.worker) {
-      this.worker = new Worker(new URL('./equity.worker.ts', import.meta.url), {
-        type: 'module',
-      });
-      this.worker.onmessage = (event: MessageEvent<WorkerResponse>): void =>
-        this.onMessage(event.data);
-      this.worker.onerror = (event): void =>
-        this.handlers?.onError({
-          code: 'WORKER',
-          message: event.message || 'The equity worker failed',
-        });
-    }
-    return this.worker;
+interface ShardRoute {
+  index: number;
+  worker: PoolWorker;
+}
+
+interface ShardProgress {
+  done: number;
+  total: number;
+  equities?: number[];
+}
+
+interface ActiveJob {
+  generation: number;
+  request: JobRequest;
+  handlers: JobHandlers;
+  shards: JobRequest[];
+  shardTrials: number[];
+  startedAt: number;
+  nextShard: number;
+  results: (JobResult | null)[];
+  progress: Map<number, ShardProgress>;
+  phase: JobPhase;
+  finished: boolean;
+}
+
+function shardRequest(request: JobRequest, index: number, count: number, seed: number): JobRequest {
+  const trials = (total: number): number => shardTrials(total, index, count);
+  switch (request.type) {
+    case 'equity':
+      return {
+        type: 'equity',
+        config: { ...request.config, trials: trials(request.config.trials), seed },
+      };
+    case 'sidepot-equity':
+      return {
+        type: 'sidepot-equity',
+        config: { ...request.config, trials: trials(request.config.trials), seed },
+      };
+    case 'variant-equity':
+      return {
+        type: 'variant-equity',
+        config: { ...request.config, trials: trials(request.config.trials), seed },
+      };
+    case 'ev':
+      return {
+        type: 'ev',
+        config: { ...request.config, trials: trials(request.config.trials), seed },
+      };
+    case 'variant-ev':
+      return {
+        type: 'variant-ev',
+        config: { ...request.config, trials: trials(request.config.trials), seed },
+      };
+    default:
+      return request;
+  }
+}
+
+function requestTrials(request: JobRequest): number {
+  if (request.type === 'outs') return 1;
+  return request.config.trials;
+}
+
+function requestSeed(request: JobRequest): number {
+  return request.config.seed;
+}
+
+function isExactJob(request: JobRequest): boolean {
+  if (request.type !== 'equity') return false;
+  try {
+    return isExactEligible(toEquityConfig(request.config));
+  } catch {
+    return false;
+  }
+}
+
+export class EquityWorkerClient {
+  private readonly poolSize: number;
+  private readonly workers: PoolWorker[] = [];
+  private readonly routes = new Map<number, ShardRoute>();
+  private nextJobId = 1;
+  private generation = 0;
+  private active: ActiveJob | null = null;
+
+  constructor() {
+    const hardware =
+      typeof navigator !== 'undefined' && navigator.hardwareConcurrency
+        ? navigator.hardwareConcurrency
+        : 4;
+    this.poolSize = Math.max(1, Math.min(4, hardware - 1));
   }
 
-  private onMessage(message: WorkerResponse): void {
-    if (message.jobId !== this.activeJobId) return;
-    const handlers = this.handlers;
-    if (!handlers) return;
+  private createWorker(): PoolWorker {
+    const worker = new Worker(new URL('./equity.worker.ts', import.meta.url), {
+      type: 'module',
+    });
+    const entry: PoolWorker = { worker, busy: false, jobId: 0 };
+    worker.onmessage = (event: MessageEvent<WorkerResponse>): void =>
+      this.onMessage(entry, event.data);
+    worker.onerror = (event): void =>
+      this.failJob({
+        code: 'WORKER',
+        message: event.message || 'The equity worker failed',
+      });
+    return entry;
+  }
+
+  private ensureWorkers(count: number): void {
+    while (this.workers.length < count) {
+      this.workers.push(this.createWorker());
+    }
+  }
+
+  /** Instantiate workers early so the first run does not pay startup cost. */
+  warmup(): void {
+    this.ensureWorkers(this.poolSize);
+  }
+
+  private cancelActive(notify: boolean): void {
+    const job = this.active;
+    if (!job) return;
+    job.finished = true;
+    for (const entry of this.workers) {
+      if (!entry.busy) continue;
+      entry.worker.postMessage({ type: 'cancel', jobId: entry.jobId } satisfies WorkerRequest);
+      entry.busy = false;
+    }
+    this.routes.clear();
+    this.active = null;
+    if (notify) job.handlers.onCancelled();
+  }
+
+  private failJob(error: JobError): void {
+    const job = this.active;
+    if (!job || job.finished) return;
+    job.finished = true;
+    for (const entry of this.workers) {
+      if (!entry.busy) continue;
+      entry.worker.postMessage({ type: 'cancel', jobId: entry.jobId } satisfies WorkerRequest);
+      entry.busy = false;
+    }
+    this.routes.clear();
+    this.active = null;
+    job.handlers.onError(error);
+  }
+
+  private dispatch(): void {
+    const job = this.active;
+    if (!job || job.finished) return;
+    for (const entry of this.workers) {
+      if (entry.busy || job.nextShard >= job.shards.length) continue;
+      const index = job.nextShard++;
+      const shard = job.shards[index];
+      const jobId = this.nextJobId++;
+      entry.busy = true;
+      entry.jobId = jobId;
+      this.routes.set(jobId, { index, worker: entry });
+      entry.worker.postMessage({ ...shard, jobId } as WorkerRequest);
+    }
+    if (job.nextShard >= job.shards.length && job.results.every((result) => result !== null)) {
+      this.finishJob();
+    }
+  }
+
+  private finishJob(): void {
+    const job = this.active;
+    if (!job || job.finished) return;
+    job.finished = true;
+    const results = job.results as JobResult[];
+    const merged = mergeJobResults(
+      job.request.type,
+      results,
+      requestSeed(job.request),
+      Date.now() - job.startedAt,
+    );
+    for (const entry of this.workers) {
+      entry.busy = false;
+      entry.jobId = 0;
+    }
+    this.routes.clear();
+    this.active = null;
+    job.handlers.onResult(merged);
+  }
+
+  private emitProgress(job: ActiveJob): void {
+    let done = 0;
+    let total = 0;
+    let equitySum: number[] | undefined;
+    let weight = 0;
+    for (let index = 0; index < job.shards.length; index++) {
+      const progress = job.progress.get(index);
+      if (!progress) continue;
+      done += progress.done;
+      total += progress.total;
+      if (progress.equities && progress.done > 0) {
+        if (!equitySum) equitySum = progress.equities.map(() => 0);
+        progress.equities.forEach((value, player) => {
+          equitySum![player] += value * progress.done;
+        });
+        weight += progress.done;
+      }
+    }
+    job.handlers.onProgress?.({
+      type: 'progress',
+      jobId: job.generation,
+      phase: job.phase,
+      trialsDone: done,
+      trialsTotal: total,
+      elapsedMs: Date.now() - job.startedAt,
+      equities: equitySum && weight > 0 ? equitySum.map((value) => value / weight) : undefined,
+    });
+  }
+
+  private onMessage(entry: PoolWorker, message: WorkerResponse): void {
+    const route = this.routes.get(message.jobId);
+    if (!route || route.worker !== entry) return;
+    const job = this.active;
+    if (!job || job.finished) return;
+
     switch (message.type) {
       case 'progress':
-        handlers.onProgress?.(message);
+        job.phase = message.phase;
+        job.progress.set(route.index, {
+          done: message.trialsDone,
+          total: message.trialsTotal ?? job.shardTrials[route.index],
+          equities: message.equities,
+        });
+        this.emitProgress(job);
         break;
       case 'result':
-        this.finish();
-        handlers.onResult(message.result);
+        job.results[route.index] = message.result;
+        job.progress.set(route.index, {
+          done: job.shardTrials[route.index],
+          total: job.shardTrials[route.index],
+        });
+        this.routes.delete(message.jobId);
+        entry.busy = false;
+        entry.jobId = 0;
+        this.dispatch();
         break;
       case 'cancelled':
-        this.finish();
-        handlers.onCancelled();
+        this.routes.delete(message.jobId);
+        entry.busy = false;
+        entry.jobId = 0;
+        if (job.generation === this.generation) {
+          this.cancelActive(true);
+        }
         break;
       case 'error':
-        this.finish();
-        handlers.onError({
+        this.routes.delete(message.jobId);
+        entry.busy = false;
+        entry.jobId = 0;
+        this.failJob({
           code: message.code,
           message: message.message,
           playerIndex: message.playerIndex,
@@ -76,51 +302,50 @@ export class EquityWorkerClient {
     }
   }
 
-  private finish(): void {
-    this.activeJobId = 0;
-    this.handlers = null;
-  }
-
   /** Start a job, cancelling any job that is still running. Returns its id. */
   run(request: JobRequest, handlers: JobHandlers): number {
-    const worker = this.ensureWorker();
-    if (this.activeJobId !== 0) {
-      worker.postMessage({ type: 'cancel', jobId: this.activeJobId } satisfies WorkerRequest);
-      this.activeJobId = 0;
+    this.cancelActive(false);
+    const generation = ++this.generation;
+    const trials = requestTrials(request);
+    const exact = isExactJob(request);
+    const count = exact ? 1 : shardCountFor(request.type, trials);
+    const baseSeed = requestSeed(request);
+    const shards: JobRequest[] = [];
+    const shardTrialsList: number[] = [];
+    for (let index = 0; index < count; index++) {
+      const shard = shardRequest(request, index, count, deriveShardSeed(baseSeed, index));
+      shards.push(shard);
+      shardTrialsList.push(requestTrials(shard));
     }
-    const jobId = this.nextJobId++;
-    this.activeJobId = jobId;
-    this.handlers = handlers;
-    let message: WorkerRequest;
-    if (request.type === 'equity') {
-      message = { type: 'equity', jobId, config: request.config };
-    } else if (request.type === 'outs') {
-      message = { type: 'outs', jobId, config: request.config };
-    } else if (request.type === 'sidepot-equity') {
-      message = { type: 'sidepot-equity', jobId, config: request.config };
-    } else if (request.type === 'variant-equity') {
-      message = { type: 'variant-equity', jobId, config: request.config };
-    } else if (request.type === 'variant-ev') {
-      message = { type: 'variant-ev', jobId, config: request.config };
-    } else {
-      message = { type: 'ev', jobId, config: request.config };
-    }
-    worker.postMessage(message);
-    return jobId;
+
+    const job: ActiveJob = {
+      generation,
+      request,
+      handlers,
+      shards,
+      shardTrials: shardTrialsList,
+      startedAt: Date.now(),
+      nextShard: 0,
+      results: shards.map(() => null),
+      progress: new Map(),
+      phase: request.type === 'ev' || request.type === 'variant-ev' ? 'ev' : 'sampling',
+      finished: false,
+    };
+    this.active = job;
+    this.ensureWorkers(Math.min(this.poolSize, count));
+    this.dispatch();
+    return generation;
   }
 
   cancel(): void {
-    if (!this.worker || this.activeJobId === 0) return;
-    this.worker.postMessage({
-      type: 'cancel',
-      jobId: this.activeJobId,
-    } satisfies WorkerRequest);
+    if (!this.active) return;
+    this.cancelActive(true);
   }
 
   dispose(): void {
-    this.worker?.terminate();
-    this.worker = null;
-    this.activeJobId = 0;
-    this.handlers = null;
+    this.active = null;
+    this.routes.clear();
+    for (const entry of this.workers) entry.worker.terminate();
+    this.workers.length = 0;
   }
 }

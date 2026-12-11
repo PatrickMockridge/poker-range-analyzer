@@ -241,9 +241,47 @@ unchanged. Omaha Hi-Lo and 5-card draw add namespaced presets (`omaha_UTG_open`,
 positions with `UTG+1`/`MP+1` labels. Their notation is a playable baseline assumption,
 not a solved range.
 
+## Calculation engine (Rust/WASM)
+
+The numeric engine is implemented in Rust and compiled to WebAssembly
+(`rust/poker-core`, package committed at `src/wasm/pkg`). It covers the evaluators
+(Hold'em, Omaha high/low, draw), the bit-exact sfc32/splitmix32 RNG, dense and sparse
+sampling, Hold'em/side-pot/variant equity, candidate EV, Hold'em/Omaha/draw feature
+tables, and the draw post-draw sampler. React, replay, legal actions, pot construction,
+and range/preset text handling remain TypeScript.
+
+- **TypeScript stays as the oracle and fallback.** If the WASM module cannot load, the
+  app runs the original TypeScript engine. Parity tests compare both implementations:
+  evaluators, RNG streams, equity/EV results with identical seeds, feature tables,
+  conditioning features, and the draw posterior are asserted exactly (or within `1e-12`).
+- **Sharded worker pool.** Each equity/EV hook uses up to
+  `min(4, hardwareConcurrency - 1)` module workers. Jobs are split into deterministic,
+  core-count-independent shards with derived seeds; results are merged with
+  trial-weighted means and pooled confidence intervals in `src/workers/mergeResults.ts`.
+- **No per-trial boundary cost.** WASM sessions are constructed once per shard and expose
+  `step`/`done`/`finish`; only small result packets cross the boundary. Each worker owns
+  its own WASM instance, so GitHub Pages needs no COOP/COEP headers.
+- **Measured single-core speedups** (`npm run bench`, Node 22): `evaluate7`
+  0.283 ms → 0.140 ms per 1,000 hands; 10-player preflop 5k trials 65 ms → 10 ms;
+  6-player flop 5k trials 30.5 ms → 4.7 ms; Omaha Hi-Lo 3-player 400 trials
+  27.6 ms → 8.5 ms. The browser pool adds further wall-clock parallelism.
+
+Rebuild the committed package after changing Rust:
+
+```bash
+npm run wasm   # requires rustc, wasm32-unknown-unknown, wasm-pack, wasm-opt
+```
+
+`npm test`, `npm run build`, and `npm run deploy` use the committed package and do not
+require Rust. `npm run bench` compares the TypeScript and WASM engines.
+
 ## Project layout
 
 ```
+rust/poker-core/       Rust numeric engine (cdylib): cards, evaluators, RNG, sampling,
+                       pot settlement, equity/EV sessions, feature tables, draw model
+src/wasm/              committed wasm-pack output + browser/Node loaders
+src/engine/wasm/       session adapters (step/done/finish) and parity tests
 src/engine/hand/       hand state, positions, replay, betting structures, settlement,
                        known cards, pot layers
 src/engine/belief/     Hold'em combo beliefs/features, Omaha features and composition,
@@ -253,19 +291,19 @@ src/engine/ev/         pot projection, candidate EV, variant candidate EV
 src/engine/variant/    registry, combinadics, classes, sparse ranges, notation, presets
 src/engine/            cards, evaluators (incl. Omaha high/low), ranges, notation,
                        legacy Hold'em equity, draws, pot odds, job runners
-src/workers/           worker protocol, thin worker, client wrapper
+src/workers/           worker protocol, shard plan/merge, pooled client, thin worker
 src/state/             analyzer reducer/selectors
 src/components/analyzer/ setup, timelines, action/draw entry, inspector, variant range
                        editor, composition, profile, equity, EV, pots
 src/components/        shared grid, cards, notation
 ```
 
-The engine is pure TypeScript with no DOM dependencies. Equity and EV jobs run in Web
-Workers with progress, cancellation, and a reproducible seed.
+Equity and EV jobs run in Web Workers with progress, cancellation, a reproducible base
+seed, and deterministic shard seeds.
 
 ## Verification
 
-- `npm test` — **331 tests** covering:
+- `npm test` — **370 tests** covering:
   - Hold'em replay/order/legality for 2–10 players, street closure, short all-in raises,
     chip conservation;
   - fixed-limit raise caps and pot-limit maxima;
@@ -279,12 +317,16 @@ Workers with progress, cancellation, and a reproducible seed.
   - Omaha and draw features, directional conditioning, draw-count conditioning, sampled
     post-draw beliefs;
   - variant equity/EV fixtures, hi/lo shares, required equity, fixed hands and ranges;
+  - WASM/TypeScript parity for evaluators, RNG, equity, side pots, Omaha/draw equity,
+    EVs, feature tables, draw features, and the post-draw sampler;
+  - shard planning, seed derivation, result merging, and pooled confidence intervals;
   - worker protocol conversions, job progress/cancel, reducer variant state.
 - Browser checks: Omaha full flow (4 hole cards, PL sizing, posterior, hi/lo equity,
   quartering stats, EV), 5-card draw flow (draw counts, exact hero draw, post-draw
   equity/EV), game switching, preset persistence, Hold'em fixed-limit, and production
-  build/worker loading.
-- `npm run build` emits the app and worker chunks for static deployment.
+  build/worker loading with the sharded WASM pool.
+- `npm run build` emits the app, worker chunk, and hashed wasm asset for static
+  deployment.
 
 ## Deployment
 
@@ -306,6 +348,13 @@ is copied into the build so GitHub serves the Vite assets untouched.
   policy buckets; this is an approximation.
 - Omaha bucket percentiles and draw post-draw beliefs are sampled. Trial/sample counts and
   95% intervals are shown.
+- Sharded runs merge per-shard statistics; the pooled 95% interval is an approximation.
+  Exact heads-up equity jobs run on one worker and are not sharded.
+- Conditioned beliefs are still computed synchronously on the main thread; the heavy
+  feature-table, Omaha/draw feature, and post-draw sampling kernels run in WASM, but a
+  very slow device may still see a frame hitch on draw-precise settings.
+- The WASM package is fetched on load (~100 KB gzipped); if instantiation fails the app
+  silently uses the TypeScript engine.
 - Draw post-draw beliefs and unknown replacements are Monte Carlo samples; the discard
   policy is a model assumption. Exact known draws are pinned.
 - Pre-draw draw EV and pre-draw draw equity are disabled; both need a draw simulation and

@@ -2,6 +2,7 @@ import { COMBO_CARDS, COMBO_CLASS, COMBO_COUNT, rankOf, type Card } from '../car
 import { classifyDrawShape, type StraightDrawKind } from '../draws';
 import { categoryOf, evaluateBest } from '../evaluator';
 import { UsedCards } from '../sampling';
+import { getCore } from '../../wasm/core';
 import { BUCKET, bucketForPostflop, type Bucket } from './buckets';
 import { preflopBucket, preflopPercentile } from './preflopStrength';
 
@@ -119,6 +120,39 @@ export function buildFeatureTable(board: readonly Card[]): ComboFeatureTable {
   };
 }
 
+const TABLE_LENGTH = COMBO_COUNT;
+
+function decodeFeatureTable(board: readonly Card[], packet: Float64Array): ComboFeatureTable {
+  const stride = TABLE_LENGTH;
+  const valid = new Uint8Array(TABLE_LENGTH);
+  const category = new Uint8Array(TABLE_LENGTH);
+  const percentile = new Float32Array(TABLE_LENGTH);
+  const bucket = new Uint8Array(TABLE_LENGTH);
+  const drawFlags = new Uint8Array(TABLE_LENGTH);
+  const overcards = new Uint8Array(TABLE_LENGTH);
+  const score = new Float64Array(TABLE_LENGTH);
+  for (let index = 0; index < TABLE_LENGTH; index++) {
+    valid[index] = packet[index];
+    category[index] = packet[stride + index];
+    percentile[index] = packet[stride * 2 + index];
+    bucket[index] = packet[stride * 3 + index];
+    drawFlags[index] = packet[stride * 4 + index];
+    overcards[index] = packet[stride * 5 + index];
+    score[index] = packet[stride * 6 + index];
+  }
+  return {
+    boardKey: boardKeyOf(board),
+    board: board.slice(),
+    valid,
+    category,
+    percentile,
+    bucket,
+    drawFlags,
+    overcards,
+    score,
+  };
+}
+
 export class BoardFeatureCache {
   private readonly cache = new Map<string, ComboFeatureTable>();
   private readonly limit: number;
@@ -131,7 +165,10 @@ export class BoardFeatureCache {
     const key = boardKeyOf(board);
     const cached = this.cache.get(key);
     if (cached) return cached;
-    const table = buildFeatureTable(board);
+    const core = getCore();
+    const table = core
+      ? decodeFeatureTable(board, core.holdem_feature_packet(Uint8Array.from(board)))
+      : buildFeatureTable(board);
     this.cache.set(key, table);
     if (this.cache.size > this.limit) {
       const first = this.cache.keys().next();

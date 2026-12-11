@@ -51,6 +51,13 @@ export function useEquityWorker() {
     return clientRef.current;
   }, []);
 
+  // Warm the worker pool after the first paint so the first Run does not pay
+  // worker startup and WASM instantiation.
+  useEffect(() => {
+    const timer = window.setTimeout(() => getClient().warmup(), 1200);
+    return () => window.clearTimeout(timer);
+  }, [getClient]);
+
   const start = useCallback(
     (
       kind: JobKind,

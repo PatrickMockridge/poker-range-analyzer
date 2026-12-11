@@ -1,0 +1,15 @@
+{
+  "name": "poker-core",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "poker_core_bg.wasm",
+    "poker_core.js",
+    "poker_core.d.ts"
+  ],
+  "main": "poker_core.js",
+  "types": "poker_core.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

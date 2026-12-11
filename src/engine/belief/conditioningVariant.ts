@@ -201,6 +201,7 @@ export function conditionVariantHand(
       }
       const opponentMass = opponentBeliefs.map((belief) => sparseCardMass(belief));
       const lik = new Float32Array(prior.comboIds.length);
+      featureCache.prefetch(prior.comboIds, prior.holeSize, board);
       const potFraction = observedPotFraction(action, context);
       const policyContext: Omit<PolicyContext, 'blockerScore' | 'drawQuality'> = {
         street: action.street,
