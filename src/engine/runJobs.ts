@@ -1,0 +1,179 @@
+import type { Card } from './cards';
+import { analyzeOutsVsField, type OutsVsFieldReport } from './draws';
+import {
+  SidePotEquityEngine,
+  type SidePotEquityConfig,
+  type SidePotEquityResult,
+} from './equity/sidePotEquity';
+import {
+  CandidateEvEngine,
+  type CandidateEvConfig,
+  type CandidateEvReport,
+} from './ev/candidateEv';
+import {
+  CancelledError,
+  MonteCarloEngine,
+  isExactEligible,
+  runExact,
+  type EquityConfig,
+  type EquityResult,
+  type PlayerSpec,
+} from './equity';
+
+export interface JobProgress {
+  done: number;
+  total: number;
+  equities?: number[];
+  elapsedMs: number;
+}
+
+export interface JobHooks {
+  onProgress?: (progress: JobProgress) => void;
+  isCancelled?: () => boolean;
+}
+
+export interface OutsJobConfig {
+  hero: readonly [Card, Card];
+  board: readonly Card[];
+  villains: readonly PlayerSpec[];
+  seed: number;
+  threshold?: number;
+  maxEvaluations?: number;
+}
+
+const yieldToEventLoop = (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+
+/**
+ * Run an equity job in ~8-24 ms slices, yielding between slices so the worker
+ * can process cancellation messages and post progress. Exact jobs run in one
+ * synchronous pass (bounded by the exact budget).
+ */
+export async function runEquityJob(
+  config: EquityConfig,
+  hooks: JobHooks = {},
+): Promise<EquityResult> {
+  const started = Date.now();
+  if (isExactEligible(config)) {
+    hooks.onProgress?.({ done: 0, total: 1, elapsedMs: 0 });
+    return runExact(config, {
+      onProgress: (done, total) =>
+        hooks.onProgress?.({ done, total, elapsedMs: Date.now() - started }),
+      isCancelled: hooks.isCancelled,
+    });
+  }
+
+  const engine = new MonteCarloEngine(config);
+  let chunk = 2000;
+  let lastProgress = 0;
+
+  while (!engine.done) {
+    if (hooks.isCancelled?.()) throw new CancelledError();
+
+    const chunkStart = Date.now();
+    engine.step(chunk);
+    const chunkMs = Date.now() - chunkStart;
+
+    if (chunkMs < 8) chunk = Math.min(chunk * 2, 50_000);
+    else if (chunkMs > 24) chunk = Math.max(250, chunk >> 1);
+
+    const now = Date.now();
+    if (now - lastProgress >= 100 || engine.done) {
+      lastProgress = now;
+      hooks.onProgress?.({
+        done: engine.accepted,
+        total: engine.target,
+        equities: engine.snapshot().map((player) => player.equity),
+        elapsedMs: now - started,
+      });
+    }
+    await yieldToEventLoop();
+  }
+
+  return engine.result();
+}
+
+/** Side-pot equity over per-combo beliefs, sliced for progress and cancel. */
+export async function runSidePotEquityJob(
+  config: SidePotEquityConfig,
+  hooks: JobHooks = {},
+): Promise<SidePotEquityResult> {
+  const started = Date.now();
+  const engine = new SidePotEquityEngine(config);
+  let chunk = 2000;
+  let lastProgress = 0;
+
+  while (!engine.done) {
+    if (hooks.isCancelled?.()) throw new CancelledError();
+    const chunkStart = Date.now();
+    engine.step(chunk);
+    const chunkMs = Date.now() - chunkStart;
+
+    if (chunkMs < 8) chunk = Math.min(chunk * 2, 50_000);
+    else if (chunkMs > 24) chunk = Math.max(250, chunk >> 1);
+
+    const now = Date.now();
+    if (now - lastProgress >= 100 || engine.done) {
+      lastProgress = now;
+      hooks.onProgress?.({
+        done: engine.accepted,
+        total: engine.target,
+        equities: engine.snapshot().map((player) => player.equity),
+        elapsedMs: now - started,
+      });
+    }
+    await yieldToEventLoop();
+  }
+  return engine.result();
+}
+
+/** Candidate EV and fold equity with sliced progress and cancellation. */
+export async function runEvJob(
+  config: CandidateEvConfig,
+  hooks: JobHooks = {},
+): Promise<CandidateEvReport> {
+  const started = Date.now();
+  const engine = new CandidateEvEngine(config);
+  let chunk = 1000;
+  let lastProgress = 0;
+
+  while (!engine.done) {
+    if (hooks.isCancelled?.()) throw new CancelledError();
+    const chunkStart = Date.now();
+    engine.step(chunk);
+    const chunkMs = Date.now() - chunkStart;
+
+    if (chunkMs < 8) chunk = Math.min(chunk * 2, 50_000);
+    else if (chunkMs > 24) chunk = Math.max(100, chunk >> 1);
+
+    const now = Date.now();
+    if (now - lastProgress >= 100 || engine.done) {
+      lastProgress = now;
+      hooks.onProgress?.({
+        done: engine.accepted,
+        total: engine.target,
+        elapsedMs: now - started,
+      });
+    }
+    await yieldToEventLoop();
+  }
+  return engine.result();
+}
+
+/** Outs-vs-field is sampled and budgeted; progress is coarse (start/end). */
+export async function runOutsJob(
+  config: OutsJobConfig,
+  hooks: JobHooks = {},
+): Promise<OutsVsFieldReport> {
+  if (hooks.isCancelled?.()) throw new CancelledError();
+  hooks.onProgress?.({ done: 0, total: 1, elapsedMs: 0 });
+  const report = analyzeOutsVsField(config.hero, config.board, config.villains, {
+    seed: config.seed,
+    threshold: config.threshold,
+    maxEvaluations: config.maxEvaluations,
+  });
+  hooks.onProgress?.({ done: 1, total: 1, elapsedMs: 0 });
+  return report;
+}

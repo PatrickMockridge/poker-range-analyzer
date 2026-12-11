@@ -1,0 +1,104 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type {
+  SerializedEquityConfig,
+  SerializedEvConfig,
+  SerializedOutsConfig,
+  SerializedSidePotConfig,
+} from '../workers/protocol';
+import { EquityWorkerClient, type JobError, type JobResult } from '../workers/workerClient';
+
+export type JobKind = 'equity' | 'outs' | 'sidepot' | 'ev';
+export type JobStatus = 'idle' | 'running' | 'done' | 'error' | 'cancelled';
+
+export interface ProgressState {
+  done: number;
+  total: number;
+  equities?: number[];
+  elapsedMs: number;
+}
+
+export interface WorkerJobState {
+  status: JobStatus;
+  kind: JobKind | null;
+  progress: ProgressState | null;
+  result: JobResult | null;
+  error: JobError | null;
+}
+
+const INITIAL: WorkerJobState = {
+  status: 'idle',
+  kind: null,
+  progress: null,
+  result: null,
+  error: null,
+};
+
+export function useEquityWorker() {
+  const clientRef = useRef<EquityWorkerClient | null>(null);
+  const [state, setState] = useState<WorkerJobState>(INITIAL);
+
+  useEffect(() => {
+    return () => {
+      clientRef.current?.dispose();
+      clientRef.current = null;
+    };
+  }, []);
+
+  const getClient = useCallback((): EquityWorkerClient => {
+    if (!clientRef.current) clientRef.current = new EquityWorkerClient();
+    return clientRef.current;
+  }, []);
+
+  const start = useCallback(
+    (
+      kind: JobKind,
+      request:
+        | { type: 'equity'; config: SerializedEquityConfig }
+        | { type: 'outs'; config: SerializedOutsConfig }
+        | { type: 'sidepot-equity'; config: SerializedSidePotConfig }
+        | { type: 'ev'; config: SerializedEvConfig },
+    ) => {
+      setState({ status: 'running', kind, progress: null, result: null, error: null });
+      getClient().run(request, {
+        onProgress: (progress) =>
+          setState((prev) =>
+            prev.status === 'running'
+              ? {
+                  ...prev,
+                  progress: {
+                    done: progress.trialsDone,
+                    total: progress.trialsTotal ?? progress.trialsDone,
+                    equities: progress.equities,
+                    elapsedMs: progress.elapsedMs,
+                  },
+                }
+              : prev,
+          ),
+        onResult: (result) => setState((prev) => ({ ...prev, status: 'done', result })),
+        onError: (error) => setState((prev) => ({ ...prev, status: 'error', error })),
+        onCancelled: () => setState((prev) => ({ ...prev, status: 'cancelled' })),
+      });
+    },
+    [getClient],
+  );
+
+  const runEquity = useCallback(
+    (config: SerializedEquityConfig) => start('equity', { type: 'equity', config }),
+    [start],
+  );
+  const runOuts = useCallback(
+    (config: SerializedOutsConfig) => start('outs', { type: 'outs', config }),
+    [start],
+  );
+  const runSidePotEquity = useCallback(
+    (config: SerializedSidePotConfig) => start('sidepot', { type: 'sidepot-equity', config }),
+    [start],
+  );
+  const runEv = useCallback(
+    (config: SerializedEvConfig) => start('ev', { type: 'ev', config }),
+    [start],
+  );
+  const cancel = useCallback(() => getClient().cancel(), [getClient]);
+
+  return { state, runEquity, runOuts, runSidePotEquity, runEv, cancel };
+}

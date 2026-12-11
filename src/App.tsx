@@ -1,0 +1,249 @@
+import { useMemo, useReducer } from 'react';
+import { compositionOf } from './engine/belief/conditioning';
+import { BoardFeatureCache } from './engine/belief/features';
+import { defaultProfile } from './engine/belief/policy';
+import type { Card } from './engine/cards';
+import { replayHand } from './engine/hand/replay';
+import { useEquityWorker } from './hooks/useEquityWorker';
+import { analyzerReducer, createInitialAnalyzerState, toHandState } from './state/analyzerReducer';
+import {
+  selectConditioning,
+  selectSelectedNode,
+  selectSelectedTimeline,
+} from './state/analyzerSelectors';
+import { ActionEntry, type AddedAction } from './components/analyzer/ActionEntry';
+import { ActionTimeline } from './components/analyzer/ActionTimeline';
+import { AnalyzerSeatStrip } from './components/analyzer/AnalyzerSeatStrip';
+import { HandSetupPanel } from './components/analyzer/HandSetupPanel';
+import { Inspector } from './components/analyzer/Inspector';
+import { StreetBoardEditor } from './components/analyzer/StreetBoardEditor';
+import { HeroHandPicker } from './components/HeroHandPicker';
+
+export default function App() {
+  const [state, dispatch] = useReducer(analyzerReducer, undefined, createInitialAnalyzerState);
+  const featureCache = useMemo(() => new BoardFeatureCache(), []);
+  const equityWorker = useEquityWorker();
+  const evWorker = useEquityWorker();
+
+  const hand = useMemo(() => toHandState(state), [state]);
+  const { replay, errors } = useMemo(() => replayHand(hand), [hand]);
+  const conditioning = useMemo(
+    () => selectConditioning(state, replay, featureCache),
+    [state, replay, featureCache],
+  );
+
+  const boardCards = useMemo(
+    () => [
+      ...state.board.flop,
+      ...(state.board.turn !== null ? [state.board.turn] : []),
+      ...(state.board.river !== null ? [state.board.river] : []),
+    ],
+    [state.board],
+  );
+  const features = useMemo(() => featureCache.get(boardCards), [featureCache, boardCards]);
+  const compositions = useMemo(
+    () => conditioning.seats.map((timeline) => compositionOf(timeline.current, features)),
+    [conditioning, features],
+  );
+
+  const used = useMemo(() => {
+    const cards = new Set<Card>(boardCards);
+    for (const seat of state.seats) {
+      if (seat.fixedHand) {
+        cards.add(seat.fixedHand[0]);
+        cards.add(seat.fixedHand[1]);
+      }
+    }
+    return cards;
+  }, [boardCards, state.seats]);
+
+  const signature = useMemo(
+    () =>
+      JSON.stringify({
+        actions: state.actions.map((action) => ({
+          ...action,
+          manualRange: action.manualRange ? Array.from(action.manualRange) : null,
+        })),
+        board: state.board,
+        seats: state.seats.map((seat) => ({
+          range: Array.from(seat.startingRange),
+          fixed: seat.fixedHand,
+          profile: seat.profileId,
+          stack: seat.stack,
+        })),
+        trust: state.trust,
+        profiles: state.profiles,
+      }),
+    [state],
+  );
+
+  const seat = state.seats[state.ui.selectedSeatId];
+  const timeline = selectSelectedTimeline(state, conditioning);
+  const node = selectSelectedNode(state, conditioning);
+  const action =
+    state.ui.selectedActionId === null
+      ? null
+      : (state.actions.find((entry) => entry.id === state.ui.selectedActionId) ?? null);
+  const profile = state.profiles[seat?.profileId ?? 'balanced'] ?? defaultProfile();
+
+  const addAction = (added: AddedAction): void => {
+    dispatch({
+      type: 'ADD_ACTION',
+      street: added.street,
+      seatId: added.seatId,
+      kind: added.kind,
+      amount: added.amount,
+      raiseTo: added.raiseTo,
+      source: added.source,
+      presetId: added.presetId,
+    });
+  };
+
+  const toCallLabel =
+    replay.toAct !== null
+      ? `${state.seats[replay.toAct]?.label} to act`
+      : replay.roundClosed
+        ? 'betting round closed'
+        : '—';
+
+  return (
+    <main className="app analyzer-app">
+      <header className="app-header">
+        <div>
+          <h1>Poker Range Analyzer</h1>
+          <p className="muted">
+            Ranges are beliefs. Every action updates what each player can hold — including
+            semi-bluffs, draws, and air with blockers.
+          </p>
+        </div>
+        <div className="header-status">
+          <span className="badge">{replay.street}</span>
+          <span className="badge">pot {replay.grossPot}</span>
+          <span className="badge">{toCallLabel}</span>
+          <select
+            className="select compact"
+            value={state.ui.precision}
+            aria-label="Simulation precision"
+            onChange={(event) =>
+              dispatch({
+                type: 'SET_PRECISION',
+                precision: event.target.value as 'fast' | 'standard' | 'precise',
+              })
+            }
+          >
+            <option value="fast">Fast</option>
+            <option value="standard">Standard</option>
+            <option value="precise">Precise</option>
+          </select>
+        </div>
+      </header>
+
+      <HandSetupPanel
+        state={state}
+        replay={replay}
+        onToggle={(open) => dispatch({ type: 'SET_SETUP_OPEN', open })}
+        onAddSeat={() => dispatch({ type: 'ADD_SEAT' })}
+        onRemoveSeat={(seatId) => dispatch({ type: 'REMOVE_SEAT', seatId })}
+        onStack={(seatId, stack) => dispatch({ type: 'SET_STACK', seatId, stack })}
+        onBlind={(field, value) => dispatch({ type: 'SET_BLIND', field, value })}
+        onButton={(seatId) => dispatch({ type: 'SET_BUTTON', seatId })}
+        onProfile={(seatId, profileId) => dispatch({ type: 'SET_PROFILE', seatId, profileId })}
+        onEditStartingRange={(seatId) => dispatch({ type: 'SELECT_SEAT', seatId })}
+        onClearActions={() => dispatch({ type: 'RESET_ACTIONS' })}
+        onReset={() => dispatch({ type: 'RESET_HAND' })}
+      />
+
+      <AnalyzerSeatStrip
+        state={state}
+        replay={replay}
+        conditioning={conditioning}
+        compositions={compositions}
+        onSelect={(seatId) => dispatch({ type: 'SELECT_SEAT', seatId })}
+        onAdd={() => dispatch({ type: 'ADD_SEAT' })}
+        onRemove={(seatId) => dispatch({ type: 'REMOVE_SEAT', seatId })}
+      />
+
+      <div className="workspace analyzer-workspace">
+        <div className="left-column">
+          <HeroHandPicker
+            hand={state.seats[0].fixedHand}
+            used={used}
+            onChange={(hand) => dispatch({ type: 'SET_HERO_HAND', hand })}
+          />
+          <StreetBoardEditor
+            board={state.board}
+            used={used}
+            onChange={(board) => dispatch({ type: 'SET_BOARD', board })}
+          />
+          <ActionTimeline
+            state={state}
+            replay={replay}
+            conditioning={conditioning}
+            onSelectAction={(actionId) => dispatch({ type: 'SELECT_ACTION', actionId })}
+            onTruncate={(actionId) => dispatch({ type: 'TRUNCATE_FROM', actionId })}
+          />
+          <ActionEntry state={state} replay={replay} onAdd={addAction} />
+        </div>
+
+        <div className="right-column">
+          {seat && (
+            <Inspector
+              state={state}
+              replay={replay}
+              conditioning={conditioning}
+              seat={seat}
+              action={action}
+              node={node}
+              timeline={timeline}
+              profile={profile}
+              signature={signature}
+              equityJob={equityWorker.state}
+              evJob={evWorker.state}
+              onTab={(tab) => dispatch({ type: 'SET_TAB', tab })}
+              onBrush={(brush) => dispatch({ type: 'SET_BRUSH', brush })}
+              onGridMode={(mode) => dispatch({ type: 'SET_GRID_MODE', mode })}
+              onPaintStarting={(seatId, classIds, weight) =>
+                dispatch({ type: 'PAINT_STARTING', seatId, classIds, weight })
+              }
+              onImportStarting={(seatId, weights) =>
+                dispatch({ type: 'SET_STARTING_RANGE', seatId, weights })
+              }
+              onApplyStartingPreset={(seatId, presetId) =>
+                dispatch({ type: 'APPLY_STARTING_PRESET', seatId, presetId })
+              }
+              onSetSource={(actionId, source, presetId, manualRange) =>
+                dispatch({ type: 'SET_ACTION_SOURCE', actionId, source, presetId, manualRange })
+              }
+              onPaintManual={(actionId, classIds, weight) =>
+                dispatch({ type: 'PAINT_MANUAL', actionId, classIds, weight })
+              }
+              onProfileChange={(seatId, profileId) =>
+                dispatch({ type: 'SET_PROFILE', seatId, profileId })
+              }
+              onProfileField={(profileId, bucket, field, value) =>
+                dispatch({ type: 'SET_PROFILE_FIELD', profileId, bucket, field, value })
+              }
+              onTrust={(trust) => dispatch({ type: 'SET_TRUST', trust })}
+              onRunEquity={equityWorker.runSidePotEquity}
+              onCancelEquity={equityWorker.cancel}
+              onRunEv={evWorker.runEv}
+              onCancelEv={evWorker.cancel}
+            />
+          )}
+        </div>
+      </div>
+
+      {errors.length > 0 && (
+        <p className="muted small footer-note">
+          Replay validation: {errors[0].code} — {errors[0].message}
+        </p>
+      )}
+      <footer className="glossary">
+        <strong>Plain terms:</strong> a <em>range</em> is the set of hands a player can hold, with a
+        weight for each. A <em>posterior</em> is the range after the recorded action under the
+        selected betting profile. A <em>profile</em> says how often that player bets, checks, calls,
+        raises, or folds each kind of hand — it is an assumption, not GTO.
+      </footer>
+    </main>
+  );
+}

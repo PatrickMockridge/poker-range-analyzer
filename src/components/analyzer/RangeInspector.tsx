@@ -1,0 +1,253 @@
+import { useMemo } from 'react';
+import { classAverageWeight } from '../../engine/belief/comboRange';
+import type { BeliefNode, SeatBeliefTimeline } from '../../engine/belief/conditioning';
+import type { ActionRecord, RangeSource } from '../../engine/hand/types';
+import { PRESETS } from '../../engine/presets';
+import { weightedComboCount, type RangeWeights } from '../../engine/range';
+import type { AnalyzerSeatState, GridMode } from '../../state/analyzerReducer';
+import { HandNotationInput } from '../HandNotationInput';
+import { RangeGrid } from '../RangeGrid';
+
+const BRUSHES = [0, 25, 50, 75, 100];
+
+const SOURCE_LABELS: Record<string, string> = {
+  carry: 'Carried',
+  model: 'Model',
+  preset: 'Chart',
+  manual: 'Pinned',
+};
+
+export function RangeInspector({
+  seat,
+  action,
+  node,
+  timeline,
+  gridMode,
+  brush,
+  onBrush,
+  onGridMode,
+  onPaintStarting,
+  onImportStarting,
+  onApplyStartingPreset,
+  onSetSource,
+  onPaintManual,
+}: {
+  seat: AnalyzerSeatState;
+  action: ActionRecord | null;
+  node: BeliefNode | null;
+  timeline: SeatBeliefTimeline | null;
+  gridMode: GridMode;
+  brush: number;
+  onBrush: (weight: number) => void;
+  onGridMode: (mode: GridMode) => void;
+  onPaintStarting: (seatId: number, classIds: number[], weight: number) => void;
+  onImportStarting: (seatId: number, weights: RangeWeights) => void;
+  onApplyStartingPreset: (seatId: number, presetId: string) => void;
+  onSetSource: (
+    actionId: number,
+    source: RangeSource,
+    presetId?: string,
+    manualRange?: Float32Array,
+  ) => void;
+  onPaintManual: (actionId: number, classIds: number[], weight: number) => void;
+}) {
+  const starting = action === null;
+  const displayWeights = useMemo<ArrayLike<number>>(() => {
+    if (starting) return seat.startingRange;
+    if (!node) return seat.startingRange;
+    const averages = classAverageWeight(gridMode === 'prior' ? node.prior : node.posterior);
+    let max = 0;
+    for (let i = 0; i < averages.length; i++) if (averages[i] > max) max = averages[i];
+    if (max <= 100) return averages;
+    const factor = 100 / max;
+    const scaled = new Float32Array(averages.length);
+    for (let i = 0; i < averages.length; i++) scaled[i] = averages[i] * factor;
+    return scaled;
+  }, [starting, seat.startingRange, node, gridMode]);
+
+  const source = action?.source ?? 'carry';
+  const editable = starting || source === 'manual';
+  const paint = (classIds: number[], weight: number): void => {
+    if (starting) onPaintStarting(seat.id, classIds, weight);
+    else if (action) onPaintManual(action.id, classIds, weight);
+  };
+
+  return (
+    <div className="range-inspector">
+      <div className="inspector-subhead">
+        <div>
+          <h3>
+            {starting ? `${seat.label} · starting range` : `${seat.label} · range after action`}
+          </h3>
+          <p className="muted small">
+            Range = the hands this player can hold, each with a weight. Posterior = the range left
+            after the recorded action under the selected profile.
+          </p>
+        </div>
+        {!starting && (
+          <span className={`badge source-${source}`}>{SOURCE_LABELS[source] ?? source}</span>
+        )}
+      </div>
+
+      {seat.fixedHand && (
+        <p className="notice">
+          This player&apos;s hand is known. Actions condition the opponents, not this hand.
+        </p>
+      )}
+
+      {starting && (
+        <div className="range-toolbar">
+          <label className="field">
+            <span className="field-label">Preset</span>
+            <select
+              className="select"
+              value=""
+              onChange={(event) => {
+                if (event.target.value) onApplyStartingPreset(seat.id, event.target.value);
+              }}
+            >
+              <option value="">Apply 10-handed baseline…</option>
+              {PRESETS.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span className="muted small">
+            {weightedComboCount(seat.startingRange).toFixed(1)} combos
+          </span>
+        </div>
+      )}
+
+      {!starting && (
+        <div className="source-controls">
+          <label className="field">
+            <span className="field-label">Source</span>
+            <select
+              className="select compact"
+              value={source}
+              onChange={(event) => {
+                if (!action) return;
+                const next = event.target.value as RangeSource;
+                if (next === 'manual' && node) {
+                  onSetSource(action.id, 'manual', undefined, new Float32Array(node.posterior));
+                } else if (next === 'preset') {
+                  onSetSource(action.id, 'preset', action.presetId ?? PRESETS[0].id);
+                } else {
+                  onSetSource(action.id, next);
+                }
+              }}
+            >
+              <option value="model">Model (profile)</option>
+              <option value="carry">Carry</option>
+              <option value="preset">Chart</option>
+              <option value="manual">Pinned range</option>
+            </select>
+          </label>
+          {source === 'preset' && (
+            <label className="field">
+              <span className="field-label">Chart</span>
+              <select
+                className="select compact"
+                value={action?.presetId ?? PRESETS[0].id}
+                onChange={(event) => {
+                  if (action) onSetSource(action.id, 'preset', event.target.value);
+                }}
+              >
+                {PRESETS.map((preset) => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div className="segmented" role="group" aria-label="Grid mode">
+            <button
+              type="button"
+              className={gridMode === 'prior' ? 'active' : ''}
+              onClick={() => onGridMode('prior')}
+            >
+              Prior
+            </button>
+            <button
+              type="button"
+              className={gridMode === 'posterior' ? 'active' : ''}
+              onClick={() => onGridMode('posterior')}
+            >
+              Posterior
+            </button>
+          </div>
+        </div>
+      )}
+
+      {editable && (
+        <div className="brush" role="group" aria-label="Paint weight">
+          <span className="field-label">Paint weight</span>
+          <div className="brush-buttons">
+            {BRUSHES.map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={`brush-button${brush === value ? ' active' : ''}`}
+                aria-pressed={brush === value}
+                onClick={() => onBrush(value)}
+              >
+                {value}
+              </button>
+            ))}
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={brush}
+              aria-label="Custom weight"
+              onChange={(event) => onBrush(Number(event.target.value))}
+            />
+            <span className="brush-readout">{brush}%</span>
+          </div>
+        </div>
+      )}
+
+      <RangeGrid weights={displayWeights} brush={brush} onPaint={paint} readOnly={!editable} />
+      {!editable && (
+        <p className="muted small">
+          This range comes from the {SOURCE_LABELS[source] ?? source} source. Posterior weights are
+          retained inclusion weights: the action removes weight from hands it is unlikely to take.
+          Switch to “Pinned range” to edit the posterior, or select the starting range to edit it.
+        </p>
+      )}
+
+      {starting && (
+        <HandNotationInput
+          key={`starting-${seat.id}`}
+          weights={seat.startingRange}
+          onImport={(weights) => onImportStarting(seat.id, weights)}
+        />
+      )}
+
+      {!starting && node && (
+        <div className="node-summary">
+          <span className={`badge source-${node.source}`}>
+            {SOURCE_LABELS[node.source] ?? node.source}
+          </span>
+          <span className="badge">{node.compositionAfter.equivalentCombos.toFixed(1)} combos</span>
+          <span className="badge">value {(node.compositionAfter.value * 100).toFixed(0)}%</span>
+          <span className="badge">air {(node.compositionAfter.air * 100).toFixed(0)}%</span>
+          {timeline && action && (
+            <span className="badge">
+              {action.kind === 'fold' ? 'folded' : `action #${action.id}`}
+            </span>
+          )}
+          {node.warnings.map((warning) => (
+            <span className="badge warn" key={warning}>
+              {warning}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

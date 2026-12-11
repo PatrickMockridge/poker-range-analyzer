@@ -1,0 +1,343 @@
+import { useEffect, useState } from 'react';
+import { firstToActOnNewStreet, getLegalActions } from '../../engine/hand/replay';
+import { nextStreet as nextStreetOf } from '../../engine/hand/positions';
+import type { ActionKind, LegalAction, RangeSource, Replay, Street } from '../../engine/hand/types';
+import { PRESETS } from '../../engine/presets';
+import type { AnalyzerState } from '../../state/analyzerReducer';
+import { toHandState } from '../../state/analyzerReducer';
+
+const SIZE_FRACTIONS = [
+  { label: '⅓', value: 1 / 3 },
+  { label: '½', value: 1 / 2 },
+  { label: '¾', value: 3 / 4 },
+  { label: 'Pot', value: 1 },
+];
+
+function boardHasStreet(state: AnalyzerState, street: Street): boolean {
+  if (street === 'flop') return state.board.flop.length === 3;
+  if (street === 'turn') return state.board.turn !== null;
+  if (street === 'river') return state.board.river !== null;
+  return true;
+}
+
+export interface AddedAction {
+  street: Street;
+  seatId: number;
+  kind: ActionKind;
+  amount?: number;
+  raiseTo?: number;
+  source: RangeSource;
+  presetId?: string;
+}
+
+export function ActionEntry({
+  state,
+  replay,
+  onAdd,
+}: {
+  state: AnalyzerState;
+  replay: Replay;
+  onAdd: (action: AddedAction) => void;
+}) {
+  const [source, setSource] = useState<RangeSource>(
+    replay.street === 'preflop' ? 'carry' : 'model',
+  );
+  const [presetId, setPresetId] = useState(PRESETS[0].id);
+  const [amount, setAmount] = useState(0);
+  const [raiseTo, setRaiseTo] = useState(0);
+
+  const anticipatedStreet: Street =
+    replay.roundClosed && replay.street !== 'river' ? nextStreetOf(replay.street) : replay.street;
+  useEffect(() => {
+    setSource(anticipatedStreet === 'preflop' ? 'carry' : 'model');
+  }, [anticipatedStreet]);
+
+  if (replay.errors.length > 0) {
+    return (
+      <section className="panel action-entry">
+        <div className="panel-head">
+          <h2>Next action</h2>
+        </div>
+        <div className="notice error" role="alert">
+          <strong>{replay.errors[0].code}</strong>
+          <span>{replay.errors[0].message}</span>
+          <span className="muted small">Fix the action line or board before continuing.</span>
+        </div>
+      </section>
+    );
+  }
+
+  if (replay.handOver) {
+    return (
+      <section className="panel action-entry">
+        <div className="panel-head">
+          <h2>Next action</h2>
+        </div>
+        <p className="muted small">The hand is over. Run equity or EV from the inspector.</p>
+      </section>
+    );
+  }
+
+  const currentStreet = replay.street;
+  let targetStreet: Street | null = currentStreet;
+  let targetSeatId: number | null = replay.toAct;
+  let currentBet = replay.currentBet;
+
+  if (replay.roundClosed) {
+    if (currentStreet === 'river') {
+      return (
+        <section className="panel action-entry">
+          <div className="panel-head">
+            <h2>Next action</h2>
+          </div>
+          <p className="muted small">
+            Betting is complete. Run equity, EV, or inspect the side-pot breakdown.
+          </p>
+        </section>
+      );
+    }
+    const next = nextStreetOf(currentStreet);
+    if (!boardHasStreet(state, next)) {
+      return (
+        <section className="panel action-entry">
+          <div className="panel-head">
+            <h2>Next action</h2>
+          </div>
+          <p className="muted small">
+            The {currentStreet} betting round is closed. Add the {next} cards in the board editor to
+            continue.
+          </p>
+        </section>
+      );
+    }
+    targetStreet = next;
+    targetSeatId = firstToActOnNewStreet(replay, state.buttonSeatId);
+    currentBet = 0;
+    if (targetSeatId === null) {
+      return (
+        <section className="panel action-entry">
+          <div className="panel-head">
+            <h2>Next action</h2>
+          </div>
+          <p className="muted small">
+            All live players are all-in. Deal the remaining board, then run equity or EV.
+          </p>
+        </section>
+      );
+    }
+  }
+
+  if (targetStreet === null || targetSeatId === null) {
+    return null;
+  }
+
+  const hand = toHandState(state);
+  const legal: LegalAction[] =
+    targetStreet === currentStreet
+      ? getLegalActions(hand, replay, targetSeatId)
+      : (() => {
+          const seat = replay.seats[targetSeatId];
+          return seat.stack > 0
+            ? [
+                { kind: 'check' },
+                { kind: 'bet', min: Math.min(state.bigBlind, seat.stack), max: seat.stack },
+              ]
+            : [];
+        })();
+  const check = legal.find((action) => action.kind === 'check');
+  const call = legal.find((action) => action.kind === 'call');
+  const bet = legal.find((action) => action.kind === 'bet');
+  const raise = legal.find((action) => action.kind === 'raise');
+  const canFold = legal.some((action) => action.kind === 'fold');
+  const potBefore = replay.contributions.reduce((sum, chips) => sum + chips, 0);
+  const targetSeat = state.seats[targetSeatId];
+  const targetReplaySeat = replay.seats[targetSeatId];
+  const toCall = Math.max(0, currentBet - targetReplaySeat.committedStreet);
+
+  const sourceSelector = (
+    <div className="action-source">
+      <label className="field">
+        <span className="field-label">Range source</span>
+        <select
+          className="select compact"
+          value={source}
+          onChange={(event) => setSource(event.target.value as RangeSource)}
+        >
+          <option value="model">Model (reweight by profile)</option>
+          <option value="carry">Carry (no reweighting)</option>
+          <option value="preset">Preset chart</option>
+        </select>
+      </label>
+      {source === 'preset' && (
+        <select
+          className="select compact"
+          value={presetId}
+          onChange={(event) => setPresetId(event.target.value)}
+          aria-label="Preset chart"
+        >
+          {PRESETS.map((preset) => (
+            <option key={preset.id} value={preset.id}>
+              {preset.label}
+            </option>
+          ))}
+        </select>
+      )}
+    </div>
+  );
+
+  const add = (kind: ActionKind, fields: { amount?: number; raiseTo?: number } = {}): void => {
+    onAdd({
+      street: targetStreet!,
+      seatId: targetSeatId!,
+      kind,
+      amount: fields.amount,
+      raiseTo: fields.raiseTo,
+      source,
+      presetId: source === 'preset' ? presetId : undefined,
+    });
+    setAmount(0);
+    setRaiseTo(0);
+  };
+
+  const betMin = bet && bet.kind === 'bet' ? bet.min : 0;
+  const betMax = bet && bet.kind === 'bet' ? bet.max : targetReplaySeat.stack;
+  const effectiveBet = amount > 0 ? Math.min(Math.max(amount, betMin), betMax) : betMin;
+  const raiseMin = raise && raise.kind === 'raise' ? raise.minRaiseTo : 0;
+  const raiseMax = raise && raise.kind === 'raise' ? raise.maxRaiseTo : 0;
+  const effectiveRaise = raiseTo > 0 ? Math.min(Math.max(raiseTo, raiseMin), raiseMax) : raiseMin;
+  const potForSizing =
+    targetStreet === currentStreet ? potBefore : replay.contributions.reduce((a, b) => a + b, 0);
+
+  return (
+    <section className="panel action-entry">
+      <div className="panel-head">
+        <h2>Next action</h2>
+        <span className="muted small">
+          {targetStreet} · {targetSeat?.label} · pot {potForSizing}
+          {toCall > 0 ? ` · to call ${Math.min(toCall, targetReplaySeat.stack)}` : ''}
+        </span>
+      </div>
+      <div className="action-entry-controls">
+        {check && (
+          <button type="button" className="button small" onClick={() => add('check')}>
+            Check
+          </button>
+        )}
+        {call && (
+          <button
+            type="button"
+            className="button small"
+            onClick={() => add('call', { amount: call.amount })}
+          >
+            Call {call.amount}
+          </button>
+        )}
+        {canFold && (
+          <button type="button" className="button ghost small" onClick={() => add('fold')}>
+            Fold
+          </button>
+        )}
+        {bet && (
+          <div className="action-size">
+            <span className="field-label">Bet</span>
+            {SIZE_FRACTIONS.map((fraction) => (
+              <button
+                key={fraction.label}
+                type="button"
+                className="brush-button"
+                onClick={() =>
+                  setAmount(
+                    Math.min(betMax, Math.max(betMin, Math.round(potForSizing * fraction.value))),
+                  )
+                }
+              >
+                {fraction.label}
+              </button>
+            ))}
+            <input
+              className="input compact-input"
+              type="number"
+              min={betMin}
+              max={betMax}
+              value={effectiveBet}
+              onChange={(event) => setAmount(Number(event.target.value))}
+              aria-label="Bet amount"
+            />
+            <button
+              type="button"
+              className="button primary small"
+              onClick={() => add('bet', { amount: effectiveBet })}
+            >
+              Bet {effectiveBet}
+            </button>
+          </div>
+        )}
+        {raise && (
+          <div className="action-size">
+            <span className="field-label">Raise to</span>
+            {SIZE_FRACTIONS.map((fraction) => (
+              <button
+                key={fraction.label}
+                type="button"
+                className="brush-button"
+                onClick={() =>
+                  setRaiseTo(
+                    Math.min(
+                      raiseMax,
+                      Math.max(raiseMin, currentBet + Math.round(potForSizing * fraction.value)),
+                    ),
+                  )
+                }
+              >
+                {fraction.label}
+              </button>
+            ))}
+            <input
+              className="input compact-input"
+              type="number"
+              min={raiseMin}
+              max={raiseMax}
+              value={effectiveRaise}
+              onChange={(event) => setRaiseTo(Number(event.target.value))}
+              aria-label="Raise-to amount"
+            />
+            <button
+              type="button"
+              className="button primary small"
+              onClick={() => add('raise', { raiseTo: effectiveRaise })}
+            >
+              Raise to {effectiveRaise}
+            </button>
+          </div>
+        )}
+        {targetReplaySeat.stack > 0 && (
+          <button
+            type="button"
+            className="button ghost small"
+            onClick={() => {
+              if (raise && raiseMax > 0) add('raise', { raiseTo: raiseMax });
+              else if (bet) add('bet', { amount: betMax });
+              else if (call) add('call', { amount: call.amount });
+            }}
+          >
+            All-in
+          </button>
+        )}
+        {toCall > 0 && (
+          <span className="muted small">
+            Call price: {((toCall / Math.max(1, potForSizing + toCall)) * 100).toFixed(1)}% required
+            equity
+          </span>
+        )}
+      </div>
+      {sourceSelector}
+      {call && (
+        <p className="muted small">
+          Break-even equity for calling {call.amount}:{' '}
+          {((call.amount / Math.max(1, potForSizing + call.amount)) * 100).toFixed(1)}% (final pot{' '}
+          {potForSizing + call.amount})
+        </p>
+      )}
+    </section>
+  );
+}

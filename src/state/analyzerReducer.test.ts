@@ -1,0 +1,254 @@
+import { describe, expect, it } from 'vitest';
+import { COMBO_CLASS, COMBO_COUNT, classIdFromRanks, parseCards } from '../engine/cards';
+import {
+  analyzerReducer,
+  createInitialAnalyzerState,
+  toHandState,
+  type AnalyzerState,
+} from './analyzerReducer';
+
+const initial = (): AnalyzerState => createInitialAnalyzerState();
+
+describe('analyzer reducer', () => {
+  it('starts with two players, a collapsed setup, and ten-handed starting ranges', () => {
+    const state = initial();
+    expect(state.seats).toHaveLength(2);
+    expect(state.seats[0].label).toBe('You');
+    expect(state.seats[1].label).toBe('Opponent 1');
+    expect(state.setupOpen).toBe(false);
+    expect(state.ui.selectedSeatId).toBe(0);
+    expect(state.ui.selectedActionId).toBeNull();
+    expect(state.actions).toHaveLength(0);
+    expect(toHandState(state).seats[0].id).toBe(0);
+  });
+
+  it('adds up to ten players and relabels them', () => {
+    let state = initial();
+    for (let i = 0; i < 9; i++) state = analyzerReducer(state, { type: 'ADD_SEAT' });
+    expect(state.seats).toHaveLength(10);
+    expect(state.seats[9].label).toBe('Opponent 9');
+    const unchanged = analyzerReducer(state, { type: 'ADD_SEAT' });
+    expect(unchanged.seats).toHaveLength(10);
+  });
+
+  it('protects the hero, enforces two seats, and clears actions on removal', () => {
+    let state = initial();
+    state = analyzerReducer(state, { type: 'ADD_SEAT' });
+    state = analyzerReducer(state, {
+      type: 'ADD_ACTION',
+      street: 'preflop',
+      seatId: 0,
+      kind: 'check',
+    });
+    state = analyzerReducer(state, { type: 'REMOVE_SEAT', seatId: 0 });
+    expect(state.seats).toHaveLength(3);
+
+    state = analyzerReducer(state, { type: 'REMOVE_SEAT', seatId: 2 });
+    expect(state.seats).toHaveLength(2);
+    expect(state.actions).toHaveLength(0);
+    expect(analyzerReducer(state, { type: 'REMOVE_SEAT', seatId: 1 }).seats).toHaveLength(2);
+  });
+
+  it('adds actions with the right defaults and selects them', () => {
+    let state = initial();
+    state = analyzerReducer(state, {
+      type: 'ADD_ACTION',
+      street: 'preflop',
+      seatId: 0,
+      kind: 'call',
+      amount: 10,
+    });
+    expect(state.actions[0]).toMatchObject({
+      id: 1,
+      source: 'carry',
+      amount: 10,
+    });
+    expect(state.ui.selectedActionId).toBe(1);
+    expect(state.ui.selectedSeatId).toBe(0);
+
+    state = analyzerReducer(state, {
+      type: 'ADD_ACTION',
+      street: 'flop',
+      seatId: 1,
+      kind: 'bet',
+      amount: 30,
+    });
+    expect(state.actions[1].source).toBe('model');
+    expect(state.ui.selectedActionId).toBe(2);
+    expect(state.ui.selectedSeatId).toBe(1);
+  });
+
+  it('truncates and undoes actions', () => {
+    let state = initial();
+    for (const seatId of [0, 1, 0]) {
+      state = analyzerReducer(state, {
+        type: 'ADD_ACTION',
+        street: 'preflop',
+        seatId,
+        kind: 'check',
+      });
+    }
+    const truncated = analyzerReducer(state, { type: 'TRUNCATE_FROM', actionId: 2 });
+    expect(truncated.actions.map((entry) => entry.id)).toEqual([1]);
+    expect(truncated.ui.selectedActionId).toBeNull();
+
+    state = analyzerReducer(state, { type: 'UNDO_ACTION' });
+    expect(state.actions).toHaveLength(2);
+    expect(state.ui.selectedActionId).toBeNull();
+  });
+
+  it('adds and removes board cards with street cascades', () => {
+    let state = initial();
+    const [as, kd, seven, two, three] = parseCards('As Kd 7c 2h 3d');
+    state = analyzerReducer(state, { type: 'ADD_BOARD_CARD', street: 'flop', card: as });
+    state = analyzerReducer(state, { type: 'ADD_BOARD_CARD', street: 'flop', card: kd });
+    state = analyzerReducer(state, { type: 'ADD_BOARD_CARD', street: 'flop', card: seven });
+    state = analyzerReducer(state, { type: 'ADD_BOARD_CARD', street: 'turn', card: two });
+    state = analyzerReducer(state, { type: 'ADD_BOARD_CARD', street: 'river', card: three });
+    expect(state.board.flop).toHaveLength(3);
+    expect(state.board.turn).toBe(two);
+    expect(state.board.river).toBe(three);
+
+    const removedFlop = analyzerReducer(state, { type: 'REMOVE_BOARD_CARD', card: kd });
+    expect(removedFlop.board.flop).toHaveLength(2);
+    expect(removedFlop.board.turn).toBeNull();
+    expect(removedFlop.board.river).toBeNull();
+  });
+
+  it('edits starting ranges by paint, import, and preset', () => {
+    const state = initial();
+    const aa = classIdFromRanks(12, 12, false);
+    const painted = analyzerReducer(state, {
+      type: 'PAINT_STARTING',
+      seatId: 1,
+      classIds: [aa],
+      weight: 25,
+    });
+    expect(painted.seats[1].startingRange[aa]).toBe(25);
+
+    const weights = new Uint8Array(169);
+    weights[aa] = 100;
+    const imported = analyzerReducer(state, {
+      type: 'SET_STARTING_RANGE',
+      seatId: 0,
+      weights,
+    });
+    expect(imported.seats[0].startingRange[aa]).toBe(100);
+    expect(imported.seats[0].startingRange[classIdFromRanks(11, 11, false)]).toBe(0);
+
+    const preset = analyzerReducer(state, {
+      type: 'APPLY_STARTING_PRESET',
+      seatId: 0,
+      presetId: 'UTG_open',
+    });
+    expect(preset.seats[0].startingRange[aa]).toBe(100);
+    expect(
+      analyzerReducer(state, {
+        type: 'APPLY_STARTING_PRESET',
+        seatId: 0,
+        presetId: 'nope',
+      }),
+    ).toBe(state);
+  });
+
+  it('pins and paints a manual action range over the whole class', () => {
+    let state = initial();
+    state = analyzerReducer(state, {
+      type: 'ADD_ACTION',
+      street: 'flop',
+      seatId: 1,
+      kind: 'bet',
+      amount: 30,
+    });
+    const actionId = state.actions[0].id;
+    state = analyzerReducer(state, {
+      type: 'SET_ACTION_SOURCE',
+      actionId,
+      source: 'manual',
+      manualRange: new Float32Array(COMBO_COUNT),
+    });
+    const aa = classIdFromRanks(12, 12, false);
+    state = analyzerReducer(state, {
+      type: 'PAINT_MANUAL',
+      actionId,
+      classIds: [aa],
+      weight: 50,
+    });
+    const action = state.actions[0];
+    expect(action.source).toBe('manual');
+    let aaCombos = 0;
+    for (let combo = 0; combo < COMBO_COUNT; combo++) {
+      if (COMBO_CLASS[combo] === aa) {
+        expect(action.manualRange![combo]).toBe(50);
+        aaCombos++;
+      }
+    }
+    expect(aaCombos).toBe(6);
+
+    const model = analyzerReducer(state, {
+      type: 'SET_ACTION_SOURCE',
+      actionId,
+      source: 'model',
+    });
+    expect(model.actions[0].source).toBe('model');
+    expect(model.actions[0].manualRange).toBeUndefined();
+  });
+
+  it('edits profiles with normalization and clamps UI values', () => {
+    let state = initial();
+    state = analyzerReducer(state, {
+      type: 'SET_PROFILE_FIELD',
+      profileId: 'balanced',
+      bucket: 0,
+      field: 'fold',
+      value: 0.5,
+    });
+    const facing = state.profiles.balanced.facingFreq[0];
+    expect(facing.fold + facing.call + facing.raise).toBeCloseTo(1, 9);
+
+    state = analyzerReducer(state, { type: 'SET_TRUST', trust: 2 });
+    expect(state.trust).toBe(1);
+    state = analyzerReducer(state, { type: 'SET_TRUST', trust: -1 });
+    expect(state.trust).toBe(0);
+    state = analyzerReducer(state, { type: 'SET_BRUSH', brush: 250 });
+    expect(state.brush).toBe(100);
+  });
+
+  it('changes seats, profiles, stacks, blinds, button, and fixed hands', () => {
+    let state = initial();
+    state = analyzerReducer(state, { type: 'SELECT_SEAT', seatId: 1 });
+    expect(state.ui.selectedSeatId).toBe(1);
+    expect(state.ui.selectedActionId).toBeNull();
+    state = analyzerReducer(state, { type: 'SET_PROFILE', seatId: 1, profileId: 'tight' });
+    expect(state.seats[1].profileId).toBe('tight');
+    state = analyzerReducer(state, { type: 'SET_STACK', seatId: 1, stack: 250 });
+    expect(state.seats[1].stack).toBe(250);
+    state = analyzerReducer(state, { type: 'SET_BLIND', field: 'bigBlind', value: 50 });
+    expect(state.bigBlind).toBe(50);
+    expect(
+      analyzerReducer(state, { type: 'SET_BLIND', field: 'smallBlind', value: 0 }).smallBlind,
+    ).toBe(10);
+    state = analyzerReducer(state, { type: 'SET_BUTTON', seatId: 1 });
+    expect(state.buttonSeatId).toBe(1);
+    const hand = parseCards('Ac Ad') as [number, number];
+    state = analyzerReducer(state, { type: 'SET_HERO_HAND', hand });
+    expect(state.seats[0].fixedHand).toEqual(hand);
+    state = analyzerReducer(state, { type: 'SET_HERO_HAND', hand: null });
+    expect(state.seats[0].fixedHand).toBeNull();
+  });
+
+  it('resets actions and the whole hand', () => {
+    let state = initial();
+    state = analyzerReducer(state, {
+      type: 'ADD_ACTION',
+      street: 'preflop',
+      seatId: 0,
+      kind: 'check',
+    });
+    state = analyzerReducer(state, { type: 'RESET_ACTIONS' });
+    expect(state.actions).toHaveLength(0);
+    expect(state.ui.selectedActionId).toBeNull();
+    state = analyzerReducer(state, { type: 'RESET_HAND' });
+    expect(state).toEqual(initial());
+  });
+});
