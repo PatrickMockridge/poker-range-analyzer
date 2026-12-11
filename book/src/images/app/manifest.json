@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-11T18:14:49.937Z",
-  "appTree": "25debbc87386588ef14744a9bf4b668241a1ce36",
+  "capturedAt": "2026-12-11T20:51:44.504Z",
+  "appTree": "4cfc4d557fe7fb8dd036c48e704ea2b2fa805a87",
   "dirty": false,
   "viewport": {
     "width": 1440,
@@ -67,7 +67,7 @@
       "caption": "Equity and side-pot results after a run",
       "width": 2880,
       "height": 2000,
-      "sha256": "1724a1ff965b8e41739c4111e2b89f44280521caec13ec46523cce5ec352a883"
+      "sha256": "0ae1f913c0bb8c43934dbf8c3e31437dabea00270332d22cd048c55e7d8b232e"
     },
     {
       "file": "07-ev-tab.png",
@@ -77,7 +77,7 @@
       "caption": "EV candidates, fold equity, and required equity after a run",
       "width": 2880,
       "height": 2000,
-      "sha256": "db575eab78fe62ea5360146413c26660371120f60ed46a7c294fee44d314c7fe"
+      "sha256": "6807939a9faa3d759b08a1aadc644ad1886e5994a48a881b2225b8054bb2aed7"
     },
     {
       "file": "08-pots-tab.png",
