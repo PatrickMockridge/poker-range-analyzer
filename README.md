@@ -181,6 +181,18 @@ Workers with progress, cancellation, and a reproducible seed.
   all complete with no console errors.
 - `npm run build` emits the app and worker chunks for static deployment.
 
+## Deployment
+
+Published at **https://patrickmockridge.github.io/poker-range-analyzer/** from the
+`gh-pages` branch.
+
+```bash
+npm run deploy
+```
+
+The script builds `dist/` and pushes it to `gh-pages` with `gh-pages`. `public/.nojekyll`
+is copied into the build so GitHub serves the Vite assets untouched.
+
 ## Limitations
 
 - Profiles are assumptions, not GTO. The trust slider and manual pinning are the escape
