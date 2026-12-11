@@ -17,9 +17,14 @@ and [How ranges become beliefs](https://patrickmockridge.github.io/poker-range-a
 ## Omaha and 5-card draw
 
 - Omaha has C(52,4) = 270,725 combinations; draw has C(52,5) = 2,598,960.
-- `VariantRange` stores class keys and exact combo pins with weights.
+- `VariantRange` stores pattern entries (canonical rank pattern + optional suit shape +
+  weight), legacy class entries, and exact combo pins.
 - `expandVariantRange` converts entries to a sparse belief: `comboIds: Uint32Array`,
-  `weights: Float32Array`.
+  `weights: Float32Array`. Overlapping patterns give a combo the highest matching weight;
+  zero-weight patterns stay in the editable range but contribute no combos.
+- `expandPattern` (`src/engine/variant/classes.ts`) expands a pattern through its rank
+  multisets and suit shapes to the union of class combos; the parser stores patterns rather
+  than expanding the editor into hundreds of concrete classes.
 - Combinadic encoding lives in `src/engine/variant/combinadics.ts`.
 - The active-combination limit is 250,000; larger ranges are rejected.
 - Notation: `src/engine/variant/notation.ts`; presets: `src/engine/variant/presets.ts`.

@@ -1,6 +1,6 @@
 import type { Card } from '../cards';
 import { comboCountFor, comboCardsOf, comboUnrank, comboRank } from './combinadics';
-import { classKeyOfCards, expandClass } from './classes';
+import { classKeyOfCards, expandClass, expandPattern } from './classes';
 import type { Rng } from '../rng';
 import { UsedCards } from '../sampling';
 import {
@@ -43,6 +43,24 @@ export function expandVariantRange(range: VariantRange, holeSize: number): Spars
         if (weights.size > MAX_ACTIVE_COMBOS) {
           throw new RangeExpansionError(
             `Range expands past ${MAX_ACTIVE_COMBOS} combos; narrow the classes or notation`,
+          );
+        }
+      }
+    } else if (entry.kind === 'pattern') {
+      if (entry.pattern.length !== holeSize) {
+        throw new RangeExpansionError(
+          `Pattern ${entry.pattern} has ${entry.pattern.length} slots; expected ${holeSize}`,
+        );
+      }
+      const weight = clampWeight(entry.weight);
+      // Zero-weight patterns stay in the editable range but contribute no combos.
+      if (weight <= 0) continue;
+      for (const id of expandPattern(entry.pattern, entry.shape)) {
+        const previous = weights.get(id) ?? 0;
+        if (weight > previous) weights.set(id, weight);
+        if (weights.size > MAX_ACTIVE_COMBOS) {
+          throw new RangeExpansionError(
+            `Range expands past ${MAX_ACTIVE_COMBOS} combos; narrow the patterns or notation`,
           );
         }
       }

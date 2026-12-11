@@ -134,7 +134,74 @@ export function expandClass(key: string): Uint32Array {
   return out;
 }
 
-const SHAPE_LABELS: Record<number, Record<string, string>> = {
+const patternExpansionCache = new Map<string, Uint32Array>();
+
+/** Canonical rank pattern: fixed ranks descending, wildcards last. */
+export function canonicalRankPattern(pattern: string): string {
+  const fixed: number[] = [];
+  let wildcards = 0;
+  for (const char of pattern) {
+    if (char === '*') {
+      wildcards++;
+      continue;
+    }
+    const rank = RANK_CHARS.indexOf(char.toUpperCase());
+    if (rank < 0) throw new Error(`Invalid rank in pattern: ${pattern}`);
+    fixed.push(rank);
+  }
+  fixed.sort((a, b) => b - a);
+  return `${fixed.map((rank) => RANK_CHARS[rank]).join('')}${'*'.repeat(wildcards)}`;
+}
+
+/** Canonical shape key: positive integer parts sorted descending. */
+export function canonicalShapeKey(shape: string | readonly number[]): string {
+  const parts =
+    typeof shape === 'string'
+      ? shape.split(',').map((part) => Number(part.trim()))
+      : shape.map((part) => Number(part));
+  if (parts.length === 0) throw new Error(`Invalid shape: ${String(shape)}`);
+  for (const part of parts) {
+    if (!Number.isInteger(part) || part <= 0) throw new Error(`Invalid shape: ${String(shape)}`);
+  }
+  return shapeKey(parts.slice().sort((a, b) => b - a));
+}
+
+/**
+ * Every combinadic combo id matching a rank pattern and optional suit shape.
+ * Cached because conditioning and previews walk the same patterns repeatedly.
+ */
+export function expandPattern(pattern: string, shape?: string): Uint32Array {
+  const canonical = canonicalRankPattern(pattern);
+  const shapeKeyName = shape === undefined ? undefined : canonicalShapeKey(shape);
+  const cacheKey = `${canonical}|${shapeKeyName ?? '*'}`;
+  const cached = patternExpansionCache.get(cacheKey);
+  if (cached) return cached;
+
+  if (
+    shapeKeyName !== undefined &&
+    shapeKeyName.split(',').reduce((sum, part) => sum + Number(part), 0) !== canonical.length
+  ) {
+    throw new Error(`Shape ${shapeKeyName} does not fit pattern ${canonical}`);
+  }
+
+  const ids = new Set<number>();
+  for (const ranks of rankMultisetsForPattern(canonical)) {
+    const shapes = shapeKeyName ? [shapeKeyName] : shapesForRanks(ranks);
+    for (const rankShape of shapes) {
+      const classKey = classKeyOfRanks(
+        ranks,
+        rankShape.split(',').map((part) => Number(part)),
+      );
+      for (const id of expandClass(classKey)) ids.add(id);
+    }
+  }
+
+  const out = Uint32Array.from([...ids].sort((a, b) => a - b));
+  patternExpansionCache.set(cacheKey, out);
+  return out;
+}
+
+export const SHAPE_LABELS: Record<number, Record<string, string>> = {
   4: {
     '4': 'four-flush',
     '3,1': 'three-flush',
@@ -160,10 +227,14 @@ export function classLabel(key: string): string {
   return label ? `${ranks} · ${label}` : `${ranks} · ${shape.replaceAll(',', '+')}`;
 }
 
+export function shapeLabel(holeSize: number, shape: string): string {
+  const key = canonicalShapeKey(shape);
+  return SHAPE_LABELS[holeSize]?.[key] ?? key.replaceAll(',', '+');
+}
+
 export function classHumanShape(key: string): string {
   const parsed = parseClassKey(key);
-  const shape = shapeKey(parsed.shape);
-  return SHAPE_LABELS[parsed.holeSize]?.[shape] ?? shape.replaceAll(',', '+');
+  return shapeLabel(parsed.holeSize, shapeKey(parsed.shape));
 }
 
 /**

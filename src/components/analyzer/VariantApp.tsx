@@ -366,9 +366,6 @@ export function VariantApp({
               onSetStartingRange={(seatId, range) =>
                 dispatch({ type: 'SET_VARIANT_RANGE', seatId, range })
               }
-              onSetClassWeight={(seatId, classKey, weight) =>
-                dispatch({ type: 'SET_VARIANT_CLASS_WEIGHT', seatId, classKey, weight })
-              }
               onApplyStartingPreset={(seatId, presetId) => {
                 const preset = variantPresetById(presetId);
                 if (preset) {

@@ -9,7 +9,6 @@ import {
 import { replayHand } from '../../engine/hand/replay';
 import { parseCards } from '../../engine/cards';
 import { classLabel } from '../../engine/variant/classes';
-import { parseVariantRange } from '../../engine/variant/notation';
 import type { AnalyzerAction, AnalyzerState } from '../../state/analyzerReducer';
 import { toHandState } from '../../state/analyzerReducer';
 import { apply, analyzerState } from '../../test/fixtures/analyzer';
@@ -64,10 +63,7 @@ function drawNode(): DrawBeliefNode {
   )!;
 }
 
-const VALID_CLASS_KEY = (() => {
-  const parsed = parseVariantRange('AA**', 'omaha-hilo', 4);
-  return (parsed.range.entries[0] as { kind: 'class'; classKey: string }).classKey;
-})();
+const VALID_CLASS_KEY = 'AAKK|2,2';
 
 function renderComposite(
   node: VariantBeliefNode | DrawBeliefNode | null,

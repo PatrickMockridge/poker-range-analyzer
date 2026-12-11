@@ -1,13 +1,6 @@
 import { RANK_CHARS, formatCard, parseCard, type Card } from '../cards';
 import { comboCardsOf, comboRank } from './combinadics';
-import {
-  classKeyOfRanks,
-  expandClass,
-  parseClassKey,
-  rankMultisetsForPattern,
-  shapeKey,
-  shapesForRanks,
-} from './classes';
+import { canonicalRankPattern, canonicalShapeKey, expandPattern, parseClassKey } from './classes';
 import { expandVariantRange } from './sparseRange';
 import {
   MAX_ACTIVE_COMBOS,
@@ -62,6 +55,16 @@ function suitTagFor(variant: VariantId, tag: string): number[] | null {
   if (variant === 'omaha-hilo') return OMAHA_SUIT_TAGS[normalized] ?? null;
   if (variant === 'five-card-draw') return DRAW_SUIT_TAGS[normalized] ?? null;
   return null;
+}
+
+/** Stable key for a pattern entry: canonical ranks and optional canonical shape. */
+export function patternEntryKey(pattern: string, shape?: string): string {
+  return `${canonicalRankPattern(pattern)}|${shape === undefined ? '*' : canonicalShapeKey(shape)}`;
+}
+
+/** Numeric notation tag for a shape, accepted by both variant grammars. */
+export function suitTagOfShape(shape: string): string {
+  return canonicalShapeKey(shape).split(',').join('');
 }
 
 function parseExactCards(text: string, holeSize: number): Card[] | null {
@@ -146,6 +149,12 @@ export function parseVariantRange(
   const maxCombos = options.maxCombos ?? MAX_ACTIVE_COMBOS;
   const baseEntries = options.mode === 'merge' && options.base ? options.base.entries.slice() : [];
   const entries: VariantRangeEntry[] = baseEntries;
+  const patternIndex = new Map<string, number>();
+  entries.forEach((entry, index) => {
+    if (entry.kind === 'pattern') {
+      patternIndex.set(patternEntryKey(entry.pattern, entry.shape), index);
+    }
+  });
   let comboBudget = 0;
   if (baseEntries.length > 0) {
     try {
@@ -214,44 +223,59 @@ export function parseVariantRange(
       continue;
     }
 
+    const shape = suitTag ? canonicalShapeKey(suitTag) : undefined;
+    const prepared: Array<{ pattern: string; shape?: string; size: number }> = [];
     const seen = new Set<string>();
     let tokenCombos = 0;
     let aborted = false;
-    for (const pattern of patterns) {
-      let rankSets: number[][];
+    for (const rawPattern of patterns) {
+      let pattern: string;
       try {
-        rankSets = rankMultisetsForPattern(pattern);
+        pattern = canonicalRankPattern(rawPattern);
       } catch (error) {
         errors.push({ token: rawToken, message: (error as Error).message });
         aborted = true;
         break;
       }
-      for (const ranks of rankSets) {
-        const shapes = suitTag ? [shapeKey(suitTag)] : shapesForRanks(ranks);
-        for (const shape of shapes) {
-          const classKey = classKeyOfRanks(
-            ranks,
-            shape.split(',').map((value) => Number(value)),
-          );
-          if (seen.has(classKey)) continue;
-          seen.add(classKey);
-          const size = expandClass(classKey).length;
-          if (comboBudget + tokenCombos + size > maxCombos) {
-            errors.push({
-              token: rawToken,
-              message: `Token expands past the ${maxCombos}-combo limit; narrow it`,
-            });
-            aborted = true;
-            break;
-          }
-          tokenCombos += size;
-          entries.push({ kind: 'class', classKey, weight });
-        }
-        if (aborted) break;
+      const key = patternEntryKey(pattern, shape);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const size = expandPattern(pattern, shape).length;
+      if (size === 0) {
+        errors.push({
+          token: rawToken,
+          message: `Pattern '${pattern}' matches no hands${shape ? ' with that suit shape' : ''}`,
+        });
+        aborted = true;
+        break;
       }
-      if (aborted) break;
+      if (comboBudget + tokenCombos + size > maxCombos) {
+        errors.push({
+          token: rawToken,
+          message: `Token expands past the ${maxCombos}-combo limit; narrow it`,
+        });
+        aborted = true;
+        break;
+      }
+      prepared.push({ pattern, shape, size });
+      tokenCombos += size;
     }
-    if (!aborted) comboBudget += tokenCombos;
+    if (aborted) continue;
+
+    for (const item of prepared) {
+      const key = patternEntryKey(item.pattern, item.shape);
+      const index = patternIndex.get(key);
+      const entry: VariantRangeEntry = item.shape
+        ? { kind: 'pattern', pattern: item.pattern, shape: item.shape, weight }
+        : { kind: 'pattern', pattern: item.pattern, weight };
+      if (index === undefined) {
+        patternIndex.set(key, entries.length);
+        entries.push(entry);
+      } else {
+        entries[index] = entry;
+      }
+    }
+    comboBudget += tokenCombos;
   }
 
   return { range: { variant, entries }, errors, warnings };
@@ -261,7 +285,7 @@ function shapeTagOf(shape: readonly number[]): string {
   return shape.join('');
 }
 
-/** Format a variant range as class tokens and exact-card pins. */
+/** Format a variant range as pattern/class tokens and exact-card pins. */
 export function formatVariantRange(range: VariantRange): string {
   const holeSize = holeSizeForVariant(range.variant);
   return range.entries
@@ -269,6 +293,11 @@ export function formatVariantRange(range: VariantRange): string {
       if (entry.kind === 'combo') {
         const cards = comboCardsOf(entry.comboId, holeSize);
         return `${cards.map(formatCard).join('')}:${Math.round(entry.weight)}`;
+      }
+      if (entry.kind === 'pattern') {
+        const pattern = canonicalRankPattern(entry.pattern);
+        const shape = entry.shape ? `/${suitTagOfShape(entry.shape)}` : '';
+        return `${pattern}${shape}:${Math.round(entry.weight)}`;
       }
       const parsed = parseClassKey(entry.classKey);
       const ranks = parsed.ranks

@@ -13,8 +13,19 @@ export interface FixedLimitConfig {
   raiseCap: number;
 }
 
-/** One editable starting-range entry: a whole class or a pinned exact combo. */
+/** A canonical rank pattern with an optional suit-shape partition. */
+export type VariantPatternEntry = {
+  kind: 'pattern';
+  /** Fixed ranks sorted descending, wildcards last, e.g. `AA**` or `AKQJ`. */
+  pattern: string;
+  /** Canonical shape key such as `2,2`; omitted means any suit shape. */
+  shape?: string;
+  weight: number;
+};
+
+/** One editable starting-range entry: a pattern, a legacy class, or an exact combo pin. */
 export type VariantRangeEntry =
+  | VariantPatternEntry
   | { kind: 'class'; classKey: string; weight: number }
   | { kind: 'combo'; comboId: number; weight: number };
 

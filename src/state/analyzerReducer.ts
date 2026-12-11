@@ -85,12 +85,6 @@ export type AnalyzerAction =
   | { type: 'SET_SEAT_HAND'; seatId: number; hand: Card[] | null }
   | { type: 'SET_VARIANT_RANGE'; seatId: number; range: VariantRange }
   | {
-      type: 'SET_VARIANT_CLASS_WEIGHT';
-      seatId: number;
-      classKey: string;
-      weight: number;
-    }
-  | {
       type: 'SET_ACTION_MANUAL_VARIANT_RANGE';
       actionId: number;
       range: VariantRange | undefined;
@@ -465,23 +459,6 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
       };
       return { ...state, seats };
     }
-    case 'SET_VARIANT_CLASS_WEIGHT': {
-      if (state.variant === 'holdem') return state;
-      const seats = state.seats.slice();
-      const seat = seats[action.seatId];
-      if (!seat) return state;
-      const weight = Math.max(0, Math.min(100, Math.round(action.weight)));
-      const current = seat.variantRange ?? { variant: state.variant, entries: [] };
-      const entries = current.entries.filter(
-        (entry) => !(entry.kind === 'class' && entry.classKey === action.classKey),
-      );
-      if (weight > 0) entries.push({ kind: 'class', classKey: action.classKey, weight });
-      seats[action.seatId] = {
-        ...seat,
-        variantRange: { variant: current.variant, entries },
-      };
-      return { ...state, seats };
-    }
     case 'SET_ACTION_MANUAL_VARIANT_RANGE': {
       const actions = state.actions.slice();
       const index = actions.findIndex((entry) => entry.id === action.actionId);
@@ -742,7 +719,6 @@ export const ANALYZER_ACTION_TYPES = [
   'SET_HERO_HAND',
   'SET_SEAT_HAND',
   'SET_VARIANT_RANGE',
-  'SET_VARIANT_CLASS_WEIGHT',
   'SET_ACTION_MANUAL_VARIANT_RANGE',
   'SET_BLIND',
   'SET_BUTTON',

@@ -74,7 +74,7 @@ A manual step names the control in prose and wraps it in a visible chip:
 ```
 
 `data-output` may cite an output region. `src/examples/bookLinks.test.ts` checks that every
-cited id exists in `src/spec/controls.ts`, that a citation uses `class="ui"`, and that all 153
+cited id exists in `src/spec/controls.ts`, that a citation uses `class="ui"`, and that all 156
 interactive control families are cited at least once in `src/using-the-app/`. Generated
 snippets and `SUMMARY.md` are excluded. The failure message lists the missing ids. The count is
 derived from the manifest, so it moves automatically when a control family is added; this

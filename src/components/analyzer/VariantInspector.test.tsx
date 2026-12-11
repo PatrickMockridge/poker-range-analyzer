@@ -33,7 +33,6 @@ function renderInspector(overrides: Partial<Parameters<typeof VariantInspector>[
     evJob: jobState(),
     onTab: vi.fn(),
     onSetStartingRange: vi.fn(),
-    onSetClassWeight: vi.fn(),
     onApplyStartingPreset: vi.fn(),
     onSetSource: vi.fn(),
     onSetManualRange: vi.fn(),

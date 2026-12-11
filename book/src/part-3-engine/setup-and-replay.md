@@ -15,7 +15,7 @@ The hand setup panel controls:
 - **Blinds and ante:** the small blind, big blind, and optional ante.
 - **Button:** which seat has the button.
 - **Fixed-limit settings:** small bet, big bet, and raise cap (when applicable).
-- **Starting ranges:** the Hold'em grid or the variant class list/notation editor.
+- **Starting ranges:** the Hold'em grid or the variant pattern-list/notation editor.
 
 Changing the game clears incompatible actions, hole cards, and ranges after confirmation. This
 is deliberate: a Hold'em action line cannot be replayed as Omaha, and a 5-card hand cannot be

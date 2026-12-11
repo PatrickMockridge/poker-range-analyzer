@@ -51,16 +51,32 @@ at an action.
 
 ### The variant analyzers
 
-Omaha and draw use class lists instead of the 13×13 grid. The same ideas apply:
+Omaha and draw use pattern rows instead of the 13×13 grid. A pattern is a rank multiset with
+optional wildcards and an optional suit shape, such as `AA**`, `AKK*`, or `AKQJ/ds`. The
+starting range is the prior. Every row carries a relative weight from 0 (off) to 100 (full);
+weights are not shares, so 50 means half the normal density. The app reweights these same hands
+by the recorded action and the Profile trust to make the posterior. Omaha Hi-Lo scores high and
+low from the same hands; there is no separate low range.
 
-1. Start from <span class="ui" data-control="variant.range.preset">Preset</span>, or type class
-   notation into <span class="ui" data-control="variant.range.notation">Notation</span> and press
+1. Start from <span class="ui" data-control="variant.range.preset">Preset</span>, or use the
+   advanced notation editor: type into
+   <span class="ui" data-control="variant.range.notation">Notation</span> and press
    <span class="ui" data-control="variant.range.apply-notation">Replace starting range</span>.
-2. Filter the class list with <span class="ui" data-control="variant.range.search">Search classes</span>,
-   then set each class's weight with <span class="ui" data-control="variant.range.class-weight">class weight</span>.
-3. Choose <span class="ui" data-control="variant.range.source">Source</span> (Model, Carry, Chart,
+2. Add a hand pattern by choosing the ranks with
+   <span class="ui" data-control="variant.range.pattern-ranks">rank slots</span> (Any is a
+   wildcard), choosing an optional
+   <span class="ui" data-control="variant.range.pattern-shape">suit shape</span>, and pressing
+   <span class="ui" data-control="variant.range.add-pattern">Add pattern</span>. The builder
+   reports the pattern's combo count and disables Add when no hands match or the pattern is too
+   broad.
+3. Set a pattern's density with
+   <span class="ui" data-control="variant.range.pattern-weight">pattern weight</span>. The slider
+   updates the row in place: 0 turns the pattern off but keeps the row, so you can restore it.
+   Remove a row or an exact-hand pin with
+   <span class="ui" data-control="variant.range.remove-pattern">remove</span>.
+4. Choose <span class="ui" data-control="variant.range.source">Source</span> (Model, Carry, Chart,
    or Manual) and, for a chart, <span class="ui" data-control="variant.range.chart">Chart</span>.
-4. Pin the visible posterior with <span class="ui" data-control="variant.range.pin">Pin posterior range</span>,
+5. Pin the visible posterior with <span class="ui" data-control="variant.range.pin">Pin posterior range</span>,
    remove the pin with <span class="ui" data-control="variant.range.clear-pin">Clear pin</span>,
    or write a manual range in <span class="ui" data-control="variant.range.manual-notation">Manual notation</span>
    and commit it with <span class="ui" data-control="variant.range.apply-manual">Set manual range</span>.
@@ -76,6 +92,11 @@ Painting a cell dispatches a weight change for that class at the selected node. 
 the notation, reports errors without changing the range, and applies only a valid parse. The
 source switch does not rewrite weights: it changes which range the next action uses, so you can
 keep a manual pin and switch back to the model without losing either.
+
+Variant rows are stored as pattern entries. Adding a pattern that is already present updates
+its row instead of duplicating it, and overlapping patterns give a hand the highest matching
+weight. A zero-weight row stays visible but contributes no hands. Exact hands from a scenario
+appear as chips under Exact hands rather than as patterns.
 
 Prior and posterior are two readings of the same node. The posterior is the prior reweighted by
 the likelihood of the action under the player's profile and the trust level.

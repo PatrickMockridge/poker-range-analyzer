@@ -35,7 +35,7 @@ in the familiar 13×13 layout.
 ## Omaha Hi-Lo
 
 Omaha notation uses four rank slots. Each slot can be a rank or a `*` wildcard. An optional
-suit tag selects a suit-shape partition, and an optional weight sets the class weight.
+suit tag selects a suit-shape partition, and an optional weight sets the pattern weight.
 
 ```
 AA**         pair of aces plus any two cards
@@ -87,16 +87,18 @@ A pair interval needs three wildcards: `99-22***`. Exact pins use five specific 
 
 ## Weights and merge behavior
 
-Every notation can take a `:weight` suffix. The weight is a percentage from 0 to 100. The
-analyzer supports two import modes:
+Every notation can take a `:weight` suffix. The weight is a relative density from 0 to 100.
+The analyzer supports two import modes:
 
 - **Replace:** the new text replaces the current range.
-- **Merge:** the new text is merged with the current range. Weights are combined by the
-  analyzer's merge rule, not by simple addition.
+- **Merge:** the new text is merged with the current range. A token replaces an existing
+  pattern with the same ranks and suit shape, so the last token wins. Overlapping patterns
+  give a hand the highest matching weight.
 
-The Range tab's notation editor has **Import**, **Export / copy**, and **Merge** controls. The
-export produces a notation string for the current Hold'em range; the variant range editors
-export the class/pin representation.
+A zero weight turns a pattern off but keeps its row in the editor; it adds no hands. The Range
+tab's notation editor has **Import**, **Export / copy**, and **Merge** controls. The export
+produces a notation string for the current Hold'em range; the variant range editors export the
+pattern and exact-pin representation, using numeric suit tags such as `/22` and `/1111`.
 
 ## Range size limits
 

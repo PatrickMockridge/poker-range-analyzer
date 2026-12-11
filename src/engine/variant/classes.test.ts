@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { formatCard, parseCards } from '../cards';
 import {
+  canonicalRankPattern,
+  canonicalShapeKey,
   classKeyOfCards,
   classLabel,
   expandClass,
+  expandPattern,
   parseClassKey,
   rankMultisetsForPattern,
+  shapeLabel,
   shapeOfCards,
   shapesForRanks,
 } from './classes';
@@ -52,6 +56,37 @@ describe('variant hand classes', () => {
       aces.every((ranks) => ranks.length === 4 && ranks.filter((r) => r === 12).length >= 2),
     ).toBe(true);
     expect(rankMultisetsForPattern('*****').length).toBe(6188);
+  });
+
+  it('canonicalizes rank patterns and suit shapes', () => {
+    expect(canonicalRankPattern('kqja')).toBe('AKQJ');
+    expect(canonicalRankPattern('A*A*')).toBe('AA**');
+    expect(canonicalRankPattern('99**')).toBe('99**');
+    expect(canonicalShapeKey('1,2')).toBe('2,1');
+    expect(canonicalShapeKey([1, 1, 2])).toBe('2,1,1');
+    expect(() => canonicalRankPattern('ZZ**')).toThrow();
+    expect(() => canonicalShapeKey('2,0')).toThrow();
+  });
+
+  it('expands a pattern with an optional suit shape', () => {
+    expect([...expandPattern('AAKK', '2,2')]).toEqual([...expandClass('AAKK|2,2')]);
+    expect(expandPattern('AAAA').length).toBe(1);
+    expect(expandPattern('AAKK', '4').length).toBe(0);
+    expect(() => expandPattern('AAKK', '5')).toThrow();
+
+    const union = new Set<number>();
+    for (const shape of shapesForRanks([12, 11, 10, 9])) {
+      for (const id of expandClass(`AKQJ|${shape}`)) union.add(id);
+    }
+    expect(new Set(expandPattern('AKQJ'))).toEqual(union);
+  });
+
+  it('labels four- and five-card suit shapes', () => {
+    expect(shapeLabel(4, '2,2')).toBe('double-suited');
+    expect(shapeLabel(4, '1,1,1,1')).toBe('rainbow');
+    expect(shapeLabel(5, '5')).toBe('flush');
+    expect(expandPattern('AAAA', '1,1,1,1').length).toBe(1);
+    expect(expandPattern('AAAA', '2,1,1').length).toBe(0);
   });
 
   it('rejects malformed class keys', () => {

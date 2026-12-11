@@ -65,7 +65,8 @@ Run `npm run test:spec` after changing state, a control, or a clause.
   docstring audits.
 - **UI controls:** every live slider, button, selector, display, and output family renders from
   a canonical fixture, asserts its projection, and dispatches the declared action/local
-  transition (169 grid cells, 52 card buttons, 16 frequency sliders, draw counts 0–5).
+  transition (169 grid cells, 52 card buttons, 16 frequency sliders, draw counts 0–5, and the
+  variant pattern builder rows).
 
 ## Parity tests
 
@@ -108,7 +109,7 @@ required, and the pinned worked-example numbers match.
 - `SUMMARY.md` lists every chapter (except generated snippets), including the nine `math/`
   chapters and the formula sheet;
 - every control citation uses a known `src/spec/controls.ts` id and `class="ui"`;
-- all 153 interactive control families are cited in `book/src/using-the-app/`;
+- all 156 interactive control families are cited in `book/src/using-the-app/`;
 - deep links carry a valid tab/setup/mode and mirror them in the static href, with no seed.
 
 `scripts/check-book.mjs` verifies the eight screenshots, their dimensions/hashes, the generated
@@ -146,19 +147,21 @@ A typical verification pass:
    back to Hold'em; confirm the selector stays visible with the setup panel collapsed and that a
    populated hand prompts before clearing.
 5. Load `?example=omaha-quartering`; run hi/lo equity; check high/low/quartered.
-6. Load `?example=draw-missed-flush-bluff&tab=ev`; run EV.
-7. Load `?example=does-not-exist`; check the error banner and that the app remains usable.
-8. Open `/book/`; check Parts I–X, the Refresher, and Reference in the sidebar. Open a Part I
+6. Select a seat's starting range on the Omaha Range tab: drag a pattern slider to 0 and back
+   (the row must stay in place), add a pattern, and remove one; check exact-hand chips.
+7. Load `?example=draw-missed-flush-bluff&tab=ev`; run EV.
+8. Load `?example=does-not-exist`; check the error banner and that the app remains usable.
+9. Open `/book/`; check Parts I–X, the Refresher, and Reference in the sidebar. Open a Part I
    leak chapter and follow a deep link; open a Part II math chapter and check that its formulas
    and decision tree render as text.
-9. From Part III, follow a manual step and confirm the tab/setup land where the step says.
-10. Open a drill; confirm `?example=<drill-id>&tab=ev&setup=0` loads and the answer matches the
+10. From Part III, follow a manual step and confirm the tab/setup land where the step says.
+11. Open a drill; confirm `?example=<drill-id>&tab=ev&setup=0` loads and the answer matches the
     generated include. Check the simulator link opens `?mode=sim`.
-11. Click all six inspector tabs; confirm the question changes and arrow keys move tabs.
-12. Run equity and EV; confirm the headline agrees with the leader/best row and flags a close
+12. Click all six inspector tabs; confirm the question changes and arrow keys move tabs.
+13. Run equity and EV; confirm the headline agrees with the leader/best row and flags a close
     EV margin.
-13. Confirm existing chapter URLs still work (`part-1-foundations/...`, `examples/...`).
-14. Check the console for runtime errors and the network panel for external font requests.
+14. Confirm existing chapter URLs still work (`part-1-foundations/...`, `examples/...`).
+15. Check the console for runtime errors and the network panel for external font requests.
 
 The screenshot script is itself a headless smoke test: it loads eight scenarios, switches
 tabs, runs equity/EV for two shots, and fails if a scenario or panel does not render.

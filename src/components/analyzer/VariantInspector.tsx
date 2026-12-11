@@ -64,7 +64,6 @@ export function VariantInspector({
   evJob,
   onTab,
   onSetStartingRange,
-  onSetClassWeight,
   onApplyStartingPreset,
   onSetSource,
   onSetManualRange,
@@ -88,7 +87,6 @@ export function VariantInspector({
   evJob: WorkerJobState;
   onTab: (tab: AnalyzerTab) => void;
   onSetStartingRange: (seatId: number, range: VariantRange) => void;
-  onSetClassWeight: (seatId: number, classKey: string, weight: number) => void;
   onApplyStartingPreset: (seatId: number, presetId: string) => void;
   onSetSource: (actionId: number, source: RangeSource, presetId?: string) => void;
   onSetManualRange: (actionId: number, range: VariantRange | undefined) => void;
@@ -165,7 +163,6 @@ export function VariantInspector({
             action={action}
             node={node}
             onSetStartingRange={onSetStartingRange}
-            onSetClassWeight={onSetClassWeight}
             onApplyPreset={onApplyStartingPreset}
             onSetSource={onSetSource}
             onSetManualRange={onSetManualRange}

@@ -48,7 +48,7 @@ profile. Trust controls how far the posterior moves:
 
 The update keeps the absolute likelihood scale. An action that is unlikely for most hands
 removes range mass; an action that is likely for many hands preserves it. The Composition tab
-shows the before/after mix, and the Range tab shows the class weights.
+shows the before/after mix, and the Range tab shows the pattern weights.
 
 ## Features: why a hand takes an action
 
@@ -104,10 +104,11 @@ The analyzer uses **sparse beliefs**:
 - dead-card filtering removes incompatible combinations;
 - sampling uses a weighted sparse sampler.
 
-A class is a rank multiset plus a suit-shape partition (for example, `AAKK · 2,2` or
-`AAK72 · 4,1`). The range editor lets you set class weights and exact pins. A range that
-expands past the active-combination budget is rejected with an error rather than silently
-consuming memory.
+A pattern is a rank multiset with optional wildcards and an optional suit-shape partition (for
+example, `AA**`, `AAKK/ds`, or `AAK72/41`). The range editor lets you set pattern weights and
+exact pins; a pattern expands to every concrete class and combo it covers. Patterns may
+overlap, and a hand takes the highest weight among them. A range that expands past the
+active-combination budget is rejected with an error rather than silently consuming memory.
 
 ## The likelihood scale
 

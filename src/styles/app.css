@@ -2122,11 +2122,77 @@ h3 {
 
 .variant-class-row {
   display: grid;
-  grid-template-columns: minmax(130px, 1.5fr) minmax(70px, 1fr) auto;
+  grid-template-columns: minmax(150px, 1.5fr) auto minmax(80px, 1fr) auto auto;
   gap: 8px;
   align-items: center;
   padding: 4px 0;
   border-bottom: 1px solid var(--border);
+}
+
+.variant-class-row.variant-share-row {
+  grid-template-columns: minmax(130px, 1.5fr) minmax(70px, 1fr) auto;
+}
+
+.variant-class-row input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.variant-class-combos,
+.variant-class-weight {
+  white-space: nowrap;
+}
+
+.pattern-builder {
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.pattern-builder-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+
+.variant-pin-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 12px;
+}
+
+.variant-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 12px;
+}
+
+.advanced-notation {
+  margin-top: 14px;
+}
+
+.advanced-notation > summary {
+  cursor: pointer;
+  color: var(--secondary);
+  font-size: 12px;
+}
+
+.range-explainer {
+  max-width: 68ch;
+}
+
+.error-text {
+  color: var(--critical);
 }
 
 .variant-class-label {

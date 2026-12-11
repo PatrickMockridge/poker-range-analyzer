@@ -1,16 +1,34 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { DrawBeliefNode } from '../../engine/belief/conditioningDraw';
 import type { VariantBeliefNode } from '../../engine/belief/conditioningVariant';
+import { formatCard, RANK_CHARS } from '../../engine/cards';
 import type { ActionRecord, RangeSource } from '../../engine/hand/types';
-import { classLabel } from '../../engine/variant/classes';
-import { formatVariantRange, parseVariantRange } from '../../engine/variant/notation';
+import { comboCardsOf, comboCountFor } from '../../engine/variant/combinadics';
+import {
+  canonicalRankPattern,
+  classLabel,
+  expandClass,
+  expandPattern,
+  shapeLabel,
+  SHAPE_LABELS,
+} from '../../engine/variant/classes';
+import {
+  formatVariantRange,
+  parseVariantRange,
+  patternEntryKey,
+} from '../../engine/variant/notation';
 import { variantPresetsFor } from '../../engine/variant/presets';
 import {
   expandVariantRange,
   sparseEquivalentCombos,
   sparseRankShares,
 } from '../../engine/variant/sparseRange';
-import type { VariantRange } from '../../engine/variant/types';
+import {
+  MAX_ACTIVE_COMBOS,
+  type VariantPatternEntry,
+  type VariantRange,
+  type VariantRangeEntry,
+} from '../../engine/variant/types';
 import type { AnalyzerSeatState, AnalyzerState } from '../../state/analyzerReducer';
 
 type AnyNode = VariantBeliefNode | DrawBeliefNode;
@@ -22,21 +40,42 @@ const SOURCE_LABELS: Record<string, string> = {
   manual: 'Pinned',
 };
 
+const RANK_OPTIONS = RANK_CHARS.split('')
+  .reverse()
+  .map((rank) => ({ value: rank, label: rank === 'T' ? '10' : rank }));
+
 function holeSizeFor(state: AnalyzerState): number {
   return state.variant === 'omaha-hilo' ? 4 : 5;
 }
 
+function defaultBuilderRanks(holeSize: number): string[] {
+  return Array.from({ length: holeSize }, (_, index) => (index < 2 ? 'A' : ''));
+}
+
+function formatCount(value: number): string {
+  return Math.round(value).toLocaleString('en-US');
+}
+
+function shapeDisplay(holeSize: number, shape: string): string {
+  const label = shapeLabel(holeSize, shape);
+  const duplicates = Object.values(SHAPE_LABELS[holeSize] ?? {}).filter(
+    (candidate) => candidate === label,
+  ).length;
+  return duplicates > 1 ? `${label} (${shape.replaceAll(',', '+')})` : label;
+}
+
 /**
- * Variant range editor: class weights, notation import, presets, and posterior pinning.
+ * Variant range editor: pattern rows, an add-pattern builder, notation, and posterior pinning.
  *
- * Design: starting ranges edit class weights; action ranges are read-only unless pinned. All
- * edits emit one denormalized action (`SET_VARIANT_RANGE`,
- * `SET_VARIANT_CLASS_WEIGHT`, `SET_ACTION_SOURCE`, or `SET_ACTION_MANUAL_VARIANT_RANGE`).
- * Notation, manual notation, errors, query, and preset choice are draft cells (`U-LOCAL`).
+ * Design: the starting range is edited as pattern entries. Sliders update one entry in place
+ * and keep zero-weight rows visible; adding or removing a row rewrites the entry list. All
+ * starting edits dispatch `SET_VARIANT_RANGE`. Notation, builder drafts, errors, and preset
+ * choice are local cells (`U-LOCAL`).
  *
  * @spec U-CONTROL, U-DISPATCH, U-LOCAL, L-VARIANT, L-PROFILE
  * @control variant.range.preset, variant.range.notation, variant.range.apply-notation,
- * variant.range.search, variant.range.class-weight, variant.range.source,
+ * variant.range.pattern-weight, variant.range.remove-pattern, variant.range.pattern-ranks,
+ * variant.range.pattern-shape, variant.range.add-pattern, variant.range.source,
  * variant.range.chart, variant.range.pin, variant.range.clear-pin,
  * variant.range.manual-notation, variant.range.apply-manual, variant.range.combos,
  * variant.range.pins, variant.range.errors, variant.range.node-summary,
@@ -48,7 +87,6 @@ export function VariantRangePanel({
   action,
   node,
   onSetStartingRange,
-  onSetClassWeight,
   onApplyPreset,
   onSetSource,
   onSetManualRange,
@@ -58,7 +96,6 @@ export function VariantRangePanel({
   action: ActionRecord | null;
   node: AnyNode | null;
   onSetStartingRange: (seatId: number, range: VariantRange) => void;
-  onSetClassWeight: (seatId: number, classKey: string, weight: number) => void;
   onApplyPreset: (seatId: number, presetId: string) => void;
   onSetSource: (
     actionId: number,
@@ -75,13 +112,19 @@ export function VariantRangePanel({
   const [notation, setNotation] = useState('');
   const [manualNotation, setManualNotation] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
-  const [query, setQuery] = useState('');
+  const [builderRanks, setBuilderRanks] = useState<string[]>(() => defaultBuilderRanks(holeSize));
+  const [builderShape, setBuilderShape] = useState('');
+  const [builderError, setBuilderError] = useState('');
 
   useEffect(() => {
     setPresetChoice('');
     setErrors([]);
     setManualNotation('');
-  }, [seat.id, starting]);
+    setBuilderRanks(defaultBuilderRanks(holeSize));
+    setBuilderShape('');
+    setBuilderError('');
+  }, [seat.id, starting, holeSize]);
+
   useEffect(() => {
     setNotation(seat.variantRange ? formatVariantRange(seat.variantRange) : '');
   }, [seat.id, seat.variantRange]);
@@ -95,28 +138,87 @@ export function VariantRangePanel({
     }
   }, [seat.variantRange, holeSize]);
 
-  const classes = useMemo(() => {
+  const rows = useMemo(() => {
     if (!seat.variantRange) return [];
-    const weights = new Map<string, number>();
-    for (const entry of seat.variantRange.entries) {
-      if (entry.kind !== 'class') continue;
-      weights.set(entry.classKey, Math.max(weights.get(entry.classKey) ?? 0, entry.weight));
-    }
-    return [...weights.entries()]
-      .map(([classKey, weight]) => ({ classKey, weight, label: classLabel(classKey) }))
-      .sort((a, b) => b.weight - a.weight || a.classKey.localeCompare(b.classKey));
-  }, [seat.variantRange]);
+    return seat.variantRange.entries.map((entry, index) => {
+      if (entry.kind === 'pattern') {
+        let combos = 0;
+        try {
+          combos = expandPattern(entry.pattern, entry.shape).length;
+        } catch {
+          combos = 0;
+        }
+        const shape = entry.shape ? shapeDisplay(holeSize, entry.shape) : 'any suit shape';
+        return {
+          index,
+          entry,
+          label: `${canonicalRankPattern(entry.pattern)} · ${shape}`,
+          combos: combos as number | null,
+        };
+      }
+      if (entry.kind === 'class') {
+        let combos = 0;
+        try {
+          combos = expandClass(entry.classKey).length;
+        } catch {
+          combos = 0;
+        }
+        return { index, entry, label: classLabel(entry.classKey), combos: combos as number | null };
+      }
+      return {
+        index,
+        entry,
+        label: comboCardsOf(entry.comboId, holeSize)
+          .map((card) => formatCard(card))
+          .join(''),
+        combos: null as number | null,
+      };
+    });
+  }, [seat.variantRange, holeSize]);
 
-  const pins = seat.variantRange?.entries.filter((entry) => entry.kind === 'combo').length ?? 0;
-  const filteredClasses = classes.filter((entry) => {
-    const needle = query.trim().toUpperCase();
-    return (
-      needle.length === 0 ||
-      entry.classKey.toUpperCase().includes(needle) ||
-      entry.label.toUpperCase().includes(needle)
-    );
+  const patternRows = rows.filter((row) => row.entry.kind !== 'combo');
+  const pins = rows.filter((row) => row.entry.kind === 'combo');
+  const activeRawCombos = patternRows
+    .filter((row) => row.entry.weight > 0)
+    .reduce((sum, row) => sum + (row.combos ?? 0), 0);
+  const overlap = expanded !== null && activeRawCombos > expanded.comboIds.length;
+
+  const totalCombos = expanded ? sparseEquivalentCombos(expanded) : 0;
+  const totalHands = comboCountFor(holeSize);
+  const sharePct = totalHands > 0 ? (totalCombos / totalHands) * 100 : 0;
+  const shareText = sharePct > 0 && sharePct < 0.01 ? '<0.01' : sharePct.toFixed(2);
+  const totalText = totalCombos.toLocaleString('en-US', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
   });
-  const shownClasses = filteredClasses.slice(0, 200);
+
+  const shapeOptions = useMemo(() => Object.entries(SHAPE_LABELS[holeSize] ?? {}), [holeSize]);
+  const builderPattern = useMemo(() => {
+    try {
+      return canonicalRankPattern(builderRanks.map((rank) => rank || '*').join(''));
+    } catch {
+      return '';
+    }
+  }, [builderRanks]);
+  const builderPreview = useMemo(() => {
+    if (!builderPattern) return { count: 0, error: 'Invalid rank pattern.' };
+    try {
+      const count = expandPattern(builderPattern, builderShape || undefined).length;
+      if (count === 0) return { count, error: 'No hands match this pattern and suit shape.' };
+      if (count > MAX_ACTIVE_COMBOS) {
+        return {
+          count,
+          error: `This pattern has ${formatCount(count)} combos; the limit is ${formatCount(
+            MAX_ACTIVE_COMBOS,
+          )}.`,
+        };
+      }
+      return { count, error: '' };
+    } catch (error) {
+      return { count: 0, error: (error as Error).message };
+    }
+  }, [builderPattern, builderShape]);
+
   const rankShares = useMemo(() => (node ? sparseRankShares(node.posterior) : []), [node]);
   const priorRankShares = useMemo(() => (node ? sparseRankShares(node.prior) : []), [node]);
 
@@ -133,6 +235,51 @@ export function VariantRangePanel({
     } else if (action) {
       onSetManualRange(action.id, parsed.range);
     }
+  };
+
+  const setRowWeight = (index: number, weight: number): void => {
+    if (!seat.variantRange) return;
+    const entries: VariantRangeEntry[] = seat.variantRange.entries.map((entry, rowIndex) =>
+      rowIndex === index ? { ...entry, weight } : entry,
+    );
+    setPresetChoice('');
+    onSetStartingRange(seat.id, { variant: seat.variantRange.variant, entries });
+  };
+
+  const removeRow = (index: number): void => {
+    if (!seat.variantRange) return;
+    const entries = seat.variantRange.entries.filter((_, rowIndex) => rowIndex !== index);
+    setPresetChoice('');
+    onSetStartingRange(seat.id, { variant: seat.variantRange.variant, entries });
+  };
+
+  const addPattern = (): void => {
+    if (!builderPattern || builderPreview.error) return;
+    const current = seat.variantRange ?? { variant: state.variant, entries: [] };
+    const key = patternEntryKey(builderPattern, builderShape || undefined);
+    const existing = current.entries.findIndex(
+      (entry) => entry.kind === 'pattern' && patternEntryKey(entry.pattern, entry.shape) === key,
+    );
+    const entry: VariantPatternEntry = builderShape
+      ? { kind: 'pattern', pattern: builderPattern, shape: builderShape, weight: 100 }
+      : { kind: 'pattern', pattern: builderPattern, weight: 100 };
+    const entries: VariantRangeEntry[] = current.entries.slice();
+    if (existing >= 0) {
+      const previous = entries[existing] as VariantPatternEntry;
+      entries[existing] = { ...entry, weight: previous.weight };
+    } else {
+      entries.push(entry);
+    }
+    const next: VariantRange = { variant: current.variant, entries };
+    try {
+      expandVariantRange(next, holeSize);
+    } catch (error) {
+      setBuilderError((error as Error).message);
+      return;
+    }
+    setBuilderError('');
+    setPresetChoice('');
+    onSetStartingRange(seat.id, next);
   };
 
   const pinPosterior = (): void => {
@@ -163,14 +310,21 @@ export function VariantRangePanel({
           <div>
             <h3>{seat.label} · starting range</h3>
             <p className="muted small">
-              Edit the class list directly or import notation. The range is the set of hands this
-              player can hold before the recorded actions.
+              The prior: the hands this player can hold before the recorded actions.
             </p>
           </div>
           <span className="badge" data-output-id="variant.range.combos">
-            {expanded ? sparseEquivalentCombos(expanded).toFixed(1) : 0} combos
+            ≈ {totalText} effective combos · {shareText}% of {formatCount(totalHands)} hands
           </span>
         </div>
+
+        <p className="muted small range-explainer">
+          Each row is a hand pattern. The slider sets its weight from 0 (off) to 100 (full). Weights
+          are relative, not shares, so 50 means half the normal density. The analyzer reweights
+          these hands by the recorded action and the Profile tab&rsquo;s trust to produce the
+          posterior. Omaha Hi-Lo scores high and low from these same hands; there is no separate low
+          range.
+        </p>
 
         <div className="range-toolbar">
           <label className="field">
@@ -194,81 +348,176 @@ export function VariantRangePanel({
             </select>
           </label>
           <span className="muted small" data-output-id="variant.range.pins">
-            {pins} exact pin{pins === 1 ? '' : 's'}
+            {pins.length} exact pin{pins.length === 1 ? '' : 's'}
           </span>
         </div>
 
-        <label className="field">
-          <span className="field-label">Notation</span>
-          <textarea
-            className="input notation-input"
-            rows={3}
-            value={notation}
-            data-control-id="variant.range.notation"
-            onChange={(event) => setNotation(event.target.value)}
-            placeholder={
-              state.variant === 'omaha-hilo'
-                ? 'AA**, A2**, AKQJ/ds, 99-22**'
-                : 'AAK**, AKQJ9/flush, A234*/4flush'
-            }
-          />
-        </label>
-        <button
-          type="button"
-          className="button primary small"
-          data-control-id="variant.range.apply-notation"
-          onClick={() => applyNotation(notation, 'starting')}
-        >
-          Replace starting range
-        </button>
-        {errors.length > 0 && (
-          <p className="notice error small" data-output-id="variant.range.errors">
-            {errors.join(' · ')}
+        <section className="pattern-builder">
+          <h4>Add a pattern</h4>
+          <p className="muted small">
+            Choose ranks (Any = wildcard) and an optional suit shape, then add the pattern at full
+            weight. <span className="mono">*</span> means any rank.
+          </p>
+          <div className="pattern-builder-row">
+            {builderRanks.map((rank, index) => (
+              <select
+                key={index}
+                className="select compact"
+                aria-label={`Rank slot ${index + 1}`}
+                data-control-id="variant.range.pattern-ranks"
+                data-rank-slot={index}
+                value={rank}
+                onChange={(event) => {
+                  const next = builderRanks.slice();
+                  next[index] = event.target.value;
+                  setBuilderRanks(next);
+                  setBuilderError('');
+                }}
+              >
+                <option value="">Any</option>
+                {RANK_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            ))}
+            <select
+              className="select compact"
+              aria-label="Suit shape"
+              data-control-id="variant.range.pattern-shape"
+              value={builderShape}
+              onChange={(event) => {
+                setBuilderShape(event.target.value);
+                setBuilderError('');
+              }}
+            >
+              <option value="">Any suit shape</option>
+              {shapeOptions.map(([shape, label]) => (
+                <option key={shape} value={shape}>
+                  {label} ({shape.replaceAll(',', '+')})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="button primary small"
+              data-control-id="variant.range.add-pattern"
+              onClick={addPattern}
+              disabled={builderPreview.error !== ''}
+            >
+              Add pattern
+            </button>
+          </div>
+          <p className={`muted small${builderPreview.error ? ' error-text' : ''}`}>
+            {builderPreview.error || `${formatCount(builderPreview.count)} combos`}
+          </p>
+          {builderError && <p className="notice error small">{builderError}</p>}
+        </section>
+
+        <h4>Range patterns</h4>
+        {patternRows.length === 0 ? (
+          <p className="muted small">
+            No patterns yet. Add a pattern, apply a preset, or use the notation editor.
+          </p>
+        ) : (
+          <div className="variant-class-list">
+            {patternRows.map((row) => (
+              <div className="variant-class-row" key={`${row.entry.kind}-${row.index}`}>
+                <span className="variant-class-label" title={row.label}>
+                  {row.label}
+                </span>
+                <span className="muted small variant-class-combos">
+                  {row.combos === null ? '—' : `${formatCount(row.combos)} combos`}
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={row.entry.weight}
+                  aria-label={`${row.label} weight`}
+                  aria-valuetext={`${row.entry.weight} out of 100`}
+                  data-control-id="variant.range.pattern-weight"
+                  data-entry-index={row.index}
+                  onChange={(event) => setRowWeight(row.index, Number(event.target.value))}
+                />
+                <span className="muted small variant-class-weight">{row.entry.weight}/100</span>
+                <button
+                  type="button"
+                  className="button ghost small"
+                  data-control-id="variant.range.remove-pattern"
+                  data-entry-index={row.index}
+                  aria-label={`Remove ${row.label}`}
+                  onClick={() => removeRow(row.index)}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {overlap && (
+          <p className="muted small">
+            Some patterns overlap; overlapping hands use the highest weight.
           </p>
         )}
 
-        <h4>Classes</h4>
-        {classes.length === 0 ? (
-          <p className="muted small">No class entries yet. Apply a preset or paste notation.</p>
-        ) : (
+        {pins.length > 0 && (
           <>
-            <input
-              className="input compact-input"
-              type="search"
-              placeholder="Search classes (AAKK, ds, 4flush…)"
-              value={query}
-              data-control-id="variant.range.search"
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            <p className="muted small">
-              Showing {shownClasses.length} of {classes.length} classes.
-            </p>
-            <div className="variant-class-list">
-              {shownClasses.map((entry) => (
-                <div className="variant-class-row" key={entry.classKey}>
-                  <span className="variant-class-label" title={entry.classKey}>
-                    {entry.label}
-                  </span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    step={5}
-                    value={entry.weight}
-                    aria-label={`${entry.label} weight`}
-                    data-control-id="variant.range.class-weight"
-                    data-class-key={entry.classKey}
-                    onChange={(event) => {
-                      setPresetChoice('');
-                      onSetClassWeight(seat.id, entry.classKey, Number(event.target.value));
-                    }}
-                  />
-                  <span className="muted small">{entry.weight}%</span>
-                </div>
+            <h4>Exact hands</h4>
+            <div className="variant-pin-list">
+              {pins.map((pin) => (
+                <span className="variant-pin" key={`combo-${pin.index}`}>
+                  <span className="mono">{pin.label}</span>
+                  <span className="muted small">{pin.entry.weight}/100</span>
+                  <button
+                    type="button"
+                    className="button ghost small"
+                    data-control-id="variant.range.remove-pattern"
+                    data-entry-index={pin.index}
+                    aria-label={`Remove ${pin.label}`}
+                    onClick={() => removeRow(pin.index)}
+                  >
+                    ×
+                  </button>
+                </span>
               ))}
             </div>
           </>
         )}
+
+        <details className="advanced-notation">
+          <summary>Advanced: notation</summary>
+          <label className="field">
+            <span className="field-label">Notation</span>
+            <textarea
+              className="input notation-input"
+              rows={3}
+              value={notation}
+              data-control-id="variant.range.notation"
+              onChange={(event) => setNotation(event.target.value)}
+              placeholder={
+                state.variant === 'omaha-hilo'
+                  ? 'AA**, A2**, AKQJ/ds, 99-22**'
+                  : 'AAK**, AKQJ9/flush, A234*/4flush'
+              }
+            />
+          </label>
+          <button
+            type="button"
+            className="button primary small"
+            data-control-id="variant.range.apply-notation"
+            onClick={() => applyNotation(notation, 'starting')}
+          >
+            Replace starting range
+          </button>
+          {errors.length > 0 && (
+            <p className="notice error small" data-output-id="variant.range.errors">
+              {errors.join(' · ')}
+            </p>
+          )}
+        </details>
       </div>
     );
   }
@@ -280,8 +529,9 @@ export function VariantRangePanel({
         <div>
           <h3>{seat.label} · range after action</h3>
           <p className="muted small">
-            Posterior = the range left after the recorded action under the selected profile. Variant
-            ranges are stored per concrete hand.
+            Posterior = the same hands reweighted by the recorded action under the selected profile.
+            Omaha Hi-Lo scores high and low from these same hands; the range is not split into a
+            separate low range.
           </p>
         </div>
         <span className={`badge source-${source}`}>{SOURCE_LABELS[source] ?? source}</span>
@@ -346,7 +596,7 @@ export function VariantRangePanel({
               const before =
                 priorRankShares.find((prior) => prior.rankKey === entry.rankKey)?.share ?? 0;
               return (
-                <div className="variant-class-row" key={entry.rankKey}>
+                <div className="variant-class-row variant-share-row" key={entry.rankKey}>
                   <span className="variant-class-label" title={entry.rankKey}>
                     {entry.rankKey}
                   </span>

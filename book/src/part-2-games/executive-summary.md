@@ -67,7 +67,7 @@ betting structure for any hand.
 
 The inspector tabs stay the same in name, but their contents adapt:
 
-- **Range:** Hold'em uses the 13×13 grid; Omaha and draw use class lists and notation.
+- **Range:** Hold'em uses the 13×13 grid; Omaha and draw use pattern rows and notation.
 - **Composition:** Hold'em shows value/medium/draw/air; Omaha splits high and low; draw shows
   made/draw/air and the draw-count distribution.
 - **Equity:** Omaha adds high, low, scoop, and quartered; draw adds the postdraw-only rule.
