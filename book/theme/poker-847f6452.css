@@ -5,8 +5,11 @@
   --poker-red: #d03b3b;
   --poker-green: #2f9e6b;
   --poker-blue: #3987e5;
-  --poker-surface: #1a1a19;
-  --poker-border: #383835;
+  --poker-brass: #c9a86a;
+  --poker-surface: #161614;
+  --poker-border: #2e2e29;
+  --poker-display:
+    ui-serif, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
 }
 
 .card {
@@ -41,9 +44,16 @@ table th {
   padding: 0.35em 0.6em;
 }
 
+.content h1,
+.content h2 {
+  font-family: var(--poker-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
 blockquote {
-  border-left: 4px solid var(--poker-blue);
-  background: color-mix(in srgb, var(--poker-blue) 8%, transparent);
+  border-left: 4px solid var(--poker-brass);
+  background: color-mix(in srgb, var(--poker-brass) 8%, transparent);
   padding: 0.6em 1em;
   border-radius: 0 6px 6px 0;
 }
@@ -56,16 +66,16 @@ blockquote p {
   display: inline-block;
   margin: 1em 0;
   padding: 0.5em 0.9em;
-  border: 1px solid var(--poker-blue);
+  border: 1px solid var(--poker-brass);
   border-radius: 6px;
-  background: color-mix(in srgb, var(--poker-blue) 14%, transparent);
+  background: color-mix(in srgb, var(--poker-brass) 14%, transparent);
   color: inherit;
   font-weight: 600;
   text-decoration: none;
 }
 
 .open-in-analyzer:hover {
-  background: color-mix(in srgb, var(--poker-blue) 24%, transparent);
+  background: color-mix(in srgb, var(--poker-brass) 24%, transparent);
 }
 
 .setup,
@@ -106,7 +116,7 @@ figure.screenshot figcaption {
 }
 
 .tier strong {
-  color: var(--poker-blue);
+  color: var(--poker-brass);
 }
 
 .callout {
@@ -126,9 +136,9 @@ figure.screenshot figcaption {
 .ui {
   display: inline-block;
   padding: 0 0.35em;
-  border: 1px solid var(--poker-blue);
+  border: 1px solid var(--poker-brass);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--poker-blue) 10%, transparent);
+  background: color-mix(in srgb, var(--poker-brass) 10%, transparent);
   font-weight: 600;
   white-space: nowrap;
 }
