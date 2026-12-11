@@ -7,18 +7,13 @@ import type { WorkerJobState } from '../../hooks/useEquityWorker';
 import { seatColor } from '../../lib/colors';
 import { elapsed, pct } from '../../lib/format';
 import type { AnalyzerState } from '../../state/analyzerReducer';
+import { buildHoldemEquityConfig, trialsForHoldemEquity } from '../../state/jobConfigs';
 import type { SerializedSidePotConfig } from '../../workers/protocol';
 
 function isSidePotResult(result: unknown): result is SidePotEquityResult {
   return (
     typeof result === 'object' && result !== null && 'totalPot' in result && 'players' in result
   );
-}
-
-function trialsFor(precision: 'fast' | 'standard' | 'precise'): number {
-  if (precision === 'fast') return 5000;
-  if (precision === 'precise') return 100_000;
-  return 20_000;
 }
 
 export function EquityPanel({
@@ -50,50 +45,17 @@ export function EquityPanel({
   const boardValid =
     board.length === 0 || board.length === 3 || board.length === 4 || board.length === 5;
   const canRun = liveSeats.length >= 2 && boardValid && replay.errors.length === 0;
-  const grossPot = replay.contributions.reduce((sum, chips) => sum + chips, 0);
   const anyAllIn = liveSeats.some((seat) => seat.allIn);
-  const liveIds = liveSeats.map((seat) => seat.id);
-  const layers = anyAllIn
-    ? replay.pot.layers.map((layer) => ({
-        amount: layer.amount,
-        eligiblePlayerIds: layer.eligibleSeatIds,
-      }))
-    : [{ amount: grossPot, eligiblePlayerIds: liveIds }];
+  const multiPot = anyAllIn && replay.pot.layers.length > 1;
 
   const run = (): void => {
-    // Folded players are not in the side-pot player list, so their known
-    // cards must be passed as dead. Live fixed hands are added by the engine.
-    const dead: number[] = [];
-    state.seats.forEach((seat, index) => {
-      if (seat.fixedHand && replay.seats[index]?.folded) {
-        dead.push(seat.fixedHand[0], seat.fixedHand[1]);
-      }
-    });
-    const players = liveSeats.map((seat) => {
-      const source = state.seats[seat.id];
-      const timeline = conditioning.seats[seat.id];
-      if (source.fixedHand) {
-        return {
-          id: seat.id,
-          label: seat.label,
-          fixedHand: [source.fixedHand[0], source.fixedHand[1]] as [number, number],
-        };
-      }
-      return {
-        id: seat.id,
-        label: seat.label,
-        belief: timeline?.current ?? new Float32Array(1326),
-      };
-    });
     setLastSignature(signature);
-    onRun({
-      players,
-      board,
-      deadCards: dead,
-      potLayers: layers,
-      trials: trialsFor(state.ui.precision),
-      seed: randomSeed(),
-    });
+    onRun(
+      buildHoldemEquityConfig(state, replay, conditioning, {
+        trials: trialsForHoldemEquity(state.ui.precision),
+        seed: randomSeed(),
+      }),
+    );
   };
 
   const stale = result !== null && lastSignature !== null && lastSignature !== signature;
@@ -160,8 +122,8 @@ export function EquityPanel({
                 <th>Player</th>
                 <th>Equity</th>
                 <th>Chips</th>
-                <th>Win</th>
-                <th>Tie</th>
+                {!multiPot && <th>Win</th>}
+                {!multiPot && <th>Tie</th>}
                 <th>±95%</th>
               </tr>
             </thead>
@@ -178,13 +140,19 @@ export function EquityPanel({
                   </td>
                   <td>{pct(player.equity, 2)}</td>
                   <td>{player.chipsEv.toFixed(1)}</td>
-                  <td>{pct(player.win, 1)}</td>
-                  <td>{pct(player.tie, 1)}</td>
+                  {!multiPot && <td>{pct(player.win, 1)}</td>}
+                  {!multiPot && <td>{pct(player.tie, 1)}</td>}
                   <td>{(player.ci95 * 100).toFixed(2)}pp</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {multiPot && (
+            <p className="muted small">
+              Multi-pot hand: equity is the share of the whole pot; use the chips and the Pots tab
+              to see how each layer settles.
+            </p>
+          )}
           <div className="meta-row">
             <span className="badge">{result.trials.toLocaleString()} trials</span>
             <span className="badge">{elapsed(result.elapsedMs)}</span>

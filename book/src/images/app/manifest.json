@@ -1,0 +1,93 @@
+{
+  "capturedAt": "2026-12-11T13:16:56.082Z",
+  "appTree": "ad6d176e8e0da6caedc677a8520eceefafcde666",
+  "dirty": true,
+  "viewport": {
+    "width": 1440,
+    "height": 1000,
+    "deviceScaleFactor": 2
+  },
+  "userAgent": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "shots": [
+    {
+      "file": "01-hand-setup.png",
+      "example": "holdem-aa-vs-kk",
+      "tab": "range",
+      "setup": "1",
+      "caption": "Hand setup and the Book button",
+      "width": 2880,
+      "height": 2000,
+      "sha256": "fc18a0fbdd7511dfbabbcc0052058eb0344d26b432a108203d958b494f128f5b"
+    },
+    {
+      "file": "02-seat-strip.png",
+      "example": "holdem-aa-vs-kk",
+      "tab": "range",
+      "setup": "0",
+      "caption": "Seat strip, positions, and ranges",
+      "width": 2880,
+      "height": 2000,
+      "sha256": "efa3ffc927bdbab919ca767a965d35ca2a21918068590d913acdf2ca8f6277a0"
+    },
+    {
+      "file": "03-range-tab.png",
+      "example": "holdem-turn-semi-bluff",
+      "tab": "range",
+      "setup": "0",
+      "caption": "Hold’em range grid after the turn check",
+      "width": 2880,
+      "height": 2000,
+      "sha256": "f417c74a65dd3e1be9070d5dbaf6112c1ab1a88fc33c36de502c50a023dc2ca0"
+    },
+    {
+      "file": "04-composition-tab.png",
+      "example": "holdem-turn-semi-bluff",
+      "tab": "composition",
+      "setup": "0",
+      "caption": "Bucket composition before and after an action",
+      "width": 2880,
+      "height": 2000,
+      "sha256": "a7c5ab4d5945a1837448d0f78ba96374e6d4d6eb3e16bacca90c07679a7be534"
+    },
+    {
+      "file": "05-profile-tab.png",
+      "example": "holdem-turn-semi-bluff",
+      "tab": "policy",
+      "setup": "0",
+      "caption": "Profile frequencies and the trust slider",
+      "width": 2880,
+      "height": 2000,
+      "sha256": "3a7fbd40eec487f30d5badbde96282e0956556edca143bdd78dd1dd383953a7b"
+    },
+    {
+      "file": "06-equity-tab.png",
+      "example": "holdem-sidepot-river-seven",
+      "tab": "equity",
+      "setup": "0",
+      "caption": "Equity and side-pot results after a run",
+      "width": 2880,
+      "height": 2000,
+      "sha256": "afbf80241a66c7f72eb2056090a91a3ae2c2b73125d2f8347203fd9c8953c854"
+    },
+    {
+      "file": "07-ev-tab.png",
+      "example": "holdem-turn-semi-bluff",
+      "tab": "ev",
+      "setup": "0",
+      "caption": "EV candidates, fold equity, and required equity after a run",
+      "width": 2880,
+      "height": 2000,
+      "sha256": "f8d6ebb58b8b905cc232514d10ba94ea2f08ce162b401d14733266bd166dfe1d"
+    },
+    {
+      "file": "08-pots-tab.png",
+      "example": "holdem-sidepot-river-seven",
+      "tab": "pots",
+      "setup": "0",
+      "caption": "Main pot, side pot, and uncalled returns",
+      "width": 2880,
+      "height": 2000,
+      "sha256": "26570c1871867797f464402ecef32fe8f522a5611f6275b474a4a51518586ea3"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { useMemo, type Dispatch } from 'react';
+import { useEffect, useMemo, type Dispatch } from 'react';
 import { conditionDrawHand, drawCompositionOf } from '../../engine/belief/conditioningDraw';
 import {
   conditionVariantHand,
@@ -29,6 +29,8 @@ import { VariantActionEntry, type AddedVariantAction } from './VariantActionEntr
 import { VariantActionTimeline } from './VariantActionTimeline';
 import { VariantInspector } from './VariantInspector';
 import { VariantSeatStrip, type SeatComposition } from './VariantSeatStrip';
+import { AppHeader } from '../AppHeader';
+import type { ExampleLoader } from '../../examples/useExampleLoader';
 
 function boardCards(state: AnalyzerState): number[] {
   return [
@@ -63,15 +65,24 @@ function toSeatComposition(
 export function VariantApp({
   state,
   dispatch,
+  exampleLoader,
 }: {
   state: AnalyzerState;
   dispatch: Dispatch<AnalyzerAction>;
+  exampleLoader: ExampleLoader;
 }) {
   const spec = variantSpec(state.variant);
   const omahaCache = useMemo(() => new OmahaFeatureCache(), []);
   const drawCache = useMemo(() => new DrawFeatureCache(), []);
   const equityWorker = useEquityWorker();
   const evWorker = useEquityWorker();
+  const equityReset = equityWorker.reset;
+  const evReset = evWorker.reset;
+
+  useEffect(() => {
+    equityReset();
+    evReset();
+  }, [state.scenarioNonce, equityReset, evReset]);
 
   const hand = useMemo(() => toHandState(state), [state]);
   const { replay, errors } = useMemo(() => replayHand(hand), [hand]);
@@ -226,38 +237,27 @@ export function VariantApp({
   }, [equityWorker.state.result, state.seats]);
 
   return (
-    <main className="app analyzer-app">
-      <header className="app-header">
-        <div>
-          <h1>Poker Range Analyzer</h1>
-          <p className="muted">
-            {spec.label}: ranges are beliefs, and every action — including the draw — updates what
-            each player can hold.
-          </p>
-        </div>
-        <div className="header-status">
-          <span className="badge">{spec.shortLabel}</span>
-          <span className="badge">{state.betting}</span>
-          <span className="badge">{replay.street}</span>
-          <span className="badge">pot {replay.grossPot}</span>
-          <span className="badge">{toCallLabel}</span>
-          <select
-            className="select compact"
-            value={state.ui.precision}
-            aria-label="Simulation precision"
-            onChange={(event) =>
-              dispatch({
-                type: 'SET_PRECISION',
-                precision: event.target.value as 'fast' | 'standard' | 'precise',
-              })
-            }
-          >
-            <option value="fast">Fast</option>
-            <option value="standard">Standard</option>
-            <option value="precise">Precise</option>
-          </select>
-        </div>
-      </header>
+    <main
+      className="app analyzer-app"
+      data-app-ready="true"
+      data-loaded-example={state.loadedExample ?? ''}
+    >
+      <AppHeader
+        subtitle={`${spec.label}: ranges are beliefs, and every action — including the draw — updates what each player can hold.`}
+        badges={[
+          spec.shortLabel,
+          state.betting,
+          replay.street,
+          `pot ${replay.grossPot}`,
+          toCallLabel,
+        ]}
+        precision={state.ui.precision}
+        onPrecision={(precision) => dispatch({ type: 'SET_PRECISION', precision })}
+        loadedExample={state.loadedExample}
+        onLoadExample={exampleLoader.load}
+        exampleError={exampleLoader.error}
+        onDismissExampleError={exampleLoader.dismiss}
+      />
 
       <HandSetupPanel
         state={state}

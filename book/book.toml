@@ -1,0 +1,17 @@
+[book]
+title = "Ranges Are Beliefs: A Poker Strategy Companion"
+authors = ["Patrick Mockridge"]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "../public/book"
+
+[output.html]
+default-theme = "coal"
+preferred-dark-theme = "coal"
+site-url = "/poker-range-analyzer/book/"
+git-repository-url = "https://github.com/PatrickMockridge/poker-range-analyzer"
+edit-url-template = "https://github.com/PatrickMockridge/poker-range-analyzer/edit/main/book/src/{path}"
+additional-css = ["theme/poker.css"]
+additional-js = ["theme/app-link.js"]

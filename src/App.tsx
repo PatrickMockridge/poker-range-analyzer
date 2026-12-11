@@ -1,4 +1,4 @@
-import { useMemo, useReducer, type Dispatch } from 'react';
+import { useEffect, useMemo, useReducer, type Dispatch } from 'react';
 import { compositionOf } from './engine/belief/conditioning';
 import { BoardFeatureCache } from './engine/belief/features';
 import { defaultProfile } from './engine/belief/policy';
@@ -20,25 +20,37 @@ import { HandSetupPanel } from './components/analyzer/HandSetupPanel';
 import { Inspector } from './components/analyzer/Inspector';
 import { StreetBoardEditor } from './components/analyzer/StreetBoardEditor';
 import { HeroHandPicker } from './components/HeroHandPicker';
+import { AppHeader } from './components/AppHeader';
+import { useExampleLoader, type ExampleLoader } from './examples/useExampleLoader';
 
 export default function App() {
   const [state, dispatch] = useReducer(analyzerReducer, undefined, createInitialAnalyzerState);
+  const exampleLoader = useExampleLoader(dispatch);
   if (state.variant !== 'holdem') {
-    return <VariantApp state={state} dispatch={dispatch} />;
+    return <VariantApp state={state} dispatch={dispatch} exampleLoader={exampleLoader} />;
   }
-  return <HoldemApp state={state} dispatch={dispatch} />;
+  return <HoldemApp state={state} dispatch={dispatch} exampleLoader={exampleLoader} />;
 }
 
 function HoldemApp({
   state,
   dispatch,
+  exampleLoader,
 }: {
   state: AnalyzerState;
   dispatch: Dispatch<AnalyzerAction>;
+  exampleLoader: ExampleLoader;
 }) {
   const featureCache = useMemo(() => new BoardFeatureCache(), []);
   const equityWorker = useEquityWorker();
   const evWorker = useEquityWorker();
+  const equityReset = equityWorker.reset;
+  const evReset = evWorker.reset;
+
+  useEffect(() => {
+    equityReset();
+    evReset();
+  }, [state.scenarioNonce, equityReset, evReset]);
 
   const hand = useMemo(() => toHandState(state), [state]);
   const { replay, errors } = useMemo(() => replayHand(hand), [hand]);
@@ -122,36 +134,21 @@ function HoldemApp({
         : '—';
 
   return (
-    <main className="app analyzer-app">
-      <header className="app-header">
-        <div>
-          <h1>Poker Range Analyzer</h1>
-          <p className="muted">
-            Ranges are beliefs. Every action updates what each player can hold — including
-            semi-bluffs, draws, and air with blockers.
-          </p>
-        </div>
-        <div className="header-status">
-          <span className="badge">{replay.street}</span>
-          <span className="badge">pot {replay.grossPot}</span>
-          <span className="badge">{toCallLabel}</span>
-          <select
-            className="select compact"
-            value={state.ui.precision}
-            aria-label="Simulation precision"
-            onChange={(event) =>
-              dispatch({
-                type: 'SET_PRECISION',
-                precision: event.target.value as 'fast' | 'standard' | 'precise',
-              })
-            }
-          >
-            <option value="fast">Fast</option>
-            <option value="standard">Standard</option>
-            <option value="precise">Precise</option>
-          </select>
-        </div>
-      </header>
+    <main
+      className="app analyzer-app"
+      data-app-ready="true"
+      data-loaded-example={state.loadedExample ?? ''}
+    >
+      <AppHeader
+        subtitle="Ranges are beliefs. Every action updates what each player can hold — including semi-bluffs, draws, and air with blockers."
+        badges={[replay.street, `pot ${replay.grossPot}`, toCallLabel]}
+        precision={state.ui.precision}
+        onPrecision={(precision) => dispatch({ type: 'SET_PRECISION', precision })}
+        loadedExample={state.loadedExample}
+        onLoadExample={exampleLoader.load}
+        exampleError={exampleLoader.error}
+        onDismissExampleError={exampleLoader.dismiss}
+      />
 
       <HandSetupPanel
         state={state}

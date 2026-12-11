@@ -3,3 +3,6 @@ dist
 coverage
 src/wasm/pkg
 rust/target
+public/book
+book/src/images
+book/src/examples/generated

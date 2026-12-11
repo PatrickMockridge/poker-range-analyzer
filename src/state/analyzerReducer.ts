@@ -66,6 +66,10 @@ export interface AnalyzerState {
   nextActionId: number;
   brush: number;
   setupOpen: boolean;
+  /** Book example id currently loaded, if any. */
+  loadedExample: string | null;
+  /** Increments whenever the whole hand is replaced; worker jobs reset on it. */
+  scenarioNonce: number;
 }
 
 export type AnalyzerAction =
@@ -139,7 +143,8 @@ export type AnalyzerAction =
   | { type: 'SET_BRUSH'; brush: number }
   | { type: 'SET_SETUP_OPEN'; open: boolean }
   | { type: 'RESET_ACTIONS' }
-  | { type: 'RESET_HAND' };
+  | { type: 'RESET_HAND' }
+  | { type: 'LOAD_SCENARIO'; scenarioId: string; state: AnalyzerState };
 
 const DEFAULT_NEW_SEAT_RANGE = '22+,A2s+,K9s+,QTs+,JTs,T9s,98s,ATo+,KJo+';
 
@@ -251,6 +256,8 @@ export function createInitialAnalyzerState(): AnalyzerState {
     nextActionId: 1,
     brush: 100,
     setupOpen: false,
+    loadedExample: null,
+    scenarioNonce: 0,
   };
 }
 
@@ -347,6 +354,8 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
           gridMode: 'posterior',
         },
         setupOpen: true,
+        loadedExample: null,
+        scenarioNonce: state.scenarioNonce + 1,
       };
     }
     case 'SET_BETTING_STRUCTURE':
@@ -683,7 +692,16 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
         ui: { ...state.ui, selectedActionId: null },
       };
     case 'RESET_HAND':
-      return createInitialAnalyzerState();
+      return {
+        ...createInitialAnalyzerState(),
+        scenarioNonce: state.scenarioNonce + 1,
+      };
+    case 'LOAD_SCENARIO':
+      return {
+        ...action.state,
+        loadedExample: action.scenarioId,
+        scenarioNonce: state.scenarioNonce + 1,
+      };
     default:
       return state;
   }

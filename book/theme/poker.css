@@ -1,0 +1,124 @@
+/* Poker-specific styling for the companion book. Works with mdBook's coal,
+   navy, light, and rust themes. */
+
+:root {
+  --poker-red: #d03b3b;
+  --poker-green: #2f9e6b;
+  --poker-blue: #3987e5;
+  --poker-surface: #1a1a19;
+  --poker-border: #383835;
+}
+
+.card {
+  display: inline-block;
+  min-width: 1.45em;
+  padding: 0.02em 0.16em;
+  border: 1px solid var(--poker-border);
+  border-radius: 3px;
+  background: var(--poker-surface);
+  font-family: var(--mono-font, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.94em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.card.red {
+  color: var(--poker-red);
+}
+
+.card.black {
+  color: inherit;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+table td,
+table th {
+  padding: 0.35em 0.6em;
+}
+
+blockquote {
+  border-left: 4px solid var(--poker-blue);
+  background: color-mix(in srgb, var(--poker-blue) 8%, transparent);
+  padding: 0.6em 1em;
+  border-radius: 0 6px 6px 0;
+}
+
+blockquote p {
+  margin: 0.35em 0;
+}
+
+.open-in-analyzer {
+  display: inline-block;
+  margin: 1em 0;
+  padding: 0.5em 0.9em;
+  border: 1px solid var(--poker-blue);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--poker-blue) 14%, transparent);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.open-in-analyzer:hover {
+  background: color-mix(in srgb, var(--poker-blue) 24%, transparent);
+}
+
+.setup,
+.action-line {
+  font-size: 0.94em;
+}
+
+.setup th,
+.action-line th {
+  text-align: left;
+}
+
+.setup td:first-child,
+.action-line td:first-child {
+  white-space: nowrap;
+}
+
+figure.screenshot {
+  margin: 1.4em 0;
+}
+
+figure.screenshot img {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--poker-border);
+  border-radius: 8px;
+}
+
+figure.screenshot figcaption {
+  margin-top: 0.4em;
+  color: var(--fg);
+  opacity: 0.7;
+  font-size: 0.9em;
+}
+
+.tier {
+  margin: 0.7em 0;
+}
+
+.tier strong {
+  color: var(--poker-blue);
+}
+
+.callout {
+  padding: 0.8em 1em;
+  border: 1px solid var(--poker-border);
+  border-left: 4px solid var(--poker-green);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--poker-green) 8%, transparent);
+  margin: 1em 0;
+}
+
+.callout.warning {
+  border-left-color: var(--poker-red);
+  background: color-mix(in srgb, var(--poker-red) 10%, transparent);
+}

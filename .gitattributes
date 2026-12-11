@@ -1,1 +1,2 @@
 *.wasm binary
+book/src/images/app/*.png binary

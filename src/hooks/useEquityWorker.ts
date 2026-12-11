@@ -120,6 +120,11 @@ export function useEquityWorker() {
   );
   const cancel = useCallback(() => getClient().cancel(), [getClient]);
 
+  const reset = useCallback(() => {
+    clientRef.current?.cancel();
+    setState(INITIAL);
+  }, []);
+
   return {
     state,
     runEquity,
@@ -129,5 +134,6 @@ export function useEquityWorker() {
     runVariantEquity,
     runVariantEv,
     cancel,
+    reset,
   };
 }

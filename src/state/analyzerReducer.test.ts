@@ -248,8 +248,10 @@ describe('analyzer reducer', () => {
     state = analyzerReducer(state, { type: 'RESET_ACTIONS' });
     expect(state.actions).toHaveLength(0);
     expect(state.ui.selectedActionId).toBeNull();
+    const beforeNonce = state.scenarioNonce;
     state = analyzerReducer(state, { type: 'RESET_HAND' });
-    expect(state).toEqual(initial());
+    expect(state).toEqual({ ...initial(), scenarioNonce: beforeNonce + 1 });
+    expect(state.loadedExample).toBeNull();
   });
 });
 
@@ -271,6 +273,8 @@ describe('variant state', () => {
     expect(state.seats[0].fixedHand).toBeNull();
     expect(state.seats[0].variantRange?.entries.length).toBeGreaterThan(0);
     expect(state.seats[0].variantRange?.variant).toBe('omaha-hilo');
+    expect(state.loadedExample).toBeNull();
+    expect(state.scenarioNonce).toBe(1);
     expect(toHandState(state).variant).toBe('omaha-hilo');
   });
 

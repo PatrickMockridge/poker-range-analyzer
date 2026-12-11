@@ -7,6 +7,11 @@ import type { SparseBelief } from '../../engine/variant/types';
 import type { WorkerJobState } from '../../hooks/useEquityWorker';
 import { pct } from '../../lib/format';
 import type { AnalyzerState } from '../../state/analyzerReducer';
+import {
+  boardCards,
+  buildVariantEquityConfig,
+  trialsForVariantEquity,
+} from '../../state/jobConfigs';
 import type { SerializedVariantEquityConfig } from '../../workers/protocol';
 
 function isVariantEquityResult(result: unknown): result is VariantEquityResult {
@@ -17,28 +22,6 @@ function isVariantEquityResult(result: unknown): result is VariantEquityResult {
     'hiLo' in result &&
     'players' in result
   );
-}
-
-function trialsFor(
-  variant: 'omaha-hilo' | 'five-card-draw',
-  precision: 'fast' | 'standard' | 'precise',
-): number {
-  if (variant === 'omaha-hilo') {
-    if (precision === 'fast') return 2000;
-    if (precision === 'precise') return 25_000;
-    return 8000;
-  }
-  if (precision === 'fast') return 5000;
-  if (precision === 'precise') return 50_000;
-  return 20_000;
-}
-
-function boardCards(state: AnalyzerState): number[] {
-  return [
-    ...state.board.flop,
-    ...(state.board.turn !== null ? [state.board.turn] : []),
-    ...(state.board.river !== null ? [state.board.river] : []),
-  ];
 }
 
 export function VariantEquityPanel({
@@ -64,16 +47,6 @@ export function VariantEquityPanel({
   const spec = variantSpec(state.variant);
   const board = boardCards(state);
   const live = replay.seats.filter((seat) => !seat.folded);
-  const liveIds = live.map((seat) => seat.id);
-  const grossPot = replay.contributions.reduce((sum, chips) => sum + chips, 0);
-  const anyAllIn = live.some((seat) => seat.allIn);
-  const layers =
-    replay.pot.layers.length > 0 && anyAllIn
-      ? replay.pot.layers.map((layer) => ({
-          amount: layer.amount,
-          eligiblePlayerIds: layer.eligibleSeatIds,
-        }))
-      : [{ amount: grossPot, eligiblePlayerIds: liveIds }];
   const beliefsReady = live.every((seat) => (beliefs[seat.id]?.comboIds.length ?? 0) > 0);
   const boardValid =
     state.variant === 'five-card-draw' ? true : [0, 3, 4, 5].includes(board.length);
@@ -86,28 +59,12 @@ export function VariantEquityPanel({
 
   const run = (): void => {
     setLastSignature(signature);
-    onRun({
-      variant: state.variant as SerializedVariantEquityConfig['variant'],
-      players: live.map((seat) => ({
-        id: seat.id,
-        label: seat.label,
-        profileId: state.seats[seat.id]?.profileId ?? 'balanced',
-        belief: beliefs[seat.id],
-        stack: seat.stack,
-        totalCommitted: replay.contributions[seat.id] ?? 0,
-        committedStreet: seat.committedStreet,
-        allIn: seat.allIn,
-        folded: false,
-      })),
-      board: state.variant === 'five-card-draw' ? [] : board,
-      deadCards: [],
-      potLayers: layers,
-      trials: trialsFor(
-        state.variant === 'omaha-hilo' ? 'omaha-hilo' : 'five-card-draw',
-        state.ui.precision,
-      ),
-      seed: randomSeed(),
-    });
+    onRun(
+      buildVariantEquityConfig(state, replay, beliefs, {
+        trials: trialsForVariantEquity(state.variant, state.ui.precision),
+        seed: randomSeed(),
+      }),
+    );
   };
 
   const stale = result !== null && lastSignature !== null && lastSignature !== signature;

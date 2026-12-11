@@ -16,9 +16,16 @@
     "test:coverage": "vitest run --coverage",
     "bench": "vitest bench --run",
     "wasm": "wasm-pack build rust/poker-core --target web --release --out-dir ../../src/wasm/pkg --out-name poker_core && rm -f src/wasm/pkg/.gitignore",
+    "book": "mdbook clean book || true; mdbook build book",
+    "book:serve": "mdbook serve book --port 3001",
+    "dev:book": "npm run book && npm run dev",
+    "book:numbers": "node scripts/book/numbers.mjs",
+    "book:check": "vitest run src/examples && node scripts/check-book.mjs && node scripts/check-docs.mjs",
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "build:all": "npm run book && npm run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "deploy": "npm run build && gh-pages -d dist -b gh-pages --git \"$PWD/scripts/git-gh-pages.sh\""
+    "deploy": "npm run build:all && gh-pages -d dist -b gh-pages --git \"$PWD/scripts/git-gh-pages.sh\""
   },
   "dependencies": {
     "react": "^19.3.1",

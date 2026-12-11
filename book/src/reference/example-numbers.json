@@ -1,0 +1,501 @@
+{
+  "holdem-aa-vs-kk": {
+    "scenarioId": "holdem-aa-vs-kk",
+    "title": "Aces versus kings: the preflop all-in",
+    "variant": "holdem",
+    "street": "preflop",
+    "toActLabel": null,
+    "handOver": false,
+    "multiPot": false,
+    "pot": 2000,
+    "actionCount": 4,
+    "seed": 20261211,
+    "trials": 20000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.82655,
+        "chipsEv": 1653.1,
+        "win": 0.82365,
+        "tie": 0.0058,
+        "ci95": 0.0052210201999034625
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.17345,
+        "chipsEv": 346.9,
+        "win": 0.17055,
+        "tie": 0.0058,
+        "ci95": 0.0052210201999034625
+      }
+    ]
+  },
+  "holdem-turn-semi-bluff": {
+    "scenarioId": "holdem-turn-semi-bluff",
+    "title": "The nut flush draw on the turn",
+    "variant": "holdem",
+    "street": "turn",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 280,
+    "actionCount": 6,
+    "seed": 20261212,
+    "trials": 10000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.37785,
+        "chipsEv": 105.798,
+        "win": 0.351,
+        "tie": 0.0537,
+        "ci95": 0.009227716167091398
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.62215,
+        "chipsEv": 174.202,
+        "win": 0.5953,
+        "tie": 0.0537,
+        "ci95": 0.0092277161670914
+      }
+    ],
+    "ev": [
+      {
+        "label": "Check",
+        "ev": 105.84,
+        "ci95": 2.5797452988820426,
+        "foldEquity": 0,
+        "calledEv": 0
+      },
+      {
+        "label": "Bet 93",
+        "ev": 188.8613,
+        "ci95": 3.509544489586221,
+        "foldEquity": 0.5626462322964977,
+        "calledEv": 70.389374425023
+      },
+      {
+        "label": "Bet 140",
+        "ev": 184.842,
+        "ci95": 4.088935588466729,
+        "foldEquity": 0.5626462322964977,
+        "calledEv": 67.26134585289515
+      },
+      {
+        "label": "Bet 210",
+        "ev": 177.667,
+        "ci95": 4.895012284250343,
+        "foldEquity": 0.5626462322964977,
+        "calledEv": 44.589371980676326
+      },
+      {
+        "label": "Bet 280",
+        "ev": 166.754,
+        "ci95": 5.793142775455603,
+        "foldEquity": 0.5626462322964977,
+        "calledEv": 23.26456585808207
+      },
+      {
+        "label": "Bet 860",
+        "ev": 97.928,
+        "ci95": 13.011623039268951,
+        "foldEquity": 0.5626462322964977,
+        "calledEv": -138.74885004599815
+      }
+    ]
+  },
+  "holdem-river-second-pair": {
+    "scenarioId": "holdem-river-second-pair",
+    "title": "Second pair facing a river bet",
+    "variant": "holdem",
+    "street": "river",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 360,
+    "actionCount": 8,
+    "seed": 20261213,
+    "trials": 10000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.2362,
+        "chipsEv": 85.032,
+        "win": 0.2362,
+        "tie": 0,
+        "ci95": 0.008325030724844203
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.7638,
+        "chipsEv": 274.968,
+        "win": 0.7638,
+        "tie": 0,
+        "ci95": 0.008325030724844203
+      }
+    ],
+    "ev": [
+      {
+        "label": "Fold",
+        "ev": 0,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": 0
+      },
+      {
+        "label": "Call 120",
+        "ev": -9.264,
+        "ci95": 3.96340973905861,
+        "foldEquity": 0,
+        "calledEv": 0,
+        "requiredEquity": 0.25
+      },
+      {
+        "label": "Raise to 240",
+        "ev": -85.896,
+        "ci95": 5.328736358706953,
+        "foldEquity": 0.1863840732169216,
+        "calledEv": -186.84326710816777
+      },
+      {
+        "label": "Raise to 300",
+        "ev": -126.54,
+        "ci95": 5.9878288193087155,
+        "foldEquity": 0.1863840732169216,
+        "calledEv": -238.89217134416543
+      },
+      {
+        "label": "Raise to 390",
+        "ev": -189.618,
+        "ci95": 6.968611631898864,
+        "foldEquity": 0.1863840732169216,
+        "calledEv": -315.87063453025087
+      },
+      {
+        "label": "Raise to 480",
+        "ev": -252.072,
+        "ci95": 7.967720556397203,
+        "foldEquity": 0.1863840732169216,
+        "calledEv": -392.11599901695746
+      },
+      {
+        "label": "Raise to 880",
+        "ev": -527.92,
+        "ci95": 12.457505801811855,
+        "foldEquity": 0.1863840732169216,
+        "calledEv": -732.1525215252152
+      }
+    ],
+    "sensitivity": {
+      "profiles": [
+        {
+          "label": "balanced",
+          "callEv": -23.328,
+          "aggressiveEv": -102.168,
+          "aggressiveLabel": "Raise to 240",
+          "foldEquity": 0.11901578947368535
+        },
+        {
+          "label": "tight",
+          "callEv": -9.264,
+          "aggressiveEv": -85.896,
+          "aggressiveLabel": "Raise to 240",
+          "foldEquity": 0.1863840732169216
+        },
+        {
+          "label": "lag",
+          "callEv": -32.208,
+          "aggressiveEv": -112.008,
+          "aggressiveLabel": "Raise to 240",
+          "foldEquity": 0.08236470588235055
+        },
+        {
+          "label": "bluffy",
+          "callEv": -42,
+          "aggressiveEv": -125.328,
+          "aggressiveLabel": "Raise to 240",
+          "foldEquity": 0.083275
+        }
+      ],
+      "trust": [
+        {
+          "label": "0%",
+          "callEv": -43.536,
+          "aggressiveEv": -129.588,
+          "aggressiveLabel": "Raise to 240",
+          "foldEquity": 0.12874069009047087
+        },
+        {
+          "label": "25%",
+          "callEv": -36.624,
+          "aggressiveEv": -121.2,
+          "aggressiveLabel": "Raise to 240",
+          "foldEquity": 0.14087355354513217
+        },
+        {
+          "label": "50%",
+          "callEv": -26.544,
+          "aggressiveEv": -108.588,
+          "aggressiveLabel": "Raise to 240",
+          "foldEquity": 0.15752556280244445
+        },
+        {
+          "label": "80%",
+          "callEv": -9.264,
+          "aggressiveEv": -85.896,
+          "aggressiveLabel": "Raise to 240",
+          "foldEquity": 0.1863840732169216
+        },
+        {
+          "label": "100%",
+          "callEv": -44.256,
+          "aggressiveEv": -128.628,
+          "aggressiveLabel": "Raise to 240",
+          "foldEquity": 0.10852777193351472
+        }
+      ]
+    }
+  },
+  "omaha-quartering": {
+    "scenarioId": "omaha-quartering",
+    "title": "Quartered: tied low, lost high",
+    "variant": "omaha-hilo",
+    "street": "river",
+    "toActLabel": null,
+    "handOver": false,
+    "multiPot": false,
+    "pot": 180,
+    "actionCount": 14,
+    "seed": 20261214,
+    "trials": 8000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.75,
+        "chipsEv": 135,
+        "win": 0,
+        "tie": 1,
+        "ci95": 0,
+        "highEquity": 0.5,
+        "lowEquity": 0.25,
+        "scoop": 0,
+        "quartered": 0
+      },
+      {
+        "id": 1,
+        "label": "Opponent 1 (SB)",
+        "equity": 0.25,
+        "chipsEv": 45,
+        "win": 0,
+        "tie": 1,
+        "ci95": 0,
+        "highEquity": 0,
+        "lowEquity": 0.25,
+        "scoop": 0,
+        "quartered": 1
+      },
+      {
+        "id": 2,
+        "label": "Opponent 2 (BB)",
+        "equity": 0,
+        "chipsEv": 0,
+        "win": 0,
+        "tie": 0,
+        "ci95": 0,
+        "highEquity": 0,
+        "lowEquity": 0,
+        "scoop": 0,
+        "quartered": 0
+      }
+    ]
+  },
+  "omaha-split-scoop": {
+    "scenarioId": "omaha-split-scoop",
+    "title": "Low versus high: a clean half-pot split",
+    "variant": "omaha-hilo",
+    "street": "river",
+    "toActLabel": null,
+    "handOver": false,
+    "multiPot": false,
+    "pot": 120,
+    "actionCount": 9,
+    "seed": 20261215,
+    "trials": 8000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.5,
+        "chipsEv": 60,
+        "win": 0,
+        "tie": 1,
+        "ci95": 0,
+        "highEquity": 0,
+        "lowEquity": 0.5,
+        "scoop": 0,
+        "quartered": 0
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.5,
+        "chipsEv": 60,
+        "win": 0,
+        "tie": 1,
+        "ci95": 0,
+        "highEquity": 0.5,
+        "lowEquity": 0,
+        "scoop": 0,
+        "quartered": 0
+      }
+    ]
+  },
+  "draw-pat-flush-value": {
+    "scenarioId": "draw-pat-flush-value",
+    "title": "Pat flush, villain drawing three",
+    "variant": "five-card-draw",
+    "street": "postdraw",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 80,
+    "actionCount": 5,
+    "seed": 20261216,
+    "trials": 10000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 1,
+        "chipsEv": 80,
+        "win": 1,
+        "tie": 0,
+        "ci95": 0
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0,
+        "chipsEv": 0,
+        "win": 0,
+        "tie": 0,
+        "ci95": 0
+      }
+    ],
+    "ev": [
+      {
+        "label": "Check",
+        "ev": 80,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": 80
+      },
+      {
+        "label": "Bet 40",
+        "ev": 97.464,
+        "ci95": 0.38883589511340094,
+        "foldEquity": 0.5634,
+        "calledEv": 120
+      }
+    ]
+  },
+  "draw-missed-flush-bluff": {
+    "scenarioId": "draw-missed-flush-bluff",
+    "title": "The missed flush draw bluff",
+    "variant": "five-card-draw",
+    "street": "postdraw",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 80,
+    "actionCount": 5,
+    "seed": 20261217,
+    "trials": 10000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0,
+        "chipsEv": 0,
+        "win": 0,
+        "tie": 0,
+        "ci95": 0
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 1,
+        "chipsEv": 80,
+        "win": 1,
+        "tie": 0,
+        "ci95": 0
+      }
+    ],
+    "ev": [
+      {
+        "label": "Check",
+        "ev": 0,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": 0
+      },
+      {
+        "label": "Bet 40",
+        "ev": -40,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": -40
+      }
+    ]
+  },
+  "holdem-sidepot-river-seven": {
+    "scenarioId": "holdem-sidepot-river-seven",
+    "title": "The short stack makes sevens full",
+    "variant": "holdem",
+    "street": "river",
+    "toActLabel": null,
+    "handOver": false,
+    "multiPot": true,
+    "pot": 1300,
+    "actionCount": 11,
+    "seed": 20261218,
+    "trials": 10000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.3076923076923487,
+        "chipsEv": 400,
+        "win": 0,
+        "tie": 1,
+        "ci95": 0
+      },
+      {
+        "id": 1,
+        "label": "Short stack (SB)",
+        "equity": 0.6923076923076352,
+        "chipsEv": 900,
+        "win": 0,
+        "tie": 1,
+        "ci95": 7.530179990927377e-9
+      },
+      {
+        "id": 2,
+        "label": "Opponent (BB)",
+        "equity": 0,
+        "chipsEv": 0,
+        "win": 0,
+        "tie": 0,
+        "ci95": 0
+      }
+    ]
+  }
+}
