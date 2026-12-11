@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { ConditioningResult } from '../../engine/belief/conditioning';
 import type { SidePotEquityResult } from '../../engine/equity/sidePotEquity';
 import type { Replay } from '../../engine/hand/types';
@@ -7,6 +6,7 @@ import type { WorkerJobState } from '../../hooks/useEquityWorker';
 import { seatColor } from '../../lib/colors';
 import { elapsed, pct } from '../../lib/format';
 import type { AnalyzerState } from '../../state/analyzerReducer';
+import { selectJobStale } from '../../state/jobReducer';
 import { buildHoldemEquityConfig, trialsForHoldemEquity } from '../../state/jobConfigs';
 import type { SerializedSidePotConfig } from '../../workers/protocol';
 
@@ -16,6 +16,18 @@ function isSidePotResult(result: unknown): result is SidePotEquityResult {
   );
 }
 
+/**
+ * Hold'em equity panel driven by the worker job cell.
+ *
+ * Design: Run captures the analyzer signature and dispatches `JOB_START`; Cancel triggers the
+ * client's cooperative cancellation. Every rendered number is a projection of
+ * `jobState` (`P-REIFY`); staleness is `selectJobStale`, never local state.
+ *
+ * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, P-REIFY, P-GUARD, P-CANCEL
+ * @control analyzer.equity.run, analyzer.equity.cancel, analyzer.equity.progress,
+ * analyzer.equity.error, analyzer.equity.table, analyzer.equity.meta,
+ * analyzer.equity.multi-pot, analyzer.equity.warnings, analyzer.equity.empty
+ */
 export function EquityPanel({
   state,
   replay,
@@ -33,7 +45,6 @@ export function EquityPanel({
   onRun: (config: SerializedSidePotConfig) => void;
   onCancel: () => void;
 }) {
-  const [lastSignature, setLastSignature] = useState<string | null>(null);
   const board = [
     ...state.board.flop,
     ...(state.board.turn !== null ? [state.board.turn] : []),
@@ -49,7 +60,6 @@ export function EquityPanel({
   const multiPot = anyAllIn && replay.pot.layers.length > 1;
 
   const run = (): void => {
-    setLastSignature(signature);
     onRun(
       buildHoldemEquityConfig(state, replay, conditioning, {
         trials: trialsForHoldemEquity(state.ui.precision),
@@ -58,7 +68,7 @@ export function EquityPanel({
     );
   };
 
-  const stale = result !== null && lastSignature !== null && lastSignature !== signature;
+  const stale = selectJobStale(jobState, signature);
 
   return (
     <div className="equity-panel">
@@ -72,21 +82,40 @@ export function EquityPanel({
         </div>
         <div className="head-actions">
           {running ? (
-            <button type="button" className="button ghost small" onClick={onCancel}>
+            <button
+              type="button"
+              className="button ghost small"
+              data-control-id="analyzer.equity.cancel"
+              onClick={onCancel}
+            >
               Cancel
             </button>
           ) : (
-            <button type="button" className="button primary small" onClick={run} disabled={!canRun}>
+            <button
+              type="button"
+              className="button primary small"
+              data-control-id="analyzer.equity.run"
+              onClick={run}
+              disabled={!canRun}
+            >
               Run equity
             </button>
           )}
         </div>
       </div>
-      {!boardValid && <p className="muted small">Board must be empty or have 3, 4, or 5 cards.</p>}
-      {liveSeats.length < 2 && <p className="muted small">At least two live players are needed.</p>}
+      {!boardValid && (
+        <p className="muted small" data-output-id="analyzer.equity.board-warning">
+          Board must be empty or have 3, 4, or 5 cards.
+        </p>
+      )}
+      {liveSeats.length < 2 && (
+        <p className="muted small" data-output-id="analyzer.equity.live-warning">
+          At least two live players are needed.
+        </p>
+      )}
 
       {running && (
-        <div className="progress">
+        <div className="progress" data-output-id="analyzer.equity.progress">
           <div className="progress-track">
             <div
               className="progress-fill"
@@ -108,7 +137,7 @@ export function EquityPanel({
       )}
 
       {jobState.status === 'error' && (
-        <div className="notice error" role="alert">
+        <div className="notice error" role="alert" data-output-id="analyzer.equity.error">
           <strong>{jobState.error?.code}</strong>
           <span>{jobState.error?.message}</span>
         </div>
@@ -116,7 +145,7 @@ export function EquityPanel({
 
       {result && (
         <>
-          <table className="data-table">
+          <table className="data-table" data-output-id="analyzer.equity.table">
             <thead>
               <tr>
                 <th>Player</th>
@@ -148,12 +177,12 @@ export function EquityPanel({
             </tbody>
           </table>
           {multiPot && (
-            <p className="muted small">
+            <p className="muted small" data-output-id="analyzer.equity.multi-pot">
               Multi-pot hand: equity is the share of the whole pot; use the chips and the Pots tab
               to see how each layer settles.
             </p>
           )}
-          <div className="meta-row">
+          <div className="meta-row" data-output-id="analyzer.equity.meta">
             <span className="badge">{result.trials.toLocaleString()} trials</span>
             <span className="badge">{elapsed(result.elapsedMs)}</span>
             <span className="badge">seed {result.seed}</span>
@@ -163,7 +192,7 @@ export function EquityPanel({
             {stale && <span className="badge warn">Inputs changed — rerun</span>}
           </div>
           {result.warnings.map((warning) => (
-            <p className="muted small" key={warning}>
+            <p className="muted small" key={warning} data-output-id="analyzer.equity.warnings">
               {warning}
             </p>
           ))}
@@ -171,7 +200,7 @@ export function EquityPanel({
       )}
 
       {!result && !running && (
-        <p className="muted small">
+        <p className="muted small" data-output-id="analyzer.equity.empty">
           Run an equity calculation after recording actions to see each player&apos;s posterior
           range equity and side-pot share.
         </p>

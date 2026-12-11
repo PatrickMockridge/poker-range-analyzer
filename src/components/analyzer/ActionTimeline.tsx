@@ -38,6 +38,17 @@ function chipsAdded(action: ActionRecord, context?: { committedStreetBefore: num
   return 0;
 }
 
+/**
+ * Recorded action line, grouped by street, with selection and truncation.
+ *
+ * Design: rows are a projection of the action list, replay contexts, and belief nodes. Selecting
+ * an action chooses its node; truncation removes that action and everything after it (`L-AID`).
+ *
+ * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, L-AID, L-PROJ
+ * @control analyzer.timeline.action, analyzer.timeline.truncate, analyzer.timeline.head,
+ * analyzer.timeline.dead, analyzer.timeline.rows, analyzer.timeline.errors,
+ * analyzer.timeline.handover, analyzer.timeline.empty
+ */
 export function ActionTimeline({
   state,
   replay,
@@ -71,7 +82,7 @@ export function ActionTimeline({
     <section className="panel timeline-panel">
       <div className="panel-head">
         <h2>Action line</h2>
-        <span className="muted small">
+        <span className="muted small" data-output-id="analyzer.timeline.head">
           {replay.handOver
             ? 'Hand complete'
             : `${replay.street} · pot ${replay.grossPot} · ${
@@ -83,7 +94,7 @@ export function ActionTimeline({
       </div>
 
       {replay.pot.dead > 0 && (
-        <p className="notice error small">
+        <p className="notice error small" data-output-id="analyzer.timeline.dead">
           Dead chips detected ({replay.pot.dead}); the action line is inconsistent.
         </p>
       )}
@@ -107,7 +118,7 @@ export function ActionTimeline({
         }
         if (street !== 'preflop' && actions.length === 0) return null;
         return (
-          <div className="timeline-street" key={street}>
+          <div className="timeline-street" key={street} data-output-id="analyzer.timeline.rows">
             <div className="timeline-street-head">
               <span className="street-title">{street[0].toUpperCase() + street.slice(1)}</span>
               <span className="timeline-board">
@@ -139,6 +150,8 @@ export function ActionTimeline({
                   <button
                     type="button"
                     className="timeline-row-main"
+                    data-control-id="analyzer.timeline.action"
+                    data-action-id={action.id}
                     onClick={() => onSelectAction(action.id)}
                   >
                     <span
@@ -185,6 +198,8 @@ export function ActionTimeline({
                   <button
                     type="button"
                     className="timeline-remove"
+                    data-control-id="analyzer.timeline.truncate"
+                    data-action-id={action.id}
                     aria-label={`Remove ${actionText(action)} and later actions`}
                     onClick={() => onTruncate(action.id)}
                   >
@@ -198,18 +213,18 @@ export function ActionTimeline({
       })}
 
       {replay.errors.length > 0 && (
-        <div className="notice error" role="alert">
+        <div className="notice error" role="alert" data-output-id="analyzer.timeline.errors">
           <strong>{replay.errors[0].code}</strong>
           <span>{replay.errors[0].message}</span>
         </div>
       )}
       {replay.handOver && replay.winnerSeatId !== null && (
-        <p className="notice">
+        <p className="notice" data-output-id="analyzer.timeline.handover">
           Hand over — {state.seats[replay.winnerSeatId]?.label ?? 'winner'} wins without showdown.
         </p>
       )}
       {state.actions.length === 0 && (
-        <p className="muted small">
+        <p className="muted small" data-output-id="analyzer.timeline.empty">
           Select a starting range, then record the first action. Every action conditions the acting
           player&apos;s range.
         </p>

@@ -31,6 +31,16 @@ function phaseLabel(phase: string): string {
   }
 }
 
+/**
+ * Simulator shell: setup, table, toolbar, hero controls, result, log, and history.
+ *
+ * Design: the shell owns only `setupOpen`; the session is a `SimSession` in `simReducer`. The
+ * controller runs only while setup is closed (`S-CTRL`). History persistence is an effect over
+ * `session.history`, skipped in incognito.
+ *
+ * @spec U-CONTROL, U-OUTPUT, U-LOCAL, S-CTRL, S-HISTORY
+ * @control sim.errors, sim.footer
+ */
 export function SimulatorApp({
   state,
   dispatch,
@@ -117,7 +127,7 @@ export function SimulatorApp({
         <>
           <SimToolbar state={state} dispatch={dispatch} onOpenSetup={() => setSetupOpen(true)} />
           {errors.length > 0 && (
-            <div className="notice error" role="alert">
+            <div className="notice error" role="alert" data-output-id="sim.errors">
               {errors[0].message}
             </div>
           )}
@@ -165,7 +175,7 @@ export function SimulatorApp({
         onReview={(summary, reveal) => onReview(summary, reveal)}
       />
 
-      <footer className="glossary">
+      <footer className="glossary" data-output-id="sim.footer">
         <strong>Watch the inference:</strong> opponents use the same range/equity engine as the
         analyzer. Difficulty controls how much of that information they use; style selects the
         profile frequencies. Review hidden to practise, or revealed to audit the AI.

@@ -43,6 +43,11 @@ fresh state and also increments the nonce.
 `toHandState()` converts analyzer state to the engine's `HandState`. The engine never imports
 React or analyzer state.
 
+The formal model — reducers as pure folds, π-calculus worker channels, the reification theorem,
+and the executable clause registry — is in [State management](state-management.md). Every live
+control/output carries a `data-control-id`/`data-output-id` and a manifest row in
+`src/spec/controls.ts`.
+
 ## Replay
 
 `src/engine/hand/replay.ts` is the source of truth for turn order, legal actions, street

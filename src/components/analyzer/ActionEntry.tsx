@@ -32,6 +32,20 @@ export interface AddedAction {
   presetId?: string;
 }
 
+/**
+ * Entry form for the next analyzer action.
+ *
+ * Design: legal actions come from `getLegalActions` (or the next street's synthesized checks).
+ * Source, preset, amount, and raise-to are draft cells; one `ADD_ACTION` commits them and resets
+ * the amounts. Confirm buttons are disabled unless the pending size is legal (`U-DISABLED`).
+ *
+ * @spec U-CONTROL, U-DISPATCH, U-DISABLED, U-LOCAL, L-AID
+ * @control analyzer.entry.source, analyzer.entry.preset, analyzer.entry.check,
+ * analyzer.entry.call, analyzer.entry.fold, analyzer.entry.bet-fraction,
+ * analyzer.entry.bet-input, analyzer.entry.bet-confirm, analyzer.entry.raise-fraction,
+ * analyzer.entry.raise-input, analyzer.entry.raise-confirm, analyzer.entry.all-in,
+ * analyzer.entry.head, analyzer.entry.call-price, analyzer.entry.break-even
+ */
 export function ActionEntry({
   state,
   replay,
@@ -172,6 +186,7 @@ export function ActionEntry({
         <span className="field-label">Range source</span>
         <select
           className="select compact"
+          data-control-id="analyzer.entry.source"
           value={source}
           onChange={(event) => setSource(event.target.value as RangeSource)}
         >
@@ -184,6 +199,7 @@ export function ActionEntry({
         <select
           className="select compact"
           value={presetId}
+          data-control-id="analyzer.entry.preset"
           onChange={(event) => setPresetId(event.target.value)}
           aria-label="Preset chart"
         >
@@ -224,14 +240,19 @@ export function ActionEntry({
     <section className="panel action-entry">
       <div className="panel-head">
         <h2>Next action</h2>
-        <span className="muted small">
+        <span className="muted small" data-output-id="analyzer.entry.head">
           {targetStreet} · {targetSeat?.label} · pot {potForSizing}
           {toCall > 0 ? ` · to call ${Math.min(toCall, targetReplaySeat.stack)}` : ''}
         </span>
       </div>
       <div className="action-entry-controls">
         {check && (
-          <button type="button" className="button small" onClick={() => add('check')}>
+          <button
+            type="button"
+            className="button small"
+            data-control-id="analyzer.entry.check"
+            onClick={() => add('check')}
+          >
             Check
           </button>
         )}
@@ -239,13 +260,19 @@ export function ActionEntry({
           <button
             type="button"
             className="button small"
+            data-control-id="analyzer.entry.call"
             onClick={() => add('call', { amount: call.amount })}
           >
             Call {call.amount}
           </button>
         )}
         {canFold && (
-          <button type="button" className="button ghost small" onClick={() => add('fold')}>
+          <button
+            type="button"
+            className="button ghost small"
+            data-control-id="analyzer.entry.fold"
+            onClick={() => add('fold')}
+          >
             Fold
           </button>
         )}
@@ -257,6 +284,8 @@ export function ActionEntry({
                 key={fraction.label}
                 type="button"
                 className="brush-button"
+                data-control-id="analyzer.entry.bet-fraction"
+                data-fraction={fraction.label}
                 onClick={() =>
                   setAmount(
                     Math.min(betMax, Math.max(betMin, Math.round(potForSizing * fraction.value))),
@@ -272,12 +301,14 @@ export function ActionEntry({
               min={betMin}
               max={betMax}
               value={effectiveBet}
+              data-control-id="analyzer.entry.bet-input"
               onChange={(event) => setAmount(Number(event.target.value))}
               aria-label="Bet amount"
             />
             <button
               type="button"
               className="button primary small"
+              data-control-id="analyzer.entry.bet-confirm"
               onClick={() => add('bet', { amount: effectiveBet })}
             >
               Bet {effectiveBet}
@@ -292,6 +323,8 @@ export function ActionEntry({
                 key={fraction.label}
                 type="button"
                 className="brush-button"
+                data-control-id="analyzer.entry.raise-fraction"
+                data-fraction={fraction.label}
                 onClick={() =>
                   setRaiseTo(
                     Math.min(
@@ -310,12 +343,14 @@ export function ActionEntry({
               min={raiseMin}
               max={raiseMax}
               value={effectiveRaise}
+              data-control-id="analyzer.entry.raise-input"
               onChange={(event) => setRaiseTo(Number(event.target.value))}
               aria-label="Raise-to amount"
             />
             <button
               type="button"
               className="button primary small"
+              data-control-id="analyzer.entry.raise-confirm"
               onClick={() => add('raise', { raiseTo: effectiveRaise })}
             >
               Raise to {effectiveRaise}
@@ -326,6 +361,7 @@ export function ActionEntry({
           <button
             type="button"
             className="button ghost small"
+            data-control-id="analyzer.entry.all-in"
             onClick={() => {
               if (raise && raiseMax > 0) add('raise', { raiseTo: raiseMax });
               else if (bet) add('bet', { amount: betMax });
@@ -336,7 +372,7 @@ export function ActionEntry({
           </button>
         )}
         {toCall > 0 && (
-          <span className="muted small">
+          <span className="muted small" data-output-id="analyzer.entry.call-price">
             Call price: {((toCall / Math.max(1, potForSizing + toCall)) * 100).toFixed(1)}% required
             equity
           </span>
@@ -344,7 +380,7 @@ export function ActionEntry({
       </div>
       {sourceSelector}
       {call && (
-        <p className="muted small">
+        <p className="muted small" data-output-id="analyzer.entry.break-even">
           Break-even equity for calling {call.amount}:{' '}
           {((call.amount / Math.max(1, potForSizing + call.amount)) * 100).toFixed(1)}% (final pot{' '}
           {potForSizing + call.amount})

@@ -56,6 +56,14 @@ const BASE: Record<Difficulty, DifficultyConfig> = {
   },
 };
 
+/**
+ * Resolve a difficulty tier into concrete policy budgets for a precision tier.
+ *
+ * Design: a pure lookup plus fixed precision scaling, so difficulty and precision always map to
+ * the same deterministic configuration.
+ *
+ * @spec S-DET
+ */
 export function difficultyConfig(
   difficulty: Difficulty,
   precision: SimPrecision,
@@ -69,6 +77,13 @@ export function difficultyConfig(
   };
 }
 
+/**
+ * Return the human-readable label for a difficulty tier.
+ *
+ * Design: a total switch with no ambient state, keeping UI copy deterministic and exhaustive.
+ *
+ * @spec S-DET
+ */
 export function difficultyLabel(difficulty: Difficulty): string {
   switch (difficulty) {
     case 'beginner':

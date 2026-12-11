@@ -3,6 +3,15 @@ import type { Card } from '../engine/cards';
 import { CardPicker } from './CardPicker';
 import { CardView } from './CardView';
 
+/**
+ * Hero hole-card picker for the current variant.
+ *
+ * Design: pending picks are a local draft until the hand is complete, then one
+ * `SET_HERO_HAND` event commits them (`U-LOCAL`). Slots depend on the variant (2/4/5).
+ *
+ * @spec U-CONTROL, U-DISPATCH, U-LOCAL, L-SEAT
+ * @control hero.pick-card, hero.remove-card, hero.unlock, hero.cards
+ */
 export function HeroHandPicker({
   hand,
   used,
@@ -62,16 +71,22 @@ export function HeroHandPicker({
         <h2>{title}</h2>
         <span className="muted small">Lock cards to condition ranges and analyse your hand</span>
       </div>
-      <div className="hand-row">
+      <div className="hand-row" data-output-id="hero.cards">
         {Array.from({ length: slots }, (_, slot) =>
           shown[slot] !== null ? (
-            <CardView key={slot} card={shown[slot]!} onRemove={() => remove(slot)} />
+            <CardView
+              key={slot}
+              card={shown[slot]!}
+              onRemove={() => remove(slot)}
+              removeControlId="hero.remove-card"
+            />
           ) : (
             <CardPicker
               key={slot}
               used={localUsed}
               onPick={(picked) => pick(slot, picked)}
               label={`Pick card ${slot + 1}`}
+              controlId="hero.pick-card"
             />
           ),
         )}
@@ -79,6 +94,7 @@ export function HeroHandPicker({
           <button
             type="button"
             className="button ghost small"
+            data-control-id="hero.unlock"
             onClick={() => {
               setPending([]);
               onChange(null);

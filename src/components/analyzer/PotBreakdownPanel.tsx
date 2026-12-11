@@ -2,6 +2,15 @@ import type { Replay } from '../../engine/hand/types';
 import { seatColor } from '../../lib/colors';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 
+/**
+ * Pot and side-pot breakdown from the replay.
+ *
+ * Design: contributions, layers, returns, and dead chips are projections of the replay's pot
+ * model; the panel has no controls and performs no settlement.
+ *
+ * @spec U-OUTPUT, L-PROJ
+ * @control pots.gross, pots.contributions, pots.layers, pots.returns, pots.dead
+ */
 export function PotBreakdownPanel({ state, replay }: { state: AnalyzerState; replay: Replay }) {
   return (
     <div className="pot-panel">
@@ -13,10 +22,12 @@ export function PotBreakdownPanel({ state, replay }: { state: AnalyzerState; rep
             unmatched top level is returned.
           </p>
         </div>
-        <span className="badge">gross {replay.grossPot}</span>
+        <span className="badge" data-output-id="pots.gross">
+          gross {replay.grossPot}
+        </span>
       </div>
 
-      <table className="data-table">
+      <table className="data-table" data-output-id="pots.contributions">
         <thead>
           <tr>
             <th>Player</th>
@@ -51,7 +62,7 @@ export function PotBreakdownPanel({ state, replay }: { state: AnalyzerState; rep
       {replay.pot.layers.length === 0 ? (
         <p className="muted small">No pot yet.</p>
       ) : (
-        <table className="data-table">
+        <table className="data-table" data-output-id="pots.layers">
           <thead>
             <tr>
               <th>Layer</th>
@@ -78,7 +89,7 @@ export function PotBreakdownPanel({ state, replay }: { state: AnalyzerState; rep
       {replay.pot.returns.some((amount) => amount > 0) && (
         <>
           <h4>Uncalled returns</h4>
-          <ul className="note-list">
+          <ul className="note-list" data-output-id="pots.returns">
             {replay.pot.returns.map((amount, seatId) =>
               amount > 0 ? (
                 <li key={seatId} className="muted small">
@@ -91,7 +102,7 @@ export function PotBreakdownPanel({ state, replay }: { state: AnalyzerState; rep
       )}
 
       {replay.pot.dead > 0 && (
-        <p className="notice error small">
+        <p className="notice error small" data-output-id="pots.dead">
           {replay.pot.dead} chips are dead: no live player is eligible for that layer. The action
           line is inconsistent.
         </p>

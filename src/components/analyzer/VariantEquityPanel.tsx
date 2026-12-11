@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { VariantEquityResult } from '../../engine/equity/variantEquity';
 import type { Replay } from '../../engine/hand/types';
 import { randomSeed } from '../../engine/rng';
@@ -7,6 +6,7 @@ import type { SparseBelief } from '../../engine/variant/types';
 import type { WorkerJobState } from '../../hooks/useEquityWorker';
 import { pct } from '../../lib/format';
 import type { AnalyzerState } from '../../state/analyzerReducer';
+import { selectJobStale } from '../../state/jobReducer';
 import {
   boardCards,
   buildVariantEquityConfig,
@@ -24,6 +24,17 @@ function isVariantEquityResult(result: unknown): result is VariantEquityResult {
   );
 }
 
+/**
+ * Omaha/draw equity panel driven by the worker job cell.
+ *
+ * Design: Run captures the analyzer signature and dispatches `JOB_START`; every number is a
+ * projection of `jobState`, and staleness is `selectJobStale` (`P-REIFY`, `P-GUARD`).
+ *
+ * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, P-REIFY, P-GUARD, P-CANCEL
+ * @control variant.equity.run, variant.equity.cancel, variant.equity.draw-note,
+ * variant.equity.beliefs-note, variant.equity.stale, variant.equity.progress,
+ * variant.equity.error, variant.equity.table, variant.equity.notes
+ */
 export function VariantEquityPanel({
   state,
   replay,
@@ -41,7 +52,6 @@ export function VariantEquityPanel({
   onRun: (config: SerializedVariantEquityConfig) => void;
   onCancel: () => void;
 }) {
-  const [lastSignature, setLastSignature] = useState<string | null>(null);
   const running = jobState.status === 'running';
   const result = isVariantEquityResult(jobState.result) ? jobState.result : null;
   const spec = variantSpec(state.variant);
@@ -58,7 +68,6 @@ export function VariantEquityPanel({
     live.length >= 2 && beliefsReady && boardValid && drawReady && replay.errors.length === 0;
 
   const run = (): void => {
-    setLastSignature(signature);
     onRun(
       buildVariantEquityConfig(state, replay, beliefs, {
         trials: trialsForVariantEquity(state.variant, state.ui.precision),
@@ -67,7 +76,7 @@ export function VariantEquityPanel({
     );
   };
 
-  const stale = result !== null && lastSignature !== null && lastSignature !== signature;
+  const stale = selectJobStale(jobState, signature);
 
   return (
     <div className="equity-panel">
@@ -83,11 +92,22 @@ export function VariantEquityPanel({
         </div>
         <div className="head-actions">
           {running ? (
-            <button type="button" className="button ghost small" onClick={onCancel}>
+            <button
+              type="button"
+              className="button ghost small"
+              data-control-id="variant.equity.cancel"
+              onClick={onCancel}
+            >
               Cancel
             </button>
           ) : (
-            <button type="button" className="button primary small" onClick={run} disabled={!canRun}>
+            <button
+              type="button"
+              className="button primary small"
+              data-control-id="variant.equity.run"
+              onClick={run}
+              disabled={!canRun}
+            >
               Run equity
             </button>
           )}
@@ -95,16 +115,24 @@ export function VariantEquityPanel({
       </div>
 
       {!drawReady && (
-        <p className="notice small">
+        <p className="notice small" data-output-id="variant.equity.draw-note">
           Run equity after the draw round. Pre-draw equity requires simulating the draw and the
           second betting round.
         </p>
       )}
-      {!beliefsReady && <p className="notice small">Every live player needs a non-empty range.</p>}
-      {stale && <p className="notice warn small">Inputs changed — rerun equity.</p>}
+      {!beliefsReady && (
+        <p className="notice small" data-output-id="variant.equity.beliefs-note">
+          Every live player needs a non-empty range.
+        </p>
+      )}
+      {stale && (
+        <p className="notice warn small" data-output-id="variant.equity.stale">
+          Inputs changed — rerun equity.
+        </p>
+      )}
 
       {running && jobState.progress && (
-        <div className="progress-line">
+        <div className="progress-line" data-output-id="variant.equity.progress">
           <div className="progress-track">
             <div
               className="progress-fill"
@@ -120,14 +148,14 @@ export function VariantEquityPanel({
       )}
 
       {jobState.status === 'error' && jobState.error && (
-        <p className="notice error small">
+        <p className="notice error small" data-output-id="variant.equity.error">
           {jobState.error.code}: {jobState.error.message}
         </p>
       )}
 
       {result && (
         <>
-          <table className="data-table">
+          <table className="data-table" data-output-id="variant.equity.table">
             <thead>
               <tr>
                 <th>Player</th>
@@ -155,7 +183,7 @@ export function VariantEquityPanel({
               ))}
             </tbody>
           </table>
-          <ul className="note-list">
+          <ul className="note-list" data-output-id="variant.equity.notes">
             {result.notes.map((note) => (
               <li className="muted small" key={note}>
                 {note}

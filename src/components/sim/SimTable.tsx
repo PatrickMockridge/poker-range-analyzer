@@ -6,6 +6,15 @@ import type { SimHand } from '../../sim/types';
 import { CardView } from '../CardView';
 import { SimSeat } from './SimSeat';
 
+/**
+ * Simulator table: seats on a ring, board, street, and pot.
+ *
+ * Design: a pure projection of the hand, replay, active actor, and show-hands toggle. Seats are
+ * positioned by display index so the hero sits at the bottom. Reveal is display-only.
+ *
+ * @spec U-OUTPUT, S-PHASE, S-CARDS, L-REVEAL
+ * @control sim.table.street, sim.table.board, sim.table.pot, sim.table.seats, sim.table.note
+ */
 export function SimTable({
   hand,
   replay,
@@ -26,11 +35,13 @@ export function SimTable({
   const showCards = showHands || hand.result !== null;
 
   return (
-    <div className="sim-table-wrap">
+    <div className="sim-table-wrap" data-output-id="sim.table.seats">
       <div className="sim-table-felt">
         <div className="sim-table-center">
-          <span className="badge">{replay.street}</span>
-          <div className="sim-board" aria-label="Community cards">
+          <span className="badge" data-output-id="sim.table.street">
+            {replay.street}
+          </span>
+          <div className="sim-board" aria-label="Community cards" data-output-id="sim.table.board">
             {spec.boardCards > 0 ? (
               Array.from({ length: 5 }, (_, index) => (
                 <CardView key={index} card={board[index] ?? null} />
@@ -39,7 +50,7 @@ export function SimTable({
               <span className="muted small">No board · 5-card draw</span>
             )}
           </div>
-          <div className="sim-pot">
+          <div className="sim-pot" data-output-id="sim.table.pot">
             <strong>{replay.grossPot}</strong> chips in the pot
           </div>
         </div>
@@ -69,7 +80,7 @@ export function SimTable({
           );
         })}
       </div>
-      <p className="muted small sim-table-note">
+      <p className="muted small sim-table-note" data-output-id="sim.table.note">
         Hide/reveal cards is a study toggle. The range review always hides opponent cards unless you
         choose “Review revealed”.
       </p>

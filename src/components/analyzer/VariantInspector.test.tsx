@@ -1,0 +1,94 @@
+// @spec U-CONTROL U-DISPATCH U-DISABLED U-OUTPUT U-LOCAL L-VARIANT
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render } from '@testing-library/react';
+import { defaultProfile } from '../../engine/belief/policy';
+import { replayHand } from '../../engine/hand/replay';
+import type { SparseBelief } from '../../engine/variant/types';
+import type { AnalyzerState } from '../../state/analyzerReducer';
+import { toHandState } from '../../state/analyzerReducer';
+import { apply, analyzerState, jobState } from '../../test/fixtures/analyzer';
+import { control, controls, output } from '../../test/dom';
+import { VariantInspector } from './VariantInspector';
+
+function omahaState(): AnalyzerState {
+  return apply(analyzerState(), { type: 'SET_VARIANT', variant: 'omaha-hilo' });
+}
+
+function belief(): SparseBelief {
+  return { holeSize: 4, comboIds: Uint32Array.of(0), weights: Float32Array.of(100) };
+}
+
+function renderInspector(overrides: Partial<Parameters<typeof VariantInspector>[0]> = {}) {
+  const state = overrides.state ?? omahaState();
+  const props = {
+    state,
+    replay: replayHand(toHandState(state)).replay,
+    seat: state.seats[0]!,
+    action: null,
+    node: null,
+    profile: defaultProfile(),
+    beliefs: state.seats.map(() => belief()),
+    signature: 'signature-1',
+    equityJob: jobState(),
+    evJob: jobState(),
+    onTab: vi.fn(),
+    onSetStartingRange: vi.fn(),
+    onSetClassWeight: vi.fn(),
+    onApplyStartingPreset: vi.fn(),
+    onSetSource: vi.fn(),
+    onSetManualRange: vi.fn(),
+    onProfileChange: vi.fn(),
+    onProfileField: vi.fn(),
+    onTrust: vi.fn(),
+    onRunEquity: vi.fn(),
+    onCancelEquity: vi.fn(),
+    onRunEv: vi.fn(),
+    onCancelEv: vi.fn(),
+    ...overrides,
+  };
+  render(<VariantInspector {...props} />);
+  return props;
+}
+
+describe('control: variant.inspector.tab', () => {
+  it('renders the six tabs with the current tab selected', () => {
+    renderInspector();
+    const tabs = controls('variant.inspector.tab');
+    expect(tabs).toHaveLength(6);
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      'Range',
+      'Composition',
+      'Profile',
+      'Equity',
+      'EV',
+      'Pots',
+    ]);
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[1]).toHaveAttribute('aria-selected', 'false');
+  });
+
+  it('dispatches the clicked tab id', () => {
+    const props = renderInspector();
+    const tabs = controls('variant.inspector.tab');
+    fireEvent.click(tabs[1]!);
+    expect(props.onTab).toHaveBeenCalledWith('composition');
+    fireEvent.click(tabs[4]!);
+    expect(props.onTab).toHaveBeenLastCalledWith('ev');
+    fireEvent.click(tabs[5]!);
+    expect(props.onTab).toHaveBeenLastCalledWith('pots');
+  });
+
+  it('projects the active tab into aria-selected and the visible panel', () => {
+    const base = omahaState();
+    renderInspector({ state: { ...base, ui: { ...base.ui, tab: 'composition' } } });
+    const tabs = controls('variant.inspector.tab');
+    expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'false');
+    expect(output('variant.composition.empty')).toBeInTheDocument();
+  });
+
+  it('keeps the range panel mounted for the default tab', () => {
+    renderInspector();
+    expect(control('variant.range.preset')).toBeInTheDocument();
+  });
+});

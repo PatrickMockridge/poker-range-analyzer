@@ -32,6 +32,14 @@ export interface JobBuildOptions {
   seed: number;
 }
 
+/**
+ * Flatten the board into the card list the worker protocol expects.
+ *
+ * Design: pure and deterministic — it reifies state into serialized input and reads no ambient
+ * data.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function boardCards(state: AnalyzerState): Card[] {
   return [
     ...state.board.flop,
@@ -40,18 +48,42 @@ export function boardCards(state: AnalyzerState): Card[] {
   ];
 }
 
+/**
+ * Choose the Monte Carlo trial count for a Hold'em equity job.
+ *
+ * Design: precision maps to a fixed count, so the serialized job input is reproducible for a
+ * given request.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function trialsForHoldemEquity(precision: Precision): number {
   if (precision === 'fast') return 5000;
   if (precision === 'precise') return 100_000;
   return 20_000;
 }
 
+/**
+ * Choose the Monte Carlo trial count for a Hold'em EV job.
+ *
+ * Design: the table size only narrows the fixed count, so the serialized job input is
+ * reproducible and its cost is bounded per precision.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function trialsForHoldemEv(precision: Precision, livePlayers: number): number {
   if (precision === 'fast') return 3000;
   if (precision === 'precise') return 50_000;
   return livePlayers <= 4 ? 10_000 : 6000;
 }
 
+/**
+ * Choose the Monte Carlo trial count for a variant equity job.
+ *
+ * Design: variant and precision select fixed counts, so the serialized job input is reproducible
+ * while the costlier Omaha Hi-Lo sampler stays bounded.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function trialsForVariantEquity(variant: VariantId, precision: Precision): number {
   if (variant === 'omaha-hilo') {
     if (precision === 'fast') return 2000;
@@ -63,6 +95,14 @@ export function trialsForVariantEquity(variant: VariantId, precision: Precision)
   return 20_000;
 }
 
+/**
+ * Choose the Monte Carlo trial count for a variant EV job.
+ *
+ * Design: variant and precision select fixed counts, so the serialized job input is reproducible
+ * while the costlier Omaha Hi-Lo sampler stays bounded.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function trialsForVariantEv(variant: VariantId, precision: Precision): number {
   if (variant === 'omaha-hilo') {
     if (precision === 'fast') return 1000;
@@ -81,6 +121,14 @@ function boardHasStreet(state: AnalyzerState, street: Street): boolean {
   return true;
 }
 
+/**
+ * Decide whether the recorded line is at a hero decision point and what is legal.
+ *
+ * Design: pure over state and replay; it returns a user-facing hint instead of throwing, so the
+ * EV panel can explain why there is no job to build.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function buildDecision(
   state: AnalyzerState,
   replay: Replay,
@@ -150,6 +198,14 @@ export function buildDecision(
   };
 }
 
+/**
+ * Enumerate the Hold'em bet-size candidates for the current decision.
+ *
+ * Design: deterministic pot fractions produce a stable, de-duplicated candidate list that is
+ * embedded in the serialized EV input.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function buildHoldemCandidates(replay: Replay, decision: Decision): HeroCandidate[] {
   const hero = replay.seats[0];
   const committed = decision.committedStreet[0] ?? 0;
@@ -223,6 +279,14 @@ function currentLayers(replay: Replay) {
       ];
 }
 
+/**
+ * Build the serialized side-pot equity input.
+ *
+ * Design: fixed hands and conditioning beliefs are reified into the worker protocol, with caller
+ * trials and the fixed seed passed through unchanged so the job is reproducible.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function buildHoldemEquityConfig(
   state: AnalyzerState,
   replay: Replay,
@@ -263,6 +327,14 @@ export function buildHoldemEquityConfig(
   };
 }
 
+/**
+ * Build the serialized Hold'em EV input.
+ *
+ * Design: seats, beliefs, and candidates are reified into the worker protocol with the caller's
+ * trials and fixed seed, so identical requests produce identical jobs.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function buildHoldemEvConfig(
   state: AnalyzerState,
   replay: Replay,
@@ -312,6 +384,14 @@ function quickSizes(min: number, max: number, pot: number): number[] {
   return [...values].sort((a, b) => a - b);
 }
 
+/**
+ * Enumerate legal variant candidates with fixed pot-fraction sizes.
+ *
+ * Design: pure and deterministic; duplicate kind/amount pairs are collapsed so the serialized EV
+ * input is stable.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function buildVariantCandidates(
   state: AnalyzerState,
   replay: Replay,
@@ -366,6 +446,14 @@ export function buildVariantCandidates(
   return candidates;
 }
 
+/**
+ * Build the serialized variant equity input.
+ *
+ * Design: live seats and sparse beliefs are reified into the worker protocol with the caller's
+ * trials and fixed seed, so identical requests produce identical jobs.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function buildVariantEquityConfig(
   state: AnalyzerState,
   replay: Replay,
@@ -394,6 +482,14 @@ export function buildVariantEquityConfig(
   };
 }
 
+/**
+ * Build the serialized variant EV input.
+ *
+ * Design: seats, beliefs, and candidates are reified into the worker protocol with the caller's
+ * trials and fixed seed, so identical requests produce identical jobs.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function buildVariantEvConfig(
   state: AnalyzerState,
   replay: Replay,
@@ -426,7 +522,13 @@ export function buildVariantEvConfig(
   };
 }
 
-/** Convert serialized profiles for direct TypeScript-engine use in book checks. */
+/**
+ * Convert serialized profiles for direct TypeScript-engine use in book checks.
+ *
+ * Design: a pure, deterministic index by profile id; the returned map is read-only to callers.
+ *
+ * @spec P-REIFY, P-SEED
+ */
 export function profileMap(profiles: readonly PolicyProfile[]): ReadonlyMap<string, PolicyProfile> {
   return new Map(profiles.map((profile) => [profile.id, profile]));
 }

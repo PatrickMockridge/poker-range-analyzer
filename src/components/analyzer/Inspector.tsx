@@ -31,6 +31,15 @@ const TABS: Array<{ id: AnalyzerTab; label: string }> = [
   { id: 'pots', label: 'Pots' },
 ];
 
+/**
+ * Right-hand inspector with six tabs.
+ *
+ * Design: the selected tab is analyzer UI state; each tab renders a pure projection of the
+ * selected seat/node plus the relevant job cell. The panel owns no state.
+ *
+ * @spec U-CONTROL, U-DISPATCH, L-UI
+ * @control analyzer.inspector.tab
+ */
 export function Inspector({
   state,
   replay,
@@ -106,6 +115,8 @@ export function Inspector({
             role="tab"
             aria-selected={state.ui.tab === tab.id}
             className={state.ui.tab === tab.id ? 'active' : ''}
+            data-control-id="analyzer.inspector.tab"
+            data-tab={tab.id}
             onClick={() => onTab(tab.id)}
           >
             {tab.label}

@@ -177,6 +177,14 @@ export interface WorkerError {
 
 export type WorkerResponse = WorkerProgress | WorkerResult | WorkerCancelled | WorkerError;
 
+/**
+ * Convert serialized wire players into engine player specifications.
+ *
+ * Design: the wire format is the only place card numbers become typed `Card` tuples, keeping
+ * worker messages structurally cloneable and typed at the boundary.
+ *
+ * @spec P-SYNTAX
+ */
 export function deserializePlayers(players: SerializedPlayer[]): PlayerSpec[] {
   return players.map((player) => ({
     label: player.label,
@@ -185,6 +193,14 @@ export function deserializePlayers(players: SerializedPlayer[]): PlayerSpec[] {
   }));
 }
 
+/**
+ * Convert a serialized equity request into the engine's equity config.
+ *
+ * Design: a field-for-field mapping at the worker boundary, so serialization stays a syntax
+ * concern and every worker message remains cloneable.
+ *
+ * @spec P-SYNTAX
+ */
 export function toEquityConfig(config: SerializedEquityConfig): EquityConfig {
   return {
     players: deserializePlayers(config.players),
@@ -195,6 +211,14 @@ export function toEquityConfig(config: SerializedEquityConfig): EquityConfig {
   };
 }
 
+/**
+ * Convert a serialized EV request into the engine's candidate-EV config.
+ *
+ * Design: a field-for-field mapping at the worker boundary, so serialization stays a syntax
+ * concern and profiles are rebuilt into the map the engine expects.
+ *
+ * @spec P-SYNTAX
+ */
 export function toEvConfig(config: SerializedEvConfig): CandidateEvConfig {
   return {
     heroId: config.heroId,
@@ -224,6 +248,14 @@ export function toEvConfig(config: SerializedEvConfig): CandidateEvConfig {
   };
 }
 
+/**
+ * Convert a serialized side-pot request into the engine's side-pot equity config.
+ *
+ * Design: a field-for-field mapping at the worker boundary, so serialization stays a syntax
+ * concern and pot layers keep their original shape.
+ *
+ * @spec P-SYNTAX
+ */
 export function toSidePotEquityConfig(config: SerializedSidePotConfig): SidePotEquityConfig {
   return {
     players: config.players.map((player): SidePotPlayerSpec => ({
@@ -243,6 +275,14 @@ export function toSidePotEquityConfig(config: SerializedSidePotConfig): SidePotE
   };
 }
 
+/**
+ * Convert a serialized variant-equity request into the engine's variant equity config.
+ *
+ * Design: a field-for-field mapping at the worker boundary, so serialization stays a syntax
+ * concern while sparse beliefs pass through untouched.
+ *
+ * @spec P-SYNTAX
+ */
 export function toVariantEquityConfig(config: SerializedVariantEquityConfig): VariantEquityConfig {
   return {
     variant: config.variant,
@@ -261,6 +301,14 @@ export function toVariantEquityConfig(config: SerializedVariantEquityConfig): Va
   };
 }
 
+/**
+ * Convert a serialized variant-EV request into the engine's variant EV config.
+ *
+ * Design: a field-for-field mapping at the worker boundary, so serialization stays a syntax
+ * concern and profiles are rebuilt into the map the engine expects.
+ *
+ * @spec P-SYNTAX
+ */
 export function toVariantEvConfig(config: SerializedVariantEvConfig): VariantEvConfig {
   return {
     variant: config.variant,

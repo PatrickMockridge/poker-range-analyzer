@@ -17,6 +17,17 @@ export interface AppHeaderProps {
   onDismissExampleError: () => void;
 }
 
+/**
+ * Shared header: mode navigation, book examples, precision, badges, and the book link.
+ *
+ * Design: the header is a pure projection of props and emits callback events only; it owns no
+ * analyzer state. The mode buttons are navigation (`App.mode`), the examples and precision
+ * selectors dispatch analyzer actions through their callbacks.
+ *
+ * @spec U-CONTROL, U-DISPATCH, U-LOCAL
+ * @control app.mode, app.example-select, app.precision, app.book-link, app.badges,
+ * app.example-error, app.example-error.dismiss
+ */
 export function AppHeader({
   subtitle,
   badges,
@@ -45,6 +56,7 @@ export function AppHeader({
                 type="button"
                 className={`header-link${mode === 'analyzer' ? ' active' : ''}`}
                 aria-pressed={mode === 'analyzer'}
+                data-control-id="app.mode"
                 onClick={() => onMode('analyzer')}
               >
                 Analyzer
@@ -53,6 +65,7 @@ export function AppHeader({
                 type="button"
                 className={`header-link${mode === 'simulator' ? ' active' : ''}`}
                 aria-pressed={mode === 'simulator'}
+                data-control-id="app.mode"
                 onClick={() => onMode('simulator')}
               >
                 Simulator
@@ -60,7 +73,7 @@ export function AppHeader({
             </div>
           )}
           {badges.map((badge) => (
-            <span className="badge" key={badge}>
+            <span className="badge" data-output-id="app.badges" key={badge}>
               {badge}
             </span>
           ))}
@@ -69,6 +82,7 @@ export function AppHeader({
               className="select compact examples-select"
               value={knownExample ? (loadedExample ?? '') : ''}
               aria-label="Book examples"
+              data-control-id="app.example-select"
               onChange={(event) => {
                 if (event.target.value) onLoadExample(event.target.value);
               }}
@@ -85,6 +99,7 @@ export function AppHeader({
             className="select compact"
             value={precision}
             aria-label="Simulation precision"
+            data-control-id="app.precision"
             onChange={(event) => onPrecision(event.target.value as Precision)}
           >
             <option value="fast">Fast</option>
@@ -97,17 +112,23 @@ export function AppHeader({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open the strategy book in a new tab"
+            data-control-id="app.book-link"
           >
             Book
           </a>
         </div>
       </header>
       {exampleError && (
-        <div className="notice error example-notice" role="alert">
+        <div
+          className="notice error example-notice"
+          role="alert"
+          data-output-id="app.example-error"
+        >
           <span>{exampleError}</span>
           <button
             type="button"
             className="link-button"
+            data-control-id="app.example-error.dismiss"
             onClick={onDismissExampleError}
             aria-label="Dismiss example error"
           >

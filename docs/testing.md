@@ -2,14 +2,36 @@
 
 ## Vitest
 
-`npm test` runs all `src/**/*.test.ts` files in a Node environment. The setup file
-`src/wasm/setupTest.ts` initializes the committed WASM module synchronously and forces the
-TypeScript engine by default; parity tests opt into WASM with `forceWasmEngine()`.
+`npm test` runs two Vitest projects:
 
-Coverage (`npm run test:coverage`) includes `src/engine/**`, excludes tests/bench/testing
-helpers, and enforces thresholds of 85% statements/lines/functions and 80% branches. App-layer
-code (state, examples, components, workers) is tested but not counted toward those engine
-thresholds.
+- **node** — `src/**/*.test.ts` in a Node environment (reducers, laws, workers, audits);
+- **dom** — `src/**/*.test.tsx` in jsdom with Testing Library (one suite per live component).
+
+The setup file `src/wasm/setupTest.ts` initializes the committed WASM module synchronously and
+forces the TypeScript engine by default; parity tests opt into WASM with `forceWasmEngine()`.
+`src/test/setupDom.ts` adds jest-dom, cleans up renders, and stubs Worker/clipboard/confirm.
+
+Coverage (`npm run test:coverage`) includes `src/engine/**`, `src/state/**`, `src/sim/**`,
+`src/workers/**`, and `src/hooks/**`; `src/components/**` is measured report-only. Glob-keyed
+thresholds are 85/80 for engine and simulator, 90/85 for state and workers, and 85/80 for hooks.
+`scripts` also provide `npm run test:ui`, `npm run test:laws`, and `npm run test:spec`.
+
+## State specification and conformance
+
+[State management](state-management.md) defines 46 clauses (λ, simulator, π, UI/meta). The
+registry in `src/spec/` is executable:
+
+- `clauses.ts` maps each clause to statements, invariants, and test locators;
+- `controls.ts` maps every live control/output family to its projection, actions/local cell,
+  clauses, and test;
+- `traceability.test.ts` checks doc headings ↔ clauses, manifest ↔ source attributes, manifest ↔
+  `control: <id>` tests, action tuples ↔ declared dispatches/tests, and live-tree reachability;
+- `docstrings.test.ts` checks `@spec`/`@control` tags and the purity scan;
+- law suites cover reducer determinism, rejection-as-identity, folds, nonce, projection, chip and
+  card conservation, merge commutativity/associativity, fake-worker interleavings, and the
+  async reification harness (`src/state/reification.test.ts`).
+
+Run `npm run test:spec` after changing state, a control, or a clause.
 
 ## What the suite covers
 
@@ -35,7 +57,14 @@ thresholds.
   side-pot and hi/lo settlement, all-in draw turns, policy legality, style/difficulty
   differences, hidden-information fairness, sessions/rebuys, history persistence, and
   hidden/revealed review conversion.
-- **State:** reducer actions, selectors, shared job config builders.
+- **State:** reducer actions, selectors, job reducer, shared job config builders.
+- **Laws and conformance:** seeded reducer laws (determinism, rejection identity, fold, nonce,
+  well-formedness), simulator card/chip/phase laws, merge order-independence, worker protocol
+  interleavings and stale-message guards, the reification harness, and the λ/π traceability and
+  docstring audits.
+- **UI controls:** every live slider, button, selector, display, and output family renders from
+  a canonical fixture, asserts its projection, and dispatches the declared action/local
+  transition (169 grid cells, 52 card buttons, 16 frequency sliders, draw counts 0–5).
 
 ## Parity tests
 

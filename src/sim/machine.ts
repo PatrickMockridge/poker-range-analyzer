@@ -56,6 +56,14 @@ const FULL_VIEW: HandView = {
   board: 'full',
 };
 
+/**
+ * Build the card view for a seat watching a hand.
+ *
+ * Design: only the requesting seat's hole cards and draw details are revealed, so hidden cards
+ * never leak into a public state.
+ *
+ * @spec S-CARDS
+ */
 export function publicViewFor(seatId: number): HandView {
   return {
     revealSeatIds: new Set([seatId]),
@@ -68,6 +76,13 @@ function viewHas(view: ReadonlySet<number> | 'all', seatId: number): boolean {
   return view === 'all' || view.has(seatId);
 }
 
+/**
+ * Split a flat board list into flop, turn, and river slots.
+ *
+ * Design: preserving the canonical slot shape lets partial boards round-trip through the engine.
+ *
+ * @spec S-CARDS
+ */
 export function boardStateFor(cards: readonly Card[]): BoardState {
   return {
     flop: cards.slice(0, 3),
@@ -76,10 +91,26 @@ export function boardStateFor(cards: readonly Card[]): BoardState {
   };
 }
 
+/**
+ * Return every board card dealt for a hand.
+ *
+ * Design: reading through the river guarantees settlement sees the complete board regardless of
+ * how much has been revealed on screen.
+ *
+ * @spec S-CARDS
+ */
 export function fullBoard(hand: SimHand): Card[] {
   return visibleBoard(hand.deal.board, 'river');
 }
 
+/**
+ * Project a simulated hand into the engine's hand state.
+ *
+ * Design: the view decides which hole cards and draw exchanges are exposed, so the same hand can
+ * be replayed privately or fully.
+ *
+ * @spec S-CARDS, S-PHASE
+ */
 export function toHandState(hand: SimHand, view: HandView = FULL_VIEW): HandState {
   const actions: ActionRecord[] = hand.actions.map((action) => {
     if (action.kind !== 'draw' || !action.draw) return { ...action };
@@ -136,6 +167,14 @@ export function toHandState(hand: SimHand, view: HandView = FULL_VIEW): HandStat
   };
 }
 
+/**
+ * Replay a hand's action transcript through the engine.
+ *
+ * Design: replay is pure and total, returning errors alongside the partial replay so callers can
+ * validate without throwing.
+ *
+ * @spec S-REDUCE, S-DET
+ */
 export function deriveReplay(hand: SimHand): { replay: Replay; errors: ReplayError[] } {
   return replayHand(toHandState(hand, FULL_VIEW));
 }
@@ -149,6 +188,14 @@ function allLiveAllIn(replay: Replay): boolean {
   return live.length > 0 && live.every((seat) => seat.allIn || seat.stack <= 0);
 }
 
+/**
+ * Resolve the street the hand is logically on after a closed round.
+ *
+ * Design: the replay reports the round just closed, so this advances to the next street only
+ * when the round is complete and the hand is still live.
+ *
+ * @spec S-PHASE
+ */
 export function logicalStreet(hand: SimHand, replay: Replay): Street {
   if (!replay.roundClosed || replay.handOver) return replay.street;
   const spec = variantSpec(hand.table.variant);
@@ -168,6 +215,14 @@ function nextDrawer(hand: SimHand, replay: Replay): number | null {
   return null;
 }
 
+/**
+ * Identify the seat that must act next, if any.
+ *
+ * Design: an open round names the actor directly; a closed round advances to the draw drawer or
+ * the first seat on the next street, returning null when the hand is over or all-in.
+ *
+ * @spec S-PHASE, S-DET
+ */
 export function currentActor(hand: SimHand, replay: Replay): number | null {
   if (replay.handOver) return null;
   if (!replay.roundClosed) return replay.toAct;
@@ -179,9 +234,12 @@ export function currentActor(hand: SimHand, replay: Replay): number | null {
 }
 
 /**
- * Legal actions at the current logical node. `getLegalActions` describes the
- * open round; when the round is closed this builds the first actions of the
- * next street, mirroring the engine's street reset.
+ * List the legal actions for a seat at the current logical node.
+ *
+ * Design: `getLegalActions` describes the open round; when the round is closed this builds the
+ * first actions of the next street, mirroring the engine's street reset.
+ *
+ * @spec S-PHASE, S-DET
  */
 export function legalActionsAtNode(hand: SimHand, replay: Replay, seatId: number): LegalAction[] {
   if (!replay.roundClosed) {
@@ -207,6 +265,14 @@ export function legalActionsAtNode(hand: SimHand, replay: Replay, seatId: number
   return actions;
 }
 
+/**
+ * Board cards visible up to and including a street.
+ *
+ * Design: the prefix is derived from the deal rather than the reveal counter so street logic
+ * cannot see cards it has not reached.
+ *
+ * @spec S-CARDS, S-PHASE
+ */
 export function visibleBoardFor(hand: SimHand, street: Street): Card[] {
   return visibleBoard(hand.deal.board, street);
 }
@@ -246,6 +312,14 @@ function phaseFor(hand: SimHand, replay: Replay): { phase: SimPhase; revealedBoa
   return { phase: 'acting', revealedBoardCount };
 }
 
+/**
+ * Recompute the phase and revealed board count for a hand.
+ *
+ * Design: phase is derived from the replay rather than stored by callers, so every transition
+ * ends with one authoritative refresh.
+ *
+ * @spec S-PHASE, S-DET
+ */
 export function refreshHand(hand: SimHand): SimHand {
   const { replay, errors } = deriveReplay(hand);
   if (errors.length > 0) {
@@ -313,6 +387,14 @@ function actionRecordFor(
 
 export type AppendResult = { ok: true; hand: SimHand } | { ok: false; error: SimError };
 
+/**
+ * Append a validated choice to a hand's transcript.
+ *
+ * Design: legality and draw replacements are checked before any state is mutated, so an illegal
+ * action leaves the hand untouched.
+ *
+ * @spec S-REDUCE, S-DET
+ */
 export function appendAction(hand: SimHand, choice: SimChoice): AppendResult {
   const { replay, errors } = deriveReplay(hand);
   if (errors.length > 0) {
@@ -419,6 +501,14 @@ function scoreFor(hand: SimHand, replay: Replay, seatId: number, board: Card[]):
   return { high: evaluateBest([...cards, ...board]), low: 0 };
 }
 
+/**
+ * Settle a completed hand into per-seat chip results.
+ *
+ * Design: each pot layer is awarded once and chips are conserved, so shares plus returns equal
+ * contributions and final stacks stay constant.
+ *
+ * @spec S-CHIPS, S-DET
+ */
 export function settleHand(hand: SimHand): SimHandResult {
   const { replay, errors } = deriveReplay(hand);
   if (errors.length > 0) {
@@ -498,6 +588,14 @@ export function settleHand(hand: SimHand): SimHandResult {
   };
 }
 
+/**
+ * Start a new hand with fresh positions, ranges, and a dealt deck.
+ *
+ * Design: stacks carry over while the seed, button, and hand number determine positions and
+ * cards, and the finished hand is passed through `refreshHand`.
+ *
+ * @spec S-CARDS, S-PHASE, S-DET
+ */
 export function startHand(
   table: SimTableConfig,
   seats: readonly SimSeatRuntime[],

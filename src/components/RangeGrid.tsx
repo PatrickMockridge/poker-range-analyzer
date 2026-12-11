@@ -5,6 +5,16 @@ import { rangeCellColors } from '../lib/colors';
 
 const GRID_RANKS = RANKS_DESC.map((rank) => RANK_CHARS[rank]);
 
+/**
+ * 13x13 weighted range grid.
+ *
+ * Design: one button per class (169 cells). Painting emits `PAINT_STARTING` or `PAINT_MANUAL`
+ * through `onPaint`; a read-only grid emits nothing. Painting state is refs, not state
+ * (`U-DISABLED`, `U-LOCAL`).
+ *
+ * @spec U-CONTROL, U-DISPATCH, U-DISABLED, U-LOCAL
+ * @control range.grid.cell, range.grid.weight
+ */
 export function RangeGrid({
   weights,
   brush,
@@ -75,6 +85,8 @@ export function RangeGrid({
                   className="rg-cell"
                   style={{ background: colors.background, color: colors.color }}
                   aria-label={`${label}, ${weightLabel} percent`}
+                  data-control-id="range.grid.cell"
+                  data-class-id={id}
                   onPointerDown={(event) => {
                     if (readOnly) return;
                     if (event.button === 2) {
@@ -114,7 +126,11 @@ export function RangeGrid({
                   }}
                 >
                   <span className="rg-label">{label}</span>
-                  {weight > 0 && <span className="rg-weight">{weightLabel}%</span>}
+                  {weight > 0 && (
+                    <span className="rg-weight" data-output-id="range.grid.weight">
+                      {weightLabel}%
+                    </span>
+                  )}
                 </button>
               );
             })}

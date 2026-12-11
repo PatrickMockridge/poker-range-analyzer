@@ -28,7 +28,7 @@ import { useExampleLoader, type ExampleLoader } from './examples/useExampleLoade
 import { buildReviewScenario } from './sim/review';
 import { simReducer } from './sim/reducer';
 import { createInitialSimState, loadHistory } from './sim/session';
-import type { SimHandSummary } from './sim/types';
+import type { SimAction, SimHandSummary, SimSession } from './sim/types';
 
 interface ReviewState {
   hand: SimHandSummary;
@@ -52,12 +52,24 @@ function replaceModeUrl(mode: AppMode): void {
   }
 }
 
+/**
+ * Application shell: mode routing, analyzer/simulator reducers, example loading, and review.
+ *
+ * Design: `App` owns navigation (`mode`) and review context; domain state lives in the analyzer
+ * and simulator reducers. The view is a projection of those reducers and the job cells; async
+ * results only enter through dispatched actions (`P-REIFY`).
+ *
+ * @spec P-REIFY, L-LOAD, U-LOCAL
+ * @control analyzer.replay-error, analyzer.glossary
+ */
 export default function App() {
   const [state, dispatch] = useReducer(analyzerReducer, undefined, createInitialAnalyzerState);
   const [mode, setMode] = useState<AppMode>(initialMode);
   const [review, setReview] = useState<ReviewState | null>(null);
-  const [simState, simDispatch] = useReducer(simReducer, undefined, () =>
-    createInitialSimState(loadHistory()),
+  const [simState, simDispatch] = useReducer(
+    (previous: SimSession, action: SimAction) => simReducer(previous, action),
+    undefined,
+    () => createInitialSimState(loadHistory()),
   );
   const exampleLoader = useExampleLoader(dispatch);
 
@@ -382,9 +394,9 @@ function HoldemApp({
                 dispatch({ type: 'SET_PROFILE_FIELD', profileId, bucket, field, value })
               }
               onTrust={(trust) => dispatch({ type: 'SET_TRUST', trust })}
-              onRunEquity={equityWorker.runSidePotEquity}
+              onRunEquity={(config) => equityWorker.runSidePotEquity(config, signature)}
               onCancelEquity={equityWorker.cancel}
-              onRunEv={evWorker.runEv}
+              onRunEv={(config) => evWorker.runEv(config, signature)}
               onCancelEv={evWorker.cancel}
             />
           )}
@@ -392,11 +404,11 @@ function HoldemApp({
       </div>
 
       {errors.length > 0 && (
-        <p className="muted small footer-note">
+        <p className="muted small footer-note" data-output-id="analyzer.replay-error">
           Replay validation: {errors[0].code} — {errors[0].message}
         </p>
       )}
-      <footer className="glossary">
+      <footer className="glossary" data-output-id="analyzer.glossary">
         <strong>Plain terms:</strong> a <em>range</em> is the set of hands a player can hold, with a
         weight for each. A <em>posterior</em> is the range after the recorded action under the
         selected betting profile. A <em>profile</em> says how often that player bets, checks, calls,

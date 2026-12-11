@@ -6,6 +6,14 @@ import type { VariantId } from '../engine/variant/types';
 import { SimError } from './errors';
 import type { SimDeal, SimHand, SimTableConfig } from './types';
 
+/**
+ * Derive a per-hand seed from the session seed and hand number.
+ *
+ * Design: hashing both inputs keeps successive hands independent while replaying a hand number
+ * reproduces the same deal exactly.
+ *
+ * @spec S-DET, S-CARDS
+ */
 export function deriveHandSeed(sessionSeed: number, handNumber: number): number {
   let hash = (sessionSeed ^ Math.imul(handNumber + 1, 0x9e3779b1)) >>> 0;
   hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b) >>> 0;
@@ -13,6 +21,14 @@ export function deriveHandSeed(sessionSeed: number, handNumber: number): number 
   return (hash ^ (hash >>> 16)) >>> 0;
 }
 
+/**
+ * Shuffle a full 52-card deck with a seeded Fisher-Yates pass.
+ *
+ * Design: consuming `rng` in reverse index order yields one permutation of unique cards, so the
+ * same seed always produces the same deck.
+ *
+ * @spec S-CARDS, S-DET
+ */
 export function shuffledDeck(rng: Rng): Card[] {
   const deck = Array.from({ length: 52 }, (_, card) => card as Card);
   for (let index = deck.length - 1; index > 0; index--) {
@@ -24,14 +40,38 @@ export function shuffledDeck(rng: Rng): Card[] {
   return deck;
 }
 
+/**
+ * Largest seat count the simulator will deal for a variant.
+ *
+ * Design: draw seats are capped at 5 because each player can hold a full five-card hand, while
+ * board variants allow 10.
+ *
+ * @spec S-CARDS
+ */
 export function maxSimSeats(variant: VariantId): number {
   return variant === 'five-card-draw' ? 5 : 10;
 }
 
+/**
+ * Deal order starting one seat left of the button.
+ *
+ * Design: returning seat ids rather than cards keeps the order explicit and independent of any
+ * RNG state.
+ *
+ * @spec S-CARDS, S-DET
+ */
 export function dealOrder(buttonSeatId: number, seatCount: number): number[] {
   return Array.from({ length: seatCount }, (_, offset) => (buttonSeatId + 1 + offset) % seatCount);
 }
 
+/**
+ * Deal hole cards and board cards for a hand from a seeded deck.
+ *
+ * Design: the deck is a seeded Fisher-Yates permutation, so every card is unique and the same
+ * table seed plus hand number always deals the same hand.
+ *
+ * @spec S-CARDS, S-DET
+ */
 export function dealHand(
   table: SimTableConfig,
   handNumber: number,
@@ -64,6 +104,14 @@ export function dealHand(
   return { holeCards, board, deck, cursor };
 }
 
+/**
+ * Resolve replacement cards for a draw from the remaining deck cursor.
+ *
+ * Design: discards must be distinct valid cards, and replacements are taken sequentially so the
+ * cursor advances by exactly the number of cards drawn.
+ *
+ * @spec S-CARDS, S-DET
+ */
 export function drawReplacements(
   hand: SimHand,
   seatId: number,
@@ -87,7 +135,11 @@ export function drawReplacements(
   return { replacements, nextCursor: cursor };
 }
 
-/** Build a fresh full card list; useful for tests and deterministic previews. */
+/**
+ * Build a fresh full card list; useful for tests and deterministic previews.
+ *
+ * @spec S-CARDS
+ */
 export function fullDeck(): Card[] {
   return Array.from({ length: 52 }, (_, card) => makeCard(Math.floor(card / 4), card % 4));
 }

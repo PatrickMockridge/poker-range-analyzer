@@ -10,10 +10,26 @@ import type { ReplayResult } from '../engine/hand/types';
 import type { AnalyzerState } from './analyzerReducer';
 import { toHandState } from './analyzerReducer';
 
+/**
+ * Replay the analyzer's current action line.
+ *
+ * Design: a pure projection over the hand state derived from `state`; no caches or clocks are
+ * read, so callers may memoize on state identity.
+ *
+ * @spec L-PROJ, L-DET
+ */
 export function selectReplay(state: AnalyzerState): ReplayResult {
   return replayHand(toHandState(state));
 }
 
+/**
+ * Condition every seat's starting range on the recorded actions.
+ *
+ * Design: a pure projection over state, replay, and the caller-owned feature cache; the returned
+ * timelines are read-only and must not be mutated.
+ *
+ * @spec L-PROJ, L-DET
+ */
 export function selectConditioning(
   state: AnalyzerState,
   replay: ReplayResult['replay'],
@@ -28,6 +44,13 @@ export function selectConditioning(
   });
 }
 
+/**
+ * Find one seat's belief timeline, or null when it does not exist.
+ *
+ * Design: a pure, read-only lookup over a conditioning result; no ambient input is consulted.
+ *
+ * @spec L-PROJ, L-DET
+ */
 export function selectTimeline(
   conditioning: ConditioningResult,
   seatId: number,
@@ -35,6 +58,14 @@ export function selectTimeline(
   return conditioning.seats.find((timeline) => timeline.seatId === seatId) ?? null;
 }
 
+/**
+ * Return the timeline for the UI's selected seat.
+ *
+ * Design: a pure projection combining selection state with conditioning output; it holds no
+ * state of its own.
+ *
+ * @spec L-PROJ, L-DET
+ */
 export function selectSelectedTimeline(
   state: AnalyzerState,
   conditioning: ConditioningResult,
@@ -42,6 +73,14 @@ export function selectSelectedTimeline(
   return selectTimeline(conditioning, state.ui.selectedSeatId);
 }
 
+/**
+ * Return the belief node for the selected action, falling back to the first or last node.
+ *
+ * Design: a pure projection whose fallback order keeps the inspector populated even when the
+ * selected action id no longer exists in the timeline.
+ *
+ * @spec L-PROJ, L-DET
+ */
 export function selectSelectedNode(
   state: AnalyzerState,
   conditioning: ConditioningResult,

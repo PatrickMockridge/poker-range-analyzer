@@ -8,6 +8,19 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+/**
+ * Hero action controls for the simulator.
+ *
+ * Design: legal actions come from `legalActionsAtNode`; every button emits exactly one
+ * `APPLY_ACTION` choice. Bet/raise amounts are draft cells reset when the legal range or action
+ * count changes. Spectate, non-hero turns, and auto-play render waiting states instead.
+ *
+ * @spec U-CONTROL, U-DISPATCH, U-DISABLED, U-LOCAL, S-REDUCE
+ * @control sim.hero.fold, sim.hero.check, sim.hero.call, sim.hero.bet-slider,
+ * sim.hero.bet-fraction, sim.hero.bet-allin, sim.hero.bet-confirm,
+ * sim.hero.raise-slider, sim.hero.raise-fraction, sim.hero.raise-allin,
+ * sim.hero.raise-confirm, sim.hero.badge, sim.hero.committed, sim.hero.waiting
+ */
 export function SimHeroControls({
   hand,
   replay,
@@ -45,7 +58,9 @@ export function SimHeroControls({
   if (heroId === null) {
     return (
       <section className="panel sim-controls">
-        <p className="muted">Spectating: every seat is AI-controlled.</p>
+        <p className="muted" data-output-id="sim.hero.waiting">
+          Spectating: every seat is AI-controlled.
+        </p>
       </section>
     );
   }
@@ -53,7 +68,7 @@ export function SimHeroControls({
   if (!actorIsHero) {
     return (
       <section className="panel sim-controls">
-        <p className="muted">
+        <p className="muted" data-output-id="sim.hero.waiting">
           {hand.phase === 'complete'
             ? 'Hand complete.'
             : hand.phase === 'awaiting-hero'
@@ -67,7 +82,9 @@ export function SimHeroControls({
   if (autoPlay) {
     return (
       <section className="panel sim-controls">
-        <p className="muted">Hero auto-play is on. Turn it off in the toolbar to act manually.</p>
+        <p className="muted" data-output-id="sim.hero.waiting">
+          Hero auto-play is on. Turn it off in the toolbar to act manually.
+        </p>
       </section>
     );
   }
@@ -93,16 +110,28 @@ export function SimHeroControls({
     <section className="panel sim-controls">
       <div className="panel-head">
         <h2>Your action</h2>
-        <span className="badge">{hand.seats[heroId].label}</span>
+        <span className="badge" data-output-id="sim.hero.badge">
+          {hand.seats[heroId].label}
+        </span>
       </div>
       <div className="sim-action-buttons">
         {legal.some((action) => action.kind === 'fold') && (
-          <button type="button" className="button" onClick={() => onAction({ kind: 'fold' })}>
+          <button
+            type="button"
+            className="button"
+            data-control-id="sim.hero.fold"
+            onClick={() => onAction({ kind: 'fold' })}
+          >
             Fold
           </button>
         )}
         {legal.some((action) => action.kind === 'check') && (
-          <button type="button" className="button" onClick={() => onAction({ kind: 'check' })}>
+          <button
+            type="button"
+            className="button"
+            data-control-id="sim.hero.check"
+            onClick={() => onAction({ kind: 'check' })}
+          >
             Check
           </button>
         )}
@@ -110,6 +139,7 @@ export function SimHeroControls({
           <button
             type="button"
             className="button"
+            data-control-id="sim.hero.call"
             onClick={() => onAction({ kind: 'call', amount: call.amount })}
           >
             Call {call.amount}
@@ -134,6 +164,7 @@ export function SimHeroControls({
               min={betAction.min}
               max={betAction.max}
               value={betAmount}
+              data-control-id="sim.hero.bet-slider"
               onChange={(event) => setBetAmount(Number(event.target.value))}
               aria-label="Bet amount"
             />
@@ -146,6 +177,8 @@ export function SimHeroControls({
                   type="button"
                   key={fraction}
                   className="button ghost small"
+                  data-control-id="sim.hero.bet-fraction"
+                  data-fraction={fraction}
                   onClick={() => setBetAmount(amount)}
                 >
                   {fraction === 1 ? 'Pot' : `${Math.round(fraction * 100)}%`}
@@ -155,6 +188,7 @@ export function SimHeroControls({
             <button
               type="button"
               className="button ghost small"
+              data-control-id="sim.hero.bet-allin"
               onClick={() => setBetAmount(betAction.max)}
             >
               All-in
@@ -162,6 +196,7 @@ export function SimHeroControls({
             <button
               type="button"
               className="button primary"
+              data-control-id="sim.hero.bet-confirm"
               onClick={() => onAction({ kind: 'bet', amount: betAmount })}
             >
               Bet {betAmount}
@@ -185,6 +220,7 @@ export function SimHeroControls({
               min={raiseAction.minRaiseTo}
               max={raiseAction.maxRaiseTo}
               value={raiseAmount}
+              data-control-id="sim.hero.raise-slider"
               onChange={(event) => setRaiseAmount(Number(event.target.value))}
               aria-label="Raise-to amount"
             />
@@ -201,6 +237,8 @@ export function SimHeroControls({
                   type="button"
                   key={fraction}
                   className="button ghost small"
+                  data-control-id="sim.hero.raise-fraction"
+                  data-fraction={fraction}
                   onClick={() => setRaiseAmount(target)}
                 >
                   {fraction === 1 ? 'Pot' : `${Math.round(fraction * 100)}%`}
@@ -210,6 +248,7 @@ export function SimHeroControls({
             <button
               type="button"
               className="button ghost small"
+              data-control-id="sim.hero.raise-allin"
               onClick={() => setRaiseAmount(raiseAction.maxRaiseTo)}
             >
               All-in
@@ -217,6 +256,7 @@ export function SimHeroControls({
             <button
               type="button"
               className="button primary"
+              data-control-id="sim.hero.raise-confirm"
               onClick={() => onAction({ kind: 'raise', raiseTo: raiseAmount })}
             >
               Raise to {raiseAmount}
@@ -225,7 +265,11 @@ export function SimHeroControls({
         </div>
       )}
 
-      {committed > 0 && <p className="muted small">You have {committed} committed this street.</p>}
+      {committed > 0 && (
+        <p className="muted small" data-output-id="sim.hero.committed">
+          You have {committed} committed this street.
+        </p>
+      )}
     </section>
   );
 }

@@ -17,7 +17,11 @@ export interface ExampleLoader {
 
 /**
  * Load a bundled book scenario from `?example=<id>`, or from the header picker.
- * Only known ids are accepted; the compiled state is dispatched as one action.
+ *
+ * Design: only known ids are accepted; the compiled state is dispatched as one `LOAD_SCENARIO`
+ * action, exactly once on mount from the URL, and the URL changes only on explicit loads.
+ *
+ * @spec L-LOAD, P-REIFY
  */
 export function useExampleLoader(dispatch: Dispatch<AnalyzerAction>): ExampleLoader {
   const [error, setError] = useState<string | null>(null);

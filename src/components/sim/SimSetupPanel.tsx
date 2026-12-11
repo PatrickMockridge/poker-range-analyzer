@@ -24,6 +24,20 @@ function seatDefaults(index: number, heroSeatId: number | null): SimSeatConfig {
   return defaultSeatConfig(index, heroSeatId);
 }
 
+/**
+ * Simulator setup: table config draft, seat styles/difficulties, and start.
+ *
+ * Design: all edits update a local draft until Start commits one `START_SESSION`; validation
+ * runs on the draft (`validateTableConfig`) and Start is disabled while errors exist. The draft
+ * resets only when the panel transitions from closed to open (`U-LOCAL`).
+ *
+ * @spec U-CONTROL, U-DISPATCH, U-DISABLED, U-LOCAL, S-REDUCE
+ * @control sim.setup.toggle, sim.setup.variant, sim.setup.betting, sim.setup.seats,
+ * sim.setup.hero, sim.setup.blinds, sim.setup.button, sim.setup.seed,
+ * sim.setup.seed-random, sim.setup.fixed-limit, sim.setup.seat-label,
+ * sim.setup.seat-stack, sim.setup.seat-style, sim.setup.seat-difficulty,
+ * sim.setup.start, sim.setup.errors
+ */
 export function SimSetupPanel({
   config,
   open,
@@ -122,6 +136,7 @@ export function SimSetupPanel({
           <button
             type="button"
             className="button ghost small"
+            data-control-id="sim.setup.toggle"
             onClick={onToggle}
             disabled={!hasHand}
           >
@@ -137,6 +152,7 @@ export function SimSetupPanel({
               <span className="field-label">Game</span>
               <select
                 className="select"
+                data-control-id="sim.setup.variant"
                 value={draft.variant}
                 onChange={(event) => setVariant(event.target.value as VariantId)}
               >
@@ -151,6 +167,7 @@ export function SimSetupPanel({
               <span className="field-label">Betting</span>
               <select
                 className="select"
+                data-control-id="sim.setup.betting"
                 value={draft.betting}
                 onChange={(event) => patch({ betting: event.target.value as BettingStructure })}
               >
@@ -166,6 +183,7 @@ export function SimSetupPanel({
                 type="number"
                 min={2}
                 max={maxSeats}
+                data-control-id="sim.setup.seats"
                 value={draft.seats.length}
                 onChange={(event) => setSeatCount(Number(event.target.value))}
               />
@@ -174,6 +192,7 @@ export function SimSetupPanel({
               <span className="field-label">Hero</span>
               <select
                 className="select"
+                data-control-id="sim.setup.hero"
                 value={draft.heroSeatId === null ? 'spectate' : String(draft.heroSeatId)}
                 onChange={(event) => setHero(event.target.value)}
               >
@@ -191,6 +210,7 @@ export function SimSetupPanel({
                 className="input"
                 type="number"
                 min={1}
+                data-control-id="sim.setup.blinds"
                 value={draft.smallBlind}
                 onChange={(event) => patch({ smallBlind: Number(event.target.value) })}
               />
@@ -201,6 +221,7 @@ export function SimSetupPanel({
                 className="input"
                 type="number"
                 min={1}
+                data-control-id="sim.setup.blinds"
                 value={draft.bigBlind}
                 onChange={(event) => patch({ bigBlind: Number(event.target.value) })}
               />
@@ -211,6 +232,7 @@ export function SimSetupPanel({
                 className="input"
                 type="number"
                 min={0}
+                data-control-id="sim.setup.blinds"
                 value={draft.ante}
                 onChange={(event) => patch({ ante: Number(event.target.value) })}
               />
@@ -219,6 +241,7 @@ export function SimSetupPanel({
               <span className="field-label">Button</span>
               <select
                 className="select"
+                data-control-id="sim.setup.button"
                 value={draft.initialButtonSeatId}
                 onChange={(event) => patch({ initialButtonSeatId: Number(event.target.value) })}
               >
@@ -235,12 +258,14 @@ export function SimSetupPanel({
                 <input
                   className="input"
                   type="number"
+                  data-control-id="sim.setup.seed"
                   value={draft.seed}
                   onChange={(event) => patch({ seed: Number(event.target.value) })}
                 />
                 <button
                   type="button"
                   className="button ghost small"
+                  data-control-id="sim.setup.seed-random"
                   onClick={() => patch({ seed: randomSeed() })}
                 >
                   Randomize
@@ -255,6 +280,7 @@ export function SimSetupPanel({
                     className="input"
                     type="number"
                     min={1}
+                    data-control-id="sim.setup.fixed-limit"
                     value={draft.fixedLimit.smallBet}
                     onChange={(event) =>
                       patch({
@@ -272,6 +298,7 @@ export function SimSetupPanel({
                     className="input"
                     type="number"
                     min={1}
+                    data-control-id="sim.setup.fixed-limit"
                     value={draft.fixedLimit.bigBet}
                     onChange={(event) =>
                       patch({
@@ -289,6 +316,7 @@ export function SimSetupPanel({
                     className="input"
                     type="number"
                     min={1}
+                    data-control-id="sim.setup.fixed-limit"
                     value={draft.fixedLimit.raiseCap}
                     onChange={(event) =>
                       patch({
@@ -317,6 +345,8 @@ export function SimSetupPanel({
                   <span className="sr-only">Seat label</span>
                   <input
                     className="input"
+                    data-control-id="sim.setup.seat-label"
+                    data-seat-id={index}
                     value={seat.label}
                     onChange={(event) => setSeat(index, { label: event.target.value })}
                   />
@@ -327,6 +357,8 @@ export function SimSetupPanel({
                     className="input"
                     type="number"
                     min={1}
+                    data-control-id="sim.setup.seat-stack"
+                    data-seat-id={index}
                     value={seat.startingStack}
                     onChange={(event) =>
                       setSeat(index, { startingStack: Number(event.target.value) })
@@ -337,6 +369,8 @@ export function SimSetupPanel({
                   <span className="sr-only">Style</span>
                   <select
                     className="select"
+                    data-control-id="sim.setup.seat-style"
+                    data-seat-id={index}
                     value={seat.style}
                     onChange={(event) =>
                       setSeat(index, { style: event.target.value as SimSeatConfig['style'] })
@@ -353,6 +387,8 @@ export function SimSetupPanel({
                   <span className="sr-only">Difficulty</span>
                   <select
                     className="select"
+                    data-control-id="sim.setup.seat-difficulty"
+                    data-seat-id={index}
                     value={seat.difficulty}
                     onChange={(event) =>
                       setSeat(index, {
@@ -372,7 +408,7 @@ export function SimSetupPanel({
           </div>
 
           {errors.length > 0 && (
-            <div className="notice error" role="alert">
+            <div className="notice error" role="alert" data-output-id="sim.setup.errors">
               {errors[0]}
             </div>
           )}
@@ -381,6 +417,7 @@ export function SimSetupPanel({
             <button
               type="button"
               className="button primary"
+              data-control-id="sim.setup.start"
               disabled={errors.length > 0}
               onClick={() => onStart(draft)}
             >

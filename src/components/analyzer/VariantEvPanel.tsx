@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { VariantEvReport } from '../../engine/ev/variantCandidateEv';
 import { getLegalActions } from '../../engine/hand/replay';
 import type { Replay } from '../../engine/hand/types';
@@ -9,6 +8,7 @@ import type { WorkerJobState } from '../../hooks/useEquityWorker';
 import { pct } from '../../lib/format';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 import { toHandState } from '../../state/analyzerReducer';
+import { selectJobStale } from '../../state/jobReducer';
 import {
   buildVariantCandidates,
   buildVariantEvConfig,
@@ -26,6 +26,17 @@ function isVariantEvReport(result: unknown): result is VariantEvReport {
   );
 }
 
+/**
+ * Omaha/draw candidate-EV panel driven by the worker job cell.
+ *
+ * Design: Run captures the analyzer signature and dispatches `JOB_START`; outputs project
+ * `jobState` and readiness from the replay/beliefs. Stale is a selector (`P-GUARD`).
+ *
+ * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, P-REIFY, P-GUARD, P-CANCEL
+ * @control variant.ev.run, variant.ev.cancel, variant.ev.hero-badge, variant.ev.notes,
+ * variant.ev.stale, variant.ev.progress, variant.ev.error, variant.ev.table,
+ * variant.ev.result-notes
+ */
 export function VariantEvPanel({
   state,
   replay,
@@ -43,7 +54,6 @@ export function VariantEvPanel({
   onRun: (config: SerializedVariantEvConfig) => void;
   onCancel: () => void;
 }) {
-  const [lastSignature, setLastSignature] = useState<string | null>(null);
   const running = jobState.status === 'running';
   const result = isVariantEvReport(jobState.result) ? jobState.result : null;
   const spec = variantSpec(state.variant);
@@ -61,7 +71,6 @@ export function VariantEvPanel({
 
   const run = (): void => {
     if (heroId === null || candidates.length === 0) return;
-    setLastSignature(signature);
     onRun(
       buildVariantEvConfig(state, replay, beliefs, heroId, candidates, {
         trials: trialsForVariantEv(state.variant, state.ui.precision),
@@ -70,7 +79,7 @@ export function VariantEvPanel({
     );
   };
 
-  const stale = result !== null && lastSignature !== null && lastSignature !== signature;
+  const stale = selectJobStale(jobState, signature);
 
   return (
     <div className="ev-panel">
@@ -84,14 +93,27 @@ export function VariantEvPanel({
         </div>
         <div className="head-actions">
           {heroId !== null && (
-            <span className="badge">EV for {state.seats[heroId]?.label ?? `seat ${heroId}`}</span>
+            <span className="badge" data-output-id="variant.ev.hero-badge">
+              EV for {state.seats[heroId]?.label ?? `seat ${heroId}`}
+            </span>
           )}
           {running ? (
-            <button type="button" className="button ghost small" onClick={onCancel}>
+            <button
+              type="button"
+              className="button ghost small"
+              data-control-id="variant.ev.cancel"
+              onClick={onCancel}
+            >
               Cancel
             </button>
           ) : (
-            <button type="button" className="button primary small" onClick={run} disabled={!canRun}>
+            <button
+              type="button"
+              className="button primary small"
+              data-control-id="variant.ev.run"
+              onClick={run}
+              disabled={!canRun}
+            >
               Run EV
             </button>
           )}
@@ -99,18 +121,28 @@ export function VariantEvPanel({
       </div>
 
       {heroId === null && (
-        <p className="notice small">Record actions until it is a live player&apos;s turn.</p>
+        <p className="notice small" data-output-id="variant.ev.notes">
+          Record actions until it is a live player&apos;s turn.
+        </p>
       )}
       {!drawReady && (
-        <p className="notice small">
+        <p className="notice small" data-output-id="variant.ev.notes">
           Post-draw EV only. Pre-draw EV needs the draw and a second betting round.
         </p>
       )}
-      {!beliefsReady && <p className="notice small">Every live player needs a non-empty range.</p>}
-      {stale && <p className="notice warn small">Inputs changed — rerun EV.</p>}
+      {!beliefsReady && (
+        <p className="notice small" data-output-id="variant.ev.notes">
+          Every live player needs a non-empty range.
+        </p>
+      )}
+      {stale && (
+        <p className="notice warn small" data-output-id="variant.ev.stale">
+          Inputs changed — rerun EV.
+        </p>
+      )}
 
       {running && jobState.progress && (
-        <div className="progress-line">
+        <div className="progress-line" data-output-id="variant.ev.progress">
           <div className="progress-track">
             <div
               className="progress-fill"
@@ -126,14 +158,14 @@ export function VariantEvPanel({
       )}
 
       {jobState.status === 'error' && jobState.error && (
-        <p className="notice error small">
+        <p className="notice error small" data-output-id="variant.ev.error">
           {jobState.error.code}: {jobState.error.message}
         </p>
       )}
 
       {result && (
         <>
-          <table className="data-table">
+          <table className="data-table" data-output-id="variant.ev.table">
             <thead>
               <tr>
                 <th>Candidate</th>
@@ -165,7 +197,7 @@ export function VariantEvPanel({
               ))}
             </tbody>
           </table>
-          <ul className="note-list">
+          <ul className="note-list" data-output-id="variant.ev.result-notes">
             {result.notes.map((note) => (
               <li className="muted small" key={note}>
                 {note}

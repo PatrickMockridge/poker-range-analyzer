@@ -4,10 +4,11 @@ import {
   applyResultStacks,
   createInitialSimState,
   createSession,
+  defaultSimEnv,
   nextHand,
   summaryOf,
 } from './session';
-import type { SimAction, SimHand, SimSession } from './types';
+import type { SimAction, SimEnv, SimHand, SimSession } from './types';
 
 export { createInitialSimState };
 
@@ -15,10 +16,22 @@ function withHand(session: SimSession, hand: SimHand | null): SimSession {
   return { ...session, hand, error: hand?.error ?? null };
 }
 
-export function simReducer(state: SimSession, action: SimAction): SimSession {
+/**
+ * Apply a simulator action to the session state.
+ *
+ * Design: the reducer is total, returning the input state for unknown actions, and receives
+ * clock and id effects through `env` so it stays deterministic and free of ambient reads.
+ *
+ * @spec S-REDUCE, S-DET, P-TERM
+ */
+export function simReducer(
+  state: SimSession,
+  action: SimAction,
+  env: SimEnv = defaultSimEnv,
+): SimSession {
   switch (action.type) {
     case 'START_SESSION': {
-      const session = createSession(action.config, state.history);
+      const session = createSession(action.config, state.history, env);
       return { ...session, incognito: state.incognito };
     }
     case 'APPLY_ACTION': {
@@ -51,7 +64,7 @@ export function simReducer(state: SimSession, action: SimAction): SimSession {
       const seeded = applyResultStacks(state, settled);
       const history = state.incognito
         ? state.history
-        : appendHistory(state.history, summaryOf(settled, state.sessionId));
+        : appendHistory(state.history, summaryOf(settled, state.sessionId, env.now()));
       return { ...seeded, hand: settled, history, error: null };
     }
     case 'NEXT_HAND':

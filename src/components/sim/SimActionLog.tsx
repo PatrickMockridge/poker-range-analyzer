@@ -21,6 +21,15 @@ function actionText(action: ActionRecord): string {
   }
 }
 
+/**
+ * Simulator action log grouped by street.
+ *
+ * Design: a pure projection of public actions and replay contexts; draws show only the public
+ * count (`S-REDUCE`).
+ *
+ * @spec U-OUTPUT, S-REDUCE
+ * @control sim.log.head, sim.log.rows, sim.log.empty
+ */
 export function SimActionLog({ hand, replay }: { hand: SimHand; replay: Replay }) {
   const groups = new Map<Street, ActionRecord[]>();
   for (const action of hand.actions) {
@@ -34,14 +43,16 @@ export function SimActionLog({ hand, replay }: { hand: SimHand; replay: Replay }
     <section className="panel sim-log">
       <div className="panel-head">
         <h2>Action</h2>
-        <span className="muted small">
+        <span className="muted small" data-output-id="sim.log.head">
           Hand #{hand.handNumber} · seed {hand.handSeed}
         </span>
       </div>
       {groups.size === 0 ? (
-        <p className="muted small">No actions yet.</p>
+        <p className="muted small" data-output-id="sim.log.empty">
+          No actions yet.
+        </p>
       ) : (
-        <div className="sim-log-groups">
+        <div className="sim-log-groups" data-output-id="sim.log.rows">
           {[...groups.entries()].map(([street, actions]) => (
             <div className="sim-log-group" key={street}>
               <h3>{streetLabel(street)}</h3>

@@ -48,6 +48,16 @@ function ShareRow({
   );
 }
 
+/**
+ * Variant composition: Omaha high/low halves or draw buckets, before and after.
+ *
+ * Design: a pure projection of the selected variant node; no controls.
+ *
+ * @spec U-OUTPUT, L-PROJ, L-PROFILE
+ * @control variant.composition.empty, variant.composition.combos,
+ * variant.composition.bars, variant.composition.two-way, variant.composition.assumption,
+ * variant.composition.kept, variant.composition.dropped, variant.composition.warnings
+ */
 export function VariantCompositionPanel({
   variant,
   node,
@@ -60,7 +70,11 @@ export function VariantCompositionPanel({
   trust?: number;
 }) {
   if (!node) {
-    return <p className="muted small">Select a player or action to see its range composition.</p>;
+    return (
+      <p className="muted small" data-output-id="variant.composition.empty">
+        Select a player or action to see its range composition.
+      </p>
+    );
   }
   const before = node.compositionBefore;
   const after = node.compositionAfter;
@@ -79,13 +93,15 @@ export function VariantCompositionPanel({
               : `Prior (outline) versus posterior after the action. Source: ${node.source}.`}
           </p>
         </div>
-        <span className="badge">{after.equivalentCombos.toFixed(1)} combos</span>
+        <span className="badge" data-output-id="variant.composition.combos">
+          {after.equivalentCombos.toFixed(1)} combos
+        </span>
       </div>
 
       {variant === 'omaha-hilo' && isOmaha(after) ? (
         <>
           <h4>High half</h4>
-          <div className="composition-bars">
+          <div className="composition-bars" data-output-id="variant.composition.bars">
             <ShareRow
               label="Value"
               before={(before as OmahaComposition).highValue}
@@ -116,7 +132,7 @@ export function VariantCompositionPanel({
             />
           </div>
           <h4>Low half</h4>
-          <div className="composition-bars">
+          <div className="composition-bars" data-output-id="variant.composition.bars">
             <ShareRow
               label="Made low"
               before={(before as OmahaComposition).lowMade}
@@ -139,12 +155,12 @@ export function VariantCompositionPanel({
               showBefore={showBefore}
             />
           </div>
-          <p className="muted small">
+          <p className="muted small" data-output-id="variant.composition.two-way">
             Two-way hands (high and low potential): <strong>{pct(after.twoWay)}</strong>
           </p>
         </>
       ) : (
-        <div className="composition-bars">
+        <div className="composition-bars" data-output-id="variant.composition.bars">
           <ShareRow
             label="Value"
             before={(before as DrawComposition).value}
@@ -177,7 +193,7 @@ export function VariantCompositionPanel({
       )}
 
       {(profileLabel || trust !== undefined) && (
-        <p className="muted small">
+        <p className="muted small" data-output-id="variant.composition.assumption">
           {profileLabel ? (
             <>
               Assumption: <strong>{profileLabel}</strong>
@@ -189,7 +205,7 @@ export function VariantCompositionPanel({
 
       {node.actionId !== null && (
         <div className="explain-grid">
-          <div>
+          <div data-output-id="variant.composition.kept">
             <h4>Kept more of</h4>
             {node.kept.length === 0 ? (
               <p className="muted small">No class increased.</p>
@@ -204,7 +220,7 @@ export function VariantCompositionPanel({
               </ul>
             )}
           </div>
-          <div>
+          <div data-output-id="variant.composition.dropped">
             <h4>Dropped more of</h4>
             {node.dropped.length === 0 ? (
               <p className="muted small">No class decreased.</p>
@@ -223,7 +239,7 @@ export function VariantCompositionPanel({
       )}
 
       {node.warnings.length > 0 && (
-        <ul className="note-list">
+        <ul className="note-list" data-output-id="variant.composition.warnings">
           {node.warnings.map((warning) => (
             <li className="muted small" key={warning}>
               {warning}

@@ -3,6 +3,16 @@ import type { BoardState } from '../../engine/hand/types';
 import { CardPicker } from '../CardPicker';
 import { CardView } from '../CardView';
 
+/**
+ * Board editor for flop, turn, and river cards.
+ *
+ * Design: add/remove/clear emit one `SET_BOARD` with a structurally valid board (`L-BOARD`).
+ * Pickers disable cards already in use by hands, revealed cards, or draws.
+ *
+ * @spec U-CONTROL, U-DISPATCH, L-BOARD
+ * @control analyzer.board.clear, analyzer.board.add-flop, analyzer.board.add-turn,
+ * analyzer.board.add-river, analyzer.board.remove-card, analyzer.board.street
+ */
 export function StreetBoardEditor({
   board,
   used,
@@ -37,6 +47,7 @@ export function StreetBoardEditor({
             <button
               type="button"
               className="button ghost small"
+              data-control-id="analyzer.board.clear"
               onClick={() => onChange({ flop: [], turn: null, river: null })}
             >
               Clear
@@ -44,17 +55,23 @@ export function StreetBoardEditor({
           )}
         </div>
       </div>
-      <div className="street-board">
+      <div className="street-board" data-output-id="analyzer.board.street">
         <div className="street-row">
           <span className="street-label">Flop</span>
           <div className="street-cards">
             {board.flop.map((card) => (
-              <CardView key={card} card={card} onRemove={() => remove(card)} />
+              <CardView
+                key={card}
+                card={card}
+                onRemove={() => remove(card)}
+                removeControlId="analyzer.board.remove-card"
+              />
             ))}
             {board.flop.length < 3 && (
               <CardPicker
                 used={used}
                 onPick={addFlop}
+                controlId="analyzer.board.add-flop"
                 label={board.flop.length === 0 ? 'Add flop' : 'Add card'}
               />
             )}
@@ -64,11 +81,16 @@ export function StreetBoardEditor({
           <span className="street-label">Turn</span>
           <div className="street-cards">
             {board.turn !== null ? (
-              <CardView card={board.turn} onRemove={() => remove(board.turn!)} />
+              <CardView
+                card={board.turn}
+                onRemove={() => remove(board.turn!)}
+                removeControlId="analyzer.board.remove-card"
+              />
             ) : board.flop.length === 3 ? (
               <CardPicker
                 used={used}
                 onPick={(card) => onChange({ ...board, turn: card })}
+                controlId="analyzer.board.add-turn"
                 label="Add turn"
               />
             ) : (
@@ -80,11 +102,16 @@ export function StreetBoardEditor({
           <span className="street-label">River</span>
           <div className="street-cards">
             {board.river !== null ? (
-              <CardView card={board.river} onRemove={() => remove(board.river!)} />
+              <CardView
+                card={board.river}
+                onRemove={() => remove(board.river!)}
+                removeControlId="analyzer.board.remove-card"
+              />
             ) : board.turn !== null ? (
               <CardPicker
                 used={used}
                 onPick={(card) => onChange({ ...board, river: card })}
+                controlId="analyzer.board.add-river"
                 label="Add river"
               />
             ) : (

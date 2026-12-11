@@ -86,6 +86,14 @@ function raiseCandidate(
   };
 }
 
+/**
+ * Enumerate deduplicated action candidates from the legal set and profile size mix.
+ *
+ * Design: order and size choices are a pure reduction over legal actions and the profile table,
+ * so the same node yields the same candidate list; sizes are clamped to legal bounds.
+ *
+ * @spec S-REDUCE, S-DET
+ */
 export function buildCandidates(
   input: NpcInput,
   bucket: Bucket,
@@ -154,6 +162,14 @@ export function buildCandidates(
   return candidates;
 }
 
+/**
+ * Compute the profile prior weight for a candidate action at the current bucket.
+ *
+ * Design: folds the profile's action and size frequencies into a positive weight, keeping the
+ * reduction deterministic and free of sampled state.
+ *
+ * @spec S-REDUCE, S-DET
+ */
 export function priorForCandidate(
   input: NpcInput,
   candidate: PolicyCandidate,

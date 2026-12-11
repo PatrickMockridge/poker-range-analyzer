@@ -3,6 +3,20 @@ import type { BettingStructure, VariantId } from '../../engine/variant/types';
 import { VARIANT_LIST } from '../../engine/variant/registry';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 
+/**
+ * Hand setup: game, betting, blinds, seats, stacks, profiles, and range entry points.
+ *
+ * Design: every field dispatches one analyzer action; the panel owns no state. Seats keep a
+ * fixed id order and the hero is seat 0 (`L-SEAT`). The variant switch confirms before clearing
+ * the action line.
+ *
+ * @spec U-CONTROL, U-DISPATCH, L-SEAT, L-VARIANT, L-PROFILE
+ * @control analyzer.setup.toggle, analyzer.setup.clear-actions, analyzer.setup.reset,
+ * analyzer.setup.variant, analyzer.setup.betting, analyzer.setup.fixed-limit,
+ * analyzer.setup.blinds, analyzer.setup.button, analyzer.setup.edit-seat,
+ * analyzer.setup.stack, analyzer.setup.profile, analyzer.setup.edit-range,
+ * analyzer.setup.remove-seat, analyzer.setup.add-seat, analyzer.setup.position
+ */
 export function HandSetupPanel({
   state,
   replay,
@@ -44,6 +58,7 @@ export function HandSetupPanel({
           <button
             type="button"
             className="button ghost small"
+            data-control-id="analyzer.setup.toggle"
             onClick={() => onToggle(!state.setupOpen)}
           >
             {state.setupOpen ? 'Hide' : 'Show'}
@@ -51,12 +66,18 @@ export function HandSetupPanel({
           <button
             type="button"
             className="button ghost small"
+            data-control-id="analyzer.setup.clear-actions"
             onClick={onClearActions}
             disabled={state.actions.length === 0}
           >
             Clear action line
           </button>
-          <button type="button" className="button ghost small" onClick={onReset}>
+          <button
+            type="button"
+            className="button ghost small"
+            data-control-id="analyzer.setup.reset"
+            onClick={onReset}
+          >
             Reset
           </button>
         </div>
@@ -69,6 +90,7 @@ export function HandSetupPanel({
               <span className="field-label">Game</span>
               <select
                 className="select"
+                data-control-id="analyzer.setup.variant"
                 value={state.variant}
                 onChange={(event) => {
                   const variant = event.target.value as VariantId;
@@ -93,6 +115,7 @@ export function HandSetupPanel({
               <span className="field-label">Betting</span>
               <select
                 className="select"
+                data-control-id="analyzer.setup.betting"
                 value={state.betting}
                 onChange={(event) => onBetting(event.target.value as BettingStructure)}
               >
@@ -109,6 +132,7 @@ export function HandSetupPanel({
                     className="input"
                     type="number"
                     min={1}
+                    data-control-id="analyzer.setup.fixed-limit"
                     value={state.fixedLimit.smallBet}
                     onChange={(event) => onFixedLimit('smallBet', Number(event.target.value))}
                   />
@@ -119,6 +143,7 @@ export function HandSetupPanel({
                     className="input"
                     type="number"
                     min={1}
+                    data-control-id="analyzer.setup.fixed-limit"
                     value={state.fixedLimit.bigBet}
                     onChange={(event) => onFixedLimit('bigBet', Number(event.target.value))}
                   />
@@ -129,6 +154,7 @@ export function HandSetupPanel({
                     className="input"
                     type="number"
                     min={1}
+                    data-control-id="analyzer.setup.fixed-limit"
                     value={state.fixedLimit.raiseCap}
                     onChange={(event) => onFixedLimit('raiseCap', Number(event.target.value))}
                   />
@@ -141,6 +167,7 @@ export function HandSetupPanel({
                 className="input"
                 type="number"
                 min={1}
+                data-control-id="analyzer.setup.blinds"
                 value={state.smallBlind}
                 onChange={(event) => onBlind('smallBlind', Number(event.target.value))}
               />
@@ -151,6 +178,7 @@ export function HandSetupPanel({
                 className="input"
                 type="number"
                 min={1}
+                data-control-id="analyzer.setup.blinds"
                 value={state.bigBlind}
                 onChange={(event) => onBlind('bigBlind', Number(event.target.value))}
               />
@@ -161,6 +189,7 @@ export function HandSetupPanel({
                 className="input"
                 type="number"
                 min={0}
+                data-control-id="analyzer.setup.blinds"
                 value={state.ante}
                 onChange={(event) => onBlind('ante', Number(event.target.value))}
               />
@@ -169,6 +198,7 @@ export function HandSetupPanel({
               <span className="field-label">Button</span>
               <select
                 className="select"
+                data-control-id="analyzer.setup.button"
                 value={state.buttonSeatId}
                 onChange={(event) => onButton(Number(event.target.value))}
               >
@@ -199,19 +229,29 @@ export function HandSetupPanel({
                     <button
                       type="button"
                       className="link-button"
+                      data-control-id="analyzer.setup.edit-seat"
+                      data-seat-id={seat.id}
                       onClick={() => onEditStartingRange(seat.id)}
                     >
                       {seat.label}
                     </button>
                   </td>
                   <td>
-                    <span className="badge tiny">{replay.seats[index]?.position ?? '—'}</span>
+                    <span
+                      className="badge tiny"
+                      data-output-id="analyzer.setup.position"
+                      data-seat-id={seat.id}
+                    >
+                      {replay.seats[index]?.position ?? '—'}
+                    </span>
                   </td>
                   <td>
                     <input
                       className="input compact-input"
                       type="number"
                       min={0}
+                      data-control-id="analyzer.setup.stack"
+                      data-seat-id={seat.id}
                       value={seat.stack}
                       onChange={(event) => onStack(seat.id, Number(event.target.value))}
                     />
@@ -219,6 +259,8 @@ export function HandSetupPanel({
                   <td>
                     <select
                       className="select compact"
+                      data-control-id="analyzer.setup.profile"
+                      data-seat-id={seat.id}
                       value={seat.profileId}
                       onChange={(event) => onProfile(seat.id, event.target.value)}
                     >
@@ -233,6 +275,8 @@ export function HandSetupPanel({
                     <button
                       type="button"
                       className="link-button"
+                      data-control-id="analyzer.setup.edit-range"
+                      data-seat-id={seat.id}
                       onClick={() => onEditStartingRange(seat.id)}
                     >
                       Edit range
@@ -243,6 +287,8 @@ export function HandSetupPanel({
                       <button
                         type="button"
                         className="button ghost small"
+                        data-control-id="analyzer.setup.remove-seat"
+                        data-seat-id={seat.id}
                         onClick={() => onRemoveSeat(seat.id)}
                         disabled={state.actions.length > 0 || state.seats.length <= 2}
                         title={
@@ -262,6 +308,7 @@ export function HandSetupPanel({
           <button
             type="button"
             className="button ghost small"
+            data-control-id="analyzer.setup.add-seat"
             onClick={onAddSeat}
             disabled={state.seats.length >= 10 || state.actions.length > 0}
             title={

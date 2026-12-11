@@ -20,6 +20,14 @@ function deadCards(input: NpcInput): UsedCards {
   return used;
 }
 
+/**
+ * Normalize per-combo belief weights into shares over the four strength buckets.
+ *
+ * Design: reads only the conditioned public belief and cached bucket table, so the share vector
+ * is a deterministic projection of public information. Empty mass falls back to a uniform prior.
+ *
+ * @spec S-DET, L-PROJ
+ */
 export function bucketSharesHoldem(belief: Float32Array, features: ComboFeatureTable): number[] {
   const sums = [0, 0, 0, 0];
   let total = 0;
@@ -34,6 +42,14 @@ export function bucketSharesHoldem(belief: Float32Array, features: ComboFeatureT
   return sums.map((value) => value / total);
 }
 
+/**
+ * Normalize a sparse variant belief into bucket shares using a deterministic stride sample.
+ *
+ * Design: the stride derives from the combo count, so large ranges are projected with bounded
+ * work without consuming RNG; only public belief data and public cards are read.
+ *
+ * @spec S-DET, L-PROJ
+ */
 export function bucketSharesSparse(
   belief: SparseBelief,
   board: readonly number[],
@@ -63,6 +79,15 @@ export function bucketSharesSparse(
   return sums.map((value) => value / total);
 }
 
+/**
+ * Condition each live opponent's public action history into a range belief.
+ *
+ * Design: inputs are the public hand and replay plus the acting seat's own cards, never hidden
+ * opponent cards; conditioning is deterministic per trust level, and any failure degrades to no
+ * beliefs rather than throwing.
+ *
+ * @spec S-DET, L-PROJ
+ */
 export function buildOpponentBeliefs(input: NpcInput, mode: 'none' | 'full'): BeliefSet | null {
   if (mode === 'none') return null;
   const profiles = new Map(
@@ -137,6 +162,14 @@ export function buildOpponentBeliefs(input: NpcInput, mode: 'none' | 'full'): Be
   }
 }
 
+/**
+ * Score how strongly the acting seat's cards block remaining opponent range mass.
+ *
+ * Design: uses only own hole cards and public-conditioned beliefs, so the score is reproducible;
+ * errors collapse to zero so a missing belief never changes the decision boundary.
+ *
+ * @spec S-DET, L-PROJ
+ */
 export function blockerScore(input: NpcInput, beliefs: BeliefSet | null): number {
   if (!beliefs) return 0;
   try {
@@ -155,6 +188,14 @@ export function blockerScore(input: NpcInput, beliefs: BeliefSet | null): number
   }
 }
 
+/**
+ * Map a strength bucket to its fixed index in belief share vectors.
+ *
+ * Design: a total, stable ordering shared by belief producers and consumers, so the index cannot
+ * drift between conditioning and decision code.
+ *
+ * @spec S-DET
+ */
 export function bucketIndex(bucket: Bucket): number {
   return bucket === BUCKET.VALUE
     ? 0

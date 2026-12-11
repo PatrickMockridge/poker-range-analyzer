@@ -26,6 +26,22 @@ function holeSizeFor(state: AnalyzerState): number {
   return state.variant === 'omaha-hilo' ? 4 : 5;
 }
 
+/**
+ * Variant range editor: class weights, notation import, presets, and posterior pinning.
+ *
+ * Design: starting ranges edit class weights; action ranges are read-only unless pinned. All
+ * edits emit one denormalized action (`SET_VARIANT_RANGE`,
+ * `SET_VARIANT_CLASS_WEIGHT`, `SET_ACTION_SOURCE`, or `SET_ACTION_MANUAL_VARIANT_RANGE`).
+ * Notation, manual notation, errors, query, and preset choice are draft cells (`U-LOCAL`).
+ *
+ * @spec U-CONTROL, U-DISPATCH, U-LOCAL, L-VARIANT, L-PROFILE
+ * @control variant.range.preset, variant.range.notation, variant.range.apply-notation,
+ * variant.range.search, variant.range.class-weight, variant.range.source,
+ * variant.range.chart, variant.range.pin, variant.range.clear-pin,
+ * variant.range.manual-notation, variant.range.apply-manual, variant.range.combos,
+ * variant.range.pins, variant.range.errors, variant.range.node-summary,
+ * variant.range.rank-shares
+ */
 export function VariantRangePanel({
   state,
   seat,
@@ -151,7 +167,7 @@ export function VariantRangePanel({
               player can hold before the recorded actions.
             </p>
           </div>
-          <span className="badge">
+          <span className="badge" data-output-id="variant.range.combos">
             {expanded ? sparseEquivalentCombos(expanded).toFixed(1) : 0} combos
           </span>
         </div>
@@ -161,6 +177,7 @@ export function VariantRangePanel({
             <span className="field-label">Preset</span>
             <select
               className="select"
+              data-control-id="variant.range.preset"
               value={presetChoice}
               onChange={(event) => {
                 const presetId = event.target.value;
@@ -176,7 +193,7 @@ export function VariantRangePanel({
               ))}
             </select>
           </label>
-          <span className="muted small">
+          <span className="muted small" data-output-id="variant.range.pins">
             {pins} exact pin{pins === 1 ? '' : 's'}
           </span>
         </div>
@@ -187,6 +204,7 @@ export function VariantRangePanel({
             className="input notation-input"
             rows={3}
             value={notation}
+            data-control-id="variant.range.notation"
             onChange={(event) => setNotation(event.target.value)}
             placeholder={
               state.variant === 'omaha-hilo'
@@ -198,11 +216,16 @@ export function VariantRangePanel({
         <button
           type="button"
           className="button primary small"
+          data-control-id="variant.range.apply-notation"
           onClick={() => applyNotation(notation, 'starting')}
         >
           Replace starting range
         </button>
-        {errors.length > 0 && <p className="notice error small">{errors.join(' · ')}</p>}
+        {errors.length > 0 && (
+          <p className="notice error small" data-output-id="variant.range.errors">
+            {errors.join(' · ')}
+          </p>
+        )}
 
         <h4>Classes</h4>
         {classes.length === 0 ? (
@@ -214,6 +237,7 @@ export function VariantRangePanel({
               type="search"
               placeholder="Search classes (AAKK, ds, 4flush…)"
               value={query}
+              data-control-id="variant.range.search"
               onChange={(event) => setQuery(event.target.value)}
             />
             <p className="muted small">
@@ -232,6 +256,8 @@ export function VariantRangePanel({
                     step={5}
                     value={entry.weight}
                     aria-label={`${entry.label} weight`}
+                    data-control-id="variant.range.class-weight"
+                    data-class-key={entry.classKey}
                     onChange={(event) => {
                       setPresetChoice('');
                       onSetClassWeight(seat.id, entry.classKey, Number(event.target.value));
@@ -266,6 +292,7 @@ export function VariantRangePanel({
           <span className="field-label">Source</span>
           <select
             className="select compact"
+            data-control-id="variant.range.source"
             value={source}
             onChange={(event) => {
               if (!action) return;
@@ -286,6 +313,7 @@ export function VariantRangePanel({
             <span className="field-label">Chart</span>
             <select
               className="select compact"
+              data-control-id="variant.range.chart"
               value={action?.presetId ?? presets[0]?.id ?? ''}
               onChange={(event) => action && onSetSource(action.id, 'preset', event.target.value)}
             >
@@ -301,7 +329,7 @@ export function VariantRangePanel({
 
       {node && (
         <>
-          <div className="node-summary">
+          <div className="node-summary" data-output-id="variant.range.node-summary">
             <span className="badge">
               {sparseEquivalentCombos(node.posterior).toFixed(1)} combos
             </span>
@@ -313,7 +341,7 @@ export function VariantRangePanel({
             ))}
           </div>
           <h4>Posterior rank classes</h4>
-          <div className="variant-class-list">
+          <div className="variant-class-list" data-output-id="variant.range.rank-shares">
             {rankShares.slice(0, 40).map((entry) => {
               const before =
                 priorRankShares.find((prior) => prior.rankKey === entry.rankKey)?.share ?? 0;
@@ -337,12 +365,18 @@ export function VariantRangePanel({
             Pin the exact posterior combos, or paste notation to replace the range for this action.
           </p>
           <div className="head-actions">
-            <button type="button" className="button ghost small" onClick={pinPosterior}>
+            <button
+              type="button"
+              className="button ghost small"
+              data-control-id="variant.range.pin"
+              onClick={pinPosterior}
+            >
               Pin posterior range
             </button>
             <button
               type="button"
               className="button ghost small"
+              data-control-id="variant.range.clear-pin"
               onClick={() => action && onSetManualRange(action.id, undefined)}
             >
               Clear pin
@@ -352,12 +386,14 @@ export function VariantRangePanel({
             className="input notation-input"
             rows={2}
             value={manualNotation}
+            data-control-id="variant.range.manual-notation"
             onChange={(event) => setManualNotation(event.target.value)}
             placeholder="Manual notation for this action"
           />
           <button
             type="button"
             className="button primary small"
+            data-control-id="variant.range.apply-manual"
             onClick={() => applyNotation(manualNotation, 'manual')}
           >
             Set manual range

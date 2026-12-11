@@ -26,8 +26,11 @@
 | `npm run build:all`               | Build the book, then the app                                |
 | `npm run preview`                 | Serve `dist`                                                |
 | `npm run deploy`                  | `build:all` plus `gh-pages`                                 |
-| `npm test`                        | Vitest                                                      |
-| `npm run test:coverage`           | Vitest coverage with engine thresholds                      |
+| `npm test`                        | Vitest node + jsdom projects                                |
+| `npm run test:ui`                 | Component tests in jsdom                                    |
+| `npm run test:laws`               | State/simulator/worker law and π-model tests                |
+| `npm run test:spec`               | λ/π clause, docstring, control, and action audits           |
+| `npm run test:coverage`           | Vitest coverage with glob thresholds                        |
 | `npm run typecheck`               | `tsc -b`                                                    |
 | `npm run format` / `format:check` | Prettier                                                    |
 | `npm run wasm`                    | Rebuild the committed wasm-pack package                     |
@@ -81,6 +84,10 @@ binaryen rejects the bulk-memory instructions emitted by rustc 1.95; see
   `npm run book:numbers`.
 - **Example does not load:** check the console error banner. The compiler reports the first
   invalid range/card/action; `src/examples/scenario.test.ts` has the same checks.
+- **Spec audit fails:** run `npm run test:spec`; the failure lists the missing document heading,
+  control row, source attribute, test tag, action constructor, or docstring. Add the control's
+  `data-control-id`/`data-output-id`, its `src/spec/controls.ts` row, and a
+  `describe('control: <id>')` test together.
 
 ## Formatting and ignores
 

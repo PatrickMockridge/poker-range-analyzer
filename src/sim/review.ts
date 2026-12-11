@@ -78,10 +78,25 @@ function reviewActions(hand: SimHandSummary): ScenarioAction[] {
   });
 }
 
+/**
+ * Title shown when a saved hand is loaded for review.
+ *
+ * Design: the number and variant label are enough to identify the hand without exposing cards.
+ *
+ * @spec L-LOAD
+ */
 export function reviewTitle(hand: SimHandSummary): string {
   return `Simulated hand #${hand.handNumber} · ${VARIANT_LABEL[hand.table.variant]}`;
 }
 
+/**
+ * Convert a saved hand summary into a loadable review scenario.
+ *
+ * Design: hidden draws are reduced to count-only, opponent cards are display-only revealed
+ * cards, and only the hero's hole cards become part of the scenario.
+ *
+ * @spec L-REVEAL, L-LOAD
+ */
 export function buildReviewScenario(
   hand: SimHandSummary,
   options: { revealOpponents: boolean; focusSeatId?: number },

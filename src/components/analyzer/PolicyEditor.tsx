@@ -6,6 +6,16 @@ import type { AnalyzerSeatState, AnalyzerState } from '../../state/analyzerReduc
 const BUCKETS: Bucket[] = [BUCKET.VALUE, BUCKET.MEDIUM, BUCKET.DRAW, BUCKET.AIR];
 const BUCKET_SHORT = ['Value', 'Medium', 'Draw', 'Air'];
 
+/**
+ * Betting-profile editor: profile choice, trust, and sixteen frequency sliders.
+ *
+ * Design: a pure projection of the selected profile. Frequency edits clamp and normalize in
+ * the reducer (`L-PROFILE`); trust is an analyzer UI value (`L-UI`).
+ *
+ * @spec U-CONTROL, U-DISPATCH, L-PROFILE, L-UI
+ * @control policy.profile, policy.trust, policy.frequency, policy.trust-readout,
+ * policy.description
+ */
 export function PolicyEditor({
   state,
   seat,
@@ -35,6 +45,9 @@ export function PolicyEditor({
         step={1}
         value={Math.round(value * 100)}
         aria-label={`${BUCKET_SHORT[bucket]} ${name} frequency`}
+        data-control-id="policy.frequency"
+        data-bucket={bucket}
+        data-field={name}
         onChange={(event) =>
           onProfileField(profile.id, bucket, name, Number(event.target.value) / 100)
         }
@@ -60,6 +73,7 @@ export function PolicyEditor({
           <span className="field-label">{seat.label}&apos;s profile</span>
           <select
             className="select"
+            data-control-id="policy.profile"
             value={seat.profileId}
             onChange={(event) => onProfileChange(seat.id, event.target.value)}
           >
@@ -71,7 +85,10 @@ export function PolicyEditor({
           </select>
         </label>
         <label className="field trust-field">
-          <span className="field-label">Trust the model ({pct(state.trust, 0)})</span>
+          <span className="field-label">
+            Trust the model (
+            <span data-output-id="policy.trust-readout">{pct(state.trust, 0)}</span>)
+          </span>
           <input
             type="range"
             min={0}
@@ -79,6 +96,7 @@ export function PolicyEditor({
             step={5}
             value={Math.round(state.trust * 100)}
             aria-label="Model trust"
+            data-control-id="policy.trust"
             onChange={(event) => onTrust(Number(event.target.value) / 100)}
           />
           <span className="muted small">
@@ -109,7 +127,7 @@ export function PolicyEditor({
           ))}
         </tbody>
       </table>
-      <p className="muted small">
+      <p className="muted small" data-output-id="policy.description">
         {profile.description} Size mixes use built-in defaults in this version.
       </p>
     </div>

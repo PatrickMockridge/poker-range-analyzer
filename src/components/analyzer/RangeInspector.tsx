@@ -17,6 +17,19 @@ const SOURCE_LABELS: Record<string, string> = {
   manual: 'Pinned',
 };
 
+/**
+ * Range tab: prior/posterior grid, paint weights, source selection, and notation import.
+ *
+ * Design: the grid is editable only for the starting range or a manually pinned posterior;
+ * otherwise it displays posterior inclusion weights read-only (`L-PROJ`). Painting dispatches
+ * `PAINT_STARTING` or `PAINT_MANUAL`; source changes dispatch `SET_ACTION_SOURCE`.
+ *
+ * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, L-PROJ, L-AID, U-LOCAL
+ * @control analyzer.range.preset, analyzer.range.source, analyzer.range.chart,
+ * analyzer.range.grid-mode, analyzer.range.brush, analyzer.range.brush-slider,
+ * analyzer.range.grid, analyzer.range.combos, analyzer.range.brush-readout,
+ * analyzer.range.readonly-note, analyzer.range.node-summary
+ */
 export function RangeInspector({
   seat,
   action,
@@ -110,6 +123,7 @@ export function RangeInspector({
             <span className="field-label">Preset</span>
             <select
               className="select"
+              data-control-id="analyzer.range.preset"
               value={presetChoice}
               onChange={(event) => {
                 const presetId = event.target.value;
@@ -125,7 +139,7 @@ export function RangeInspector({
               ))}
             </select>
           </label>
-          <span className="muted small">
+          <span className="muted small" data-output-id="analyzer.range.combos">
             {weightedComboCount(seat.startingRange).toFixed(1)} combos
           </span>
         </div>
@@ -137,6 +151,7 @@ export function RangeInspector({
             <span className="field-label">Source</span>
             <select
               className="select compact"
+              data-control-id="analyzer.range.source"
               value={source}
               onChange={(event) => {
                 if (!action) return;
@@ -161,6 +176,7 @@ export function RangeInspector({
               <span className="field-label">Chart</span>
               <select
                 className="select compact"
+                data-control-id="analyzer.range.chart"
                 value={action?.presetId ?? PRESETS[0].id}
                 onChange={(event) => {
                   if (action) onSetSource(action.id, 'preset', event.target.value);
@@ -178,6 +194,8 @@ export function RangeInspector({
             <button
               type="button"
               className={gridMode === 'prior' ? 'active' : ''}
+              data-control-id="analyzer.range.grid-mode"
+              data-mode="prior"
               onClick={() => onGridMode('prior')}
             >
               Prior
@@ -185,6 +203,8 @@ export function RangeInspector({
             <button
               type="button"
               className={gridMode === 'posterior' ? 'active' : ''}
+              data-control-id="analyzer.range.grid-mode"
+              data-mode="posterior"
               onClick={() => onGridMode('posterior')}
             >
               Posterior
@@ -203,6 +223,8 @@ export function RangeInspector({
                 type="button"
                 className={`brush-button${brush === value ? ' active' : ''}`}
                 aria-pressed={brush === value}
+                data-control-id="analyzer.range.brush"
+                data-weight={value}
                 onClick={() => onBrush(value)}
               >
                 {value}
@@ -215,16 +237,21 @@ export function RangeInspector({
               step={5}
               value={brush}
               aria-label="Custom weight"
+              data-control-id="analyzer.range.brush-slider"
               onChange={(event) => onBrush(Number(event.target.value))}
             />
-            <span className="brush-readout">{brush}%</span>
+            <span className="brush-readout" data-output-id="analyzer.range.brush-readout">
+              {brush}%
+            </span>
           </div>
         </div>
       )}
 
-      <RangeGrid weights={displayWeights} brush={brush} onPaint={paint} readOnly={!editable} />
+      <div data-control-id="analyzer.range.grid">
+        <RangeGrid weights={displayWeights} brush={brush} onPaint={paint} readOnly={!editable} />
+      </div>
       {!editable && (
-        <p className="muted small">
+        <p className="muted small" data-output-id="analyzer.range.readonly-note">
           This range comes from the {SOURCE_LABELS[source] ?? source} source. Posterior weights are
           retained inclusion weights: the action removes weight from hands it is unlikely to take.
           Switch to “Pinned range” to edit the posterior, or select the starting range to edit it.
@@ -243,7 +270,7 @@ export function RangeInspector({
       )}
 
       {!starting && node && (
-        <div className="node-summary">
+        <div className="node-summary" data-output-id="analyzer.range.node-summary">
           <span className={`badge source-${node.source}`}>
             {SOURCE_LABELS[node.source] ?? node.source}
           </span>

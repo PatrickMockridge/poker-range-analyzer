@@ -38,6 +38,17 @@ function CompositionBar({
   );
 }
 
+/**
+ * Range composition before and after the selected action.
+ *
+ * Design: a pure projection of a belief node, its profile assumption, and trust. It has no
+ * controls; every output is derived from the selected node.
+ *
+ * @spec U-OUTPUT, L-PROJ, L-PROFILE
+ * @control analyzer.composition.empty, analyzer.composition.combos,
+ * analyzer.composition.bars, analyzer.composition.assumption, analyzer.composition.kept,
+ * analyzer.composition.dropped, analyzer.composition.warnings
+ */
 export function CompositionPanel({
   node,
   profile,
@@ -48,7 +59,11 @@ export function CompositionPanel({
   trust: number;
 }) {
   if (!node) {
-    return <p className="muted small">Select a player or action to see its range composition.</p>;
+    return (
+      <p className="muted small" data-output-id="analyzer.composition.empty">
+        Select a player or action to see its range composition.
+      </p>
+    );
   }
   const before = node.compositionBefore;
   const after = node.compositionAfter;
@@ -69,10 +84,12 @@ export function CompositionPanel({
               : `Prior (outline) versus posterior after the action. Source: ${node.source}.`}
           </p>
         </div>
-        <span className="badge">{after.equivalentCombos.toFixed(1)} combos</span>
+        <span className="badge" data-output-id="analyzer.composition.combos">
+          {after.equivalentCombos.toFixed(1)} combos
+        </span>
       </div>
 
-      <div className="composition-bars">
+      <div className="composition-bars" data-output-id="analyzer.composition.bars">
         {buckets.map((value, bucket) => (
           <CompositionBar
             key={bucket}
@@ -84,14 +101,14 @@ export function CompositionPanel({
         ))}
       </div>
 
-      <p className="muted small">
+      <p className="muted small" data-output-id="analyzer.composition.assumption">
         Assumption for model updates: <strong>{profile.label}</strong> profile · trust{' '}
         {(trust * 100).toFixed(0)}%. {profile.description}
       </p>
 
       {node.actionId !== null && (
         <div className="explain-grid">
-          <div>
+          <div data-output-id="analyzer.composition.kept">
             <h4>Kept more of</h4>
             {node.kept.length === 0 ? (
               <p className="muted small">No class increased.</p>
@@ -106,7 +123,7 @@ export function CompositionPanel({
               </ul>
             )}
           </div>
-          <div>
+          <div data-output-id="analyzer.composition.dropped">
             <h4>Dropped more of</h4>
             {node.dropped.length === 0 ? (
               <p className="muted small">No class decreased.</p>
@@ -125,7 +142,7 @@ export function CompositionPanel({
       )}
 
       {node.warnings.length > 0 && (
-        <ul className="note-list">
+        <ul className="note-list" data-output-id="analyzer.composition.warnings">
           {node.warnings.map((warning) => (
             <li className="muted small" key={warning}>
               {warning}

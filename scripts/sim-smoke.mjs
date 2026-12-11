@@ -92,6 +92,22 @@ async function setSeatCount(cdp, count) {
   if (result !== 'ok') throw new Error('Seat count input not found');
 }
 
+async function setSeed(cdp, seed) {
+  const result = await cdp.evaluate(`(() => {
+    const field = [...document.querySelectorAll('.sim-setup .field')].find((candidate) =>
+      candidate.textContent.trim().startsWith('Seed'),
+    );
+    const input = field?.querySelector('input[type="number"]');
+    if (!input) return 'missing';
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setter.call(input, '${seed}');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return 'ok';
+  })()`);
+  if (result !== 'ok') throw new Error('Seed input not found');
+}
+
 async function setVariant(cdp, variant) {
   const result = await cdp.evaluate(`(() => {
     const select = document.querySelector('.sim-setup select');
@@ -256,6 +272,8 @@ async function main() {
     await setVariant(cdp, 'five-card-draw');
     await sleep(250);
     await setSeatStacks(cdp, [20, 20]);
+    await setSeed(cdp, 1);
+    await sleep(250);
     await startHand(cdp, false);
     await review(cdp, false);
     const draw = await cdp.evaluate(`(() => ({

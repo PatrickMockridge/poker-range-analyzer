@@ -5,9 +5,24 @@ import type { RangeWeights } from '../engine/range';
 import { variantPresetAsRange, variantPresetsFor } from '../engine/variant/presets';
 import type { VariantId, VariantRange } from '../engine/variant/types';
 
+/**
+ * Fallback Hold'em range string for new seats and missing position presets.
+ *
+ * Design: a fixed literal keeps default seat construction deterministic and independent of
+ * preset availability.
+ *
+ * @spec L-SEAT, L-PROFILE
+ */
 export const DEFAULT_NEW_SEAT_RANGE = '22+,A2s+,K9s+,QTs+,JTs,T9s,98s,ATo+,KJo+';
 
-/** Position-based Hold'em starting range used by the analyzer and simulator. */
+/**
+ * Position-based Hold'em starting range used by the analyzer and simulator.
+ *
+ * Design: deterministic per position, falling back to a fixed default when the preset is missing
+ * so seat setup never fails or varies between runs.
+ *
+ * @spec L-SEAT, L-PROFILE
+ */
 export function holdemRangeFor(position: Position): RangeWeights {
   if (position === 'BB') {
     try {
@@ -30,7 +45,14 @@ export function holdemRangeFor(position: Position): RangeWeights {
   }
 }
 
-/** Position-based Omaha/draw starting range used by the analyzer and simulator. */
+/**
+ * Position-based Omaha/draw starting range used by the analyzer and simulator.
+ *
+ * Design: deterministic per variant and position, choosing a fixed fallback preset when the exact
+ * id is absent; Hold'em returns null because it uses the 169-class range instead.
+ *
+ * @spec L-SEAT, L-PROFILE
+ */
 export function variantRangeFor(variant: VariantId, position: Position): VariantRange | null {
   if (variant === 'holdem') return null;
   const prefix = variant === 'omaha-hilo' ? 'omaha' : 'draw';

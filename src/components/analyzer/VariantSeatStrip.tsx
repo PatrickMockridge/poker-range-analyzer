@@ -13,6 +13,17 @@ export interface SeatComposition {
   air: number;
 }
 
+/**
+ * Variant seat strip: selection, add/remove, and per-seat sparse-belief summaries.
+ *
+ * Design: mirrors the Hold'em strip but uses sparse equivalent combos. Revealed cards are
+ * display-only (`L-REVEAL`); seat changes require an empty action line (`L-SEAT`).
+ *
+ * @spec U-CONTROL, U-OUTPUT, L-SEAT, L-PROJ, L-REVEAL
+ * @control variant.seat.select, variant.seat.remove, variant.seat.add, variant.seat.badges,
+ * variant.seat.combos, variant.seat.equity, variant.seat.revealed, variant.seat.composition,
+ * variant.seat.count
+ */
 export function VariantSeatStrip({
   state,
   replay,
@@ -51,10 +62,12 @@ export function VariantSeatStrip({
               <button
                 type="button"
                 className="analyzer-seat-main"
+                data-control-id="variant.seat.select"
+                data-seat-id={seat.id}
                 onClick={() => onSelect(index)}
                 aria-pressed={state.ui.selectedSeatId === index}
               >
-                <span className="analyzer-seat-top">
+                <span className="analyzer-seat-top" data-output-id="variant.seat.badges">
                   <span
                     className="seat-dot"
                     style={{ background: seatColor(index) }}
@@ -66,14 +79,20 @@ export function VariantSeatStrip({
                   {replaySeat?.allIn && <span className="badge tiny warn">all-in</span>}
                   <span className="analyzer-seat-stack">{replaySeat?.stack ?? 0}</span>
                 </span>
-                <span className="analyzer-seat-meta">
+                <span className="analyzer-seat-meta" data-output-id="variant.seat.combos">
                   {seat.fixedHand
                     ? 'known hand'
                     : `${belief ? sparseEquivalentCombos(belief).toFixed(0) : 0} combos`}
-                  {equity !== undefined ? ` · ${pct(equity)} equity` : ''}
+                  {equity !== undefined ? (
+                    <span data-output-id="variant.seat.equity"> · {pct(equity)} equity</span>
+                  ) : null}
                 </span>
                 {seat.revealedHand && (
-                  <span className="analyzer-seat-hand" aria-label="Revealed hole cards">
+                  <span
+                    className="analyzer-seat-hand"
+                    aria-label="Revealed hole cards"
+                    data-output-id="variant.seat.revealed"
+                  >
                     {seat.revealedHand.map((card) => (
                       <CardView key={card} card={card} />
                     ))}
@@ -83,6 +102,7 @@ export function VariantSeatStrip({
                 {composition && (
                   <span
                     className="mini-composition"
+                    data-output-id="variant.seat.composition"
                     aria-label={`Value ${pct(composition.value, 0)}, medium ${pct(
                       composition.medium,
                       0,
@@ -107,6 +127,8 @@ export function VariantSeatStrip({
                 <button
                   type="button"
                   className="seat-remove"
+                  data-control-id="variant.seat.remove"
+                  data-seat-id={seat.id}
                   aria-label={`Remove ${seat.label}`}
                   disabled={!canRemove}
                   title={
@@ -123,6 +145,7 @@ export function VariantSeatStrip({
         <button
           type="button"
           className="button ghost seat-add"
+          data-control-id="variant.seat.add"
           onClick={onAdd}
           disabled={state.seats.length >= 10 || state.actions.length > 0}
           title={
@@ -132,7 +155,7 @@ export function VariantSeatStrip({
           + Add player
         </button>
       </div>
-      <span className="muted small">
+      <span className="muted small" data-output-id="variant.seat.count">
         {state.seats.length} of 10 players
         {state.actions.length === 0 ? '' : ' · clear the action line to change seats'}
       </span>

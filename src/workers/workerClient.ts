@@ -35,8 +35,28 @@ export interface JobHandlers {
   onCancelled: () => void;
 }
 
+/**
+ * The subset of `Worker` the pool uses. Tests supply a controllable fake so the π protocol
+ * (sharding, generations, stale messages, cancellation) can be exercised without a browser.
+ */
+export interface WorkerLike {
+  onmessage: ((event: MessageEvent<WorkerResponse>) => void) | null;
+  onerror: ((event: ErrorEvent) => void) | null;
+  postMessage(message: WorkerRequest): void;
+  terminate(): void;
+}
+
+export interface EquityWorkerClientOptions {
+  /** Pool size before hardware clamping; defaults to `hardwareConcurrency - 1` capped at 4. */
+  poolSize?: number;
+  /** Worker constructor seam; defaults to a Vite module worker running `equity.worker.ts`. */
+  workerFactory?: () => WorkerLike;
+  /** Clock seam for elapsed times; defaults to `Date.now`. */
+  now?: () => number;
+}
+
 interface PoolWorker {
-  worker: Worker;
+  worker: WorkerLike;
   busy: boolean;
   jobId: number;
 }
@@ -117,26 +137,40 @@ function isExactJob(request: JobRequest): boolean {
   }
 }
 
+/**
+ * Sharded worker-pool client for equity, outs, side-pot, EV, and variant jobs.
+ *
+ * Design: shards are routed to pool workers by job id and a monotonically increasing generation,
+ * so messages from a superseded job are dropped; cancellation is cooperative and dispose
+ * terminates the pool. Message names and generations gate every transition.
+ *
+ * @spec P-POOL, P-NAME, P-GUARD, P-CANCEL, P-TERM
+ */
 export class EquityWorkerClient {
   private readonly poolSize: number;
+  private readonly workerFactory: () => WorkerLike;
+  private readonly now: () => number;
   private readonly workers: PoolWorker[] = [];
   private readonly routes = new Map<number, ShardRoute>();
   private nextJobId = 1;
   private generation = 0;
   private active: ActiveJob | null = null;
 
-  constructor() {
+  constructor(options: EquityWorkerClientOptions = {}) {
     const hardware =
       typeof navigator !== 'undefined' && navigator.hardwareConcurrency
         ? navigator.hardwareConcurrency
         : 4;
-    this.poolSize = Math.max(1, Math.min(4, hardware - 1));
+    const defaultPool = Math.max(1, Math.min(4, hardware - 1));
+    this.poolSize = Math.max(1, Math.min(4, options.poolSize ?? defaultPool));
+    this.workerFactory =
+      options.workerFactory ??
+      (() => new Worker(new URL('./equity.worker.ts', import.meta.url), { type: 'module' }));
+    this.now = options.now ?? (() => Date.now());
   }
 
   private createWorker(): PoolWorker {
-    const worker = new Worker(new URL('./equity.worker.ts', import.meta.url), {
-      type: 'module',
-    });
+    const worker = this.workerFactory();
     const entry: PoolWorker = { worker, busy: false, jobId: 0 };
     worker.onmessage = (event: MessageEvent<WorkerResponse>): void =>
       this.onMessage(entry, event.data);
@@ -214,7 +248,7 @@ export class EquityWorkerClient {
       job.request.type,
       results,
       requestSeed(job.request),
-      Date.now() - job.startedAt,
+      this.now() - job.startedAt,
     );
     for (const entry of this.workers) {
       entry.busy = false;
@@ -249,7 +283,7 @@ export class EquityWorkerClient {
       phase: job.phase,
       trialsDone: done,
       trialsTotal: total,
-      elapsedMs: Date.now() - job.startedAt,
+      elapsedMs: this.now() - job.startedAt,
       equities: equitySum && weight > 0 ? equitySum.map((value) => value / weight) : undefined,
     });
   }
@@ -324,7 +358,7 @@ export class EquityWorkerClient {
       handlers,
       shards,
       shardTrials: shardTrialsList,
-      startedAt: Date.now(),
+      startedAt: this.now(),
       nextShard: 0,
       results: shards.map(() => null),
       progress: new Map(),

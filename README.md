@@ -78,6 +78,7 @@ publishes both to GitHub Pages.
 | ------------------------------------------------ | ----------------------------------------------------------------- |
 | [Developer docs](docs/README.md)                 | Index of architecture, games, ranges, engine, testing, deployment |
 | [Architecture](docs/architecture.md)             | State, replay, beliefs, workers, WASM, component map              |
+| [State management](docs/state-management.md)     | λ/π formal model, reification theorem, clause registry, audit     |
 | [Games](docs/games.md)                           | Implementation notes for the three formats, with book links       |
 | [Hand simulator](docs/simulator.md)              | AI policy, difficulty/style, review mapping, sessions, limits     |
 | [Range model](docs/range-model.md)               | Classes, combos, notation, features, profiles, presets            |
@@ -97,7 +98,8 @@ rust/poker-core/       Rust numeric engine (cdylib): evaluators, RNG, sampling, 
 src/wasm/              committed wasm-pack output + browser/Node loaders
 src/engine/            cards, evaluators, ranges, notation, replay, beliefs, equity, EV, draws
 src/workers/           worker protocol, shard planning/merge, pooled client
-src/state/             analyzer reducer/selectors, shared job configs, range defaults
+src/state/             analyzer reducer/selectors, job reducer, shared configs, range defaults
+src/spec/              executable λ/π clause registry, control manifest, conformance audits
 src/examples/          book scenarios, compiler, generated-number checks
 src/sim/               simulator deal/machine/policy/session, hand review conversion
 src/components/        analyzer UI, simulator table/controls, shared header
@@ -111,6 +113,7 @@ docs/                  developer documentation
 npm run typecheck
 npm test
 npm run test:coverage
+npm run test:spec   # λ/π clause, docstring, control, and action audits
 npm run format:check
 npm run build
 npm run sim:smoke    # headless simulator + review smoke; run after build
@@ -119,8 +122,11 @@ npm run book:check   # links, example ids, generated numbers, screenshots
 
 The test suite covers replay and legality for 2–10 players, side pots and hi/lo settlement,
 draw mechanics, sparse ranges and notation, conditioning, variant equity/EV, WASM/TypeScript
-parity, shard merging, the book example compiler, generated number tables, and book links.
-Current baseline: 426 tests across 64 files. See [docs/testing.md](docs/testing.md).
+parity, shard merging, the book example compiler, generated number tables, and book links. It
+also includes seeded reducer/simulator laws, worker π-protocol interleavings, the async
+reification harness, and one behavior suite per live UI control family.
+Current baseline: 874 tests across 119 files. See [docs/testing.md](docs/testing.md) and
+[State management](docs/state-management.md).
 
 ## Deployment
 

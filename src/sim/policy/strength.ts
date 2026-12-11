@@ -27,6 +27,14 @@ function holdemDrawQuality(flags: number): number {
   return 0;
 }
 
+/**
+ * Summarize the acting seat's hand strength from public cards and its own hole cards.
+ *
+ * Design: reads cached feature tables only, so the same cards produce the same bucket,
+ * percentile, and draw quality without touching hidden information.
+ *
+ * @spec S-DET
+ */
 export function ownStrength(input: NpcInput): OwnStrength {
   const board = input.view.board;
   if (input.view.variant === 'holdem') {
@@ -58,6 +66,13 @@ export function ownStrength(input: NpcInput): OwnStrength {
   };
 }
 
+/**
+ * Return the nominal percentile associated with a strength bucket.
+ *
+ * Design: a fixed table shared with strength computation, keeping ordering stable across callers.
+ *
+ * @spec S-DET
+ */
 export function bucketPercentile(bucket: Bucket): number {
   return BUCKET_PERCENTILE[bucket];
 }

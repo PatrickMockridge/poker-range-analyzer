@@ -177,6 +177,14 @@ function relabel(seats: AnalyzerSeatState[]): AnalyzerSeatState[] {
   }));
 }
 
+/**
+ * Build the default two-seat Hold'em analyzer state.
+ *
+ * Design: every call returns a fresh, independent state so scenarios never share ranges or
+ * profiles; the default is fixed, and no clock or randomness is read.
+ *
+ * @spec L-REDUCE, L-DET
+ */
 export function createInitialAnalyzerState(): AnalyzerState {
   return {
     variant: 'holdem',
@@ -227,6 +235,14 @@ export function createInitialAnalyzerState(): AnalyzerState {
   };
 }
 
+/**
+ * Project the analyzer state onto the engine's immutable hand state.
+ *
+ * Design: this is the single adapter between editable analyzer state and replay, so only the
+ * fields replay may see cross the boundary; revealed hands are intentionally dropped.
+ *
+ * @spec L-PROJ
+ */
 export function toHandState(state: AnalyzerState): HandState {
   return {
     variant: state.variant,
@@ -266,6 +282,24 @@ function usedCards(state: AnalyzerState): Set<Card> {
   return used;
 }
 
+/**
+ * Structural well-formedness for a board: at most three flop cards, a turn only after a full
+ * flop, a river only after a turn, and no duplicate cards. Used to keep `SET_BOARD` inside the
+ * `L-BOARD` invariant; belief-collision checks stay in the incremental add/remove actions.
+ */
+function boardIsWellFormed(board: BoardState): boolean {
+  if (board.flop.length > 3) return false;
+  if (board.turn !== null && board.flop.length !== 3) return false;
+  if (board.river !== null && board.turn === null) return false;
+  const cards = [
+    ...board.flop,
+    ...(board.turn !== null ? [board.turn] : []),
+    ...(board.river !== null ? [board.river] : []),
+  ];
+  if (cards.some((card) => !Number.isInteger(card) || card < 0 || card >= 52)) return false;
+  return new Set(cards).size === cards.length;
+}
+
 function addBoardCard(
   state: AnalyzerState,
   street: 'flop' | 'turn' | 'river',
@@ -286,6 +320,15 @@ function addBoardCard(
   return { ...state, board };
 }
 
+/**
+ * Apply one analyzer action, returning the next state.
+ *
+ * Design: total and pure — rejected actions return the same state reference, and no clock or
+ * randomness is read. `scenarioNonce` advances only when the whole hand is replaced, which is
+ * what worker jobs key their resets on.
+ *
+ * @spec L-REDUCE, L-ID, L-NONCE, L-DET
+ */
 export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): AnalyzerState {
   switch (action.type) {
     case 'SET_VARIANT': {
@@ -381,6 +424,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
       };
     }
     case 'SET_STACK': {
+      if (!state.seats[action.seatId]) return state;
       const seats = state.seats.slice();
       seats[action.seatId] = {
         ...seats[action.seatId],
@@ -411,7 +455,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
     case 'SET_VARIANT_RANGE': {
       const seats = state.seats.slice();
       const seat = seats[action.seatId];
-      if (!seat) return state;
+      if (!seat || action.range.variant !== state.variant) return state;
       seats[action.seatId] = {
         ...seat,
         variantRange: {
@@ -461,7 +505,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
         ? { ...state, buttonSeatId: action.seatId }
         : state;
     case 'SET_BOARD':
-      return { ...state, board: action.board };
+      return boardIsWellFormed(action.board) ? { ...state, board: action.board } : state;
     case 'ADD_BOARD_CARD':
       return addBoardCard(state, action.street, action.card);
     case 'REMOVE_BOARD_CARD': {
@@ -480,6 +524,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
     case 'CLEAR_BOARD':
       return { ...state, board: { flop: [], turn: null, river: null } };
     case 'ADD_ACTION': {
+      if (!state.seats[action.seatId]) return state;
       const actionRecord: ActionRecord = {
         id: state.nextActionId,
         street: action.street,
@@ -599,7 +644,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
     }
     case 'SET_PROFILE': {
       const seats = state.seats.slice();
-      if (!seats[action.seatId]) return state;
+      if (!seats[action.seatId] || !state.profiles[action.profileId]) return state;
       seats[action.seatId] = { ...seats[action.seatId], profileId: action.profileId };
       return { ...state, seats };
     }
@@ -626,10 +671,12 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
     case 'SET_TRUST':
       return { ...state, trust: Math.max(0, Math.min(1, action.trust)) };
     case 'SELECT_SEAT':
-      return {
-        ...state,
-        ui: { ...state.ui, selectedSeatId: action.seatId, selectedActionId: null },
-      };
+      return action.seatId >= 0 && action.seatId < state.seats.length
+        ? {
+            ...state,
+            ui: { ...state.ui, selectedSeatId: action.seatId, selectedActionId: null },
+          }
+        : state;
     case 'SELECT_ACTION': {
       if (action.actionId === null) {
         return { ...state, ui: { ...state.ui, selectedActionId: null } };
@@ -676,3 +723,60 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
       return state;
   }
 }
+
+/**
+ * Every analyzer action constructor, used by the spec traceability audit (`T-ACTIONS`).
+ *
+ * Design: the list is checked against `AnalyzerAction['type']` at compile time, so a new action
+ * cannot land without being declared here.
+ *
+ * @spec T-ACTIONS
+ */
+export const ANALYZER_ACTION_TYPES = [
+  'SET_VARIANT',
+  'SET_BETTING_STRUCTURE',
+  'SET_FIXED_LIMIT',
+  'ADD_SEAT',
+  'REMOVE_SEAT',
+  'SET_STACK',
+  'SET_HERO_HAND',
+  'SET_SEAT_HAND',
+  'SET_VARIANT_RANGE',
+  'SET_VARIANT_CLASS_WEIGHT',
+  'SET_ACTION_MANUAL_VARIANT_RANGE',
+  'SET_BLIND',
+  'SET_BUTTON',
+  'SET_BOARD',
+  'ADD_BOARD_CARD',
+  'REMOVE_BOARD_CARD',
+  'CLEAR_BOARD',
+  'ADD_ACTION',
+  'TRUNCATE_FROM',
+  'UNDO_ACTION',
+  'SET_ACTION_SOURCE',
+  'PAINT_MANUAL',
+  'PAINT_STARTING',
+  'SET_STARTING_RANGE',
+  'APPLY_STARTING_PRESET',
+  'SET_PROFILE',
+  'SET_PROFILE_FIELD',
+  'SET_TRUST',
+  'SELECT_SEAT',
+  'SELECT_ACTION',
+  'SET_TAB',
+  'SET_GRID_MODE',
+  'SET_PRECISION',
+  'SET_BRUSH',
+  'SET_SETUP_OPEN',
+  'RESET_ACTIONS',
+  'RESET_HAND',
+  'LOAD_SCENARIO',
+] as const satisfies readonly AnalyzerAction['type'][];
+
+type MissingAnalyzerAction = Exclude<
+  AnalyzerAction['type'],
+  (typeof ANALYZER_ACTION_TYPES)[number]
+>;
+const assertAnalyzerActionsExhaustive: [MissingAnalyzerAction] extends [never] ? true : never =
+  true;
+void assertAnalyzerActionsExhaustive;

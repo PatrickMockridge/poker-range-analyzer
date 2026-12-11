@@ -33,6 +33,15 @@ function simulatedCount(input: NpcInput, maxCount: number, samples: number): num
   return best.count;
 }
 
+/**
+ * Choose how many cards to discard for a five-card-draw NPC.
+ *
+ * Design: noise and simulation draws come from the input's seeded RNG and equity seed, so the
+ * same public node reduces to the same discards; only the acting seat's cards and the public
+ * board are inspected.
+ *
+ * @spec S-REDUCE, S-DET
+ */
 export function decideDraw(input: NpcInput, difficulty: Difficulty): SimChoice {
   const feature = drawFeatureOf(input.ownHole);
   const strongMade = feature.category >= CATEGORY.STRAIGHT;

@@ -82,6 +82,23 @@ function quickSizes(min: number, max: number, pot: number, toCall = 0): number[]
   return [...values].sort((a, b) => a - b);
 }
 
+/**
+ * Entry form for the next Omaha or draw action.
+ *
+ * Design: betting actions come from `getLegalActions` (or synthesized next-street checks);
+ * draw actions record a public count and optional exact discards/replacements for a known hand.
+ * Draft cells are source, preset, bet/raise amounts, discards, and replacements; one
+ * `ADD_ACTION` commits them (`U-LOCAL`, `U-DISABLED`).
+ *
+ * @spec U-CONTROL, U-DISPATCH, U-DISABLED, U-LOCAL, L-AID
+ * @control variant.entry.source, variant.entry.chart, variant.entry.fold,
+ * variant.entry.check, variant.entry.call, variant.entry.bet-size,
+ * variant.entry.bet-input, variant.entry.bet-confirm, variant.entry.raise-size,
+ * variant.entry.raise-input, variant.entry.raise-confirm, variant.entry.draw-stand,
+ * variant.entry.draw-count, variant.entry.discard-toggle,
+ * variant.entry.replacement-pick, variant.entry.draw-exact, variant.entry.draw-hidden,
+ * variant.entry.head
+ */
 export function VariantActionEntry({
   state,
   replay,
@@ -220,7 +237,12 @@ export function VariantActionEntry({
           only available for a known hand.
         </p>
         <div className="draw-counts">
-          <button type="button" className="button small" onClick={() => addDraw(0, false)}>
+          <button
+            type="button"
+            className="button small"
+            data-control-id="variant.entry.draw-stand"
+            onClick={() => addDraw(0, false)}
+          >
             Stand pat
           </button>
           {[1, 2, 3, 4, 5].map((count) => (
@@ -228,6 +250,8 @@ export function VariantActionEntry({
               key={count}
               type="button"
               className="button ghost small"
+              data-control-id="variant.entry.draw-count"
+              data-count={count}
               onClick={() => addDraw(count, fixed !== null && discards.length === count)}
             >
               Draw {count}
@@ -243,6 +267,8 @@ export function VariantActionEntry({
                   key={card}
                   type="button"
                   className={`card-toggle${discards.includes(card) ? ' selected' : ''}`}
+                  data-control-id="variant.entry.discard-toggle"
+                  data-card={card}
                   onClick={() =>
                     setDiscards((current) =>
                       current.includes(card)
@@ -264,6 +290,7 @@ export function VariantActionEntry({
                       <CardView
                         key={index}
                         card={replacements[index]}
+                        removeControlId="variant.entry.replacement-pick"
                         onRemove={() =>
                           setReplacements((current) =>
                             current.filter((__, entry) => entry !== index),
@@ -274,6 +301,7 @@ export function VariantActionEntry({
                       <CardPicker
                         key={index}
                         used={used}
+                        controlId="variant.entry.replacement-pick"
                         label={`Replacement ${index + 1}`}
                         onPick={(card) =>
                           setReplacements((current) => {
@@ -290,6 +318,7 @@ export function VariantActionEntry({
                   <button
                     type="button"
                     className="button primary small"
+                    data-control-id="variant.entry.draw-exact"
                     disabled={!exactReady}
                     onClick={() => addDraw(discards.length, true)}
                   >
@@ -298,6 +327,7 @@ export function VariantActionEntry({
                   <button
                     type="button"
                     className="button ghost small"
+                    data-control-id="variant.entry.draw-hidden"
                     onClick={() =>
                       onAdd({
                         street: 'draw',
@@ -348,7 +378,7 @@ export function VariantActionEntry({
     <section className="panel action-entry">
       <div className="panel-head">
         <h2>Next action</h2>
-        <span className="badge">
+        <span className="badge" data-output-id="variant.entry.head">
           {targetLabel} · {anticipated}
         </span>
       </div>
@@ -357,6 +387,7 @@ export function VariantActionEntry({
           <span className="field-label">Range source</span>
           <select
             className="select compact"
+            data-control-id="variant.entry.source"
             value={source}
             onChange={(event) => setSource(event.target.value as RangeSource)}
           >
@@ -370,6 +401,7 @@ export function VariantActionEntry({
             <span className="field-label">Chart</span>
             <select
               className="select compact"
+              data-control-id="variant.entry.chart"
               value={presetId}
               onChange={(event) => setPresetId(event.target.value)}
             >
@@ -384,12 +416,22 @@ export function VariantActionEntry({
       </div>
       <div className="action-buttons">
         {has('fold') && (
-          <button type="button" className="button small" onClick={() => add('fold')}>
+          <button
+            type="button"
+            className="button small"
+            data-control-id="variant.entry.fold"
+            onClick={() => add('fold')}
+          >
             Fold
           </button>
         )}
         {has('check') && (
-          <button type="button" className="button small" onClick={() => add('check')}>
+          <button
+            type="button"
+            className="button small"
+            data-control-id="variant.entry.check"
+            onClick={() => add('check')}
+          >
             Check
           </button>
         )}
@@ -397,6 +439,7 @@ export function VariantActionEntry({
           <button
             type="button"
             className="button primary small"
+            data-control-id="variant.entry.call"
             onClick={() => add('call', call.amount)}
           >
             Call {call.amount}
@@ -412,6 +455,8 @@ export function VariantActionEntry({
               key={size}
               type="button"
               className="button ghost small"
+              data-control-id="variant.entry.bet-size"
+              data-size={size}
               onClick={() => add('bet', size)}
             >
               {actor && size === bet.max && bet.max === actor.stack
@@ -426,11 +471,13 @@ export function VariantActionEntry({
             max={bet.max}
             value={betAmount || ''}
             placeholder={`${bet.min}-${bet.max}`}
+            data-control-id="variant.entry.bet-input"
             onChange={(event) => setBetAmount(Number(event.target.value))}
           />
           <button
             type="button"
             className="button small"
+            data-control-id="variant.entry.bet-confirm"
             disabled={betAmount < bet.min || betAmount > bet.max}
             onClick={() => add('bet', betAmount)}
           >
@@ -452,6 +499,8 @@ export function VariantActionEntry({
               key={size}
               type="button"
               className="button ghost small"
+              data-control-id="variant.entry.raise-size"
+              data-size={size}
               onClick={() => add('raise', 0, size)}
             >
               {actor &&
@@ -468,11 +517,13 @@ export function VariantActionEntry({
             max={raise.maxRaiseTo}
             value={raiseAmount || ''}
             placeholder={`${raise.minRaiseTo}-${raise.maxRaiseTo}`}
+            data-control-id="variant.entry.raise-input"
             onChange={(event) => setRaiseAmount(Number(event.target.value))}
           />
           <button
             type="button"
             className="button small"
+            data-control-id="variant.entry.raise-confirm"
             disabled={raiseAmount < raise.minRaiseTo || raiseAmount > raise.maxRaiseTo}
             onClick={() => add('raise', 0, raiseAmount)}
           >

@@ -29,6 +29,15 @@ const TABS: Array<{ id: AnalyzerTab; label: string }> = [
   { id: 'pots', label: 'Pots' },
 ];
 
+/**
+ * Variant inspector with the same six tabs as the Hold'em inspector.
+ *
+ * Design: the tab is analyzer UI state; panels are pure projections of the selected seat/node
+ * and the relevant job cells.
+ *
+ * @spec U-CONTROL, U-DISPATCH, L-UI
+ * @control variant.inspector.tab
+ */
 export function VariantInspector({
   state,
   replay,
@@ -93,6 +102,8 @@ export function VariantInspector({
             role="tab"
             aria-selected={state.ui.tab === tab.id}
             className={`tab${state.ui.tab === tab.id ? ' active' : ''}`}
+            data-control-id="variant.inspector.tab"
+            data-tab={tab.id}
             onClick={() => onTab(tab.id)}
           >
             {tab.label}

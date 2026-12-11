@@ -45,6 +45,7 @@ function MiniComposition({
   return (
     <span
       className={`mini-composition ${className}`.trim()}
+      data-output-id="variant.timeline.composition"
       aria-label={`Value ${Math.round(composition.value * 100)}%, medium ${Math.round(
         composition.medium * 100,
       )}%, draw ${Math.round(composition.draw * 100)}%, air ${Math.round(composition.air * 100)}%`}
@@ -62,6 +63,16 @@ function MiniComposition({
   );
 }
 
+/**
+ * Variant action timeline with draw entries and per-action composition.
+ *
+ * Design: rows project the action list and optional compositions; selection and truncation
+ * dispatch the same identity laws as the Hold'em timeline (`L-AID`).
+ *
+ * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, L-AID, L-PROJ
+ * @control variant.timeline.action, variant.timeline.truncate,
+ * variant.timeline.composition
+ */
 export function VariantActionTimeline({
   state,
   replay,
@@ -115,6 +126,8 @@ export function VariantActionTimeline({
                     <button
                       type="button"
                       className="timeline-row-main"
+                      data-control-id="variant.timeline.action"
+                      data-action-id={action.id}
                       onClick={() => onSelectAction(action.id)}
                     >
                       <span
@@ -144,6 +157,8 @@ export function VariantActionTimeline({
                     <button
                       type="button"
                       className="timeline-remove"
+                      data-control-id="variant.timeline.truncate"
+                      data-action-id={action.id}
                       aria-label={`Remove ${actionLabel(action)} and later actions`}
                       onClick={() => onTruncate(action.id)}
                     >

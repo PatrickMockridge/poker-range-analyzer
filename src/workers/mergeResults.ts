@@ -6,7 +6,14 @@ import type { VariantCandidateResult, VariantEvReport } from '../engine/ev/varia
 import type { JobRequest } from './protocol';
 import type { JobResult } from './workerClient';
 
-/** Shard sizes are a pure function of the job kind and trial count. */
+/**
+ * Choose the number of shards for a job from its kind and trial budget.
+ *
+ * Design: a pure size lookup capped at the pool maximum; shard seeds are deterministic and the
+ * per-shard trial counts partition the total exactly.
+ *
+ * @spec P-MERGE, P-SEED
+ */
 export function shardCountFor(type: JobRequest['type'], trials: number): number {
   if (type === 'outs') return 1;
   const perShard =
@@ -20,7 +27,14 @@ export function shardCountFor(type: JobRequest['type'], trials: number): number 
   return Math.max(1, Math.min(32, Math.floor(trials / perShard)));
 }
 
-/** Deterministic per-shard seed; shard 0 preserves the base stream. */
+/**
+ * Derive a deterministic seed for shard `index` from the job's base seed.
+ *
+ * Design: shard zero reuses the base stream and later shards hash the index, so splitting never
+ * aliases streams and shard trials partition the total exactly.
+ *
+ * @spec P-MERGE, P-SEED
+ */
 export function deriveShardSeed(baseSeed: number, index: number): number {
   if (index === 0) return baseSeed >>> 0;
   let z = (baseSeed ^ Math.imul(index, 0x9e3779b9)) >>> 0;
@@ -29,6 +43,14 @@ export function deriveShardSeed(baseSeed: number, index: number): number {
   return (z ^ (z >>> 15)) >>> 0;
 }
 
+/**
+ * Split a total trial count across shards, distributing the remainder to the first shards.
+ *
+ * Design: every shard gets its floor share and the first `total % count` add one, so the parts sum
+ * exactly to the requested total regardless of shard count.
+ *
+ * @spec P-MERGE, P-SEED
+ */
 export function shardTrials(total: number, index: number, count: number): number {
   return Math.floor(total / count) + (index < total % count ? 1 : 0);
 }
@@ -49,6 +71,8 @@ function weightedMean(values: number[], weights: number[]): number {
  * Pooled 95% interval across shard means. Each shard reports ci95 for its own
  * mean; recover the sample variance, combine within- and between-shard
  * variance, then scale by the pooled sample size.
+ *
+ * @spec P-MERGE, P-SEED
  */
 export function pooledCi95(means: number[], cis: number[], ns: number[]): number {
   const total = ns.reduce((sum, n) => sum + n, 0);
@@ -372,6 +396,14 @@ function mergeVariantEv(results: VariantEvReport[], seed: number): VariantEvRepo
   };
 }
 
+/**
+ * Merge shard results into one job result with trial-weighted, order-independent statistics.
+ *
+ * Design: every aggregate weights by shard trials and deduplicates warnings, so shard completion
+ * order cannot change the output; the job seed is preserved for provenance.
+ *
+ * @spec P-MERGE, P-SEED
+ */
 export function mergeJobResults(
   type: JobRequest['type'],
   results: JobResult[],

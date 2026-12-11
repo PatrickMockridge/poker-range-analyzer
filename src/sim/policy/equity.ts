@@ -35,6 +35,14 @@ function profilesFor(input: NpcInput) {
   return new Map(input.view.seats.map((seat) => [seat.profileId, profileById(seat.profileId)]));
 }
 
+/**
+ * Produce a stable identity key for a candidate action.
+ *
+ * Design: sizes are part of the key while non-aggressive kinds are singletons, so estimates and
+ * priors line up regardless of enumeration order; both engines share this key shape.
+ *
+ * @spec P-PARITY, S-DET
+ */
 export function candidateKey(choice: SimChoice): string {
   switch (choice.kind) {
     case 'bet':
@@ -50,6 +58,15 @@ export function candidateKey(choice: SimChoice): string {
   }
 }
 
+/**
+ * Estimate hero equity against conditioned opponent beliefs, or null when unavailable.
+ *
+ * Design: converts one config for both Hold'em and variant engines, preferring WASM with the
+ * TypeScript engine as fallback so results stay parity-equivalent; seed and trials pass through
+ * unchanged for reproducibility.
+ *
+ * @spec P-PARITY, S-DET
+ */
 export function estimateEquity(
   input: NpcInput,
   beliefs: BeliefSet | null,
@@ -165,6 +182,14 @@ function variantCandidate(choice: SimChoice, index: number): VariantHeroCandidat
   }
 }
 
+/**
+ * Estimate per-candidate EV against conditioned opponent beliefs, or null when unavailable.
+ *
+ * Design: maps choices onto each engine's candidate spec and prefers WASM with a TypeScript
+ * fallback, keeping both engines on the same seed and trial budget for parity.
+ *
+ * @spec P-PARITY, S-DET
+ */
 export function estimateCandidateEv(
   input: NpcInput,
   beliefs: BeliefSet | null,

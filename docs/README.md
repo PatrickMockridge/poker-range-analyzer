@@ -12,6 +12,7 @@ in the companion book:
 | Task                                                | Start here                                  |
 | --------------------------------------------------- | ------------------------------------------- |
 | Understand the app's data flow                      | [Architecture](architecture.md)             |
+| Understand state formally (λ/π) and the spec audit  | [State management](state-management.md)     |
 | Work on a game format                               | [Games](games.md)                           |
 | Work on the AI hand simulator                       | [Hand simulator](simulator.md)              |
 | Work on ranges, notation, profiles, or conditioning | [Range model](range-model.md)               |

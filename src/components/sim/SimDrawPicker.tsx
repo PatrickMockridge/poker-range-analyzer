@@ -3,6 +3,15 @@ import type { Card } from '../../engine/cards';
 import type { SimHand } from '../../sim/types';
 import { CardView } from '../CardView';
 
+/**
+ * Hero draw picker: select discards, stand pat, or confirm the draw.
+ *
+ * Design: selection is a local draft reset after every action; one `APPLY_ACTION` draw choice is
+ * emitted. Only the public count leaves the table (`U-LOCAL`, `S-REDUCE`).
+ *
+ * @spec U-CONTROL, U-DISPATCH, U-LOCAL, S-REDUCE
+ * @control sim.draw.card, sim.draw.stand, sim.draw.confirm
+ */
 export function SimDrawPicker({
   hand,
   seatId,
@@ -34,6 +43,8 @@ export function SimDrawPicker({
             key={card}
             className={`sim-card-toggle${selected.includes(card) ? ' selected' : ''}`}
             aria-pressed={selected.includes(card)}
+            data-control-id="sim.draw.card"
+            data-card={card}
             onClick={() => toggle(card)}
           >
             <CardView card={card} />
@@ -41,13 +52,19 @@ export function SimDrawPicker({
         ))}
       </div>
       <div className="head-actions">
-        <button type="button" className="button" onClick={() => onDraw([])}>
+        <button
+          type="button"
+          className="button"
+          data-control-id="sim.draw.stand"
+          onClick={() => onDraw([])}
+        >
           Stand pat
         </button>
         <button
           type="button"
           className="button primary"
           aria-label={`Draw ${selected.length}`}
+          data-control-id="sim.draw.confirm"
           onClick={() => onDraw(selected)}
         >
           Draw {selected.length}

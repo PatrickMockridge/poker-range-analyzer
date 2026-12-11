@@ -5,6 +5,15 @@ import type { SimHand, SimHandSeat } from '../../sim/types';
 import { DIFFICULTY_LABELS } from '../../sim/types';
 import { CardView } from '../CardView';
 
+/**
+ * One simulator seat: labels, stack, style/difficulty, hole cards or backs, and committed chips.
+ *
+ * Design: a pure projection. Cards are face-up for the hero or when show-hands is on; opponent
+ * cards otherwise render as backs.
+ *
+ * @spec U-OUTPUT, S-PHASE, L-REVEAL
+ * @control sim.seat.badges, sim.seat.meta, sim.seat.cards, sim.seat.bet
+ */
 export function SimSeat({
   hand,
   seat,
@@ -36,7 +45,7 @@ export function SimSeat({
       style={style}
       data-seat-id={seat.id}
     >
-      <div className="sim-seat-head">
+      <div className="sim-seat-head" data-output-id="sim.seat.badges">
         <strong>{seat.label}</strong>
         <span className="badge tiny">{replaySeat?.position ?? seat.position}</span>
         {dealer && <span className="badge tiny dealer">D</span>}
@@ -44,12 +53,16 @@ export function SimSeat({
         {replaySeat?.folded && <span className="badge tiny muted">folded</span>}
         {replaySeat?.allIn && <span className="badge tiny warn">all-in</span>}
       </div>
-      <div className="sim-seat-meta">
+      <div className="sim-seat-meta" data-output-id="sim.seat.meta">
         <span>{replaySeat?.stack ?? seat.stack} chips</span>
         <span>{DIFFICULTY_LABELS[seat.difficulty]}</span>
         <span>{profileById(seat.style).label}</span>
       </div>
-      <div className="sim-seat-cards" aria-label={faceUp ? 'Hole cards' : 'Hidden cards'}>
+      <div
+        className="sim-seat-cards"
+        aria-label={faceUp ? 'Hole cards' : 'Hidden cards'}
+        data-output-id="sim.seat.cards"
+      >
         {faceUp
           ? cards.map((card) => <CardView key={card} card={card} />)
           : Array.from({ length: holeSize }, (_, index) => (
@@ -59,7 +72,9 @@ export function SimSeat({
             ))}
       </div>
       {(replaySeat?.committedStreet ?? 0) > 0 && (
-        <span className="sim-seat-bet">{replaySeat?.committedStreet} in front</span>
+        <span className="sim-seat-bet" data-output-id="sim.seat.bet">
+          {replaySeat?.committedStreet} in front
+        </span>
       )}
     </div>
   );

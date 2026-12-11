@@ -166,6 +166,15 @@ function withdrawOuts(
   return next;
 }
 
+/**
+ * Assemble the policy input for one NPC decision at the current node.
+ *
+ * Design: builds the view from public replay plus the acting seat's cards, then hands in a seeded
+ * RNG and precision tier so the same node reduces to the same input; hidden opponent cards are
+ * never read.
+ *
+ * @spec S-DET, S-REDUCE
+ */
 export function npcInputFor(
   hand: SimHand,
   replay: Replay,
@@ -225,6 +234,15 @@ export function npcInputFor(
   };
 }
 
+/**
+ * Choose one legal action for the acting seat from public information.
+ *
+ * Design: sampling uses only the seeded RNG carried in the input, so replaying a seed and node
+ * yields the same choice; candidate weights are a pure reduction over public views and
+ * conditioned beliefs, never hidden opponent cards.
+ *
+ * @spec S-DET, S-REDUCE
+ */
 export function decideNpc(input: NpcInput): SimChoice {
   if (input.view.street === 'draw') return decideDraw(input, input.difficulty);
   if (input.legal.length === 0) return fallbackChoice(input);

@@ -64,6 +64,16 @@ function toSeatComposition(
   };
 }
 
+/**
+ * Omaha Hi-Lo and five-card draw analyzer.
+ *
+ * Design: mirrors `HoldemApp` with variant conditioning, sparse beliefs, and variant job
+ * configs. The view is a projection of analyzer state and the job cells; worker resets follow
+ * `scenarioNonce`.
+ *
+ * @spec L-PROJ, L-VARIANT, P-REIFY, P-GUARD
+ * @control analyzer.replay-error, analyzer.glossary
+ */
 export function VariantApp({
   state,
   dispatch,
@@ -382,9 +392,9 @@ export function VariantApp({
                 dispatch({ type: 'SET_PROFILE_FIELD', profileId, bucket, field, value })
               }
               onTrust={(trust) => dispatch({ type: 'SET_TRUST', trust })}
-              onRunEquity={equityWorker.runVariantEquity}
+              onRunEquity={(config) => equityWorker.runVariantEquity(config, signature)}
               onCancelEquity={equityWorker.cancel}
-              onRunEv={evWorker.runVariantEv}
+              onRunEv={(config) => evWorker.runVariantEv(config, signature)}
               onCancelEv={evWorker.cancel}
             />
           )}
@@ -392,11 +402,11 @@ export function VariantApp({
       </div>
 
       {errors.length > 0 && (
-        <p className="muted small footer-note">
+        <p className="muted small footer-note" data-output-id="analyzer.replay-error">
           Replay validation: {errors[0].code} — {errors[0].message}
         </p>
       )}
-      <footer className="glossary">
+      <footer className="glossary" data-output-id="analyzer.glossary">
         <strong>Plain terms:</strong> a <em>range</em> is the set of hands a player can hold, with a
         weight for each. A <em>posterior</em> is the range after the recorded action under the
         selected profile.{' '}

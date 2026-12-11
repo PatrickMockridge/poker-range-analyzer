@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { INITIAL_JOB_STATE, jobReducer, type JobKind } from '../state/jobReducer';
 import type {
   SerializedEquityConfig,
   SerializedEvConfig,
@@ -9,35 +10,36 @@ import type {
 } from '../workers/protocol';
 import { EquityWorkerClient, type JobError, type JobResult } from '../workers/workerClient';
 
-export type JobKind = 'equity' | 'outs' | 'sidepot' | 'ev' | 'variant-equity' | 'variant-ev';
-export type JobStatus = 'idle' | 'running' | 'done' | 'error' | 'cancelled';
+export type { JobKind, JobStatus, ProgressState, WorkerJobState } from '../state/jobReducer';
+export { selectJobStale } from '../state/jobReducer';
 
-export interface ProgressState {
-  done: number;
-  total: number;
-  equities?: number[];
-  elapsedMs: number;
+type WorkerJobRequest =
+  | { type: 'equity'; config: SerializedEquityConfig }
+  | { type: 'outs'; config: SerializedOutsConfig }
+  | { type: 'sidepot-equity'; config: SerializedSidePotConfig }
+  | { type: 'ev'; config: SerializedEvConfig }
+  | { type: 'variant-equity'; config: SerializedVariantEquityConfig }
+  | { type: 'variant-ev'; config: SerializedVariantEvConfig };
+
+/** Optional test seam: supply a client (real or fake) instead of constructing one. */
+export interface UseEquityWorkerOptions {
+  createClient?: () => EquityWorkerClient;
 }
 
-export interface WorkerJobState {
-  status: JobStatus;
-  kind: JobKind | null;
-  progress: ProgressState | null;
-  result: JobResult | null;
-  error: JobError | null;
-}
-
-const INITIAL: WorkerJobState = {
-  status: 'idle',
-  kind: null,
-  progress: null,
-  result: null,
-  error: null,
-};
-
-export function useEquityWorker() {
+/**
+ * Bridge between the worker π-process and a pure job reducer.
+ *
+ * Design: the hook owns the client lifecycle and converts channel callbacks into `JobAction`s.
+ * It never stores job fields itself; `jobReducer` is the single state cell (`P-REIFY`,
+ * `U-LOCAL`). `signature` is captured at start so staleness is a selector, not panel state.
+ * Effects: constructs/disposes a client, warms the pool after 1200 ms, posts worker requests.
+ *
+ * @spec P-REIFY, P-GUARD, P-TERM
+ */
+export function useEquityWorker(options: UseEquityWorkerOptions = {}) {
   const clientRef = useRef<EquityWorkerClient | null>(null);
-  const [state, setState] = useState<WorkerJobState>(INITIAL);
+  const [state, dispatch] = useReducer(jobReducer, INITIAL_JOB_STATE);
+  const { createClient } = options;
 
   useEffect(() => {
     return () => {
@@ -47,9 +49,11 @@ export function useEquityWorker() {
   }, []);
 
   const getClient = useCallback((): EquityWorkerClient => {
-    if (!clientRef.current) clientRef.current = new EquityWorkerClient();
+    if (!clientRef.current) {
+      clientRef.current = createClient ? createClient() : new EquityWorkerClient();
+    }
     return clientRef.current;
-  }, []);
+  }, [createClient]);
 
   // Warm the worker pool after the first paint so the first Run does not pay
   // worker startup and WASM instantiation.
@@ -59,70 +63,63 @@ export function useEquityWorker() {
   }, [getClient]);
 
   const start = useCallback(
-    (
-      kind: JobKind,
-      request:
-        | { type: 'equity'; config: SerializedEquityConfig }
-        | { type: 'outs'; config: SerializedOutsConfig }
-        | { type: 'sidepot-equity'; config: SerializedSidePotConfig }
-        | { type: 'ev'; config: SerializedEvConfig }
-        | { type: 'variant-equity'; config: SerializedVariantEquityConfig }
-        | { type: 'variant-ev'; config: SerializedVariantEvConfig },
-    ) => {
-      setState({ status: 'running', kind, progress: null, result: null, error: null });
+    (kind: JobKind, request: WorkerJobRequest, signature: string) => {
+      dispatch({ type: 'JOB_START', kind, signature });
       getClient().run(request, {
         onProgress: (progress) =>
-          setState((prev) =>
-            prev.status === 'running'
-              ? {
-                  ...prev,
-                  progress: {
-                    done: progress.trialsDone,
-                    total: progress.trialsTotal ?? progress.trialsDone,
-                    equities: progress.equities,
-                    elapsedMs: progress.elapsedMs,
-                  },
-                }
-              : prev,
-          ),
-        onResult: (result) => setState((prev) => ({ ...prev, status: 'done', result })),
-        onError: (error) => setState((prev) => ({ ...prev, status: 'error', error })),
-        onCancelled: () => setState((prev) => ({ ...prev, status: 'cancelled' })),
+          dispatch({
+            type: 'JOB_PROGRESS',
+            progress: {
+              done: progress.trialsDone,
+              total: progress.trialsTotal ?? progress.trialsDone,
+              equities: progress.equities,
+              elapsedMs: progress.elapsedMs,
+            },
+          }),
+        onResult: (result: JobResult) => dispatch({ type: 'JOB_RESULT', result }),
+        onError: (error: JobError) => dispatch({ type: 'JOB_ERROR', error }),
+        onCancelled: () => dispatch({ type: 'JOB_CANCELLED' }),
       });
     },
     [getClient],
   );
 
   const runEquity = useCallback(
-    (config: SerializedEquityConfig) => start('equity', { type: 'equity', config }),
+    (config: SerializedEquityConfig, signature: string) =>
+      start('equity', { type: 'equity', config }, signature),
     [start],
   );
   const runOuts = useCallback(
-    (config: SerializedOutsConfig) => start('outs', { type: 'outs', config }),
+    (config: SerializedOutsConfig, signature: string) =>
+      start('outs', { type: 'outs', config }, signature),
     [start],
   );
   const runSidePotEquity = useCallback(
-    (config: SerializedSidePotConfig) => start('sidepot', { type: 'sidepot-equity', config }),
+    (config: SerializedSidePotConfig, signature: string) =>
+      start('sidepot', { type: 'sidepot-equity', config }, signature),
     [start],
   );
   const runEv = useCallback(
-    (config: SerializedEvConfig) => start('ev', { type: 'ev', config }),
+    (config: SerializedEvConfig, signature: string) =>
+      start('ev', { type: 'ev', config }, signature),
     [start],
   );
   const runVariantEquity = useCallback(
-    (config: SerializedVariantEquityConfig) =>
-      start('variant-equity', { type: 'variant-equity', config }),
+    (config: SerializedVariantEquityConfig, signature: string) =>
+      start('variant-equity', { type: 'variant-equity', config }, signature),
     [start],
   );
   const runVariantEv = useCallback(
-    (config: SerializedVariantEvConfig) => start('variant-ev', { type: 'variant-ev', config }),
+    (config: SerializedVariantEvConfig, signature: string) =>
+      start('variant-ev', { type: 'variant-ev', config }, signature),
     [start],
   );
+
   const cancel = useCallback(() => getClient().cancel(), [getClient]);
 
   const reset = useCallback(() => {
     clientRef.current?.cancel();
-    setState(INITIAL);
+    dispatch({ type: 'JOB_RESET' });
   }, []);
 
   return {
