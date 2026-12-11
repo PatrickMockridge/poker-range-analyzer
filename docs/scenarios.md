@@ -1,15 +1,16 @@
 # Book scenarios and one-click examples
 
-The book's worked examples are bundled scenarios. A URL such as `?example=omaha-quartering`
-loads a validated definition into the analyzer. The app never serializes arbitrary analyzer
-state into a URL; only known ids are accepted.
+The book's worked examples and practice drills are bundled scenarios. A URL such as
+`?example=omaha-quartering` loads a validated definition into the analyzer. The app never
+serializes arbitrary analyzer state into a URL; only known ids are accepted. There are eight
+worked examples and twelve drills; drill ids start with `drill-`.
 
 ## Files
 
 | File                               | Purpose                                         |
 | ---------------------------------- | ----------------------------------------------- |
 | `src/examples/types.ts`            | `ScenarioDefinition` v1 types                   |
-| `src/examples/definitions/*.ts`    | The eight bundled scenarios                     |
+| `src/examples/definitions/*.ts`    | The eight worked examples and twelve drills     |
 | `src/examples/index.ts`            | Registry and id map                             |
 | `src/examples/scenario.ts`         | Compiler, URL parsing, presentation overrides   |
 | `src/examples/useExampleLoader.ts` | Mount-time load and picker loads                |
@@ -58,13 +59,27 @@ non-blocking error banner and leaves the app usable.
 
 - `?example=<id>` loads a scenario.
 - `&tab=<range|composition|policy|equity|ev|pots>` and `&setup=<0|1>` are presentation
-  overrides used by screenshots and optional deep links; book links use only `example`.
+  overrides used by screenshots and book deep links. Book links may set them with
+  `data-tab`/`data-setup`.
 - The picker updates the URL with `history.replaceState`.
 - Loading a scenario increments `scenarioNonce`; both apps cancel and clear equity/EV results
   on the new nonce.
 
 The book's `Open in analyzer` links use `<a data-example="...">`; `book/theme/app-link.js`
-rewrites them to the app root for Pages, preview, and `mdbook serve`.
+rewrites them to the app root for Pages, preview, and `mdbook serve`, appending tab/setup
+when the link declares them. A `data-mode="sim"` link opens `?mode=sim`. Seeded simulator
+parameters are not part of the contract.
+
+## Drill scenarios
+
+A drill is an ordinary scenario with three extra conventions:
+
+- the id starts with `drill-` and `isDrillScenario(id)` is true;
+- the action line stops with the hero to act, so `measureScenario` emits an EV table;
+- the book presents it with a predict prompt, exact app steps, and a generated answer.
+
+`checks.test.ts` enforces the pending-decision and EV requirements for every drill. Drills are
+grouped by game in Part IX; every drill is linked from the book at least once.
 
 ## Adding an example
 
@@ -73,8 +88,8 @@ rewrites them to the app root for Pages, preview, and `mdbook serve`.
 3. Add an `EXAMPLE_CHECKS` seed/trial entry in `src/examples/checks.ts` if needed.
 4. Run `npm run book:numbers` to regenerate `book/src/examples/generated/<id>.md` and the JSON
    manifest.
-5. Add the scenario to a worked-example chapter with an `Open in analyzer` link and an
-   `{{#include generated/<id>.md}}`.
+5. Add the scenario to a worked-example chapter or a drill chapter with an `Open in analyzer`
+   link and an `{{#include generated/<id>.md}}`.
 6. Run `npm test` and `npm run book:check`.
 
 ## Generated numbers
@@ -83,8 +98,9 @@ rewrites them to the app root for Pages, preview, and `mdbook serve`.
 current ranges, and runs the synchronous TypeScript engines with a fixed seed/trial count.
 The rendered Markdown includes street/pot/actions, equity (high/low for Omaha), EV candidates,
 and a profile/trust sensitivity table for the river example. `checks.test.ts` recomputes the
-tables and compares them with the committed files; a mismatch tells you to run
-`npm run book:numbers`.
+tables for every scenario and compares them with the committed files; a mismatch tells you to
+run `npm run book:numbers`. `scripts/check-book.mjs` derives the expected generated-file set
+from `example-numbers.json` rather than a hardcoded count.
 
 Numbers are estimates. The book labels them with seeds and confidence intervals. The browser
 uses a random seed when the user presses Run, so its values can differ within the interval.

@@ -18,7 +18,23 @@ export interface ScenarioCompileResult {
 }
 
 const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const TABS: readonly AnalyzerTab[] = ['range', 'composition', 'policy', 'equity', 'ev', 'pots'];
+
+/**
+ * The analyzer tabs in display order.
+ *
+ * Design: exported so book-link tests, the presentation-override parser, and documentation share
+ * one list instead of restating the six tab ids.
+ *
+ * @spec U-CONTROL
+ */
+export const ANALYZER_TABS: readonly AnalyzerTab[] = [
+  'range',
+  'composition',
+  'policy',
+  'equity',
+  'ev',
+  'pots',
+];
 const PRECISIONS: readonly Precision[] = ['fast', 'standard', 'precise'];
 
 function defaultSource(street: ActionRecord['street'], kind: ActionRecord['kind']): RangeSource {
@@ -269,7 +285,7 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
   ) {
     errors.push(`focus: invalid action index ${String(focus.actionIndex)}`);
   }
-  if (focus?.tab !== undefined && !TABS.includes(focus.tab)) {
+  if (focus?.tab !== undefined && !ANALYZER_TABS.includes(focus.tab)) {
     errors.push(`focus: unknown tab "${String(focus.tab)}"`);
   }
 
@@ -346,7 +362,7 @@ export function parsePresentationOverrides(search: string): PresentationOverride
   const tab = params.get('tab');
   const setup = params.get('setup');
   const result: PresentationOverrides = {};
-  if (tab && TABS.includes(tab as AnalyzerTab)) result.tab = tab as AnalyzerTab;
+  if (tab && ANALYZER_TABS.includes(tab as AnalyzerTab)) result.tab = tab as AnalyzerTab;
   if (setup === '1' || setup === 'true' || setup === 'open') result.setupOpen = true;
   if (setup === '0' || setup === 'false' || setup === 'closed') result.setupOpen = false;
   return result;

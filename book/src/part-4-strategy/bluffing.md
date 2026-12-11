@@ -159,3 +159,7 @@ bluff is a donation.
 >
 > **Pro lens —** Bluffing is a frequency decision, not a hand decision. Choose the candidates
 > that make your range credible and your opponent indifferent.
+
+## Drill this
+
+- [River bluff with the ace of spades](../drills/holdem-drills.md)

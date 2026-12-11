@@ -13,10 +13,13 @@ The same app includes a **hand simulator** (`?mode=sim` or the header switch): p
 auto-play against engine-driven opponents with four difficulty levels and six styles, then
 load any completed hand into the range checker hidden (default) or with opponents revealed.
 
-The companion book is built with mdBook and covers basic poker rules, the rules and executive
-summary of each game, how the range checker works, semi-bluffing, bluffing, difficult hands
-against strong opponents, and eight worked examples with engine-generated numbers. The app
-header links to it at `/book`; each worked example has a one-click link back into the analyzer.
+The companion book is built with mdBook. A task-based Part I is a user manual for the app:
+set up a hand, build and paint ranges, record the action line, read beliefs and composition,
+run equity and EV, read the pots, and play and review a simulated hand. The remaining parts
+cover basic poker rules, the rules and executive summary of each game, how the range checker
+works, strategy, eight worked examples with engine-generated numbers, and twelve one-decision
+drills with predict/reveal prompts. The app header links to the book at `/book`; example and
+drill links open the exact scenario, tab, and setup state.
 
 ## Games
 
@@ -125,7 +128,7 @@ draw mechanics, sparse ranges and notation, conditioning, variant equity/EV, WAS
 parity, shard merging, the book example compiler, generated number tables, and book links. It
 also includes seeded reducer/simulator laws, worker π-protocol interleavings, the async
 reification harness, and one behavior suite per live UI control family.
-Current baseline: 874 tests across 119 files. See [docs/testing.md](docs/testing.md) and
+Current baseline: 877 tests across 119 files. See [docs/testing.md](docs/testing.md) and
 [State management](docs/state-management.md).
 
 ## Deployment

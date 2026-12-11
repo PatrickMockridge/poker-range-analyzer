@@ -74,9 +74,10 @@ these green before the committed package is updated.
 
 ## Generated book numbers
 
-`src/examples/checks.test.ts` recomputes every worked-example table with fixed seeds/trials
-and compares the rendered Markdown and JSON manifest with the committed files. A mismatch
-means the engine, scenario, or rendering changed; run:
+`src/examples/checks.test.ts` recomputes every scenario table with fixed seeds/trials and
+compares the rendered Markdown and JSON manifest with the committed files. It also asserts that
+every drill has a pending hero decision and a non-empty EV table. A mismatch means the engine,
+scenario, or rendering changed; run:
 
 ```bash
 npm run book:numbers
@@ -94,13 +95,16 @@ without a loaded WASM core, so both use the same oracle.
 - every scenario is linked from the book;
 - every `{{#include}}` target exists;
 - every image reference exists;
-- `SUMMARY.md` lists every chapter (except generated snippets).
+- `SUMMARY.md` lists every chapter (except generated snippets);
+- every control citation uses a known `src/spec/controls.ts` id and `class="ui"`;
+- all 150 interactive control families are cited in `book/src/using-the-app/`;
+- deep links carry a valid tab/setup/mode and mirror them in the static href, with no seed.
 
-`scripts/check-book.mjs` verifies the eight screenshots, their dimensions/hashes, the eight
-generated tables, and `public/book/index.html`. It warns when the screenshot manifest's
-`appTree` differs from `git rev-parse HEAD:src` or `src` is dirty. `scripts/check-docs.mjs`
-verifies README/docs relative links and maps every deployed book URL back to a `book/src`
-chapter.
+`scripts/check-book.mjs` verifies the eight screenshots, their dimensions/hashes, the generated
+tables (expected set derived from `example-numbers.json`), and `public/book/index.html`. It warns
+when the screenshot manifest's `appTree` differs from `git rev-parse HEAD:src` or `src` is
+dirty. `scripts/check-docs.mjs` verifies README/docs relative links and maps every deployed book
+URL back to a `book/src` chapter.
 
 ## Browser smoke
 
@@ -111,9 +115,12 @@ A typical verification pass:
 3. Load `?example=omaha-quartering`; run hi/lo equity; check high/low/quartered.
 4. Load `?example=draw-missed-flush-bluff&tab=ev`; run EV.
 5. Load `?example=does-not-exist`; check the error banner and that the app remains usable.
-6. Open `/book/`; check navigation, search, a worked example's Open-in-analyzer link, and the
-   generated tables.
-7. Check the console for runtime errors.
+6. Open `/book/`; check Parts I–IX in the sidebar, search, and a Part I chapter.
+7. From Part I, follow a deep link and confirm the tab/setup land where the step says.
+8. Open a drill; confirm `?example=<drill-id>&tab=ev&setup=0` loads and the answer matches the
+   generated include. Check the simulator link opens `?mode=sim`.
+9. Confirm existing chapter URLs still work (`part-1-foundations/...`, `examples/...`).
+10. Check the console for runtime errors.
 
 The screenshot script is itself a headless smoke test: it loads eight scenarios, switches
 tabs, runs equity/EV for two shots, and fails if a scenario or panel does not render.

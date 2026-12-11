@@ -127,3 +127,9 @@ equity for each candidate.
 >
 > **Pro lens —** The postdraw betting round is where the information asymmetry pays. Strong
 > players exploit predictable draw counts and predictable pat-hand ranges.
+
+## Drill this
+
+- [Two pair against a two-card draw](../drills/draw-drills.md)
+- [Pair against a three-card draw](../drills/draw-drills.md)
+- [Bluff-catching a two-card draw](../drills/draw-drills.md)

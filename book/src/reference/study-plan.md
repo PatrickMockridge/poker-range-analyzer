@@ -12,7 +12,8 @@ build a repeatable study loop.
 - **Review block:** write down one decision you would change and why.
 
 If you miss a day, continue from where you left off. The plan is organized in weeks, not
-strict days.
+strict days. If you are new to the app, start with [Open the analyzer and load a hand](../using-the-app/open-and-load.md)
+and the rest of Part I.
 
 ## Week 1: foundations
 
@@ -24,8 +25,8 @@ strict days.
   by hand.
 - Days 4–5: read the ranges and buckets chapter. Use the Hold'em grid to build three ranges:
   a tight early-position range, a wide button range, and a big-blind defense range.
-- Day 6: open a worked Hold'em example. Predict the posterior before you look at the Range
-  tab. Write down where you were wrong.
+- Day 6: open a worked Hold'em example or a [Hold'em drill](../drills/holdem-drills.md).
+  Predict the posterior before you look at the Range tab. Write down where you were wrong.
 - Day 7: review. Write one paragraph on the difference between a hand and a range.
 
 **Drill:** On every call you make this week, say the required equity out loud. Compare it with
@@ -49,13 +50,16 @@ draw, predict the opponent's hand category from the draw count before the showdo
 **Goal:** use the tool's model correctly and start applying strategy.
 
 - Day 15: read the setup and replay chapter. Build a hand from scratch and make an illegal
-  action to see the error.
-- Day 16: read the ranges-to-beliefs chapter. Switch an action between Carry and Model.
+  action to see the error, following [Set up the table, board, and hole cards](../using-the-app/set-up-the-table.md).
+- Day 16: read the ranges-to-beliefs chapter. Switch an action between Carry and Model with
+  [Build and edit a range](../using-the-app/build-a-range.md).
 - Day 17: read the profiles and trust chapter. Move the trust slider from 0% to 100% on a
-  worked example.
-- Day 18: read the composition chapter. Compare the before/after bars on a c-bet.
-- Days 19–20: read the equity and EV chapters. Run equity and EV on the same spot and explain
-  the difference.
+  worked example, following [Set the profile and trust](../using-the-app/set-the-profile-and-trust.md).
+- Day 18: read the composition chapter. Compare the before/after bars on a c-bet with
+  [Read the Range and Composition tabs](../using-the-app/read-range-and-composition.md).
+- Days 19–20: read the equity and EV chapters. Run equity and EV on the same spot with
+  [Run equity](../using-the-app/run-equity.md) and [Run EV](../using-the-app/run-ev.md), then
+  explain the difference.
 - Day 21: read the preflop and flop strategy chapters. Pick one concept per session.
 
 **Drill:** For every postflop action you review, write the range composition before and after.
@@ -110,6 +114,17 @@ Track a few simple numbers:
 
 Do not track only win rate. Win rate is noisy and can reinforce bad habits. Track the quality
 of the decisions.
+
+## The twelve drills
+
+Each drill is one decision with a predict step and an engine-generated answer. Rotate through
+them as your drill block.
+
+| Game        | Drills                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hold'em     | [Ace-king facing a three-bet](../drills/holdem-drills.md), [King-nine suited in the big blind](../drills/holdem-drills.md), [Continuation bet on a dry king-high flop](../drills/holdem-drills.md), [Combo draw facing a turn bet](../drills/holdem-drills.md), [River bluff with the ace of spades](../drills/holdem-drills.md), [Thin value with top pair](../drills/holdem-drills.md) |
+| Omaha Hi-Lo | [Nut low draw facing a pot bet](../drills/omaha-drills.md), [Nut low on a paired board](../drills/omaha-drills.md), [Quartering risk on the river](../drills/omaha-drills.md)                                                                                                                                                                                                            |
+| 5-card draw | [Two pair against a two-card draw](../drills/draw-drills.md), [Pair against a three-card draw](../drills/draw-drills.md), [Bluff-catching a two-card draw](../drills/draw-drills.md)                                                                                                                                                                                                     |
 
 ## Drills by level
 

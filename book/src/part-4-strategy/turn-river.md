@@ -129,3 +129,9 @@ it as a decision aid, then adjust for the opponent's actual tendencies.
 >
 > **Pro lens —** The river is the closest the analyzer gets to a complete decision. The
 > opponent's re-raise and your future image are the missing pieces; supply them yourself.
+
+## Drill this
+
+- [Combo draw facing a turn bet](../drills/holdem-drills.md)
+- [River bluff with the ace of spades](../drills/holdem-drills.md)
+- [Thin value with top pair](../drills/holdem-drills.md)

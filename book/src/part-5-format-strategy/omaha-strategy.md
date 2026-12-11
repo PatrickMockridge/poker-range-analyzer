@@ -122,3 +122,9 @@ depends on who else has it.
 >
 > **Pro lens —** Pot-limit Omaha Hi-Lo is a commitment game. The best hand is the one that can
 > scoop and survive the board.
+
+## Drill this
+
+- [Nut low draw facing a pot bet](../drills/omaha-drills.md)
+- [Nut low on a paired board](../drills/omaha-drills.md)
+- [Quartering risk on the river](../drills/omaha-drills.md)

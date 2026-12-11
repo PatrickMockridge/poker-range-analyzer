@@ -57,8 +57,9 @@ npm run build:all
 npm run book:check
 ```
 
-`book:check` verifies the eight generated example tables, eight screenshots, their
-dimensions/hashes, and `public/book/index.html`. The screenshot script refreshes the images:
+`book:check` verifies the generated example tables (the expected set is derived from
+`example-numbers.json`), eight screenshots, their dimensions/hashes, and
+`public/book/index.html`. The screenshot script refreshes the images:
 
 ```bash
 npm run screenshots

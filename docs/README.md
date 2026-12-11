@@ -32,6 +32,8 @@ point at `book/src`.
 
 Useful starting points:
 
+- [Using the app: open and load](https://patrickmockridge.github.io/poker-range-analyzer/book/using-the-app/open-and-load.html)
+- [Hold'em drills](https://patrickmockridge.github.io/poker-range-analyzer/book/drills/holdem-drills.html)
 - [Texas Hold'em rules](https://patrickmockridge.github.io/poker-range-analyzer/book/part-2-games/texas-holdem.html)
 - [Omaha Hi-Lo rules](https://patrickmockridge.github.io/poker-range-analyzer/book/part-2-games/omaha-hi-lo.html)
 - [5-card draw rules](https://patrickmockridge.github.io/poker-range-analyzer/book/part-2-games/five-card-draw.html)

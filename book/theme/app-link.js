@@ -28,10 +28,16 @@
   document.querySelectorAll('a[data-example]').forEach(function (link) {
     var id = link.getAttribute('data-example');
     if (!id) return;
-    link.setAttribute('href', appRoot + '?example=' + encodeURIComponent(id));
+    var url = appRoot + '?example=' + encodeURIComponent(id);
+    var tab = link.getAttribute('data-tab');
+    var setup = link.getAttribute('data-setup');
+    if (tab) url += '&tab=' + encodeURIComponent(tab);
+    if (setup !== null && setup !== '') url += '&setup=' + encodeURIComponent(setup);
+    link.setAttribute('href', url);
   });
 
   document.querySelectorAll('a[data-app]').forEach(function (link) {
-    link.setAttribute('href', appRoot);
+    var mode = link.getAttribute('data-mode');
+    link.setAttribute('href', mode ? appRoot + '?mode=' + encodeURIComponent(mode) : appRoot);
   });
 })();

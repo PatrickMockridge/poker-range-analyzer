@@ -156,3 +156,7 @@ same decision. That is the progression the book is trying to teach.
 >
 > **Pro lens —** Test the assumptions. The best line is the one that survives the opponent's
 > adjustment, not the one that maximizes EV against a single profile.
+
+## Drill this
+
+- [Combo draw facing a turn bet](../drills/holdem-drills.md)

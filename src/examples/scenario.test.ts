@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { replayHand } from '../engine/hand/replay';
 import { analyzerReducer, createInitialAnalyzerState, toHandState } from '../state/analyzerReducer';
-import { SCENARIOS, SCENARIOS_BY_ID } from './index';
+import { isDrillScenario, SCENARIOS, SCENARIOS_BY_ID } from './index';
 import {
   compileScenario,
   exampleHref,
@@ -12,7 +12,9 @@ import type { ScenarioDefinition } from './types';
 
 describe('book scenarios', () => {
   it('has unique ids and compiles every scenario without errors or warnings', () => {
-    expect(SCENARIOS).toHaveLength(8);
+    expect(SCENARIOS).toHaveLength(20);
+    expect(SCENARIOS.filter((scenario) => !isDrillScenario(scenario.id))).toHaveLength(8);
+    expect(SCENARIOS.filter((scenario) => isDrillScenario(scenario.id))).toHaveLength(12);
     expect(SCENARIOS_BY_ID.size).toBe(SCENARIOS.length);
     for (const scenario of SCENARIOS) {
       const result = compileScenario(scenario);

@@ -122,3 +122,30 @@ figure.screenshot figcaption {
   border-left-color: var(--poker-red);
   background: color-mix(in srgb, var(--poker-red) 10%, transparent);
 }
+
+.ui {
+  display: inline-block;
+  padding: 0 0.35em;
+  border: 1px solid var(--poker-blue);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--poker-blue) 10%, transparent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ui.out {
+  border-color: var(--poker-green);
+  background: color-mix(in srgb, var(--poker-green) 10%, transparent);
+}
+
+details.drill-reveal {
+  margin: 0.8em 0;
+  padding: 0.6em 0.9em;
+  border: 1px solid var(--poker-border);
+  border-radius: 6px;
+}
+
+details.drill-reveal summary {
+  cursor: pointer;
+  font-weight: 600;
+}

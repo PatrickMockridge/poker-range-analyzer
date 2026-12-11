@@ -50,6 +50,10 @@ copies it into `dist/` at build time. A small plugin in `vite.config.ts` maps `/
 - Generated example tables live in `book/src/examples/generated` and are committed. Edit the
   scenario or `src/examples/checks.ts`, then run `npm run book:numbers`; do not hand-edit the
   generated files.
+- Part I manual text cites controls as
+  `<span class="ui" data-control="analyzer.equity.run">Run equity</span>`. The book tests check
+  the ids against `src/spec/controls.ts` and require every interactive family to be cited; add
+  the chip when you add a control.
 - Screenshots live in `book/src/images/app` and are committed with `manifest.json`. Re-run
   `npm run screenshots` after UI changes; `npm run book:check` warns when the captured src tree
   differs from `HEAD:src`.

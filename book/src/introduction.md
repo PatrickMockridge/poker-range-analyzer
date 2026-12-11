@@ -68,16 +68,17 @@ everything in this book.
 
 The app has six inspector tabs. They answer six different questions:
 
-- **Range** — what hands does this player have now, and how did the action change the
-  starting range? Hold'em uses the 13×13 grid; Omaha and draw use class lists.
-- **Composition** — how much of the range is value, medium, draw, and air? Omaha splits
-  high and low. Draw shows made hands, draws, and the public draw-count distribution.
-- **Profile** — how often does this player bet, fold, call, or raise with each bucket?
-- **Equity** — if everyone's current range went to showdown, how much of the pot would each
-  player win? Side pots and hi/lo halves are settled separately.
-- **EV** — at your decision, what is each candidate action worth in chips? This includes
-  fold equity when opponents may fold.
-- **Pots** — where did the chips go? Main pot, side pots, uncalled returns, and dead money.
+| Tab         | Question                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| Range       | What hands can this player hold now?                                                        |
+| Composition | How much of each range is value, medium, draw, or air?                                      |
+| Profile     | What betting frequencies and trust produced that range?                                     |
+| Equity      | If the ranges went to showdown, how often does each player win and how does the pot settle? |
+| EV          | What is each legal action worth on this street, including fold equity?                      |
+| Pots        | Where did the chips go: main pot, side pots, returns, and dead money?                       |
+
+[Part I](using-the-app/open-and-load.md) is a task-by-task manual for these tabs and for the
+simulator. Read it with the app open.
 
 Two caveats are built into the tool and into this book:
 
@@ -89,68 +90,23 @@ Two caveats are built into the tool and into this book:
 The escape hatches are the **trust** slider, manual range pinning, and — most importantly —
 your own observation. When the model and the player disagree, the player wins.
 
-## A first look at the interface
-
-The screenshots below are from the analyzer. Most correspond to the worked examples in Part
-VII; the header's Examples picker can load any of them.
-
-<figure class="screenshot">
-  <img src="images/app/01-hand-setup.png" alt="The hand setup panel with players, stacks, blinds, and range controls." />
-  <figcaption>Hand setup: game, betting structure, seats, stacks, blinds, button, and starting ranges.</figcaption>
-</figure>
-
-<figure class="screenshot">
-  <img src="images/app/02-seat-strip.png" alt="The seat strip showing positions, stacks, ranges, and equity." />
-  <figcaption>The seat strip. Positions are derived from the button; ranges and equity update as the hand is replayed.</figcaption>
-</figure>
-
-<figure class="screenshot">
-  <img src="images/app/03-range-tab.png" alt="The Hold'em range grid after a modelled action." />
-  <figcaption>The Range tab. The grid shows the posterior range; the notation editor accepts or exports range text.</figcaption>
-</figure>
-
-<figure class="screenshot">
-  <img src="images/app/04-composition-tab.png" alt="The composition tab with value, medium, draw, and air bars." />
-  <figcaption>Composition. The bars compare the prior range with the range after the selected action.</figcaption>
-</figure>
-
-<figure class="screenshot">
-  <img src="images/app/05-profile-tab.png" alt="The profile tab showing per-bucket frequencies and the trust slider." />
-  <figcaption>Profile. Each bucket has its own bet, fold, call, and raise frequencies; trust controls how strongly the model applies.</figcaption>
-</figure>
-
-<figure class="screenshot">
-  <img src="images/app/06-equity-tab.png" alt="The equity tab with side-pot shares and confidence intervals." />
-  <figcaption>Equity. Each live player is sampled from their current posterior; side pots and hi/lo layers are settled separately.</figcaption>
-</figure>
-
-<figure class="screenshot">
-  <img src="images/app/07-ev-tab.png" alt="The EV tab comparing candidate actions, fold equity, and required equity." />
-  <figcaption>EV. Candidate actions are compared in chips from the decision point, with fold equity and called EV broken out.</figcaption>
-</figure>
-
-<figure class="screenshot">
-  <img src="images/app/08-pots-tab.png" alt="The pots tab showing main pot, side pot, and uncalled returns." />
-  <figcaption>Pots. Layers show which players are eligible for each part of the pot; folded money and uncalled bets are separated.</figcaption>
-</figure>
-
-The exact layout may change as the app evolves. The questions the tabs answer will not.
-
 ## How to read the book
 
-Part I covers the rules and arithmetic every poker player needs. If you are new, read it in
-order. Part II explains Hold'em, Omaha Hi-Lo, and 5-card draw, including a one-page
-executive summary of each. Part III is the analyzer's mental model: how ranges become
-beliefs, how profiles and trust work, and what equity and EV do and do not include. Part IV
-is strategy: texture, semi-bluffs, bluffs, marginal hands, and strong opponents. Part V is
-format-specific strategy. Part VI is organized by skill tier, including one hand analyzed
-at four levels. Part VII contains eight worked hands with boards, action lines, and
-engine-generated numbers. The reference pages collect notation, the glossary, the model's
-assumptions, and a 30-day study plan.
+Part I is the user manual: ten tasks that take you from loading a hand to running equity and
+EV, then playing and reviewing a simulated hand. If you want to use the app now, start there.
 
-Each worked example has an **Open this hand in the analyzer** link. The link loads the exact
-scenario into the app. You can then change a profile, move the trust slider, edit a range,
-or run equity and EV yourself.
+Part II covers the rules and arithmetic every poker player needs. Part III explains Hold'em,
+Omaha Hi-Lo, and 5-card draw. Part IV is the analyzer's mental model: how ranges become
+beliefs, how profiles and trust work, and what equity and EV do and do not include. Part V is
+strategy: texture, semi-bluffs, bluffs, marginal hands, and strong opponents. Part VI is
+format-specific strategy. Part VII is organized by skill tier, including one hand analyzed at
+four levels. Part VIII contains eight worked hands with boards, action lines, and
+engine-generated numbers. Part IX contains twelve one-decision drills. The reference pages
+collect notation, the glossary, the model's assumptions, and a 30-day study plan.
+
+Each worked example and drill has an **Open this hand in the analyzer** link. The link loads
+the exact scenario, and often opens the exact tab. You can then change a profile, move the
+trust slider, edit a range, or run equity and EV yourself.
 
 > **A note on certainty.** A range estimate is not a promise. When this book says "the
 > range is mostly value," it means "under the stated assumptions, the model assigns most of

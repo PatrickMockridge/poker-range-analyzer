@@ -263,6 +263,478 @@
       ]
     }
   },
+  "drill-holdem-ak-facing-threebet": {
+    "scenarioId": "drill-holdem-ak-facing-threebet",
+    "title": "Drill: ace-king facing a three-bet",
+    "variant": "holdem",
+    "street": "preflop",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 240,
+    "actionCount": 2,
+    "seed": 20261219,
+    "trials": 6000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.4215,
+        "chipsEv": 101.16,
+        "win": 0.22966666666666666,
+        "tie": 0.38366666666666666,
+        "ci95": 0.00973185177422856
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.5785,
+        "chipsEv": 138.84,
+        "win": 0.38666666666666666,
+        "tie": 0.38366666666666666,
+        "ci95": 0.00973185177422856
+      }
+    ],
+    "ev": [
+      {
+        "label": "Fold",
+        "ev": 0,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": 0
+      },
+      {
+        "label": "Call 120",
+        "ev": 29.97,
+        "ci95": 3.4657100259196523,
+        "foldEquity": 0,
+        "calledEv": 0,
+        "requiredEquity": 0.3333333333333333
+      },
+      {
+        "label": "Raise to 300",
+        "ev": 9.95,
+        "ci95": 5.776183376532755,
+        "foldEquity": 0,
+        "calledEv": 9.95
+      },
+      {
+        "label": "Raise to 360",
+        "ev": -0.06,
+        "ci95": 6.9314200518393045,
+        "foldEquity": 0,
+        "calledEv": -0.06
+      },
+      {
+        "label": "Raise to 420",
+        "ev": -10.07,
+        "ci95": 8.086656727145856,
+        "foldEquity": 0,
+        "calledEv": -10.07
+      },
+      {
+        "label": "Raise to 1000",
+        "ev": -106.83333333333333,
+        "ci95": 19.253944588442515,
+        "foldEquity": 0,
+        "calledEv": -106.83333333333333
+      }
+    ]
+  },
+  "drill-holdem-bb-k9s-vs-btn": {
+    "scenarioId": "drill-holdem-bb-k9s-vs-btn",
+    "title": "Drill: king-nine suited in the big blind",
+    "variant": "holdem",
+    "street": "preflop",
+    "toActLabel": "You (BB)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 80,
+    "actionCount": 1,
+    "seed": 20261220,
+    "trials": 6000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BB)",
+        "equity": 0.38908333333333334,
+        "chipsEv": 31.126666666666665,
+        "win": 0.37466666666666665,
+        "tie": 0.028833333333333332,
+        "ci95": 0.012148025600818768
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BTN)",
+        "equity": 0.6109166666666667,
+        "chipsEv": 48.873333333333335,
+        "win": 0.5965,
+        "tie": 0.028833333333333332,
+        "ci95": 0.012148025600818764
+      }
+    ],
+    "ev": [
+      {
+        "label": "Fold",
+        "ev": 0,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": 0
+      },
+      {
+        "label": "Call 40",
+        "ev": 7.06,
+        "ci95": 1.4608151438061332,
+        "foldEquity": 0,
+        "calledEv": 0,
+        "requiredEquity": 0.3333333333333333
+      },
+      {
+        "label": "Raise to 100",
+        "ev": 5.57,
+        "ci95": 2.4035175823095427,
+        "foldEquity": 0.08502450980392329,
+        "calledEv": -1.2998361551064992
+      },
+      {
+        "label": "Raise to 120",
+        "ev": 1.13,
+        "ci95": 2.864252724561853,
+        "foldEquity": 0.08502450980392329,
+        "calledEv": -6.055646481178396
+      },
+      {
+        "label": "Raise to 140",
+        "ev": -3.0866666666666664,
+        "ci95": 3.3227706529670775,
+        "foldEquity": 0.08502450980392329,
+        "calledEv": -10.92102863395951
+      },
+      {
+        "label": "Raise to 1000",
+        "ev": -179.25666666666666,
+        "ci95": 23.412107439095823,
+        "foldEquity": 0.08502450980392329,
+        "calledEv": -202.36340533672174
+      }
+    ]
+  },
+  "drill-holdem-cbet-dry-king": {
+    "scenarioId": "drill-holdem-cbet-dry-king",
+    "title": "Drill: continuation bet on a dry king-high flop",
+    "variant": "holdem",
+    "street": "flop",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 120,
+    "actionCount": 3,
+    "seed": 20261221,
+    "trials": 6000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.5629166666666666,
+        "chipsEv": 67.55,
+        "win": 0.5226666666666666,
+        "tie": 0.0805,
+        "ci95": 0.012026919803245707
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.4370833333333333,
+        "chipsEv": 52.45,
+        "win": 0.3968333333333333,
+        "tie": 0.0805,
+        "ci95": 0.012026919803245705
+      }
+    ],
+    "ev": [
+      {
+        "label": "Check",
+        "ev": 66.75,
+        "ci95": 1.445765738285425,
+        "foldEquity": 0,
+        "calledEv": 0
+      },
+      {
+        "label": "Bet 40",
+        "ev": 84.91,
+        "ci95": 1.7872145417616891,
+        "foldEquity": 0.671765902237203,
+        "calledEv": 10.855365474339036
+      },
+      {
+        "label": "Bet 60",
+        "ev": 81.01,
+        "ci95": 2.044731880705471,
+        "foldEquity": 0.671765902237203,
+        "calledEv": -0.2776349614395887
+      },
+      {
+        "label": "Bet 90",
+        "ev": 77.41,
+        "ci95": 2.46218596925036,
+        "foldEquity": 0.671765902237203,
+        "calledEv": -6.8818272095332675
+      },
+      {
+        "label": "Bet 120",
+        "ev": 71.63,
+        "ci95": 2.8525624682894035,
+        "foldEquity": 0.671765902237203,
+        "calledEv": -27.845134997452877
+      },
+      {
+        "label": "Bet 940",
+        "ev": -52.626666666666665,
+        "ci95": 14.225220536878597,
+        "foldEquity": 0.671765902237203,
+        "calledEv": -398.9178356713427
+      }
+    ]
+  },
+  "drill-holdem-turn-combo-draw-price": {
+    "scenarioId": "drill-holdem-turn-combo-draw-price",
+    "title": "Drill: combo draw facing a turn bet",
+    "variant": "holdem",
+    "street": "turn",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 420,
+    "actionCount": 6,
+    "seed": 20261222,
+    "trials": 6000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.2305,
+        "chipsEv": 96.81,
+        "win": 0.227,
+        "tie": 0.007,
+        "ci95": 0.010603936624354814
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.7695,
+        "chipsEv": 323.19,
+        "win": 0.766,
+        "tie": 0.007,
+        "ci95": 0.010603936624354816
+      }
+    ],
+    "ev": [
+      {
+        "label": "Fold",
+        "ev": 0,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": 0
+      },
+      {
+        "label": "Call 140",
+        "ev": -8.073333333333334,
+        "ci95": 5.974819310285954,
+        "foldEquity": 0,
+        "calledEv": 0,
+        "requiredEquity": 0.25
+      },
+      {
+        "label": "Raise to 280",
+        "ev": 62.906666666666666,
+        "ci95": 9.45083481008185,
+        "foldEquity": 0.3195661853455462,
+        "calledEv": -101.05058365758755
+      },
+      {
+        "label": "Raise to 350",
+        "ev": 37.38,
+        "ci95": 10.696201127614524,
+        "foldEquity": 0.3195661853455462,
+        "calledEv": -137.48421563865955
+      },
+      {
+        "label": "Raise to 455",
+        "ev": -0.84,
+        "ci95": 12.516323030571629,
+        "foldEquity": 0.3195661853455462,
+        "calledEv": -202.85150468672916
+      },
+      {
+        "label": "Raise to 560",
+        "ev": -49.86333333333334,
+        "ci95": 14.398075924122537,
+        "foldEquity": 0.3195661853455462,
+        "calledEv": -266.6000974184121
+      },
+      {
+        "label": "Raise to 860",
+        "ev": -166.48666666666668,
+        "ci95": 19.722600945648267,
+        "foldEquity": 0.3195661853455462,
+        "calledEv": -445.87598425196853
+      }
+    ]
+  },
+  "drill-holdem-river-ace-blocker": {
+    "scenarioId": "drill-holdem-river-ace-blocker",
+    "title": "Drill: river bluff with the ace of spades",
+    "variant": "holdem",
+    "street": "river",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 120,
+    "actionCount": 7,
+    "seed": 20261223,
+    "trials": 6000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.23666666666666666,
+        "chipsEv": 28.4,
+        "win": 0.22166666666666668,
+        "tie": 0.03,
+        "ci95": 0.010529279670061498
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.7633333333333333,
+        "chipsEv": 91.6,
+        "win": 0.7483333333333333,
+        "tie": 0.03,
+        "ci95": 0.0105292796700615
+      }
+    ],
+    "ev": [
+      {
+        "label": "Check",
+        "ev": 27.71,
+        "ci95": 1.2518340375518366,
+        "foldEquity": 0,
+        "calledEv": 0
+      },
+      {
+        "label": "Bet 40",
+        "ev": 84.62,
+        "ci95": 1.7028808919475253,
+        "foldEquity": 0.7608636650536652,
+        "calledEv": -25.596707818930042
+      },
+      {
+        "label": "Bet 60",
+        "ev": 81.97,
+        "ci95": 1.900142097079409,
+        "foldEquity": 0.7608636650536652,
+        "calledEv": -41.030345800988
+      },
+      {
+        "label": "Bet 90",
+        "ev": 75.645,
+        "ci95": 2.2248639043905585,
+        "foldEquity": 0.7608636650536652,
+        "calledEv": -68.34394904458598
+      },
+      {
+        "label": "Bet 120",
+        "ev": 70.48,
+        "ci95": 2.5531924282931224,
+        "foldEquity": 0.7608636650536652,
+        "calledEv": -90.42492917847025
+      },
+      {
+        "label": "Bet 940",
+        "ev": -90.96666666666667,
+        "ci95": 11.776804038057813,
+        "foldEquity": 0.7608636650536652,
+        "calledEv": -765.1748251748252
+      }
+    ]
+  },
+  "drill-holdem-thin-value-river": {
+    "scenarioId": "drill-holdem-thin-value-river",
+    "title": "Drill: thin value with top pair on the river",
+    "variant": "holdem",
+    "street": "river",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 240,
+    "actionCount": 8,
+    "seed": 20261224,
+    "trials": 6000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.947,
+        "chipsEv": 227.28,
+        "win": 0.9441666666666667,
+        "tie": 0.005666666666666667,
+        "ci95": 0.005588253736385126
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.053,
+        "chipsEv": 12.72,
+        "win": 0.050166666666666665,
+        "tie": 0.005666666666666667,
+        "ci95": 0.0055882537363851174
+      }
+    ],
+    "ev": [
+      {
+        "label": "Check",
+        "ev": 225.16,
+        "ci95": 1.4340125833385615,
+        "foldEquity": 0,
+        "calledEv": 0
+      },
+      {
+        "label": "Bet 80",
+        "ev": 235.34666666666666,
+        "ci95": 2.1412116395363463,
+        "foldEquity": 0.7504002735114816,
+        "calledEv": 221.46082337317398
+      },
+      {
+        "label": "Bet 120",
+        "ev": 241.64,
+        "ci95": 2.57555614552922,
+        "foldEquity": 0.7504002735114816,
+        "calledEv": 246.28352490421457
+      },
+      {
+        "label": "Bet 180",
+        "ev": 247.03,
+        "ci95": 3.199464030911011,
+        "foldEquity": 0.7504002735114816,
+        "calledEv": 268.6743711760707
+      },
+      {
+        "label": "Bet 240",
+        "ev": 254.48,
+        "ci95": 3.876370115442195,
+        "foldEquity": 0.7504002735114816,
+        "calledEv": 298.9016949152542
+      },
+      {
+        "label": "Bet 880",
+        "ev": 332.52,
+        "ci95": 11.382755651789147,
+        "foldEquity": 0.7504002735114816,
+        "calledEv": 616.6078697421981
+      }
+    ]
+  },
   "omaha-quartering": {
     "scenarioId": "omaha-quartering",
     "title": "Quartered: tied low, lost high",
@@ -355,6 +827,264 @@
         "lowEquity": 0,
         "scoop": 0,
         "quartered": 0
+      }
+    ]
+  },
+  "drill-omaha-nut-low-turn-price": {
+    "scenarioId": "drill-omaha-nut-low-turn-price",
+    "title": "Drill: nut low draw facing a pot bet",
+    "variant": "omaha-hilo",
+    "street": "turn",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 80,
+    "actionCount": 5,
+    "seed": 20261225,
+    "trials": 6000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.5758333333333333,
+        "chipsEv": 46.06666666666667,
+        "win": 0.22866666666666666,
+        "tie": 0.6943333333333334,
+        "ci95": 0.006726445307997495,
+        "highEquity": 0.11433333333333333,
+        "lowEquity": 0.4615,
+        "scoop": 0.22866666666666666,
+        "quartered": 0
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.4241666666666667,
+        "chipsEv": 33.93333333333333,
+        "win": 0.077,
+        "tie": 0.6943333333333334,
+        "ci95": 0.0067264453079974905,
+        "highEquity": 0.38566666666666666,
+        "lowEquity": 0.0385,
+        "scoop": 0.077,
+        "quartered": 0
+      }
+    ],
+    "ev": [
+      {
+        "label": "Fold",
+        "ev": 0,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": 0,
+        "heroHighShare": 0,
+        "heroLowShare": 0
+      },
+      {
+        "label": "Call 40",
+        "ev": 29.06,
+        "ci95": 0.7920907820698333,
+        "foldEquity": 0,
+        "calledEv": 29.06,
+        "requiredEquity": 0.3333333333333333,
+        "heroHighShare": 13.38,
+        "heroLowShare": 55.68
+      },
+      {
+        "label": "Raise to 80",
+        "ev": 35.1,
+        "ci95": 1.320151303449722,
+        "foldEquity": 0,
+        "calledEv": 35.1,
+        "heroHighShare": 22.3,
+        "heroLowShare": 92.8
+      },
+      {
+        "label": "Raise to 160",
+        "ev": 47.18,
+        "ci95": 2.3762723462094995,
+        "foldEquity": 0,
+        "calledEv": 47.18,
+        "heroHighShare": 40.14,
+        "heroLowShare": 167.04
+      }
+    ]
+  },
+  "drill-omaha-low-only-paired-board": {
+    "scenarioId": "drill-omaha-low-only-paired-board",
+    "title": "Drill: nut low on a paired board",
+    "variant": "omaha-hilo",
+    "street": "river",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 200,
+    "actionCount": 8,
+    "seed": 20261226,
+    "trials": 6000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.25,
+        "chipsEv": 50,
+        "win": 0,
+        "tie": 1,
+        "ci95": 0,
+        "highEquity": 0,
+        "lowEquity": 0.25,
+        "scoop": 0,
+        "quartered": 1
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.75,
+        "chipsEv": 150,
+        "win": 0,
+        "tie": 1,
+        "ci95": 0,
+        "highEquity": 0.5,
+        "lowEquity": 0.25,
+        "scoop": 0,
+        "quartered": 0
+      }
+    ],
+    "ev": [
+      {
+        "label": "Fold",
+        "ev": 0,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": 0,
+        "heroHighShare": 0,
+        "heroLowShare": 0
+      },
+      {
+        "label": "Call 80",
+        "ev": -10,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": -10,
+        "requiredEquity": 0.2857142857142857,
+        "heroHighShare": 0,
+        "heroLowShare": 70
+      },
+      {
+        "label": "Raise to 160",
+        "ev": -50,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": -50,
+        "heroHighShare": 0,
+        "heroLowShare": 110
+      },
+      {
+        "label": "Raise to 200",
+        "ev": -70,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": -70,
+        "heroHighShare": 0,
+        "heroLowShare": 130
+      },
+      {
+        "label": "Raise to 360",
+        "ev": -150,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": -150,
+        "heroHighShare": 0,
+        "heroLowShare": 210
+      }
+    ]
+  },
+  "drill-omaha-quartering-river-call": {
+    "scenarioId": "drill-omaha-quartering-river-call",
+    "title": "Drill: quartering risk on the river",
+    "variant": "omaha-hilo",
+    "street": "river",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 220,
+    "actionCount": 8,
+    "seed": 20261227,
+    "trials": 6000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.25,
+        "chipsEv": 55,
+        "win": 0,
+        "tie": 1,
+        "ci95": 0,
+        "highEquity": 0,
+        "lowEquity": 0.25,
+        "scoop": 0,
+        "quartered": 1
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.75,
+        "chipsEv": 165,
+        "win": 0,
+        "tie": 1,
+        "ci95": 0,
+        "highEquity": 0.5,
+        "lowEquity": 0.25,
+        "scoop": 0,
+        "quartered": 0
+      }
+    ],
+    "ev": [
+      {
+        "label": "Fold",
+        "ev": 0,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": 0,
+        "heroHighShare": 0,
+        "heroLowShare": 0
+      },
+      {
+        "label": "Call 100",
+        "ev": -20,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": -20,
+        "requiredEquity": 0.3125,
+        "heroHighShare": 0,
+        "heroLowShare": 80
+      },
+      {
+        "label": "Raise to 200",
+        "ev": -70,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": -70,
+        "heroHighShare": 0,
+        "heroLowShare": 130
+      },
+      {
+        "label": "Raise to 220",
+        "ev": -80,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": -80,
+        "heroHighShare": 0,
+        "heroLowShare": 140
+      },
+      {
+        "label": "Raise to 420",
+        "ev": -180,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": -180,
+        "heroHighShare": 0,
+        "heroLowShare": 240
       }
     ]
   },
@@ -453,6 +1183,161 @@
         "ci95": 0,
         "foldEquity": 0,
         "calledEv": -40
+      }
+    ]
+  },
+  "drill-draw-pat-two-pair-value": {
+    "scenarioId": "drill-draw-pat-two-pair-value",
+    "title": "Drill: two pair against a two-card draw",
+    "variant": "five-card-draw",
+    "street": "postdraw",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 80,
+    "actionCount": 5,
+    "seed": 20261228,
+    "trials": 8000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.826,
+        "chipsEv": 66.08,
+        "win": 0.826,
+        "tie": 0,
+        "ci95": 0.008307602831142088
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.174,
+        "chipsEv": 13.92,
+        "win": 0.174,
+        "tie": 0,
+        "ci95": 0.008307602831142085
+      }
+    ],
+    "ev": [
+      {
+        "label": "Check",
+        "ev": 65.99,
+        "ci95": 0.6662990739750432,
+        "foldEquity": 0,
+        "calledEv": 65.99
+      },
+      {
+        "label": "Bet 40",
+        "ev": 69.52,
+        "ci95": 1.1664407751446277,
+        "foldEquity": 0.5615,
+        "calledEv": 56.100342075256556
+      }
+    ]
+  },
+  "drill-draw-pair-vs-three-card-draw": {
+    "scenarioId": "drill-draw-pair-vs-three-card-draw",
+    "title": "Drill: pair against a three-card draw",
+    "variant": "five-card-draw",
+    "street": "postdraw",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 80,
+    "actionCount": 5,
+    "seed": 20261229,
+    "trials": 8000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.63,
+        "chipsEv": 50.4,
+        "win": 0.63,
+        "tie": 0,
+        "ci95": 0.010579915878682589
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.37,
+        "chipsEv": 29.6,
+        "win": 0.37,
+        "tie": 0,
+        "ci95": 0.010579915878682589
+      }
+    ],
+    "ev": [
+      {
+        "label": "Check",
+        "ev": 49.32,
+        "ci95": 0.8524134416584479,
+        "foldEquity": 0,
+        "calledEv": 49.32
+      },
+      {
+        "label": "Bet 40",
+        "ev": 53.765,
+        "ci95": 1.380222198399591,
+        "foldEquity": 0.467375,
+        "calledEv": 30.74395681764844
+      }
+    ]
+  },
+  "drill-draw-bluffcatch-two-card-draw": {
+    "scenarioId": "drill-draw-bluffcatch-two-card-draw",
+    "title": "Drill: bluff-catching a two-card draw",
+    "variant": "five-card-draw",
+    "street": "postdraw",
+    "toActLabel": "You (BTN)",
+    "handOver": false,
+    "multiPot": false,
+    "pot": 120,
+    "actionCount": 5,
+    "seed": 20261230,
+    "trials": 8000,
+    "equity": [
+      {
+        "id": 0,
+        "label": "You (BTN)",
+        "equity": 0.244625,
+        "chipsEv": 29.355,
+        "win": 0.244625,
+        "tie": 0,
+        "ci95": 0.00941982426703784
+      },
+      {
+        "id": 1,
+        "label": "Opponent (BB)",
+        "equity": 0.755375,
+        "chipsEv": 90.645,
+        "win": 0.755375,
+        "tie": 0,
+        "ci95": 0.00941982426703784
+      }
+    ],
+    "ev": [
+      {
+        "label": "Fold",
+        "ev": 0,
+        "ci95": 0,
+        "foldEquity": 0,
+        "calledEv": 0
+      },
+      {
+        "label": "Call 40",
+        "ev": -0.26,
+        "ci95": 1.514905732539157,
+        "foldEquity": 0,
+        "calledEv": -0.26,
+        "requiredEquity": 0.25
+      },
+      {
+        "label": "Raise to 80",
+        "ev": 16.02,
+        "ci95": 2.280997062672374,
+        "foldEquity": 0.37375,
+        "calledEv": -46.035928143712574
       }
     ]
   },

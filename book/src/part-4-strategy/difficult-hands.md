@@ -133,3 +133,7 @@ pair." It is decided by the price and the composition of the opponent's betting 
 > **Pro lens —** Against strong players, the marginal hand is a range-and-frequency problem.
 > The best line is the one that is robust to their adjustments, not the one that maximizes EV
 > against a single profile.
+
+## Drill this
+
+- [Thin value with top pair](../drills/holdem-drills.md)

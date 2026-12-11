@@ -117,3 +117,8 @@ The practical workflow is:
 > **Pro lens —** Preflop ranges are a coordination problem. Your opening range, your
 > three-betting range, and your postflop strategy have to fit together. The analyzer shows the
 > consequences one street at a time.
+
+## Drill this
+
+- [Ace-king facing a three-bet](../drills/holdem-drills.md)
+- [King-nine suited in the big blind](../drills/holdem-drills.md)

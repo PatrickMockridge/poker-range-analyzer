@@ -28,10 +28,19 @@ for (const shot of manifest.shots ?? []) {
   }
 }
 
+const numbers = JSON.parse(
+  await readFile(resolve(root, 'book/src/reference/example-numbers.json'), 'utf8'),
+);
+const expected = Object.keys(numbers).sort();
 const generated = await readdir(resolve(root, 'book/src/examples/generated'));
-if (generated.filter((file) => file.endsWith('.md')).length !== 8) {
-  problems.push('expected 8 generated example tables');
-}
+const actual = generated
+  .filter((file) => file.endsWith('.md'))
+  .map((file) => file.slice(0, -3))
+  .sort();
+const missing = expected.filter((id) => !actual.includes(id));
+const extra = actual.filter((id) => !expected.includes(id));
+if (missing.length > 0) problems.push(`missing generated examples: ${missing.join(', ')}`);
+if (extra.length > 0) problems.push(`unexpected generated examples: ${extra.join(', ')}`);
 
 try {
   const indexPath = resolve(root, 'public/book/index.html');
@@ -67,5 +76,7 @@ if (problems.length > 0) {
   for (const problem of problems) console.error(`- ${problem}`);
   process.exitCode = 1;
 } else {
-  console.log('Book check passed: 8 screenshots, 8 generated tables, and public/book are present.');
+  console.log(
+    `Book check passed: 8 screenshots, ${actual.length} generated tables, and public/book are present.`,
+  );
 }

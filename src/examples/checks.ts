@@ -92,6 +92,18 @@ export const EXAMPLE_CHECKS: Record<string, ExampleCheckOptions> = {
   'draw-pat-flush-value': { seed: 20261216, trials: 10_000 },
   'draw-missed-flush-bluff': { seed: 20261217, trials: 10_000 },
   'holdem-sidepot-river-seven': { seed: 20261218, trials: 10_000 },
+  'drill-holdem-ak-facing-threebet': { seed: 20261219, trials: 6000 },
+  'drill-holdem-bb-k9s-vs-btn': { seed: 20261220, trials: 6000 },
+  'drill-holdem-cbet-dry-king': { seed: 20261221, trials: 6000 },
+  'drill-holdem-turn-combo-draw-price': { seed: 20261222, trials: 6000 },
+  'drill-holdem-river-ace-blocker': { seed: 20261223, trials: 6000 },
+  'drill-holdem-thin-value-river': { seed: 20261224, trials: 6000 },
+  'drill-omaha-nut-low-turn-price': { seed: 20261225, trials: 6000 },
+  'drill-omaha-low-only-paired-board': { seed: 20261226, trials: 6000 },
+  'drill-omaha-quartering-river-call': { seed: 20261227, trials: 6000 },
+  'drill-draw-pat-two-pair-value': { seed: 20261228, trials: 8000 },
+  'drill-draw-pair-vs-three-card-draw': { seed: 20261229, trials: 8000 },
+  'drill-draw-bluffcatch-two-card-draw': { seed: 20261230, trials: 8000 },
 };
 
 function drawSamplesFor(precision: Precision): number {

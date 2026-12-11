@@ -19,7 +19,23 @@ export function scenarioById(id: string | null | undefined): ScenarioDefinition 
   return id ? SCENARIOS_BY_ID.get(id) : undefined;
 }
 
+/**
+ * The id prefix shared by one-decision practice drills.
+ *
+ * Design: drills are ordinary scenarios with a pending hero decision; the prefix lets tests,
+ * the book pipeline, and the manual count worked examples and drills without a second registry.
+ *
+ * @spec U-CONTROL
+ */
+export const DRILL_PREFIX = 'drill-';
+
+/** True when a scenario id names a practice drill rather than a full worked example. */
+export function isDrillScenario(id: string): boolean {
+  return id.startsWith(DRILL_PREFIX);
+}
+
 export {
+  ANALYZER_TABS,
   compileScenario,
   exampleHref,
   parseExampleId,

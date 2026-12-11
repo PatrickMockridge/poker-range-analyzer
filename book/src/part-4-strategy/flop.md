@@ -121,3 +121,7 @@ the threat of a re-raise matters. Use the number as a guide, not a complete plan
 >
 > **Pro lens —** The flop is a multi-street problem. The best flop bet is the one that sets up
 > the turn and river you want to play.
+
+## Drill this
+
+- [Continuation bet on a dry king-high flop](../drills/holdem-drills.md)

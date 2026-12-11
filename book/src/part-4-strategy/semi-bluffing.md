@@ -129,3 +129,7 @@ The profile and trust sliders let you see both worlds.
 >
 > **Pro lens —** Plan the turn and river before you bet the flop. A semi-bluff is a story with
 > three chapters, not one.
+
+## Drill this
+
+- [Combo draw facing a turn bet](../drills/holdem-drills.md)

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SCENARIOS_BY_ID } from './index';
+import { CONTROLS, CONTROL_IDS } from '../spec/controls';
+import { ANALYZER_TABS, SCENARIOS_BY_ID } from './index';
 
 const BOOK = import.meta.glob('/book/src/**/*.md', {
   eager: true,
@@ -30,6 +31,31 @@ function resolveFrom(file: string, target: string): string {
 
 const BOOK_FILES = new Set(Object.keys(BOOK).map(normalize));
 const IMAGE_FILES = new Set(Object.keys(IMAGES).map(normalize));
+
+const ANCHOR = /<a\b[^>]*>/g;
+const ATTRIBUTE = /([a-z-]+)="([^"]*)"/g;
+
+function attributesOf(tag: string): Record<string, string> {
+  return Object.fromEntries(
+    [...tag.matchAll(ATTRIBUTE)].map((match) => [match[1]!, match[2]!] as const),
+  );
+}
+
+function lineOf(content: string, index: number): number {
+  return content.slice(0, index).split('\n').length;
+}
+
+function queryOf(href: string): URLSearchParams {
+  const decoded = href.replaceAll('&amp;', '&');
+  const index = decoded.indexOf('?');
+  return new URLSearchParams(index >= 0 ? decoded.slice(index + 1) : '');
+}
+
+function sorted(params: URLSearchParams): string[][] {
+  return [...params.entries()].sort(([a, av], [b, bv]) =>
+    a === b ? av.localeCompare(bv) : a.localeCompare(b),
+  );
+}
 
 describe('book links and includes', () => {
   it('has every book file in the summary', () => {
@@ -92,5 +118,112 @@ describe('book links and includes', () => {
       }
     }
     expect(references).toBeGreaterThanOrEqual(8);
+  });
+});
+
+const MANUAL_PREFIX = 'book/src/using-the-app/';
+const REQUIRED_CONTROLS = CONTROLS.filter(
+  (control) => control.kind !== 'output' && control.kind !== 'display',
+).map((control) => control.id);
+
+describe('manual control citations', () => {
+  it('uses known control ids with the ui class and documents every interactive family', () => {
+    const cited = new Set<string>();
+    const failures: string[] = [];
+    for (const [key, content] of Object.entries(BOOK)) {
+      const file = normalize(key);
+      if (file === 'book/src/SUMMARY.md') continue;
+      if (file.startsWith('book/src/examples/generated/')) continue;
+      for (const match of content.matchAll(/<span\b[^>]*>/g)) {
+        const tag = match[0];
+        const attrs = attributesOf(tag);
+        const hasCitation = attrs['data-control'] || attrs['data-output'];
+        if (!hasCitation) continue;
+        const line = lineOf(content, match.index!);
+        const classes = (attrs.class ?? '').split(/\s+/);
+        if (!classes.includes('ui')) {
+          failures.push(`${file}:${line}: citation must use class="ui"`);
+        }
+        for (const field of ['data-control', 'data-output'] as const) {
+          const value = attrs[field];
+          if (!value) continue;
+          for (const id of value.split(/[\s,]+/).filter(Boolean)) {
+            if (!CONTROL_IDS.has(id)) {
+              failures.push(`${file}:${line}: unknown ${field} "${id}" (see src/spec/controls.ts)`);
+            } else if (file.startsWith(MANUAL_PREFIX) && field === 'data-control') {
+              cited.add(id);
+            }
+          }
+        }
+      }
+    }
+    const missing = REQUIRED_CONTROLS.filter((id) => !cited.has(id)).sort();
+    if (missing.length > 0) {
+      failures.push(
+        `Part I does not cite ${missing.length} interactive control families:\n` +
+          missing.map((id) => `  ${id}`).join('\n') +
+          `\nAdd <span class="ui" data-control="...">Label</span> to a using-the-app chapter.`,
+      );
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+});
+
+describe('book deep links', () => {
+  it('carries valid example, tab, setup, and mode values and mirrors them in the href', () => {
+    const failures: string[] = [];
+    for (const [key, content] of Object.entries(BOOK)) {
+      const file = normalize(key);
+      if (file === 'book/src/SUMMARY.md') continue;
+      for (const match of content.matchAll(ANCHOR)) {
+        const tag = match[0];
+        const attrs = attributesOf(tag);
+        const line = lineOf(content, match.index!);
+        const where = `${file}:${line}`;
+        const params = queryOf(attrs.href ?? '');
+        if (params.has('seed')) failures.push(`${where}: seeded simulator links are unsupported`);
+
+        const example = attrs['data-example'];
+        if (example) {
+          if (!SCENARIOS_BY_ID.has(example)) {
+            failures.push(`${where}: unknown example "${example}"`);
+          }
+          const expected = new URLSearchParams([['example', example]]);
+          const tab = attrs['data-tab'];
+          if (tab !== undefined) {
+            if (!ANALYZER_TABS.includes(tab as (typeof ANALYZER_TABS)[number])) {
+              failures.push(`${where}: invalid data-tab "${tab}"`);
+            }
+            expected.set('tab', tab);
+          }
+          const setup = attrs['data-setup'];
+          if (setup !== undefined) {
+            if (setup !== '0' && setup !== '1') {
+              failures.push(`${where}: invalid data-setup "${setup}"`);
+            }
+            expected.set('setup', setup);
+          }
+          if (JSON.stringify(sorted(expected)) !== JSON.stringify(sorted(params))) {
+            failures.push(`${where}: href query does not mirror data attributes`);
+          }
+        } else if (attrs['data-tab'] !== undefined || attrs['data-setup'] !== undefined) {
+          failures.push(`${where}: data-tab/data-setup require data-example`);
+        }
+
+        const hasDataApp = /\bdata-app\b/.test(tag);
+        if (hasDataApp) {
+          const mode = attrs['data-mode'];
+          if (mode !== undefined && mode !== 'analyzer' && mode !== 'sim') {
+            failures.push(`${where}: invalid data-mode "${mode}"`);
+          }
+          const expected = new URLSearchParams();
+          if (mode) expected.set('mode', mode);
+          if (JSON.stringify(sorted(expected)) !== JSON.stringify(sorted(params))) {
+            failures.push(`${where}: href query does not mirror data-mode`);
+          }
+        }
+      }
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
   });
 });
