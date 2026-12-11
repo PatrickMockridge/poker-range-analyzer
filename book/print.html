@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-3dc84589.js";
+            window.path_to_searchindex_js = "searchindex-fcb5a328.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-bfba2170.js"></script>
@@ -1098,10 +1098,11 @@ cards; nobody sees which three or what came back.</p>
 discards and replacements. Those cards become dead and cannot appear again. In the book’s
 draw examples, the exact draw is fixed so the arithmetic is reproducible. In real play you
 usually know only the count, so the analyzer samples hidden replacements with the draw model.</p>
-<p>Draw order is clockwise from the player to the left of the button. All-in players are skipped
-and treated as standing pat. With ten players, fifty cards are dealt from a fifty-two-card
-deck, so a draw can exhaust the deck. The analyzer surfaces that condition instead of
-silently failing.</p>
+<p>Draw order is clockwise from the player to the left of the button. All-in players still draw;
+only folded players skip the draw round. With a large table, fifty cards can be dealt from a
+fifty-two-card deck, so a draw can exhaust the deck. The analyzer surfaces that condition
+instead of silently failing, and the simulator caps draw tables at five seats because the
+engine does not reshuffle.</p>
 <h2 id="what-the-draw-count-tells-you"><a class="header" href="#what-the-draw-count-tells-you">What the draw count tells you</a></h2>
 <p>A player who stands pat is saying one of two things:</p>
 <ul>
@@ -1358,11 +1359,12 @@ computed only for the pots they can win.</p>
 <h2 id="draw-replay"><a class="header" href="#draw-replay">Draw replay</a></h2>
 <p>For 5-card draw, replay also handles:</p>
 <ul>
-<li>the public draw count for each live, non-all-in player;</li>
+<li>the public draw count for each live player, including all-in players;</li>
 <li>exact discards and replacements for known hands;</li>
 <li>hidden replacements for unknown hands;</li>
-<li>all-in players being skipped and treated as standing pat;</li>
-<li>deck exhaustion when ten players × five cards leaves only two cards.</li>
+<li>folded players skipping the draw round;</li>
+<li>deck exhaustion when replacements run out; the simulator caps draw tables at five seats
+because the engine does not reshuffle.</li>
 </ul>
 <p>A draw action must be recorded for each live player in draw order. Betting during the draw is
 illegal. Postdraw betting cannot start until the draw round is complete.</p>
