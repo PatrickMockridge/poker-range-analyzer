@@ -179,6 +179,10 @@ async function main() {
     await cdp.send('Emulation.setEmulatedMedia', {
       features: [{ name: 'prefers-color-scheme', value: 'dark' }],
     });
+    // Pin the committed screenshots to Midnight regardless of the capture machine's OS theme.
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `try { localStorage.setItem('poker.theme.v1', 'midnight'); } catch (error) {}`,
+    });
 
     const manifest = {
       capturedAt: new Date().toISOString(),

@@ -21,21 +21,38 @@ have to be true_ for a different line to be better.
 
 ## Who this book is for
 
-The book is written in layers:
+This book assumes you already play. You know the rules, you have table time, and you have
+read enough poker to know what a range, a blocker, and a pot-odds calculation are. It does
+not spend its opening teaching the deck.
 
-- **Beginner.** Learn the rules, the order of play, what equity and pot odds mean, and how
-  to stop thinking only about your own two cards.
-- **Intermediate.** Build ranges by position, understand board texture, and start using
-  fold equity and blockers instead of guessing.
-- **Advanced.** Read range composition, compare candidate EVs, and recognize when a spot is
-  defined by a narrow range rather than by your absolute hand strength.
-- **Pro.** Treat every range as a model with inputs. Calibrate trust, audit assumptions,
-  exploit specific opponents, and know when the one-street model stops being enough.
+It is written for the player whose results have plateaued: the player who is good enough to
+see the next level but keeps paying for the same four mistakes. That player is not a
+beginner. They are an intermediate player with a ceiling, and the ceiling is usually made of
+range judgments rather than rules.
 
-Every strategy and example chapter ends with four lenses: **Beginner**, **Intermediate**,
-**Advanced**, and **Pro**. The lenses are not difficulty labels for the reader. They are
-four different questions about the same hand. A pro still needs the beginner question —
-_what does my hand actually beat?_ — and a beginner can benefit from the pro question —
+If you want the rules and the arithmetic, the [Refresher](part-1-foundations/hand-anatomy.md)
+is at the back. It is optional. The book itself starts where the leaks start.
+
+## Your ceiling
+
+The four leaks that cap most intermediate win rates:
+
+1. **Getting bluffed off overpairs.** A strong hand is treated as a strong range claim when the
+   betting says otherwise.
+2. **Overplaying draws and semi-bluffs.** The draw is real; the fold equity is never measured.
+3. **Betting too often or too large with draws.** The size is chosen by feel instead of by the
+   opponent's calling range.
+4. **Losing big pots on wet boards.** A one-pair hand builds a pot that only a stronger range
+   should play.
+
+[Part I](where-youre-losing/overview.md) names each leak, explains why it survives after the
+basics, and maps it to the chapters and drills that fix it. Read it first. It is the reason the
+rest of the book exists.
+
+Every strategy and example chapter ends with four lenses: **Fundamentals**, **Intermediate**,
+**Advanced**, and **Pro**. The lenses are not difficulty labels for the reader. They are four
+different questions about the same hand. A strong player still needs the fundamentals question
+— _what does my hand actually beat?_ — and an improving player can use the pro question —
 _what is this player trying to make me believe?_
 
 ## The one idea: ranges are beliefs
@@ -77,8 +94,8 @@ The app has six inspector tabs. They answer six different questions:
 | EV          | What is each legal action worth on this street, including fold equity?                      |
 | Pots        | Where did the chips go: main pot, side pots, returns, and dead money?                       |
 
-[Part I](using-the-app/open-and-load.md) is a task-by-task manual for these tabs and for the
-simulator. Read it with the app open.
+Each tab shows its question in the app, so you can read the tool and the book in the same
+vocabulary. [Part II](using-the-app/open-and-load.md) is the task-by-task manual.
 
 Two caveats are built into the tool and into this book:
 
@@ -92,17 +109,25 @@ your own observation. When the model and the player disagree, the player wins.
 
 ## How to read the book
 
-Part I is the user manual: ten tasks that take you from loading a hand to running equity and
-EV, then playing and reviewing a simulated hand. If you want to use the app now, start there.
+[Part I](where-youre-losing/overview.md) is the diagnosis: four leaks, a self-test, and a map
+to the material that fixes them. Start there.
 
-Part II covers the rules and arithmetic every poker player needs. Part III explains Hold'em,
-Omaha Hi-Lo, and 5-card draw. Part IV is the analyzer's mental model: how ranges become
-beliefs, how profiles and trust work, and what equity and EV do and do not include. Part V is
-strategy: texture, semi-bluffs, bluffs, marginal hands, and strong opponents. Part VI is
-format-specific strategy. Part VII is organized by skill tier, including one hand analyzed at
-four levels. Part VIII contains eight worked hands with boards, action lines, and
-engine-generated numbers. Part IX contains twelve one-decision drills. The reference pages
-collect notation, the glossary, the model's assumptions, and a 30-day study plan.
+[Part II](using-the-app/open-and-load.md) is the app manual: ten tasks that take you from
+loading a hand to running equity and EV, then playing and reviewing a simulated hand.
+
+[Part III](part-3-engine/ranges-to-beliefs.md) is the analyzer's mental model: how ranges
+become beliefs, how profiles and trust work, and what equity and EV do and do not include.
+[Part IV](part-4-strategy/preflop.md) is strategy: texture, semi-bluffs, bluffs, marginal
+hands, and strong opponents. [Part V](part-2-games/executive-summary.md) covers what changes
+in Omaha Hi-Lo and 5-card draw; [Part VI](part-5-format-strategy/omaha-strategy.md) is
+format-specific strategy.
+
+[Part VII](examples/worked-holdem.md) contains eight worked hands with boards, action lines,
+and engine-generated numbers. [Part VIII](drills/how-to-drill.md) contains twelve
+one-decision drills. [Part IX](part-6-tiers/beginner-intermediate.md) is progression: the
+intermediate plateau, the advanced game, and one hand analyzed at four levels. The
+[Refresher](part-1-foundations/hand-anatomy.md) and [Reference](reference/range-notation.md)
+collect the rules, notation, glossary, model assumptions, and a 30-day study plan.
 
 Each worked example and drill has an **Open this hand in the analyzer** link. The link loads
 the exact scenario, and often opens the exact tab. You can then change a profile, move the
@@ -110,6 +135,6 @@ trust slider, edit a range, or run equity and EV yourself.
 
 > **A note on certainty.** A range estimate is not a promise. When this book says "the
 > range is mostly value," it means "under the stated assumptions, the model assigns most of
-> the weight to value hands." If the player is a maniac, the assumption is wrong. The next
-> chapter is about making better assumptions — and the rest of the book is about knowing
-> when a better assumption changes the decision.
+> the weight to value hands." If the player is a maniac, the assumption is wrong. The four
+> leaks are where better assumptions start; the rest of the book is about knowing when a
+> better assumption changes the decision.

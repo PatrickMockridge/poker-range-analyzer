@@ -118,7 +118,7 @@ it as a decision aid, then adjust for the opponent's actual tendencies.
 6. Would a raise fold out worse hands and get called by better hands? If so, do not raise.
 7. Against a strong player, what is the re-raise risk that the model ignores?
 
-> **Beginner lens —** On the river, compare the price to your equity. Do not call just because
+> **Fundamentals lens —** On the river, compare the price to your equity. Do not call just because
 > your hand looks strong.
 >
 > **Intermediate lens —** Start using blockers to choose bluff candidates. Not all air is

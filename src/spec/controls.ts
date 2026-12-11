@@ -66,6 +66,7 @@ const out = (
   spec(surface, id, 'output', component, projection, [], ['U-OUTPUT', ...clauses], extra);
 
 const HEADER = 'src/components/AppHeader.tsx';
+const THEME = 'src/components/ThemeMenu.tsx';
 const BANNER = 'src/components/sim/SimReviewBanner.tsx';
 const SETUP = 'src/components/analyzer/HandSetupPanel.tsx';
 const SEATS = 'src/components/analyzer/AnalyzerSeatStrip.tsx';
@@ -140,6 +141,20 @@ export const CONTROLS: readonly ControlSpec[] = [
     ['U-CONTROL', 'U-DISPATCH', 'L-UI'],
   ),
   ctrl('shared', 'app.book-link', 'link', HEADER, 'none', [], ['U-CONTROL'], {}),
+  ctrl('shared', 'app.example-book', 'link', HEADER, 'loadedExample', [], ['U-CONTROL'], {}),
+  ctrl('shared', 'app.theme', 'button', THEME, 'ThemeMenu.open', [], ['U-CONTROL', 'U-LOCAL'], {
+    localState: 'ThemeMenu.open',
+  }),
+  ctrl(
+    'shared',
+    'app.theme.option',
+    'button',
+    THEME,
+    'ThemeMenu.active',
+    [],
+    ['U-CONTROL', 'U-LOCAL'],
+    { multiplicity: '5 theme options', localState: 'ThemeMenu.active' },
+  ),
   ctrl(
     'shared',
     'card-picker.trigger',
@@ -675,6 +690,7 @@ export const CONTROLS: readonly ControlSpec[] = [
     ['U-CONTROL', 'U-DISPATCH', 'L-UI'],
     { multiplicity: '6 tabs' },
   ),
+  out('analyzer', 'analyzer.inspector.question', INSPECTOR, 'active tab question'),
   ctrl(
     'analyzer',
     'analyzer.range.preset',
@@ -862,6 +878,9 @@ export const CONTROLS: readonly ControlSpec[] = [
   out('analyzer', 'analyzer.equity.live-warning', EQUITY, 'live seat count'),
   out('analyzer', 'analyzer.equity.progress', EQUITY, 'jobState.progress', ['P-REIFY']),
   out('analyzer', 'analyzer.equity.error', EQUITY, 'jobState.error', ['P-TERM']),
+  out('analyzer', 'analyzer.equity.headline', EQUITY, 'jobState.result.players leader', [
+    'P-REIFY',
+  ]),
   out('analyzer', 'analyzer.equity.table', EQUITY, 'jobState.result.players', ['P-REIFY']),
   out('analyzer', 'analyzer.equity.meta', EQUITY, 'jobState.result meta + stale', ['P-GUARD']),
   out('analyzer', 'analyzer.equity.multi-pot', EQUITY, 'replay.pot.layers'),
@@ -889,6 +908,7 @@ export const CONTROLS: readonly ControlSpec[] = [
   out('analyzer', 'analyzer.ev.decision', EV, 'buildDecision'),
   out('analyzer', 'analyzer.ev.progress', EV, 'jobState.progress', ['P-REIFY']),
   out('analyzer', 'analyzer.ev.error', EV, 'jobState.error', ['P-TERM']),
+  out('analyzer', 'analyzer.ev.headline', EV, 'best candidate + margin', ['P-REIFY']),
   out('analyzer', 'analyzer.ev.table', EV, 'jobState.result.candidates', ['P-REIFY']),
   out('analyzer', 'analyzer.ev.meta', EV, 'jobState.result meta + stale', ['P-GUARD']),
   out('analyzer', 'analyzer.ev.warnings', EV, 'jobState.result.warnings'),
@@ -1104,6 +1124,7 @@ export const CONTROLS: readonly ControlSpec[] = [
     ['U-CONTROL', 'U-DISPATCH', 'L-UI'],
     { multiplicity: '6 tabs' },
   ),
+  out('variant', 'variant.inspector.question', VINSPECTOR, 'active tab question'),
   ctrl(
     'variant',
     'variant.range.preset',

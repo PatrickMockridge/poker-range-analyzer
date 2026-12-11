@@ -121,7 +121,7 @@ pair." It is decided by the price and the composition of the opponent's betting 
 6. Consider the re-raise risk the model ignores.
 7. Choose the line that is robust across the plausible assumptions.
 
-> **Beginner lens —** With a marginal hand, prefer a smaller pot. Check or call more often
+> **Fundamentals lens —** With a marginal hand, prefer a smaller pot. Check or call more often
 > than you raise.
 >
 > **Intermediate lens —** Compare your equity with the required equity. A pair that is behind

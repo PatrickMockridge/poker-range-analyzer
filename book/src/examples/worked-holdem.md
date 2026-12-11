@@ -62,7 +62,7 @@ less attractive; against a player who three-bets wide, it is clearly good.
 
 ### Tier lenses
 
-> **Beginner lens —** Aces are the best starting hand, but they lose about one time in six
+> **Fundamentals lens —** Aces are the best starting hand, but they lose about one time in six
 > against kings. The pot odds still favor the call when the price is right.
 >
 > **Intermediate lens —** Compare the required equity with the equity against the opponent's
@@ -140,7 +140,7 @@ The river plan matters:
 
 ### Tier lenses
 
-> **Beginner lens —** You have a draw, not a made hand. Checking is free; betting can win now
+> **Fundamentals lens —** You have a draw, not a made hand. Checking is free; betting can win now
 > or improve later.
 >
 > **Intermediate lens —** Compare fold equity and called EV. The best size balances the two.

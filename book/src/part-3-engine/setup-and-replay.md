@@ -120,7 +120,7 @@ meaningless.
 That is why the analyzer refuses to run equity or EV when the action line is invalid. A
 beautiful equity number on an illegal hand is worse than no number at all.
 
-> **Beginner lens —** Record the action line exactly as it happened. If the app rejects an
+> **Fundamentals lens —** Record the action line exactly as it happened. If the app rejects an
 > action, the action was probably illegal in the real hand too.
 >
 > **Intermediate lens —** Watch the pot and the action order after a short all-in. The fact

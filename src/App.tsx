@@ -283,7 +283,7 @@ function HoldemApp({
       data-loaded-example={state.loadedExample ?? ''}
     >
       <AppHeader
-        subtitle="Ranges are beliefs. Every action updates what each player can hold — including semi-bluffs, draws, and air with blockers."
+        subtitle="A range is a belief. Every action updates it."
         badges={[replay.street, `pot ${replay.grossPot}`, toCallLabel]}
         precision={state.ui.precision}
         onPrecision={(precision) => dispatch({ type: 'SET_PRECISION', precision })}

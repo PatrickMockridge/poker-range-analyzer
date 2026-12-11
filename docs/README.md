@@ -32,11 +32,12 @@ point at `book/src`.
 
 Useful starting points:
 
+- [Where you're losing](https://patrickmockridge.github.io/poker-range-analyzer/book/where-youre-losing/overview.html)
 - [Using the app: open and load](https://patrickmockridge.github.io/poker-range-analyzer/book/using-the-app/open-and-load.html)
 - [Hold'em drills](https://patrickmockridge.github.io/poker-range-analyzer/book/drills/holdem-drills.html)
-- [Texas Hold'em rules](https://patrickmockridge.github.io/poker-range-analyzer/book/part-2-games/texas-holdem.html)
-- [Omaha Hi-Lo rules](https://patrickmockridge.github.io/poker-range-analyzer/book/part-2-games/omaha-hi-lo.html)
-- [5-card draw rules](https://patrickmockridge.github.io/poker-range-analyzer/book/part-2-games/five-card-draw.html)
+- [Texas Hold'em conventions](https://patrickmockridge.github.io/poker-range-analyzer/book/part-2-games/texas-holdem.html)
+- [Omaha Hi-Lo: what changes](https://patrickmockridge.github.io/poker-range-analyzer/book/part-2-games/omaha-hi-lo.html)
+- [5-card draw: what changes](https://patrickmockridge.github.io/poker-range-analyzer/book/part-2-games/five-card-draw.html)
 - [How ranges become beliefs](https://patrickmockridge.github.io/poker-range-analyzer/book/part-3-engine/ranges-to-beliefs.html)
 - [Profiles and trust](https://patrickmockridge.github.io/poker-range-analyzer/book/part-3-engine/profiles-and-trust.html)
 - [EV and fold equity](https://patrickmockridge.github.io/poker-range-analyzer/book/part-3-engine/ev-and-fold-equity.html)

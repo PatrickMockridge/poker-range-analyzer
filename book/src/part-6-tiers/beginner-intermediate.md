@@ -1,10 +1,14 @@
-# Beginner to intermediate: habits and a practice plan
+# The intermediate plateau: habits and a practice plan
 
-The gap between beginner and intermediate is not a secret chart. It is a set of habits:
-thinking in ranges, respecting position, comparing price to equity, and reviewing hands
-without ego. This chapter is a practical bridge.
+The gap between competent and sharp is not a secret chart. It is a set of habits: thinking
+in ranges under pressure, respecting position, comparing price to equity, and reviewing hands
+without ego. This chapter is the practice loop for the plateau — the level where the rules are
+no longer the problem and the leaks are.
 
-## Ten beginner habits
+If you are still learning the rules, the [Refresher](../part-1-foundations/hand-anatomy.md)
+is the better starting point. This chapter assumes you can play.
+
+## Ten habits at this level
 
 1. **Play fewer hands out of position.** If you are first to act after the flop, you need a
    stronger hand than you do on the button.
@@ -20,18 +24,23 @@ without ego. This chapter is a practical bridge.
 10. **Review one hand after every session.** Write down the decision, the range, and the
     assumption that could have been wrong.
 
-## The first leaks
+These are the habits that survive after the beginner stage. They are also the habits that
+break under pressure. The plateau is not a knowledge gap; it is a consistency gap.
 
-Most beginners lose chips in the same places:
+## The four leaks
 
-- **Playing too many offsuit hands from early position.** They are dominated and hard to play.
-- **Calling too much preflop.** The price looks attractive, but the hand does not realize
-  equity.
-- **Betting the flop and giving up on the turn.** The line is unbalanced and easy to attack.
-- **Valuing top pair too highly on wet boards.** Top pair is not the nuts.
-- **Bluffing calling stations.** The fold equity is not there.
-- **Ignoring the draw count in draw.** The public count is the strongest tell in the game.
-- **Overvaluing a bare low in Omaha Hi-Lo.** Quartering turns a lock into a loss.
+The leaks that cap an intermediate win rate are named in [Part I](../where-youre-losing/overview.md):
+
+- **Getting bluffed off overpairs.** Hand strength is treated as range strength.
+- **Overplaying draws and semi-bluffs.** The draw is real; the fold equity is never measured.
+- **Betting too often or too large with draws.** The size is chosen by feel, not by the
+  opponent's calling range.
+- **Losing big pots on wet boards.** A one-pair hand builds a pot only a stronger range should
+  play.
+
+The old beginner leaks — playing too many offsuit hands, calling too much preflop, bluffing
+stations — still exist, but they are cheaper and easier to spot. The four leaks above are the
+ones that cost stacks.
 
 ## Line construction
 
@@ -59,7 +68,7 @@ At each step, ask: does this action make the next street easier or harder?
 
 The analyzer is a study tool. A good practice loop:
 
-1. **Pick a spot.** Use a preset chart or a worked example.
+1. **Pick a spot.** Use a preset chart, a worked example, or a drill.
 2. **Predict the posterior.** Before opening the Range tab, write down what you think the range
    looks like.
 3. **Compare.** Open the Range and Composition tabs. Where was your prediction wrong?
@@ -73,15 +82,17 @@ and the model.
 
 ## A 30-day plan
 
-- **Days 1–5:** rules and hand rankings. Play one format only.
-- **Days 6–10:** position and preflop ranges. Use the presets; write down which hands you do
-  not understand.
-- **Days 11–15:** equity and pot odds. Practice required equity on every call.
-- **Days 16–20:** flop texture and c-betting. Compare a small bet with a check.
-- **Days 21–25:** turn and river. Focus on blockers and bluff-catching.
+- **Days 1–5:** read [Part I](../where-youre-losing/overview.md). Pick the two leaks you
+  recognize. Drill those before adding anything new.
+- **Days 6–10:** use [Part II](../using-the-app/open-and-load.md) to build the two ranges that
+  expose the leaks: a tight early-position range and a wide button range.
+- **Days 11–15:** flop texture and c-betting. Compare a small bet with a check on a dry board
+  and a wet board.
+- **Days 16–20:** turn and river. Focus on bluff-catching, blockers, and the price.
+- **Days 21–25:** format work. Take one Omaha or draw drill and one worked hand.
 - **Days 26–30:** review. Revisit the hands where your prediction was wrong.
 
-The reference section includes a more detailed study plan with drills.
+The [reference study plan](../reference/study-plan.md) expands this into a four-week loop.
 
 ## Intermediate checklist
 
@@ -93,9 +104,10 @@ The reference section includes a more detailed study plan with drills.
 - I can name the opponent's likely range after each action.
 - I can adjust the profile and trust when the opponent's behavior does not match.
 - I can write a one-sentence review of every session.
+- I can name which of the four leaks showed up in my last session.
 
-> **Beginner lens —** Focus on position, price, and hand classification. Do not try to bluff
-> like a pro yet.
+> **Fundamentals lens —** Focus on position, price, and hand classification. The basics are
+> still the edge; they just have to hold under pressure.
 >
 > **Intermediate lens —** Build lines, not just actions. The flop bet should set up the turn
 > and river.

@@ -116,7 +116,7 @@ equity for each candidate.
   strength; calling with a weak pat hand is often worse than folding.
 - **Breaking a strong pat hand for a speculative draw.** The made hand is usually worth more.
 
-> **Beginner lens —** Learn the draw counts and what they usually mean. Do not chase without
+> **Fundamentals lens —** Learn the draw counts and what they usually mean. Do not chase without
 > the right price.
 >
 > **Intermediate lens —** Use position and the draw count together. Acting last after the

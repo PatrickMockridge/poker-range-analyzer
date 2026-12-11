@@ -28,7 +28,7 @@ seed when you press Run, so the numbers will move slightly within the confidence
 
 {{#include ../examples/generated/holdem-turn-semi-bluff.md}}
 
-## Beginner lens
+## Fundamentals lens
 
 A beginner sees: "I have a flush draw. I have nine outs. Should I call or bet?"
 
@@ -145,7 +145,7 @@ opponent's tendencies, the stack depth, and the hero's image.
 The hand does not get a different answer at each level. It gets a deeper understanding of the
 same decision. That is the progression the book is trying to teach.
 
-> **Beginner lens —** If you can answer the beginner question correctly, you are already ahead
+> **Fundamentals lens —** If you can answer the beginner question correctly, you are already ahead
 > of most players. The deeper questions build on it.
 >
 > **Intermediate lens —** Learn the fold-equity structure. It is the bridge between equity and

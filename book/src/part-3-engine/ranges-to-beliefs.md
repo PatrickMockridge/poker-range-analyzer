@@ -137,7 +137,7 @@ specific profile is fragile. A conclusion that survives a range of assumptions i
 The next chapter explains the profiles and trust in more detail. Then the book moves from
 mechanics to strategy.
 
-> **Beginner lens —** Use Carry until you understand the action. Do not let a model you do not
+> **Fundamentals lens —** Use Carry until you understand the action. Do not let a model you do not
 > trust rewrite your range.
 >
 > **Intermediate lens —** Compare the Range and Composition tabs after each action. The shape

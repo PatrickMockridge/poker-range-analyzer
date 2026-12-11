@@ -124,7 +124,7 @@ does not.
 - I can plan the turn and river before betting the flop.
 - I can review a hand without defending my ego.
 
-> **Beginner lens —** The advanced concepts are built on the basics. Do not skip position,
+> **Fundamentals lens —** The advanced concepts are built on the basics. Do not skip position,
 > price, and classification.
 >
 > **Intermediate lens —** Start with one advanced tool at a time: blockers, then composition,

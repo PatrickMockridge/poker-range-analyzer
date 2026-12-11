@@ -1,4 +1,7 @@
-# Equity, pot odds, and expected value
+# Refresher: equity, pot odds, and expected value
+
+This is the arithmetic refresher. Use it to check a formula, not to learn the subject. The
+strategy chapters assume you can compute required equity and compare it with an estimate.
 
 You cannot win every hand. You are trying to make decisions that win chips on average. That
 sentence contains the whole arithmetic of poker: equity, price, and expected value.
@@ -152,7 +155,7 @@ left.
 - **Forgetting future streets.** A one-street EV number ignores the turn and river. It is a
   snapshot, not a full plan.
 
-> **Beginner lens —** Learn required equity and use it on every call. If the price is 25% and
+> **Fundamentals lens —** Learn required equity and use it on every call. If the price is 25% and
 > you think you win 30% of the time, call.
 >
 > **Intermediate lens —** Start separating equity against the whole range from equity against

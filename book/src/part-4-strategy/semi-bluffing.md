@@ -118,7 +118,7 @@ The profile and trust sliders let you see both worlds.
 - **Betting the turn and giving up on the river without a plan.** The barrel is a multi-street
   decision. The flop bet should set up the turn, and the turn bet should set up the river.
 
-> **Beginner lens —** A semi-bluff is a bet with a draw. It wins by folding the opponent or by
+> **Fundamentals lens —** A semi-bluff is a bet with a draw. It wins by folding the opponent or by
 > hitting the draw.
 >
 > **Intermediate lens —** Pick draws with high equity, nut potential, and blockers. Avoid

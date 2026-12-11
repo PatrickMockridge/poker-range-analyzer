@@ -25,7 +25,7 @@ function isSidePotResult(result: unknown): result is SidePotEquityResult {
  *
  * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, P-REIFY, P-GUARD, P-CANCEL
  * @control analyzer.equity.run, analyzer.equity.cancel, analyzer.equity.progress,
- * analyzer.equity.error, analyzer.equity.table, analyzer.equity.meta,
+ * analyzer.equity.error, analyzer.equity.headline, analyzer.equity.table, analyzer.equity.meta,
  * analyzer.equity.multi-pot, analyzer.equity.warnings, analyzer.equity.empty
  */
 export function EquityPanel({
@@ -145,6 +145,19 @@ export function EquityPanel({
 
       {result && (
         <>
+          {(() => {
+            if (result.players.length === 0) return null;
+            const leader = result.players.reduce(
+              (best, player) => (player.equity > best.equity ? player : best),
+              result.players[0]!,
+            );
+            return (
+              <p className="decision-headline" data-output-id="analyzer.equity.headline">
+                Leader: <strong>{leader.label}</strong> · {pct(leader.equity, 2)} equity ·{' '}
+                {leader.chipsEv.toFixed(1)} chips · ±{(leader.ci95 * 100).toFixed(2)}pp
+              </p>
+            );
+          })()}
           <table className="data-table" data-output-id="analyzer.equity.table">
             <thead>
               <tr>

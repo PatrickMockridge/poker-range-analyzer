@@ -1,8 +1,8 @@
 # Executive summary: the three games compared
 
 The three formats share the same deck and the same five-card rankings, but they ask different
-questions. This chapter is the one-page comparison. Read it after the rules chapters and again
-after you have played with each format in the analyzer.
+questions. This is the format map: the differences that change a range decision. Read it after
+the Omaha and draw chapters, and again after you have played each format in the analyzer.
 
 ## At a glance
 
@@ -76,7 +76,7 @@ The inspector tabs stay the same in name, but their contents adapt:
 That consistency is deliberate. Once you understand the belief model, the format is a change
 of inputs, not a change of method.
 
-> **Beginner lens —** Pick one format and learn its rules cold before switching. The same
+> **Fundamentals lens —** Pick one format and learn its rules cold before switching. The same
 > words mean different things in different games.
 >
 > **Intermediate lens —** Compare the same hand across formats. A hand that is strong in

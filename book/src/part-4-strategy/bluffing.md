@@ -149,7 +149,7 @@ bluff is a donation.
 - **Forgetting the re-raise.** A strong opponent can raise, and the one-street model does not
   include that.
 
-> **Beginner lens —** Bluff less than you think. Pick spots where the opponent's range is
+> **Fundamentals lens —** Bluff less than you think. Pick spots where the opponent's range is
 > weak and they can fold.
 >
 > **Intermediate lens —** Use blockers to choose bluff candidates. Not all air is equal.

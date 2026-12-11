@@ -97,7 +97,7 @@ without a loaded WASM core, so both use the same oracle.
 - every image reference exists;
 - `SUMMARY.md` lists every chapter (except generated snippets);
 - every control citation uses a known `src/spec/controls.ts` id and `class="ui"`;
-- all 150 interactive control families are cited in `book/src/using-the-app/`;
+- all 153 interactive control families are cited in `book/src/using-the-app/`;
 - deep links carry a valid tab/setup/mode and mirror them in the static href, with no seed.
 
 `scripts/check-book.mjs` verifies the eight screenshots, their dimensions/hashes, the generated
@@ -106,21 +106,45 @@ when the screenshot manifest's `appTree` differs from `git rev-parse HEAD:src` o
 dirty. `scripts/check-docs.mjs` verifies README/docs relative links and maps every deployed book
 URL back to a `book/src` chapter.
 
+## Theme and accessibility audits
+
+- `src/styles/theme.test.ts` parses the four `[data-theme]` blocks in `src/styles/app.css` and
+  checks required-token completeness, that every consumed `var(--token)` is defined, that raw
+  hex stays inside token declarations, and WCAG contrast for text, controls, cards, suits,
+  range steps, seats, and composition colors.
+- `src/theme/theme.test.ts` covers system resolution, storage defaults/corruption, and parity
+  between the inline boot script in `index.html` and the theme module.
+- `src/components/ThemeMenu.test.tsx` covers the Appearance trigger, option selection,
+  persistence, and keyboard movement.
+- Seat and composition palettes are validated per surface with the dataviz palette validator
+  during implementation. Dark sets are checked against `#161614`, `#10241b`, and `#0a0a0a`;
+  Ivory against `#fbf9f3`. The app always labels seat and composition series, so identity is
+  never color-alone.
+
 ## Browser smoke
 
 A typical verification pass:
 
 1. `npm run build:all && npm run preview` (app at `/`, book at `/book/`).
-2. Load `/?example=holdem-aa-vs-kk`; check the header picker and Book link; run equity.
-3. Load `?example=omaha-quartering`; run hi/lo equity; check high/low/quartered.
-4. Load `?example=draw-missed-flush-bluff&tab=ev`; run EV.
-5. Load `?example=does-not-exist`; check the error banner and that the app remains usable.
-6. Open `/book/`; check Parts I–IX in the sidebar, search, and a Part I chapter.
-7. From Part I, follow a deep link and confirm the tab/setup land where the step says.
-8. Open a drill; confirm `?example=<drill-id>&tab=ev&setup=0` loads and the answer matches the
-   generated include. Check the simulator link opens `?mode=sim`.
-9. Confirm existing chapter URLs still work (`part-1-foundations/...`, `examples/...`).
-10. Check the console for runtime errors.
+2. Open Appearance; select Midnight, Ivory, Club, and High contrast in turn. Check text,
+   cards, suits, felt, focus rings, and console errors. Set Match system and confirm live
+   switching and persistence across reload with no flash.
+3. Keyboard the Appearance menu: open, arrow, select, Escape, focus returns.
+4. Load `/?example=holdem-aa-vs-kk`; check the grouped picker (Worked examples / Drills) and
+   the Open in book link; run equity.
+5. Load `?example=omaha-quartering`; run hi/lo equity; check high/low/quartered.
+6. Load `?example=draw-missed-flush-bluff&tab=ev`; run EV.
+7. Load `?example=does-not-exist`; check the error banner and that the app remains usable.
+8. Open `/book/`; check Parts I–IX, the Refresher, and Reference in the sidebar. Open a Part I
+   leak chapter and follow a deep link.
+9. From Part II, follow a manual step and confirm the tab/setup land where the step says.
+10. Open a drill; confirm `?example=<drill-id>&tab=ev&setup=0` loads and the answer matches the
+    generated include. Check the simulator link opens `?mode=sim`.
+11. Click all six inspector tabs; confirm the question changes and arrow keys move tabs.
+12. Run equity and EV; confirm the headline agrees with the leader/best row and flags a close
+    EV margin.
+13. Confirm existing chapter URLs still work (`part-1-foundations/...`, `examples/...`).
+14. Check the console for runtime errors and the network panel for external font requests.
 
 The screenshot script is itself a headless smoke test: it loads eight scenarios, switches
 tabs, runs equity/EV for two shots, and fails if a scenario or panel does not render.

@@ -48,6 +48,30 @@ describe('control: app.example-select', () => {
     fireEvent.change(select, { target: { value: SCENARIOS[0]!.id } });
     expect(props.onLoadExample).toHaveBeenCalledWith(SCENARIOS[0]!.id);
   });
+
+  it('groups worked examples and drills', () => {
+    renderHeader();
+    const select = control('app.example-select') as HTMLSelectElement;
+    expect(select.querySelectorAll('optgroup')).toHaveLength(2);
+    expect(select.querySelector('optgroup[label="Worked examples"]')).not.toBeNull();
+    expect(
+      select.querySelector('optgroup[label="Drills"]')?.querySelectorAll('option'),
+    ).toHaveLength(12);
+  });
+});
+
+describe('control: app.example-book', () => {
+  it('links the loaded scenario to its book chapter', () => {
+    renderHeader({ loadedExample: 'holdem-turn-semi-bluff' });
+    const link = control('app.example-book');
+    expect(link.getAttribute('href')).toContain('book/examples/worked-holdem.html');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('is absent without a known example', () => {
+    renderHeader();
+    expect(controls('app.example-book')).toHaveLength(0);
+  });
 });
 
 describe('control: app.precision', () => {

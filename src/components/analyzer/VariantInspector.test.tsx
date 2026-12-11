@@ -91,4 +91,26 @@ describe('control: variant.inspector.tab', () => {
     renderInspector();
     expect(control('variant.range.preset')).toBeInTheDocument();
   });
+
+  it('moves between tabs with the arrow keys and wires the tabpanel', () => {
+    const props = renderInspector();
+    const tabs = controls('variant.inspector.tab');
+    fireEvent.keyDown(tabs[0]!, { key: 'ArrowRight' });
+    expect(props.onTab).toHaveBeenCalledWith('composition');
+    expect(tabs[1]).toHaveFocus();
+    expect(tabs[2]).toHaveAttribute('aria-controls', 'variant-inspector-panel-policy');
+    expect(document.getElementById('variant-inspector-panel-range')).toHaveAttribute(
+      'aria-labelledby',
+      'variant-inspector-tab-range',
+    );
+  });
+});
+
+describe('control: variant.inspector.question', () => {
+  it('shows the question for the active tab', () => {
+    renderInspector();
+    expect(output('variant.inspector.question')).toHaveTextContent(
+      'What hands can this player hold now?',
+    );
+  });
 });

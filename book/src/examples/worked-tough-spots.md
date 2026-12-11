@@ -78,7 +78,7 @@ The blockers help, but they do not turn the hand into a call. The range is still
 
 ### Tier lenses
 
-> **Beginner lens —** A pair is not automatically a call. Compare the price to your equity.
+> **Fundamentals lens —** A pair is not automatically a call. Compare the price to your equity.
 >
 > **Intermediate lens —** The opponent's river betting range is narrower than their preflop
 > range. Use the posterior, not the starting range.
@@ -158,7 +158,7 @@ win the side pot. The big blind has 0% and loses both. The layers explain the di
 
 ### Tier lenses
 
-> **Beginner lens —** An all-in player can only win the pots they contributed to. The side pot
+> **Fundamentals lens —** An all-in player can only win the pots they contributed to. The side pot
 > is a separate contest.
 >
 > **Intermediate lens —** Look at the chips and the layers, not only the percentages. A 30%

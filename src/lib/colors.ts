@@ -1,40 +1,38 @@
 /**
- * 10-seat categorical palette, stepped for the dark chart surface (#1a1a19)
- * and validated (lightness band, chroma floor, adjacent CVD separation,
- * normal-vision floor, contrast) with the dataviz palette validator.
+ * Theme-aware chart colors.
+ *
+ * Design: every data series resolves through a CSS custom property so the four themes can
+ * re-step the same identities without a JavaScript color fork. The palettes themselves live in
+ * `src/styles/app.css` and are validated per surface there.
  */
-export const SEAT_COLORS: readonly string[] = [
-  '#3987e5', // blue
-  '#d95926', // orange
-  '#199e70', // aqua
-  '#c98500', // yellow
-  '#d55181', // magenta
-  '#008300', // green
-  '#9085e9', // violet
-  '#e66767', // red
-  '#00a3a3', // teal
-  '#b0752f', // ochre
-];
+
+/** Ten seat identities, in fixed order. */
+export const SEAT_COLORS: readonly string[] = Array.from(
+  { length: 10 },
+  (_, index) => `var(--seat-${index + 1})`,
+);
 
 export function seatColor(index: number): string {
-  return SEAT_COLORS[index % SEAT_COLORS.length];
+  return SEAT_COLORS[index % SEAT_COLORS.length]!;
 }
 
 /**
- * Sequential blue heatmap for range weights on a dark surface: near-zero
- * recedes into the surface (dark blue), 100 is the lightest step.
+ * Sequential range-weight ramp. Step 1 is the darkest, step 6 the lightest; the ink token
+ * flips to dark on the light steps.
  */
 export function rangeCellColors(weight: number): { background: string; color: string } {
   if (weight === 0) return { background: 'var(--cell-empty)', color: 'var(--muted)' };
-  let background: string;
-  if (weight >= 100) background = '#9ec5f4';
-  else if (weight >= 80) background = '#6da7ec';
-  else if (weight >= 60) background = '#3987e5';
-  else if (weight >= 40) background = '#256abf';
-  else if (weight >= 20) background = '#184f95';
-  else background = '#0d366b';
-  const color = weight >= 60 ? '#0b0b0b' : '#ffffff';
-  return { background, color };
+  let step: number;
+  if (weight >= 100) step = 6;
+  else if (weight >= 80) step = 5;
+  else if (weight >= 60) step = 4;
+  else if (weight >= 40) step = 3;
+  else if (weight >= 20) step = 2;
+  else step = 1;
+  return {
+    background: `var(--range-step-${step})`,
+    color: `var(--range-ink-${step})`,
+  };
 }
 
 /** Ordinal ramp used for per-player equity bar fills. */
@@ -47,10 +45,10 @@ export function barColor(index: number): string {
  * value / medium / draw (semi-bluff) / air (bluff).
  */
 export const COMPOSITION_COLORS: readonly string[] = [
-  '#199e70', // value
-  '#3987e5', // medium
-  '#c98500', // draw / semi-bluff
-  '#898781', // air / bluff
+  'var(--comp-value)',
+  'var(--comp-medium)',
+  'var(--comp-draw)',
+  'var(--comp-air)',
 ];
 
 export const COMPOSITION_LABELS: readonly string[] = [
@@ -61,5 +59,5 @@ export const COMPOSITION_LABELS: readonly string[] = [
 ];
 
 export function compositionColor(bucket: number): string {
-  return COMPOSITION_COLORS[bucket % COMPOSITION_COLORS.length];
+  return COMPOSITION_COLORS[bucket % COMPOSITION_COLORS.length]!;
 }

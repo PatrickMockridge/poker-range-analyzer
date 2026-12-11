@@ -27,8 +27,9 @@ function isEvReport(result: unknown): result is CandidateEvReport {
  *
  * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, P-REIFY, P-GUARD, P-CANCEL
  * @control analyzer.ev.run, analyzer.ev.cancel, analyzer.ev.hint, analyzer.ev.decision,
- * analyzer.ev.progress, analyzer.ev.error, analyzer.ev.table, analyzer.ev.meta,
- * analyzer.ev.warnings, analyzer.ev.breakdown, analyzer.ev.footer, analyzer.ev.empty
+ * analyzer.ev.progress, analyzer.ev.error, analyzer.ev.headline, analyzer.ev.table,
+ * analyzer.ev.meta, analyzer.ev.warnings, analyzer.ev.breakdown, analyzer.ev.footer,
+ * analyzer.ev.empty
  */
 export function EvPanel({
   state,
@@ -148,6 +149,35 @@ export function EvPanel({
 
       {result && (
         <>
+          {(() => {
+            const ranked = [...result.candidates].sort((a, b) => b.ev - a.ev);
+            const best = ranked[0];
+            const second = ranked[1];
+            if (!best) return null;
+            const label =
+              best.candidate.label ??
+              `${best.candidate.kind} ${best.candidate.amount ?? ''}`.trim();
+            const margin = second ? best.ev - second.ev : null;
+            const close = margin !== null && margin <= Math.hypot(best.ci95, second!.ci95);
+            return (
+              <p className="decision-headline" data-output-id="analyzer.ev.headline">
+                Best: <strong>{label}</strong> · EV {best.ev.toFixed(1)}
+                {margin !== null && (
+                  <>
+                    {' '}
+                    ·{' '}
+                    <span className={close ? 'close' : ''}>
+                      {margin.toFixed(1)} chips ahead
+                      {close ? ' — within model noise' : ''}
+                    </span>
+                  </>
+                )}
+                {best.requiredEquity !== undefined && (
+                  <> · required {pct(best.requiredEquity, 1)}</>
+                )}
+              </p>
+            );
+          })()}
           <table className="data-table" data-output-id="analyzer.ev.table">
             <thead>
               <tr>

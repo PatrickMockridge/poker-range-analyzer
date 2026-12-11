@@ -75,7 +75,7 @@ have been much worse.
 
 ### Tier lenses
 
-> **Beginner lens —** Count the two hole cards and three board cards. Name the high hand and
+> **Fundamentals lens —** Count the two hole cards and three board cards. Name the high hand and
 > the low hand separately.
 >
 > **Intermediate lens —** A nut low that is tied is only worth a quarter. Look for high
@@ -147,7 +147,7 @@ make the risk visible.
 
 ### Tier lenses
 
-> **Beginner lens —** A split pot is not a loss. Winning half is still winning.
+> **Fundamentals lens —** A split pot is not a loss. Winning half is still winning.
 >
 > **Intermediate lens —** Compare the high and low equities. A hand that is 50% overall can be
 > 100% one half and 0% the other.

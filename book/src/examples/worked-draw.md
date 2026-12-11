@@ -69,7 +69,7 @@ is out of position and has already checked. There is no reason to give a free ca
 
 ### Tier lenses
 
-> **Beginner lens —** A pat flush is a strong hand. Bet it for value.
+> **Fundamentals lens —** A pat flush is a strong hand. Bet it for value.
 >
 > **Intermediate lens —** The opponent's draw count tells you they likely have a pair or a
 > draw. The pat flush is ahead of that range.
@@ -145,7 +145,7 @@ opponent's folding range. In this hand, the folding range is empty.
 
 ### Tier lenses
 
-> **Beginner lens —** Do not bluff a player who does not fold. Check and move on.
+> **Fundamentals lens —** Do not bluff a player who does not fold. Check and move on.
 >
 > **Intermediate lens —** Compare the bluff's fold equity with its cost. A bluff that never
 > folds is worse than checking.

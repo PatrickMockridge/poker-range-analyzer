@@ -1,8 +1,11 @@
 # Omaha Hi-Lo: the 2+3 rule, the low, and quartering
 
-Omaha Hi-Lo looks like Hold'em with more cards. It is a different game. The extra hole cards
-create more possibilities, the 2+3 rule removes some obvious ones, and the low half changes
-the value of every hand.
+If you come from Hold'em, this is the chapter that matters. Omaha Hi-Lo looks like Hold'em with
+more cards; it is a different game. The extra hole cards create more possibilities, the 2+3
+rule removes some obvious ones, and the low half changes the value of every hand.
+
+Read the deal and the 2+3 rule carefully. The rest of the chapter explains the low, the
+quartering risk, and the adjustments the analyzer makes for a split pot.
 
 ## The deal
 
@@ -133,7 +136,7 @@ the high and low halves are shown separately, along with the two-way percentage.
 villain's profile or move the trust slider and watch the high/low shares move. The lesson is
 not a fixed chart; it is that **the value of a low hand depends on who else has the low**.
 
-> **Beginner lens —** Count your two hole cards and three board cards every time. If you
+> **Fundamentals lens —** Count your two hole cards and three board cards every time. If you
 > cannot name the two hole cards you are using, you do not have the hand you think you have.
 >
 > **Intermediate lens —** Look for two-way hands. A hand that can win both halves is worth far

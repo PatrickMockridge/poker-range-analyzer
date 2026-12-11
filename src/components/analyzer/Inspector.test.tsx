@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { analyzerState, derived, jobState } from '../../test/fixtures/analyzer';
-import { controls } from '../../test/dom';
+import { controls, output } from '../../test/dom';
 import { Inspector } from './Inspector';
 
 const TABS = ['range', 'composition', 'policy', 'equity', 'ev', 'pots'] as const;
@@ -57,5 +57,28 @@ describe('control: analyzer.inspector.tab', () => {
     const tabs = controls('analyzer.inspector.tab');
     for (const tab of tabs) fireEvent.click(tab);
     expect(props.onTab.mock.calls.map((call) => call[0])).toEqual([...TABS]);
+  });
+
+  it('moves between tabs with the arrow keys and wires the tabpanel', () => {
+    const props = renderInspector();
+    const tabs = controls('analyzer.inspector.tab');
+    fireEvent.keyDown(tabs[0]!, { key: 'ArrowRight' });
+    expect(props.onTab).toHaveBeenCalledWith('composition');
+    expect(tabs[1]).toHaveFocus();
+    expect(tabs[0]).toHaveAttribute('aria-controls', 'inspector-panel-range');
+    expect(tabs[1]).toHaveAttribute('aria-controls', 'inspector-panel-composition');
+    expect(document.getElementById('inspector-panel-range')).toHaveAttribute(
+      'aria-labelledby',
+      'inspector-tab-range',
+    );
+  });
+});
+
+describe('control: analyzer.inspector.question', () => {
+  it('shows the question for the active tab', () => {
+    renderInspector();
+    expect(output('analyzer.inspector.question')).toHaveTextContent(
+      'What hands can this player hold now?',
+    );
   });
 });

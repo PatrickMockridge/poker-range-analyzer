@@ -137,7 +137,7 @@ The breakdown tells you which.
 6. Change the profile or trust and rerun. Does the ranking of candidates change?
 7. Decide. The number is an input, not an answer.
 
-> **Beginner lens —** Compare the EV of fold and call. If the call's required equity is higher
+> **Fundamentals lens —** Compare the EV of fold and call. If the call's required equity is higher
 > than your estimated equity, fold.
 >
 > **Intermediate lens —** Compare bet sizes. A smaller bet may win more chips by keeping worse

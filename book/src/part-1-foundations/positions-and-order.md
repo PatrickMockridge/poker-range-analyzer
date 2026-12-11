@@ -1,4 +1,8 @@
-# Positions, blinds, and betting order
+# Refresher: positions, blinds, and betting order
+
+This is the position refresher. If you already know the button, the blinds, and the order of
+action, skip it. It is here so the app's seat names and the book's position labels do not need
+to be decoded twice.
 
 Position is the most reliable advantage in poker. It is not about having better cards; it is
 about acting with more information. The player who acts last on each street sees what everyone
@@ -123,7 +127,7 @@ first postdraw. Acting last after the draw means you see who drew how many cards
 decide whether to bet, check, or fold. That information is the draw game's equivalent of
 seeing the flop action before acting.
 
-> **Beginner lens —** Before every decision, ask: how many players are left to act behind me?
+> **Fundamentals lens —** Before every decision, ask: how many players are left to act behind me?
 > If the answer is "many," tighten up. If the answer is "none," you can widen.
 >
 > **Intermediate lens —** Compare your hand's value in position versus out of position. The

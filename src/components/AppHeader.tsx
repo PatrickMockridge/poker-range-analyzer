@@ -1,5 +1,7 @@
 import type { Precision } from '../state/analyzerReducer';
-import { SCENARIOS } from '../examples';
+import { SCENARIOS, isDrillScenario } from '../examples';
+import { bookHrefFor } from '../examples/bookChapters';
+import { ThemeMenu } from './ThemeMenu';
 
 export type AppMode = 'analyzer' | 'simulator';
 
@@ -25,8 +27,8 @@ export interface AppHeaderProps {
  * selectors dispatch analyzer actions through their callbacks.
  *
  * @spec U-CONTROL, U-DISPATCH, U-LOCAL
- * @control app.mode, app.example-select, app.precision, app.book-link, app.badges,
- * app.example-error, app.example-error.dismiss
+ * @control app.mode, app.example-select, app.example-book, app.precision, app.book-link,
+ * app.badges, app.example-error, app.example-error.dismiss
  */
 export function AppHeader({
   subtitle,
@@ -42,6 +44,9 @@ export function AppHeader({
   onDismissExampleError,
 }: AppHeaderProps) {
   const knownExample = SCENARIOS.some((scenario) => scenario.id === loadedExample);
+  const worked = SCENARIOS.filter((scenario) => !isDrillScenario(scenario.id));
+  const drills = SCENARIOS.filter((scenario) => isDrillScenario(scenario.id));
+  const bookHref = knownExample ? bookHrefFor(loadedExample) : null;
   return (
     <>
       <header className="app-header">
@@ -88,12 +93,33 @@ export function AppHeader({
               }}
             >
               <option value="">Load example…</option>
-              {SCENARIOS.map((scenario) => (
-                <option value={scenario.id} key={scenario.id}>
-                  {scenario.title}
-                </option>
-              ))}
+              <optgroup label="Worked examples">
+                {worked.map((scenario) => (
+                  <option value={scenario.id} key={scenario.id}>
+                    {scenario.title}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Drills">
+                {drills.map((scenario) => (
+                  <option value={scenario.id} key={scenario.id}>
+                    {scenario.title}
+                  </option>
+                ))}
+              </optgroup>
             </select>
+          )}
+          {showExamples && bookHref && (
+            <a
+              className="header-link example-book-link"
+              href={bookHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open this example's chapter in the strategy book"
+              data-control-id="app.example-book"
+            >
+              Open in book ↗
+            </a>
           )}
           <select
             className="select compact"
@@ -106,6 +132,7 @@ export function AppHeader({
             <option value="standard">Standard</option>
             <option value="precise">Precise</option>
           </select>
+          <ThemeMenu />
           <a
             className="header-link"
             href={`${import.meta.env.BASE_URL}book/`}

@@ -110,7 +110,7 @@ the threat of a re-raise matters. Use the number as a guide, not a complete plan
 6. Check the EV tab: does the candidate action beat checking?
 7. Plan the turn before you bet. The flop decision is not isolated.
 
-> **Beginner lens —** Bet more on dry boards that favor the preflop raiser, less on wet boards
+> **Fundamentals lens —** Bet more on dry boards that favor the preflop raiser, less on wet boards
 > that favor the caller.
 >
 > **Intermediate lens —** Separate range advantage from nut advantage. They imply different

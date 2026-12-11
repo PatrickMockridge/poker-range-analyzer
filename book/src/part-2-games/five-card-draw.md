@@ -1,5 +1,8 @@
 # 5-card draw: predraw, draw, and postdraw
 
+If you already play draw, skim to the sections on the public draw count and the postdraw
+betting round. The structure is simple; the information is not.
+
 Five-card draw is the oldest of the three games in this book and the one with the most
 visible information. There is no board. Each player holds five cards, and the number of cards
 they replace is public. That single number changes everything.
@@ -147,7 +150,7 @@ hands are known. Then open the EV tab and compare the candidate bets. The oppone
 frequency comes from the selected profile, not from the exact hand. That is the model's
 assumption. Change the profile to a calling station and watch the value of betting change.
 
-> **Beginner lens —** Learn the draw counts and what they usually mean. Do not chase without
+> **Fundamentals lens —** Learn the draw counts and what they usually mean. Do not chase without
 > the right price.
 >
 > **Intermediate lens —** Use position and the draw count together. Acting last after the draw

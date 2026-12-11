@@ -1,4 +1,7 @@
-# Ranges, sizing, and the four buckets
+# Refresher: ranges, sizing, and the four buckets
+
+This is the vocabulary refresher. The rest of the book assumes you already think in ranges;
+skim the bucket table if the terminology is familiar.
 
 A hand is what you hold. A **range** is what a player can hold. The distinction is the
 difference between playing your cards and playing poker.
@@ -159,7 +162,7 @@ The next chapters show how the posterior is built and how to read it. For now, t
 is that **a range is always conditional on assumptions**. The trust slider makes one of those
 assumptions explicit.
 
-> **Beginner lens —** Stop asking "what does he have?" Start asking "what hands does he have,
+> **Fundamentals lens —** Stop asking "what does he have?" Start asking "what hands does he have,
 > and how many of each?"
 >
 > **Intermediate lens —** Use combinations and blockers to compare the number of value hands

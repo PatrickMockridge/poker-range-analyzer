@@ -1,3 +1,4 @@
+import { useRef, type KeyboardEvent } from 'react';
 import type { Bucket } from '../../engine/belief/buckets';
 import type { DrawBeliefNode } from '../../engine/belief/conditioningDraw';
 import type { VariantBeliefNode } from '../../engine/belief/conditioningVariant';
@@ -29,6 +30,18 @@ const TABS: Array<{ id: AnalyzerTab; label: string }> = [
   { id: 'pots', label: 'Pots' },
 ];
 
+const TAB_QUESTIONS: Record<AnalyzerTab, string> = {
+  range: 'What hands can this player hold now?',
+  composition: 'How much is value, medium, draw, or air?',
+  policy: 'What frequencies and trust produced this range?',
+  equity: 'How often does each player win, and how is the pot split?',
+  ev: 'What is each legal action worth on this street?',
+  pots: 'Where did the chips go?',
+};
+
+const tabId = (tab: AnalyzerTab): string => `variant-inspector-tab-${tab}`;
+const panelId = (tab: AnalyzerTab): string => `variant-inspector-panel-${tab}`;
+
 /**
  * Variant inspector with the same six tabs as the Hold'em inspector.
  *
@@ -36,7 +49,7 @@ const TABS: Array<{ id: AnalyzerTab; label: string }> = [
  * and the relevant job cells.
  *
  * @spec U-CONTROL, U-DISPATCH, L-UI
- * @control variant.inspector.tab
+ * @control variant.inspector.tab, variant.inspector.question
  */
 export function VariantInspector({
   state,
@@ -92,26 +105,59 @@ export function VariantInspector({
   onRunEv: (config: SerializedVariantEvConfig) => void;
   onCancelEv: () => void;
 }) {
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const tabRef =
+    (index: number) =>
+    (node: HTMLButtonElement | null): void => {
+      tabRefs.current[index] = node;
+    };
+
+  const onTabKey = (event: KeyboardEvent<HTMLButtonElement>, index: number): void => {
+    let next: number | null = null;
+    if (event.key === 'ArrowRight') next = (index + 1) % TABS.length;
+    else if (event.key === 'ArrowLeft') next = (index - 1 + TABS.length) % TABS.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = TABS.length - 1;
+    if (next === null) return;
+    event.preventDefault();
+    const target = TABS[next]!;
+    onTab(target.id);
+    tabRefs.current[next]?.focus();
+  };
+
   return (
     <section className="panel inspector">
       <div className="tabs" role="tablist" aria-label="Inspector tabs">
-        {TABS.map((tab) => (
+        {TABS.map((tab, index) => (
           <button
             key={tab.id}
+            ref={tabRef(index)}
+            id={tabId(tab.id)}
             type="button"
             role="tab"
             aria-selected={state.ui.tab === tab.id}
+            aria-controls={panelId(tab.id)}
+            tabIndex={state.ui.tab === tab.id ? 0 : -1}
             className={`tab${state.ui.tab === tab.id ? ' active' : ''}`}
             data-control-id="variant.inspector.tab"
             data-tab={tab.id}
             onClick={() => onTab(tab.id)}
+            onKeyDown={(event) => onTabKey(event, index)}
           >
             {tab.label}
           </button>
         ))}
       </div>
 
-      <div className="tab-body">
+      <div
+        className="tab-body"
+        role="tabpanel"
+        id={panelId(state.ui.tab)}
+        aria-labelledby={tabId(state.ui.tab)}
+      >
+        <p className="tab-question" data-output-id="variant.inspector.question">
+          {TAB_QUESTIONS[state.ui.tab]}
+        </p>
         {state.ui.tab === 'range' && (
           <VariantRangePanel
             state={state}

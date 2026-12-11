@@ -2,7 +2,7 @@
 
 This plan is a structure, not a contract. It assumes about 45–60 minutes a day of study and
 some time playing or reviewing hands. The goal is not to finish the book in 30 days; it is to
-build a repeatable study loop.
+build a repeatable study loop around the four leaks.
 
 ## How to use the plan
 
@@ -12,73 +12,73 @@ build a repeatable study loop.
 - **Review block:** write down one decision you would change and why.
 
 If you miss a day, continue from where you left off. The plan is organized in weeks, not
-strict days. If you are new to the app, start with [Open the analyzer and load a hand](../using-the-app/open-and-load.md)
-and the rest of Part I.
+strict days. The [Refresher](../part-1-foundations/hand-anatomy.md) is optional; use it only
+when a rule or formula needs checking.
 
-## Week 1: foundations
+## Week 1: diagnosis
 
-**Goal:** rules, rankings, position, and the four buckets.
+**Goal:** name the leaks before adding new material.
 
-- Days 1–2: read the hand-anatomy and positions chapters. Drill the rankings until you can
-  name a hand from any five cards.
-- Day 3: read the equity, pot odds, and EV chapter. Compute required equity for five calls
-  by hand.
-- Days 4–5: read the ranges and buckets chapter. Use the Hold'em grid to build three ranges:
-  a tight early-position range, a wide button range, and a big-blind defense range.
-- Day 6: open a worked Hold'em example or a [Hold'em drill](../drills/holdem-drills.md).
-  Predict the posterior before you look at the Range tab. Write down where you were wrong.
-- Day 7: review. Write one paragraph on the difference between a hand and a range.
+- Days 1–2: read [Where you're losing](../where-youre-losing/overview.md) and take the
+  self-test. Pick the two leaks you recognize.
+- Day 3: read the two leak chapters that match. Write one sentence on how each shows up in
+  your own play.
+- Days 4–5: read the app manual chapters you need — open/load, set up, build a range, record
+  the action line.
+- Day 6: drill one Hold'em decision from [Part VIII](../drills/holdem-drills.md). Predict
+  before you open the answer.
+- Day 7: review. Write one paragraph on the difference between a hand and a range, and one
+  paragraph on which leak cost the most last session.
 
 **Drill:** On every call you make this week, say the required equity out loud. Compare it with
 your estimate of your equity.
 
-## Week 2: the games
+## Week 2: the model
 
-**Goal:** know the rules and the executive summary of each format.
+**Goal:** understand what the analyzer is doing and what it is not.
 
-- Days 8–9: read the Texas Hold'em chapter. Play 20 hands with a single focus: position.
-- Days 10–11: read the Omaha Hi-Lo chapter. Count the two hole cards and three board cards on
-  every hand. Open the quartering example.
-- Days 12–13: read the 5-card draw chapter. Track the public draw counts for one session.
-- Day 14: read the comparison chapter. Write one sentence on what changes between formats.
-
-**Drill:** In Omaha, name the high hand and the low hand separately for every showdown. In
-draw, predict the opponent's hand category from the draw count before the showdown.
-
-## Week 3: the analyzer and strategy
-
-**Goal:** use the tool's model correctly and start applying strategy.
-
-- Day 15: read the setup and replay chapter. Build a hand from scratch and make an illegal
-  action to see the error, following [Set up the table, board, and hole cards](../using-the-app/set-up-the-table.md).
-- Day 16: read the ranges-to-beliefs chapter. Switch an action between Carry and Model with
-  [Build and edit a range](../using-the-app/build-a-range.md).
-- Day 17: read the profiles and trust chapter. Move the trust slider from 0% to 100% on a
-  worked example, following [Set the profile and trust](../using-the-app/set-the-profile-and-trust.md).
-- Day 18: read the composition chapter. Compare the before/after bars on a c-bet with
-  [Read the Range and Composition tabs](../using-the-app/read-range-and-composition.md).
-- Days 19–20: read the equity and EV chapters. Run equity and EV on the same spot with
-  [Run equity](../using-the-app/run-equity.md) and [Run EV](../using-the-app/run-ev.md), then
-  explain the difference.
-- Day 21: read the preflop and flop strategy chapters. Pick one concept per session.
+- Days 8–9: read [How ranges become beliefs](../part-3-engine/ranges-to-beliefs.md) and
+  [Profiles, trust, and the posterior](../part-3-engine/profiles-and-trust.md).
+- Day 10: read [Composition and bucket diagnostics](../part-3-engine/composition.md). Compare
+  the buckets before and after an action.
+- Days 11–12: read [Equity, side pots, and hi/lo settlement](../part-3-engine/equity-and-side-pots.md)
+  and [EV, fold equity, and required equity](../part-3-engine/ev-and-fold-equity.md).
+- Day 13: open a worked hand and run equity and EV on the same spot.
+- Day 14: review. Write down which assumption changed the decision.
 
 **Drill:** For every postflop action you review, write the range composition before and after.
 If you cannot name the buckets, you do not know the range.
 
-## Week 4: tough spots and tiers
+## Week 3: strategy and leaks
 
-**Goal:** apply ranges to marginal hands and strong opponents.
+**Goal:** apply the range model to the spots that cost stacks.
 
-- Days 22–23: read the turn/river and semi-bluffing chapters. Pick two semi-bluff candidates
-  and compare their EV.
-- Days 24–25: read the bluffing and difficult-hands chapters. Review one marginal-hand
-  decision from your own play.
-- Day 26: read the strong-opponents chapter. Run the sensitivity table on the river example.
-- Day 27: read the one-hand-four-levels chapter. Write your own four-level analysis of a hand
-  you played.
-- Day 28: read the beginner-intermediate and advanced-pro chapters. Make a list of three
-  leaks.
-- Day 29: read the format-strategy chapters. Pick one Omaha or draw concept to drill.
+- Day 15: read [Preflop ranges by position](../part-4-strategy/preflop.md).
+- Day 16: read [Flop texture and continuation betting](../part-4-strategy/flop.md). Compare a
+  dry board with a wet one.
+- Day 17: read [Turn and river: polarization and blockers](../part-4-strategy/turn-river.md).
+  Focus on bluff-catching.
+- Days 18–19: read [Semi-bluffing](../part-4-strategy/semi-bluffing.md) and
+  [Bluffing](../part-4-strategy/bluffing.md). Drill two decisions from each.
+- Day 20: read [Difficult hands in tight spots](../part-4-strategy/difficult-hands.md).
+- Day 21: review. Return to the two leaks from Week 1. Has the diagnosis changed?
+
+**Drill:** Take one marginal hand and run the EV under four profiles. Write down which
+decision is robust and which is exploitative.
+
+## Week 4: formats and integration
+
+**Goal:** carry the same questions into Omaha Hi-Lo and draw, then consolidate.
+
+- Days 22–23: read [What changes in Omaha Hi-Lo](../part-2-games/omaha-hi-lo.md) and the
+  [Omaha strategy](../part-5-format-strategy/omaha-strategy.md) chapter.
+- Days 24–25: read [What changes in 5-card draw](../part-2-games/five-card-draw.md) and the
+  [draw strategy](../part-5-format-strategy/draw-strategy.md) chapter.
+- Day 26: read [One hand at four levels](../part-6-tiers/one-hand-four-levels.md). Write your
+  own four-level analysis of a hand you played.
+- Day 27: read [Advanced to pro](../part-6-tiers/advanced-pro.md). List three assumptions you
+  have not tested.
+- Days 28–29: drill the format decisions that surprised you.
 - Day 30: review the month. Update your checklist and choose one focus for the next 30 days.
 
 **Drill:** Take one marginal hand and run the EV under four profiles. Write down which
@@ -128,7 +128,7 @@ them as your drill block.
 
 ## Drills by level
 
-### Beginner
+### Fundamentals
 
 - Name the five-card ranking of ten random hands.
 - Compute required equity for five calls.

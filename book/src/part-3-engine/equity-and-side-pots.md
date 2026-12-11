@@ -117,7 +117,7 @@ That is why the equity tab is not the whole decision. It tells you how often you
 hand goes to showdown. The EV tab tells you what a specific action is worth when the opponent
 can fold or call. The strategy chapters use both.
 
-> **Beginner lens —** Equity is your share of the pot at showdown. Compare it with the
+> **Fundamentals lens —** Equity is your share of the pot at showdown. Compare it with the
 > required equity for a call.
 >
 > **Intermediate lens —** Look at chips and side-pot layers, not just the percentage. A short

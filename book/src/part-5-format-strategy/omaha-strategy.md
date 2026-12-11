@@ -111,7 +111,7 @@ depends on who else has it.
   justified by both halves.
 - **Assuming the board plays.** The 2+3 rule means you always need two hole cards.
 
-> **Beginner lens —** Count your two hole cards and three board cards every time. Look for
+> **Fundamentals lens —** Count your two hole cards and three board cards every time. Look for
 > hands that can win both halves.
 >
 > **Intermediate lens —** Respect counterfeiting and quartering. A nut low is not always a

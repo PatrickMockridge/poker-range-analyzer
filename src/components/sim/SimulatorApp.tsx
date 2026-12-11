@@ -95,7 +95,7 @@ export function SimulatorApp({
       data-sim-hand={hand?.handNumber ?? ''}
     >
       <AppHeader
-        subtitle="Play a hand against range-model opponents, then load the action line into the range checker."
+        subtitle="Play the model, then review the hand that made it."
         badges={[
           `hand #${state.handNumber}`,
           hand ? phaseLabel(hand.phase) : 'setup',

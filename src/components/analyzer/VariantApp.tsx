@@ -268,7 +268,7 @@ export function VariantApp({
       data-loaded-example={state.loadedExample ?? ''}
     >
       <AppHeader
-        subtitle={`${spec.label}: ranges are beliefs, and every action — including the draw — updates what each player can hold.`}
+        subtitle={`${spec.label}: ranges are beliefs; every action updates them.`}
         badges={[
           spec.shortLabel,
           state.betting,

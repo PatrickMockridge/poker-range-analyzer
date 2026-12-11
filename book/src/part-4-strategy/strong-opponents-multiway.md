@@ -142,7 +142,7 @@ hypothesis.
 7. Would the decision survive a different profile or trust level?
 8. If not, what read would justify the decision?
 
-> **Beginner lens —** Against strong players, bluff less and value-bet thinner. They notice
+> **Fundamentals lens —** Against strong players, bluff less and value-bet thinner. They notice
 > patterns.
 >
 > **Intermediate lens —** Use multiple profiles and trust levels to test whether a decision is

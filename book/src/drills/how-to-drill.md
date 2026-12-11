@@ -55,5 +55,5 @@ Raise the difficulty by changing the assumption, not the hand:
 - move trust to 0% and then 100%;
 - load the same drill again and pick the opposite action, then run EV and explain the gap.
 
-The eight fuller worked examples in [Part VIII](../examples/worked-holdem.md) show the same
+The eight fuller worked examples in [Part VII](../examples/worked-holdem.md) show the same
 method with a complete hand: setup, action line, ranges, composition, equity, EV, and pots.

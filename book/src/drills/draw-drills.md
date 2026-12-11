@@ -37,7 +37,7 @@ When the opponent calls, the bet is worse than checking, because two pair is oft
 hand that draws two and calls. The fix against a caller is to bet less often, not bigger—the
 fixed-limit size is fixed.
 
-> **Beginner lens —** Two pair is strong after the draw. Bet for value.
+> **Fundamentals lens —** Two pair is strong after the draw. Bet for value.
 >
 > **Intermediate lens —** A two-card draw is often a big pair or a strong draw. The called EV
 > tells you what happens when it connects.
@@ -83,7 +83,7 @@ fixed-limit size is fixed.
 often. The pair is only moderately ahead when called. The three-card draw count is the clue: the
 range contains many unimproved hands.
 
-> **Beginner lens —** A pair is worth a bet after the draw.
+> **Fundamentals lens —** A pair is worth a bet after the draw.
 >
 > **Intermediate lens —** Check the draw count; three cards means more air in the range.
 >
@@ -127,7 +127,7 @@ Call, fold, or raise?
 interval on the call is wider than the margin, so the honest summary is "call is a coin flip,
 fold is fine, raise if the opponent can fold."
 
-> **Beginner lens —** You have a pair. Calling is close; folding is not a blunder.
+> **Fundamentals lens —** You have a pair. Calling is close; folding is not a blunder.
 >
 > **Intermediate lens —** Compare equity with required equity; a 0.5-point gap is inside the
 > noise.

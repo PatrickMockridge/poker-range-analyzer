@@ -39,7 +39,7 @@ profitable. The four-bet candidates are close to zero or negative because the ha
 are the ones you already beat, while the hands that continue dominate you. Calling keeps the
 worse hands in.
 
-> **Beginner lens —** You are getting the right price. Call and see a flop.
+> **Fundamentals lens —** You are getting the right price. Call and see a flop.
 >
 > **Intermediate lens —** Ace-king blocks aces and kings, but it still wants folds from worse
 > hands. A four-bet turns the hand into a bluff.
@@ -83,7 +83,7 @@ worse hands in.
 three-bet has a little fold equity but loses more when called. Position is the reason the button
 can open wide; the big blind's defence is a price decision, not a range-equity contest.
 
-> **Beginner lens —** You are closing the action for a small price. Call.
+> **Fundamentals lens —** You are closing the action for a small price. Call.
 >
 > **Intermediate lens —** Suitedness and the king give you enough playability to realise equity.
 >
@@ -127,7 +127,7 @@ can open wide; the big blind's defence is a price decision, not a range-equity c
 size grows, so the extra chips buy little. The dry board is the reason: few draws connect, and
 the preflop raiser's range is stronger.
 
-> **Beginner lens —** Bet small on a dry board. You win often and risk little.
+> **Fundamentals lens —** Bet small on a dry board. You win often and risk little.
 >
 > **Intermediate lens —** The bet is a range bet, not a value bet with ace-high.
 >
@@ -172,7 +172,7 @@ Call, fold, or raise?
 equity is real, even though the called EV is deeply negative: the raise is a semi-bluff, not a
 value raise. This is the clearest example in the book of fold equity carrying a decision.
 
-> **Beginner lens —** You have a big draw. Calling is close; raising gives you another way to
+> **Fundamentals lens —** You have a big draw. Calling is close; raising gives you another way to
 > win.
 >
 > **Intermediate lens —** Compare the call EV with the raise EV, then look at the fold-equity
@@ -220,7 +220,7 @@ the opponent folds most of a weak range. The called EV is negative, so every ext
 on a larger size is a losing proposition. The blocker supports the bluff but the size is what
 makes it.
 
-> **Beginner lens —** You missed. A small bet can still win when the opponent gives up.
+> **Fundamentals lens —** You missed. A small bet can still win when the opponent gives up.
 >
 > **Intermediate lens —** Fold equity is doing the work; do not size up without more folds.
 >
@@ -263,7 +263,7 @@ makes it.
 **Read it this way:** top pair is far ahead of the capped range, and the larger sizes keep
 adding value. This is the opposite of the bluff: when the opponent calls often enough, size up.
 
-> **Beginner lens —** Top pair on a safe river is a bet.
+> **Fundamentals lens —** Top pair on a safe river is a bet.
 >
 > **Intermediate lens —** Thin value means worse hands still call. Check the called EV, not just
 > the equity.

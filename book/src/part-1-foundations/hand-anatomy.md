@@ -1,8 +1,9 @@
-# A poker hand from deal to showdown
+# Refresher: a poker hand from deal to showdown
 
-Before ranges, before betting, before any cleverness, there is a deck and a set of rules for
-turning cards into a winner. This chapter is the common ground. If you already know it, read
-it quickly and pay attention to the parts that change in Omaha and 5-card draw.
+This is the rules refresher, not the front door. The rest of the book assumes you have table
+time and know how a hand is dealt, ranked, and settled. Skip this chapter unless you want to
+check a convention — or unless you are moving between Hold'em, Omaha Hi-Lo, and 5-card draw
+and want the differences in one place.
 
 ## The deck
 
@@ -139,7 +140,7 @@ It does not tell you which hands to play. That depends on position, stack depth,
 and the betting. It also does not tell you how often a hand wins. That is **equity**, and it
 is the next piece of the foundation.
 
-> **Beginner lens —** Learn the rankings cold, including the wheel and the full-house
+> **Fundamentals lens —** Learn the rankings cold, including the wheel and the full-house
 > tiebreaker. Count your best five every time until it is automatic.
 >
 > **Intermediate lens —** Start noticing how often your fifth card is a kicker that loses to

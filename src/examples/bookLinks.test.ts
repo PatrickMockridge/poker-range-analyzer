@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTROLS, CONTROL_IDS } from '../spec/controls';
-import { ANALYZER_TABS, SCENARIOS_BY_ID } from './index';
+import { ANALYZER_TABS, SCENARIOS, SCENARIOS_BY_ID } from './index';
+import { SCENARIO_BOOK_CHAPTER } from './bookChapters';
 
 const BOOK = import.meta.glob('/book/src/**/*.md', {
   eager: true,
@@ -225,5 +226,21 @@ describe('book deep links', () => {
       }
     }
     expect(failures, failures.join('\n')).toEqual([]);
+  });
+});
+
+describe('scenario book chapters', () => {
+  it('maps every scenario to a chapter that links it', () => {
+    expect(Object.keys(SCENARIO_BOOK_CHAPTER).sort()).toEqual(
+      SCENARIOS.map((scenario) => scenario.id).sort(),
+    );
+    for (const scenario of SCENARIOS) {
+      const chapter = SCENARIO_BOOK_CHAPTER[scenario.id]!;
+      const source = `/book/src/${chapter.replace(/\.html$/, '.md')}`;
+      expect(BOOK[source], `${scenario.id} → ${chapter} is missing`).toBeDefined();
+      expect(BOOK[source], `${scenario.id} is not linked in ${chapter}`).toContain(
+        `data-example="${scenario.id}"`,
+      );
+    }
   });
 });

@@ -119,7 +119,7 @@ A player who folds a strong hand is not making a mistake if your range is polari
 value. The profile is a model of _them_; the range is a model of _their cards_. Both can be
 wrong.
 
-> **Beginner lens —** Start with Balanced and Trust 80%. Learn what the profiles do before you
+> **Fundamentals lens —** Start with Balanced and Trust 80%. Learn what the profiles do before you
 > edit them.
 >
 > **Intermediate lens —** Choose a profile based on observed frequencies, not on stereotypes.

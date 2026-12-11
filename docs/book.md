@@ -13,15 +13,16 @@ book/
   theme/app-link.js        rewrites data-example/data-app links
   src/SUMMARY.md
   src/introduction.md
-  src/using-the-app/       Part I task manual
-  src/part-1-foundations/
-  src/part-2-games/
-  src/part-3-engine/
-  src/part-4-strategy/
+  src/where-youre-losing/  Part I leak-driven opening
+  src/using-the-app/       Part II task manual
+  src/part-1-foundations/  optional Refresher
+  src/part-2-games/        Part V format primer
+  src/part-3-engine/       Part III model
+  src/part-4-strategy/     Part IV strategy
   src/part-5-format-strategy/
-  src/part-6-tiers/
-  src/examples/            worked-example chapters + generated/
-  src/drills/              Part IX one-decision drills
+  src/part-6-tiers/        Part IX progression
+  src/examples/            Part VII worked-example chapters + generated/
+  src/drills/              Part VIII one-decision drills
   src/reference/
   src/images/app/          committed screenshots + manifest.json
 ```
@@ -34,11 +35,17 @@ not listed does not appear in the sidebar/search.
 
 - Every chapter is Markdown with optional HTML spans for cards (`<span class="card red">A♥</span>`)
   and figures.
-- Part I is the task manual. Its chapters follow a fixed shape: task, a one-click deep link,
+- Part I is the diagnosis: four leak chapters (overpairs, draw overplay, semi-bluff
+  frequency/sizing, wet-board big pots) with a leak → chapter/drill map.
+- Part II is the task manual. Its chapters follow a fixed shape: task, a one-click deep link,
   numbered "Do this" steps with control chips, what the app did, a small "Try it", common
   mistakes, and related concepts.
-- Strategy/example chapters end with four tier blockquotes: Beginner, Intermediate, Advanced,
-  Pro.
+- Strategy/example chapters end with four lens blockquotes: Fundamentals, Intermediate,
+  Advanced, Pro. The labels are questions, not reader levels.
+- The four `part-1-foundations/` chapters are the optional Refresher; they are listed after
+  the numbered parts and are written as "skip unless you need it".
+- The `part-2-games/` chapters are a "what changes" primer for Omaha Hi-Lo and draw, not a
+  from-zero rules course.
 - Worked examples use a consistent template: situation, setup table, action-line table,
   range/composition analysis, generated numbers, decision, tier lenses, and an
   `Open in analyzer` link.
@@ -57,9 +64,11 @@ A manual step names the control in prose and wraps it in a visible chip:
 ```
 
 `data-output` may cite an output region. `src/examples/bookLinks.test.ts` checks that every
-cited id exists in `src/spec/controls.ts`, that a citation uses `class="ui"`, and that all 150
+cited id exists in `src/spec/controls.ts`, that a citation uses `class="ui"`, and that all 153
 interactive control families are cited at least once in `src/using-the-app/`. Generated
-snippets and `SUMMARY.md` are excluded. The failure message lists the missing ids.
+snippets and `SUMMARY.md` are excluded. The failure message lists the missing ids. The count is
+derived from the manifest, so it moves automatically when a control family is added; this
+number is documentation, not a test constant.
 
 ## App links
 
@@ -112,9 +121,13 @@ inventing numbers that are not in the tables; label estimates as Monte Carlo.
 - It requires `dist/index.html` (`npm run build:all`) and Chromium (`CHROME_BIN` override).
 - It uses scenario ids plus `&tab=`/`&setup=` presentation overrides; the equity/EV shots run
   the job before capturing.
+- Capture forces the Midnight theme before navigation (localStorage + dark media emulation) so
+  the committed images do not depend on the capture machine's OS preference.
 - `scripts/check-book.mjs` verifies the images and warns when `src` changed after capture.
-- Part I references all eight; the introduction is a short tour and no longer embeds them.
+- Part II references all eight; the introduction is a short tour and no longer embeds them.
   The count remains eight, so the capture script and manifest are unchanged.
+- Palette validation for the four app themes is recorded in
+  [Testing](testing.md#theme-and-accessibility-audits).
 
 ## Links from docs
 

@@ -105,7 +105,7 @@ The practical workflow is:
 - **Ignoring the open size.** A larger open gives the blinds a worse price and narrows their
   defense.
 
-> **Beginner lens —** Play tighter from early position and wider from the button. Use the
+> **Fundamentals lens —** Play tighter from early position and wider from the button. Use the
 > presets until you can explain why a hand is in the range.
 >
 > **Intermediate lens —** Start three-betting a polarized range: strong value plus hands with

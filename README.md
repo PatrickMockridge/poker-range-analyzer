@@ -13,13 +13,16 @@ The same app includes a **hand simulator** (`?mode=sim` or the header switch): p
 auto-play against engine-driven opponents with four difficulty levels and six styles, then
 load any completed hand into the range checker hidden (default) or with opponents revealed.
 
-The companion book is built with mdBook. A task-based Part I is a user manual for the app:
-set up a hand, build and paint ranges, record the action line, read beliefs and composition,
-run equity and EV, read the pots, and play and review a simulated hand. The remaining parts
-cover basic poker rules, the rules and executive summary of each game, how the range checker
-works, strategy, eight worked examples with engine-generated numbers, and twelve one-decision
-drills with predict/reveal prompts. The app header links to the book at `/book`; example and
-drill links open the exact scenario, tab, and setup state.
+The companion book is built with mdBook for players with table time, not for absolute
+beginners. Part I diagnoses the four leaks that cap an intermediate win rate — getting bluffed
+off overpairs, overplaying draws, betting too often with draws, and losing big pots on wet
+boards. Part II is the task-based app manual: set up a hand, build and paint ranges, record the
+action line, read beliefs and composition, run equity and EV, read the pots, and play and
+review a simulated hand. The remaining parts cover the model, strategy, what changes in Omaha
+Hi-Lo and draw, eight worked examples with engine-generated numbers, twelve one-decision
+drills, and progression; a Refresher at the back collects the rules and arithmetic. The app
+header links to the book at `/book`; example links open the exact scenario, tab, and setup
+state, and the picker groups worked examples and drills.
 
 ## Games
 
@@ -128,7 +131,7 @@ draw mechanics, sparse ranges and notation, conditioning, variant equity/EV, WAS
 parity, shard merging, the book example compiler, generated number tables, and book links. It
 also includes seeded reducer/simulator laws, worker π-protocol interleavings, the async
 reification harness, and one behavior suite per live UI control family.
-Current baseline: 877 tests across 119 files. See [docs/testing.md](docs/testing.md) and
+Current baseline: 901 tests across 122 files. See [docs/testing.md](docs/testing.md) and
 [State management](docs/state-management.md).
 
 ## Deployment

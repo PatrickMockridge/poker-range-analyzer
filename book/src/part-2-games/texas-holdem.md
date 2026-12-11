@@ -1,4 +1,9 @@
-# Texas Hold'em: rules and flow
+# Texas Hold'em: the conventions the analyzer enforces
+
+This is not a Hold'em tutorial. It is the short list of conventions the analyzer enforces —
+the deal, the betting order, the side-pot rules, and the traps that matter once ranges are in
+play. If you already play Hold'em, skim it and move to the Omaha and draw chapters, where the
+differences are larger.
 
 Texas Hold'em is the game most people mean when they say "poker." It is simple to learn,
 deep to play, and the default format in the analyzer.
@@ -112,7 +117,7 @@ defending range. Deal a flop and record a check. Compare the Composition tab bef
 your continuation bet. Then run Equity and EV. The numbers will not tell you the "right"
 answer, but they will show you which assumptions matter.
 
-> **Beginner lens —** Learn the 3/1/1 board and the best-five rule. Play fewer hands from
+> **Fundamentals lens —** Learn the 3/1/1 board and the best-five rule. Play fewer hands from
 > early position and more from the button.
 >
 > **Intermediate lens —** Start classifying flops by texture and asking who has the range

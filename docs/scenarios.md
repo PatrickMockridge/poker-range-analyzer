@@ -12,6 +12,7 @@ worked examples and twelve drills; drill ids start with `drill-`.
 | `src/examples/types.ts`            | `ScenarioDefinition` v1 types                   |
 | `src/examples/definitions/*.ts`    | The eight worked examples and twelve drills     |
 | `src/examples/index.ts`            | Registry and id map                             |
+| `src/examples/bookChapters.ts`     | Scenario id → book chapter for "Open in book"   |
 | `src/examples/scenario.ts`         | Compiler, URL parsing, presentation overrides   |
 | `src/examples/useExampleLoader.ts` | Mount-time load and picker loads                |
 | `src/examples/checks.ts`           | Engine measurements and generated Markdown      |
@@ -79,7 +80,13 @@ A drill is an ordinary scenario with three extra conventions:
 - the book presents it with a predict prompt, exact app steps, and a generated answer.
 
 `checks.test.ts` enforces the pending-decision and EV requirements for every drill. Drills are
-grouped by game in Part IX; every drill is linked from the book at least once.
+grouped by game in Part VIII; every drill is linked from the book at least once.
+
+The header picker groups the flat scenario list into **Worked examples** and **Drills** with
+`isDrillScenario`. When a known scenario is loaded, `Open in book` uses
+`SCENARIO_BOOK_CHAPTER` to link to the chapter that explains it.
+`bookLinks.test.ts` asserts that every scenario has a mapping and that the mapped chapter
+contains the scenario's `data-example` anchor.
 
 ## Adding an example
 

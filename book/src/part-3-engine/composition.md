@@ -97,7 +97,7 @@ manual range is empty, a draw is exhausted, or a posterior cannot be computed. T
 warnings as part of the result. A composition computed on an invalid posterior is not a
 result.
 
-> **Beginner lens —** Look at the bars before and after an action. Ask which bucket grew and
+> **Fundamentals lens —** Look at the bars before and after an action. Ask which bucket grew and
 > which bucket shrank.
 >
 > **Intermediate lens —** Use kept/dropped classes to find the specific hands that drove the

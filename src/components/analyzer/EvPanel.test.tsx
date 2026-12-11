@@ -140,6 +140,29 @@ describe('control: analyzer.ev.error', () => {
   });
 });
 
+describe('control: analyzer.ev.headline', () => {
+  it('names the best candidate and its required equity', () => {
+    renderPanel({ jobState: doneJob });
+    const headline = output('analyzer.ev.headline');
+    expect(headline).toHaveTextContent('Best:');
+    expect(headline).toHaveTextContent('EV 12.3');
+    expect(headline).toHaveTextContent('required 25.0%');
+  });
+
+  it('states the margin over the runner-up', () => {
+    const runnerUp = {
+      ...evResult.candidates[0]!,
+      candidate: { kind: 'check' as const },
+      ev: 10,
+      ci95: 1,
+      requiredEquity: undefined,
+    };
+    const result = { ...evResult, candidates: [...evResult.candidates, runnerUp] };
+    renderPanel({ jobState: { ...doneJob, result } });
+    expect(output('analyzer.ev.headline')).toHaveTextContent('2.3 chips ahead');
+  });
+});
+
 describe('control: analyzer.ev.table', () => {
   it('renders candidate EV, fold equity, called EV, required equity, and confidence', () => {
     renderPanel({ jobState: doneJob });

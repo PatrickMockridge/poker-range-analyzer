@@ -156,6 +156,18 @@ describe('control: analyzer.equity.error', () => {
   });
 });
 
+describe('control: analyzer.equity.headline', () => {
+  it('names the equity leader with chips and interval', () => {
+    renderPanel({ jobState: doneJob });
+    const headline = output('analyzer.equity.headline');
+    expect(headline).toHaveTextContent('Leader:');
+    expect(headline).toHaveTextContent('You');
+    expect(headline).toHaveTextContent('62.00% equity');
+    expect(headline).toHaveTextContent('74.4 chips');
+    expect(headline).toHaveTextContent('±1.23pp');
+  });
+});
+
 describe('control: analyzer.equity.table', () => {
   it('renders posterior equity, chips, win/tie, and confidence per player', () => {
     renderPanel({ jobState: doneJob });
