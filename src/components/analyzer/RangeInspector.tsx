@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { classAverageWeight } from '../../engine/belief/comboRange';
 import type { BeliefNode, SeatBeliefTimeline } from '../../engine/belief/conditioning';
 import type { ActionRecord, RangeSource } from '../../engine/hand/types';
@@ -52,6 +52,11 @@ export function RangeInspector({
   onPaintManual: (actionId: number, classIds: number[], weight: number) => void;
 }) {
   const starting = action === null;
+  const [presetChoice, setPresetChoice] = useState('');
+  useEffect(() => {
+    setPresetChoice('');
+  }, [seat.id, starting]);
+
   const displayWeights = useMemo<ArrayLike<number>>(() => {
     if (starting) return seat.startingRange;
     if (!node) return seat.startingRange;
@@ -68,8 +73,12 @@ export function RangeInspector({
   const source = action?.source ?? 'carry';
   const editable = starting || source === 'manual';
   const paint = (classIds: number[], weight: number): void => {
-    if (starting) onPaintStarting(seat.id, classIds, weight);
-    else if (action) onPaintManual(action.id, classIds, weight);
+    if (starting) {
+      setPresetChoice('');
+      onPaintStarting(seat.id, classIds, weight);
+    } else if (action) {
+      onPaintManual(action.id, classIds, weight);
+    }
   };
 
   return (
@@ -101,12 +110,14 @@ export function RangeInspector({
             <span className="field-label">Preset</span>
             <select
               className="select"
-              value=""
+              value={presetChoice}
               onChange={(event) => {
-                if (event.target.value) onApplyStartingPreset(seat.id, event.target.value);
+                const presetId = event.target.value;
+                setPresetChoice(presetId);
+                if (presetId) onApplyStartingPreset(seat.id, presetId);
               }}
             >
-              <option value="">Apply 10-handed baseline…</option>
+              <option value="">Custom / choose a 10-handed baseline…</option>
               {PRESETS.map((preset) => (
                 <option key={preset.id} value={preset.id}>
                   {preset.label}
@@ -224,7 +235,10 @@ export function RangeInspector({
         <HandNotationInput
           key={`starting-${seat.id}`}
           weights={seat.startingRange}
-          onImport={(weights) => onImportStarting(seat.id, weights)}
+          onImport={(weights) => {
+            setPresetChoice('');
+            onImportStarting(seat.id, weights);
+          }}
         />
       )}
 
