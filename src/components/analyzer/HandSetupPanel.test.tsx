@@ -36,15 +36,18 @@ describe('control: analyzer.setup.toggle', () => {
   it('projects the open state and dispatches the inverse', () => {
     const props = renderPanel();
     const toggle = control('analyzer.setup.toggle');
-    expect(toggle).toHaveTextContent('Hide');
+    expect(toggle).toHaveTextContent('Hide setup');
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
     fireEvent.click(toggle);
     expect(props.onToggle).toHaveBeenCalledWith(false);
   });
 
-  it('hides the body while closed and dispatches open', () => {
+  it('keeps the game selector visible while the body is closed', () => {
     const props = renderPanel(analyzerState({ setupOpen: false }));
-    expect(controls('analyzer.setup.variant')).toHaveLength(0);
-    expect(control('analyzer.setup.toggle')).toHaveTextContent('Show');
+    expect(controls('analyzer.setup.variant')).toHaveLength(3);
+    expect(controls('analyzer.setup.betting')).toHaveLength(0);
+    expect(control('analyzer.setup.toggle')).toHaveTextContent('Show setup');
+    expect(control('analyzer.setup.toggle')).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(control('analyzer.setup.toggle'));
     expect(props.onToggle).toHaveBeenCalledWith(true);
   });
@@ -81,12 +84,35 @@ describe('control: analyzer.setup.reset', () => {
 });
 
 describe('control: analyzer.setup.variant', () => {
-  it('projects the current variant and dispatches a new one', () => {
+  it('projects the current game and dispatches a new one', () => {
     const props = renderPanel();
-    const select = control('analyzer.setup.variant') as HTMLSelectElement;
-    expect(select.value).toBe('holdem');
-    fireEvent.change(select, { target: { value: VARIANT_LIST[1]!.id } });
+    const buttons = controls('analyzer.setup.variant') as HTMLButtonElement[];
+    expect(buttons).toHaveLength(3);
+    expect(buttons.map((button) => button.textContent)).toEqual([
+      "Hold'em",
+      'Omaha Hi-Lo',
+      '5-card draw',
+    ]);
+    expect(buttons[0]).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(buttons[1]!);
     expect(props.onVariant).toHaveBeenCalledWith(VARIANT_LIST[1]!.id);
+  });
+
+  it('confirms before replacing a populated hand', () => {
+    const state = apply(analyzerState({ setupOpen: true }), {
+      type: 'ADD_ACTION',
+      street: 'preflop',
+      seatId: 0,
+      kind: 'call',
+      amount: 10,
+    });
+    const confirm = vi.spyOn(window, 'confirm');
+    const props = renderPanel(state);
+    const buttons = controls('analyzer.setup.variant') as HTMLButtonElement[];
+    fireEvent.click(buttons[2]!);
+    expect(confirm).toHaveBeenCalled();
+    expect(props.onVariant).toHaveBeenCalledWith(VARIANT_LIST[2]!.id);
+    confirm.mockRestore();
   });
 });
 

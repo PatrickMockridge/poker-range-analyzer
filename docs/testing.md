@@ -142,7 +142,9 @@ A typical verification pass:
    switching and persistence across reload with no flash.
 3. Keyboard the Appearance menu: open, arrow, select, Escape, focus returns.
 4. Load `/?example=holdem-aa-vs-kk`; check the grouped picker (Worked examples / Drills) and
-   the Open in book link; run equity.
+   the Open in book link; run equity. Switch the persistent Game selector to Omaha Hi-Lo and
+   back to Hold'em; confirm the selector stays visible with the setup panel collapsed and that a
+   populated hand prompts before clearing.
 5. Load `?example=omaha-quartering`; run hi/lo equity; check high/low/quartered.
 6. Load `?example=draw-missed-flush-bluff&tab=ev`; run EV.
 7. Load `?example=does-not-exist`; check the error banner and that the app remains usable.

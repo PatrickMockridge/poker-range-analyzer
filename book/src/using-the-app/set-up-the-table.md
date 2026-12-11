@@ -11,10 +11,12 @@ the board, and the hero's cards. Everything here changes the state the rest of t
 
 ### Choose the game and betting structure
 
-1. If the setup panel is collapsed, press <span class="ui" data-control="analyzer.setup.toggle">Show</span>
-   to expand it.
-2. Pick the game with <span class="ui" data-control="analyzer.setup.variant">Game</span>: Texas
-   Hold'em, Omaha Hi-Lo, or 5-card draw.
+1. Pick the game with the persistent <span class="ui" data-control="analyzer.setup.variant">Game</span>
+   selector: **Hold'em**, **Omaha Hi-Lo**, or **5-card draw**. The selector stays visible even
+   when the setup panel is collapsed. Changing it clears the action line, hole cards, and
+   ranges, so the app asks first when the hand is not empty.
+2. Press <span class="ui" data-control="analyzer.setup.toggle">Show setup</span> to expand the
+   betting, blind, and seat fields.
 3. Pick the betting structure with <span class="ui" data-control="analyzer.setup.betting">Betting</span>:
    no-limit, pot-limit, or fixed-limit.
 4. For fixed-limit games, set the small bet, big bet, and raise cap with

@@ -3,6 +3,12 @@ import type { BettingStructure, VariantId } from '../../engine/variant/types';
 import { VARIANT_LIST } from '../../engine/variant/registry';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 
+const GAME_LABELS: Record<VariantId, string> = {
+  holdem: "Hold'em",
+  'omaha-hilo': 'Omaha Hi-Lo',
+  'five-card-draw': '5-card draw',
+};
+
 /**
  * Hand setup: game, betting, blinds, seats, stacks, profiles, and range entry points.
  *
@@ -50,6 +56,18 @@ export function HandSetupPanel({
   onBetting: (betting: BettingStructure) => void;
   onFixedLimit: (field: 'smallBet' | 'bigBet' | 'raiseCap', value: number) => void;
 }) {
+  const changeVariant = (variant: VariantId): void => {
+    if (variant === state.variant) return;
+    const hasContent =
+      state.actions.length > 0 || state.seats.some((seat) => seat.fixedHand !== null);
+    if (
+      !hasContent ||
+      window.confirm('Changing the game clears the action line, hole cards, and ranges. Continue?')
+    ) {
+      onVariant(variant);
+    }
+  };
+
   return (
     <section className="panel setup-panel">
       <div className="panel-head">
@@ -58,10 +76,13 @@ export function HandSetupPanel({
           <button
             type="button"
             className="button ghost small"
+            aria-expanded={state.setupOpen}
+            aria-controls="hand-setup-body"
             data-control-id="analyzer.setup.toggle"
             onClick={() => onToggle(!state.setupOpen)}
           >
-            {state.setupOpen ? 'Hide' : 'Show'}
+            <span aria-hidden="true">{state.setupOpen ? '▾' : '▸'}</span>{' '}
+            {state.setupOpen ? 'Hide setup' : 'Show setup'}
           </button>
           <button
             type="button"
@@ -83,34 +104,30 @@ export function HandSetupPanel({
         </div>
       </div>
 
-      {state.setupOpen && (
-        <>
-          <div className="setup-globals">
-            <label className="field">
-              <span className="field-label">Game</span>
-              <select
-                className="select"
+      <div className="setup-game">
+        <span className="field-label">Game</span>
+        <div className="game-options" role="group" aria-label="Game">
+          {VARIANT_LIST.map((variant) => {
+            const active = state.variant === variant.id;
+            return (
+              <button
+                key={variant.id}
+                type="button"
+                className={`game-option${active ? ' active' : ''}`}
+                aria-pressed={active}
                 data-control-id="analyzer.setup.variant"
-                value={state.variant}
-                onChange={(event) => {
-                  const variant = event.target.value as VariantId;
-                  if (
-                    state.actions.length === 0 ||
-                    window.confirm(
-                      'Changing the game clears the action line and hole cards. Continue?',
-                    )
-                  ) {
-                    onVariant(variant);
-                  }
-                }}
+                onClick={() => changeVariant(variant.id)}
               >
-                {VARIANT_LIST.map((variant) => (
-                  <option key={variant.id} value={variant.id}>
-                    {variant.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                {GAME_LABELS[variant.id]}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {state.setupOpen && (
+        <div id="hand-setup-body">
+          <div className="setup-globals">
             <label className="field">
               <span className="field-label">Betting</span>
               <select
@@ -319,7 +336,7 @@ export function HandSetupPanel({
           >
             + Add player
           </button>
-        </>
+        </div>
       )}
     </section>
   );

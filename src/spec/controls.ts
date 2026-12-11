@@ -241,11 +241,12 @@ export const CONTROLS: readonly ControlSpec[] = [
   ctrl(
     'analyzer',
     'analyzer.setup.variant',
-    'select',
+    'button',
     SETUP,
     'variant',
     ['SET_VARIANT'],
     ['U-CONTROL', 'U-DISPATCH', 'L-VARIANT'],
+    { multiplicity: '3 game options' },
   ),
   ctrl(
     'analyzer',
