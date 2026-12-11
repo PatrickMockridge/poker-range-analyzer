@@ -37,6 +37,11 @@ pot, 40. Call, fold, or raise?
 profitable; raising is better because the opponent can fold and because the extra money goes in
 while you hold the nut low draw. The 2+3 rule matters: both hole cards must play, and A2 plays.
 
+**Paper check:** the call price is `40 / (80 + 40) = 33.3%`; the table's equity is 57.6%, so the
+call clears it by a wide margin. The call EV is 29.1; the raise to 160 is 47.2. The raise wins
+more because the opponent can fold and because the extra chips go in while the low draw is
+live.
+
 > **Fundamentals lens —** The nut low draw is worth continuing. Call at least.
 >
 > **Intermediate lens —** The low is the bigger half of your equity here; the flush draw is a
@@ -85,6 +90,10 @@ while you hold the nut low draw. The 2+3 rule matters: both hole cards must play
 and ties the low, so the call needs more than the 25% share it actually wins. Every raise loses
 more. This is the quartering trap in its purest form.
 
+**Paper check:** the call price is `80 / (200 + 80) = 28.6%`; the table's equity is 25.0%, so
+the call is short by 3.6 points. The call EV is −10.0 and the intervals are 0.00 because the
+hands and the board are fixed. The quarter is real; the price is not met.
+
 > **Fundamentals lens —** The nut low is not the whole pot. If the high is lost and the low is
 > shared, you win a quarter.
 >
@@ -132,6 +141,10 @@ more. This is the quartering trap in its purest form.
 **Read it this way:** both players hold the nut low. The opponent's ace-high or pair wins the
 high half, and the low is split. The hero's quarter is worth 25% of the pot, but the call price
 requires more than that. Folding is correct.
+
+**Paper check:** the call price is `100 / (220 + 100) = 31.3%`; the hero's share is 25.0%, so
+the call loses 6.3 points of equity. The call EV is −20.0. The 0.00 interval is a deterministic
+sample: both hands and the board are fixed.
 
 > **Fundamentals lens —** A quarter is not half. Count the high half too.
 >

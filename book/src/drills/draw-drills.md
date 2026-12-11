@@ -37,6 +37,9 @@ When the opponent calls, the bet is worse than checking, because two pair is oft
 hand that draws two and calls. The fix against a caller is to bet less often, not bigger—the
 fixed-limit size is fixed.
 
+**Paper check:** `0.561 × 80 + 0.439 × 56.1 = 44.9 + 24.6 = 69.5`, matching the table. Check is
+66.0. The called EV (56.1) is below the check, so the entire margin comes from the fold branch.
+
 > **Fundamentals lens —** Two pair is strong after the draw. Bet for value.
 >
 > **Intermediate lens —** A two-card draw is often a big pair or a strong draw. The called EV
@@ -83,6 +86,9 @@ fixed-limit size is fixed.
 often. The pair is only moderately ahead when called. The three-card draw count is the clue: the
 range contains many unimproved hands.
 
+**Paper check:** `0.467 × 80 + 0.533 × 30.7 = 37.4 + 16.4 = 53.8`, matching the table. Check is
+49.3. The called EV is 30.7, below the check; the bet wins because the fold branch is worth 37.4.
+
 > **Fundamentals lens —** A pair is worth a bet after the draw.
 >
 > **Intermediate lens —** Check the draw count; three cards means more air in the range.
@@ -126,6 +132,11 @@ Call, fold, or raise?
 25% and the hand wins about 24.5%. Raising is better here because the opponent folds often. The
 interval on the call is wider than the margin, so the honest summary is "call is a coin flip,
 fold is fine, raise if the opponent can fold."
+
+**Paper check:** the call price is `40 / (120 + 40) = 25%`; the table's equity is 24.5% ±0.94,
+so the call is −0.3 ±1.5: inside the noise. The raise to 80 reconstructs as
+`0.374 × 120 + 0.626 × (−46.0) = 44.9 − 28.8 = 16.1`, matching the table's 16.0. The fold
+branch is the reason the raise wins.
 
 > **Fundamentals lens —** You have a pair. Calling is close; folding is not a blunder.
 >

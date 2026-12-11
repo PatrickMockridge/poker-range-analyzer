@@ -1,7 +1,8 @@
 # Refresher: ranges, sizing, and the four buckets
 
 This is the vocabulary refresher. The rest of the book assumes you already think in ranges;
-skim the bucket table if the terminology is familiar.
+skim the bucket table if the terminology is familiar. The full derivations are in
+[Part II](../math/overview.md); this chapter is the short version.
 
 A hand is what you hold. A **range** is what a player can hold. The distinction is the
 difference between playing your cards and playing poker.
@@ -72,10 +73,13 @@ Now suppose you hold <span class="card black">A♠</span>
 Your own cards remove combinations from every opponent's range. This is **card removal**, and
 the analyzer applies it automatically. It is also the foundation of **blockers**: holding an
 ace reduces the combinations of aces an opponent can have; holding a card of a suit reduces
-flush combinations in that suit.
+flush combinations in that suit. The full counting derivation is in
+[Counting the sample space](../math/counting-the-sample-space.md).
 
-Blockers are not magic. They are arithmetic. The question is always: _which strong hands does
-my hand make less likely, and does that change the decision?_
+Blockers are not magic. They are arithmetic. The question is always: _which combinations does
+my hand make less likely, and does that change the decision?_ The analyzer's blocker score is a
+range-wide overlap heuristic, derived in
+[Ranges as distributions](../math/ranges-as-distributions.md).
 
 ## The four buckets
 
@@ -144,7 +148,7 @@ for the opponent.
 ## Trust: how strongly to apply a belief
 
 The analyzer's **trust** slider controls how much the profile's likelihoods change the prior
-range.
+range:
 
 ```
 posteriorWeight(hand) = priorWeight(hand) × (1 − trust + trust × P(action | hand))
@@ -153,14 +157,11 @@ posteriorWeight(hand) = priorWeight(hand) × (1 − trust + trust × P(action | 
 With trust 0%, the action does not change the range. With trust 100%, the action applies
 fully. With trust 80%, the range moves most of the way toward the profile's prediction.
 
-Trust is not a measure of how good the profile is. It is a measure of how much you want the
-model to move your belief. If you have watched a player check-raise every draw for two hours,
-you may want to trust a model that predicts a check-raise. If you have no read, a lower trust
-may be safer.
-
-The next chapters show how the posterior is built and how to read it. For now, the key point
-is that **a range is always conditional on assumptions**. The trust slider makes one of those
-assumptions explicit.
+Trust is a linear blend toward no update, not a temperature. The full derivation, including the
+normalization the app deliberately omits, is in
+[Bayes, likelihood, and the posterior range](../math/bayes-and-beliefs.md). The key point for
+the refresher is that **a range is always conditional on assumptions**, and the trust slider
+makes one of those assumptions explicit.
 
 > **Fundamentals lens —** Stop asking "what does he have?" Start asking "what hands does he have,
 > and how many of each?"

@@ -136,6 +136,25 @@ the high and low halves are shown separately, along with the two-way percentage.
 villain's profile or move the trust slider and watch the high/low shares move. The lesson is
 not a fixed chart; it is that **the value of a low hand depends on who else has the low**.
 
+## The sample space and the split
+
+Omaha has `C(52,4) = 270,725` four-card hole combinations. Each player's hand is exactly two hole
+cards plus three board cards, so there are `C(4,2) × C(5,3) = 6 × 10 = 60` five-card
+combinations to evaluate on a complete board. On the turn the board factor is `C(4,3)=4`; on the
+flop it is 1.
+
+The low is a separate market. The raw five-card low space uses five distinct ranks from A
+through 8: `C(8,5)=56` rank sets, each with `4^5 = 1,024` suit assignments, for 57,344
+five-card combinations before the board constraint. The board then decides which of them are
+available and who holds them.
+
+Quartering follows from the split: if two players tie the low and one wins the high, the high
+winner gets half and each low winner gets a quarter. A hand that is often quartered has an
+effective share closer to 25% than 50%. Pot-limit raises use the current bet plus the pot before
+the raise plus the amount to call; the exact cap is a rules constraint, not a strategy. The
+derivations are in [Counting the sample space](../math/counting-the-sample-space.md) and
+[Side pots, split pots, and settlement](../math/side-pots-and-settlement.md).
+
 > **Fundamentals lens —** Count your two hole cards and three board cards every time. If you
 > cannot name the two hole cards you are using, you do not have the hand you think you have.
 >

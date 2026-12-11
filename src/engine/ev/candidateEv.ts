@@ -83,6 +83,8 @@ export interface CandidateEv {
   calledEv: number;
   callProbability: number;
   requiredEquity?: number;
+  /** Chips added by the hero for a call candidate. */
+  callAmount?: number;
   showdownShare?: number;
   breakdown: OutcomeBreakdown[];
   assumptions: string[];
@@ -618,6 +620,7 @@ export class CandidateEvEngine {
           prepared.kind === 'call' && prepared.callAmount !== null
             ? prepared.callAmount / Math.max(1, grossPot + prepared.callAmount)
             : undefined,
+        callAmount: prepared.kind === 'call' ? (prepared.callAmount ?? undefined) : undefined,
         showdownShare: stats.calledCount > 0 ? stats.calledShareSum / stats.calledCount : undefined,
         breakdown,
         assumptions: [

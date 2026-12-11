@@ -9,7 +9,9 @@
 
 | Action | EV | Fold equity | Called EV | Required | ±95% (chips) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Check | 49.3 | 0.0% | 49.3 | — | ±0.9 |
+| Check | 49.3 | — | — | — | ±0.9 |
 | Bet 40 | 53.8 | 46.7% | 30.7 | — | ±1.4 |
+
+Hold'em fold equity is the model's expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.
 
 Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.

@@ -110,6 +110,21 @@ the threat of a re-raise matters. Use the number as a guide, not a complete plan
 6. Check the EV tab: does the candidate action beat checking?
 7. Plan the turn before you bet. The flop decision is not isolated.
 
+## The math of the c-bet
+
+Range advantage is a CDF comparison; nut advantage is a top-tail comparison. On a dry king-high
+board, the preflop raiser's range has more top pair and overpair mass, so its CDF is below the
+caller's at the relevant thresholds. On a wet connected board, the caller's range has more
+straights and two pair, so the CDF can reverse.
+
+The size is a fold-equity calculation. A bet of `B` into `P` needs `F* = B/(P+B)` folds for a
+zero-equity hand; a hand with equity needs less. The dry-king drill is the worked case: bet 40
+into 120 has 67.2% fold equity, and the all-fold branch alone is `0.672 × 120 = 80.6` chips,
+already close to the table's 84.9 EV. Check is 66.8. The small bet wins because the fold branch
+is large and the called branch is small. The derivation is in
+[Probability, price, and the odds of improving](../math/probability-and-price.md) and
+[Ranges as distributions](../math/ranges-as-distributions.md).
+
 > **Fundamentals lens —** Bet more on dry boards that favor the preflop raiser, less on wet boards
 > that favor the caller.
 >

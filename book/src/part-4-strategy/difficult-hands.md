@@ -121,6 +121,19 @@ pair." It is decided by the price and the composition of the opponent's betting 
 6. Consider the re-raise risk the model ignores.
 7. Choose the line that is robust across the plausible assumptions.
 
+## The math of the marginal hand
+
+A marginal hand is a price comparison with error bars. The river second-pair hand calls 120 into
+360: required equity `120/480 = 25%`, generated equity 23.6% ±0.83, call EV −9.3 ±4.0. The
+implied equity from the EV is `(120 − 9.3)/480 = 23.06%`, within the equity interval. The two
+runs agree; they do not decompose exactly.
+
+The sensitivity grid is part of the decision. The call EV is −23.3 against balanced, −9.3
+against tight, −32.2 against lag, and −42.0 against bluffy. Every cell is negative, so the fold
+is robust to those profiles. The trust path is not monotone: −43.5 at 0%, −26.5 at 50%, −9.3 at
+80%, −44.3 at 100%. Read the grid, not one cell. The derivation is in
+[Model risk and decision stability](../math/model-risk-and-decision-stability.md).
+
 > **Fundamentals lens —** With a marginal hand, prefer a smaller pot. Check or call more often
 > than you raise.
 >

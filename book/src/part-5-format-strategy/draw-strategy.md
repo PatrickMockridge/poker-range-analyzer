@@ -116,6 +116,24 @@ equity for each candidate.
   strength; calling with a weak pat hand is often worse than folding.
 - **Breaking a strong pat hand for a speculative draw.** The made hand is usually worth more.
 
+## The replacement arithmetic
+
+The draw is a finite sample. A three-card draw has `C(47,3) = 16,215` possible replacement sets;
+a two-card draw has 1,081; a one-card draw has 47. The probability of improving depends on the
+hand shape:
+
+```
+Four-flush, draw 1:                 9/47 = 19.15%
+Three-flush, draw 2 (both hearts):  C(9,2)/C(47,2) = 3.33%
+Open-ended straight, draw 1:        8/47 = 17.02%
+Two pair to full house, draw 1:     4/47 = 8.51%
+```
+
+These are card probabilities, not equity against the opponent's range. The opponent's draw count
+tells you how much of their range is still drawing; the public count is information. The app
+samples the actual replacement and evaluates the final hand. The derivation is in
+[Probability, price, and the odds of improving](../math/probability-and-price.md).
+
 > **Fundamentals lens —** Learn the draw counts and what they usually mean. Do not chase without
 > the right price.
 >

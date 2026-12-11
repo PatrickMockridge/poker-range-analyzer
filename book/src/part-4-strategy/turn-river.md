@@ -118,6 +118,23 @@ it as a decision aid, then adjust for the opponent's actual tendencies.
 6. Would a raise fold out worse hands and get called by better hands? If so, do not raise.
 7. Against a strong player, what is the re-raise risk that the model ignores?
 
+## The math of the river
+
+Two fractions decide most river spots. The **call price** is `B/(P+2B)`; the **bluff break-even
+frequency** is `B/(P+B)`; the **minimum defense frequency** is the complement, `P/(P+B)`. They are
+different numbers, and mixing them up is a common error.
+
+Worked: the pot before the bet is 240, and the opponent bets 120. The call price is
+`120/480 = 25%`. The bluff break-even frequency is `120/360 = 33.3%`; MDF is `240/360 = 66.7%`.
+If your range continues with less than 66.7% of its combinations, a zero-equity bluff can
+profit. If you call with less than 25% equity, the call loses.
+
+Blockers change the counts. Holding the <span class="card red">A♥</span> removes some AA and
+AK combinations from the opponent's value range; holding the
+<span class="card red">T♥</span> removes tens. Those removals are combination arithmetic, not a
+feeling. The derivation is in
+[Probability, price, and the odds of improving](../math/probability-and-price.md).
+
 > **Fundamentals lens —** On the river, compare the price to your equity. Do not call just because
 > your hand looks strong.
 >

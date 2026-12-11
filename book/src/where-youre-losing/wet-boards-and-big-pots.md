@@ -22,8 +22,8 @@ The leak has three shapes:
   prepared to stack off, you should not build a pot that forces you to.
 - **Ignoring who the board favors.** On 9-8-7, the caller has more straights, more sets, and
   more two pair than the preflop raiser. The raiser's range is stronger overall, but the
-  caller's range is more concentrated on this board. Range advantage and nut advantage are not
-  the same thing.
+  caller's range is more concentrated on this board. They are different claims: range advantage
+  is the whole distribution, nut advantage is the top tail.
 
 ## Why it happens
 
@@ -69,6 +69,20 @@ For the contrast, open the dry-board continuation-bet drill. The same bet size t
 reasonable on a dry king-high board is often too large on a wet board that favors the caller.
 
 <a class="open-in-analyzer" data-example="drill-holdem-cbet-dry-king" data-tab="ev" data-setup="0" href="../../?example=drill-holdem-cbet-dry-king&amp;tab=ev&amp;setup=0">Open the dry-board c-bet drill on the EV tab ↗</a>
+
+## The arithmetic of the leak
+
+Range advantage is a statement about the cumulative distribution; nut advantage is a statement
+about the top tail. Count the combinations in each bucket and compare the top of the two
+distributions. On 9-8-7, the caller's range has more straights, sets, and two pair; the raiser's
+range has more overpairs and top pair. The board does not favor one range "in general"; it
+favors one range at each strength threshold.
+
+The side-pot hand is the chip version. Contributions of 500, 300, and 500 produce a 900 main
+pot and a 400 side pot. The hero wins 400 chips (30.8% of 1,300) and the short stack wins 900
+(69.2%). A large pot is not a large edge; the layers show the edge. See
+[Ranges as distributions](../math/ranges-as-distributions.md) and
+[Side pots and settlement](../math/side-pots-and-settlement.md).
 
 ## What to practice
 

@@ -111,6 +111,19 @@ depends on who else has it.
   justified by both halves.
 - **Assuming the board plays.** The 2+3 rule means you always need two hole cards.
 
+## The math of the split
+
+Count the low space before you price the bet. The raw five-card low space is 56 rank sets times
+`4^5` suit assignments, 57,344 combinations before the board. On a given board, most of those
+are impossible; the ones that remain are the low hands that can be dealt.
+
+Quartering changes the effective share. If you tie the low with one player and lose the high,
+your share is `1/2 × 0 + 1/2 × 1/2 = 1/4`, not 1/2. A two-way hand that wins high and ties low
+gets `1/2 + 1/4 = 3/4`. That is why the high half is the premium: it is the difference between a
+scoop and a quarter. In pot-limit, the commitment threshold should reflect the probability of
+being quartered, not just the strength of the low. The derivation is in
+[Side pots, split pots, and settlement](../math/side-pots-and-settlement.md).
+
 > **Fundamentals lens —** Count your two hole cards and three board cards every time. Look for
 > hands that can win both halves.
 >

@@ -60,4 +60,5 @@ draw-count distribution, so you can compare the hands that drew zero, one, two, 
 ## Related concepts
 
 - [Ranges, sizing, and the four buckets](../part-1-foundations/ranges-and-buckets.md)
+- [Ranges as distributions](../math/ranges-as-distributions.md)
 - [Composition and bucket diagnostics](../part-3-engine/composition.md)

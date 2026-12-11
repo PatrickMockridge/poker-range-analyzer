@@ -16,14 +16,17 @@ the TypeScript oracle are tested for parity; they produce the same scores for th
 
 ## Monte Carlo and exact heads-up
 
-Most equity runs are Monte Carlo. The engine samples hands from each range, samples the
-remaining board, and accumulates win/tie shares. The result includes the number of trials and
-a 95% confidence interval.
+Most equity runs are Monte Carlo. The analyzer's **Equity tab calls the side-pot equity engine,
+which is always sampling**. It draws a hand from each live player's current range, samples the
+remaining board, evaluates the showdown, and accumulates win/tie shares. The result includes the
+number of trials and a 95% confidence interval.
 
-Some heads-up jobs can be enumerated exactly. When the ranges and board allow it, the analyzer
-runs the exact enumeration instead of sampling. Exact results have no sampling error. The UI
-does not always distinguish exact from sampled runs; the trial count and the presence of a
-confidence interval tell you which mode you are in.
+The standalone equity engine also has an exact heads-up path: two players, at least three board
+cards, and an estimated evaluation count at most 2,000,000. Exact results have no sampling
+error. That path is used by the outs tool and the benchmarks; it is not what the Equity tab
+displays. A 0.00pp interval in the tab means every sampled outcome was identical — fixed hands
+on a complete board, for example — not that the sample space was enumerated. The derivation is
+in [Monte Carlo, variance, and confidence](../math/monte-carlo-and-uncertainty.md).
 
 ## Shares, wins, and ties
 
@@ -35,7 +38,8 @@ For each player, the result includes:
 - **Tie:** the frequency of a split pot.
 - **±95%:** the confidence interval for the equity estimate.
 
-Equity sums to approximately 1 across all live players. Chips sum to the total pot. Win and tie
+Equity shares sum to exactly 1 across all live players (up to floating point). Chips sum to
+the total pot. Win and tie
 are not the same as equity: a player can have 40% equity with a 30% win rate and a 10% tie
 rate.
 
@@ -54,7 +58,8 @@ layers; the Equity tab shows the chips and by-layer shares.
 The side-pot example in this book is designed to make the point concrete: the short stack wins
 the main pot with a set, while the covering player wins the side pot with aces. The total-pot
 equity shares (69% / 31% / 0%) are not the same as the pot-by-pot results. Always look at the
-chips and the layers, not only the percentages.
+chips and the layers, not only the percentages. The derivation is in
+[Side pots, split pots, and settlement](../math/side-pots-and-settlement.md).
 
 ## Hi/lo settlement
 
@@ -84,7 +89,8 @@ ci95 = 1.96 × sqrt(variance / trials)
 
 More trials narrow the interval. The interval describes sampling noise, not model error. A
 narrow interval around a wrong range is still wrong. The range, the profile, and the trust
-assumption are the larger sources of uncertainty.
+assumption are the larger sources of uncertainty. The derivation of the interval is in
+[Monte Carlo, variance, and confidence](../math/monte-carlo-and-uncertainty.md).
 
 ## Fixed hands and dead cards
 

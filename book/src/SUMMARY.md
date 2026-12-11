@@ -9,7 +9,19 @@
 - [Draws and semi-bluffs you overplay](where-youre-losing/draws-and-semi-bluffs.md)
 - [Wet boards and the big-pot trap](where-youre-losing/wet-boards-and-big-pots.md)
 
-# Part II — Using the app
+# Part II — The mathematics of a decision
+
+- [The mathematics of a decision](math/overview.md)
+- [Counting the sample space](math/counting-the-sample-space.md)
+- [Probability, price, and the odds of improving](math/probability-and-price.md)
+- [Expectation and the decision tree](math/expectation-and-decision-trees.md)
+- [Bayes, likelihood, and the posterior range](math/bayes-and-beliefs.md)
+- [Ranges as distributions](math/ranges-as-distributions.md)
+- [Monte Carlo, variance, and confidence](math/monte-carlo-and-uncertainty.md)
+- [Side pots, split pots, and settlement](math/side-pots-and-settlement.md)
+- [Model risk and decision stability](math/model-risk-and-decision-stability.md)
+
+# Part III — Using the app
 
 - [Open the analyzer and load a hand](using-the-app/open-and-load.md)
 - [Set up the table, board, and hole cards](using-the-app/set-up-the-table.md)
@@ -22,7 +34,7 @@
 - [Read the pots and finish the hand](using-the-app/read-pots.md)
 - [Play and review a simulated hand](using-the-app/play-and-review-simulated-hands.md)
 
-# Part III — How the range checker thinks
+# Part IV — How the range checker thinks
 
 - [Setup, replay, and legal action](part-3-engine/setup-and-replay.md)
 - [How ranges become beliefs](part-3-engine/ranges-to-beliefs.md)
@@ -31,7 +43,7 @@
 - [Equity, side pots, and hi/lo settlement](part-3-engine/equity-and-side-pots.md)
 - [EV, fold equity, and required equity](part-3-engine/ev-and-fold-equity.md)
 
-# Part IV — Strategy
+# Part V — Strategy
 
 - [Preflop ranges by position](part-4-strategy/preflop.md)
 - [Flop texture and continuation betting](part-4-strategy/flop.md)
@@ -41,33 +53,33 @@
 - [Difficult hands in tight spots](part-4-strategy/difficult-hands.md)
 - [Strong, adaptable opponents and multiway pots](part-4-strategy/strong-opponents-multiway.md)
 
-# Part V — The games: what changes
+# Part VI — The games: what changes
 
 - [Texas Hold'em: the conventions the analyzer enforces](part-2-games/texas-holdem.md)
 - [Omaha Hi-Lo: the 2+3 rule, the low, and quartering](part-2-games/omaha-hi-lo.md)
 - [5-card draw: predraw, draw, and postdraw](part-2-games/five-card-draw.md)
 - [Executive summary: the three games compared](part-2-games/executive-summary.md)
 
-# Part VI — Format strategy
+# Part VII — Format strategy
 
 - [Omaha Hi-Lo strategy: scoop, quarter, counterfeit](part-5-format-strategy/omaha-strategy.md)
 - [5-card draw strategy: pat hands, draws, and the draw round](part-5-format-strategy/draw-strategy.md)
 
-# Part VII — Worked examples
+# Part VIII — Worked examples
 
 - [Worked Hold'em hands](examples/worked-holdem.md)
 - [Worked Omaha Hi-Lo hands](examples/worked-omaha.md)
 - [Worked 5-card draw hands](examples/worked-draw.md)
 - [Worked tough spots](examples/worked-tough-spots.md)
 
-# Part VIII — Drills: one decision at a time
+# Part IX — Drills: one decision at a time
 
 - [How to use the drills](drills/how-to-drill.md)
 - [Hold'em drills](drills/holdem-drills.md)
 - [Omaha Hi-Lo drills](drills/omaha-drills.md)
 - [5-card draw drills](drills/draw-drills.md)
 
-# Part IX — Progression
+# Part X — Progression
 
 - [The intermediate plateau: habits and a practice plan](part-6-tiers/beginner-intermediate.md)
 - [Advanced to pro: exploitation, assumptions, and model risk](part-6-tiers/advanced-pro.md)
@@ -83,6 +95,7 @@
 # Reference
 
 - [Range notation reference](reference/range-notation.md)
+- [Formula sheet](reference/formula-sheet.md)
 - [Glossary](reference/glossary.md)
 - [Assumptions and limits](reference/assumptions-and-limits.md)
 - [30-day study plan](reference/study-plan.md)

@@ -14,15 +14,16 @@ book/
   src/SUMMARY.md
   src/introduction.md
   src/where-youre-losing/  Part I leak-driven opening
-  src/using-the-app/       Part II task manual
+  src/math/                Part II mathematics spine
+  src/using-the-app/       Part III task manual
   src/part-1-foundations/  optional Refresher
-  src/part-2-games/        Part V format primer
-  src/part-3-engine/       Part III model
-  src/part-4-strategy/     Part IV strategy
-  src/part-5-format-strategy/
-  src/part-6-tiers/        Part IX progression
-  src/examples/            Part VII worked-example chapters + generated/
-  src/drills/              Part VIII one-decision drills
+  src/part-2-games/        Part VI format primer
+  src/part-3-engine/       Part IV model implementation
+  src/part-4-strategy/     Part V strategy
+  src/part-5-format-strategy/  Part VII format strategy
+  src/part-6-tiers/        Part X progression
+  src/examples/            Part VIII worked-example chapters + generated/
+  src/drills/              Part IX one-decision drills
   src/reference/
   src/images/app/          committed screenshots + manifest.json
 ```
@@ -36,23 +37,32 @@ not listed does not appear in the sidebar/search.
 - Every chapter is Markdown with optional HTML spans for cards (`<span class="card red">A♥</span>`)
   and figures.
 - Part I is the diagnosis: four leak chapters (overpairs, draw overplay, semi-bluff
-  frequency/sizing, wet-board big pots) with a leak → chapter/drill map.
-- Part II is the task manual. Its chapters follow a fixed shape: task, a one-click deep link,
+  frequency/sizing, wet-board big pots) with a leak → chapter/drill map and a short
+  "arithmetic of the leak" section.
+- Part II is the mathematics spine: counting, probability and price, expectation and decision
+  trees, Bayes, ranges as distributions, Monte Carlo, settlement, and model risk. Each chapter
+  opens with a poker decision, derives its formulas, works one numeric example, and ends with
+  "In the analyzer", practice questions, and the four lenses. Formulas use fenced text and
+  Unicode, not MathJax; the book has no runtime math dependency.
+- Part III is the task manual. Its chapters follow a fixed shape: task, a one-click deep link,
   numbered "Do this" steps with control chips, what the app did, a small "Try it", common
-  mistakes, and related concepts.
+  mistakes, and related concepts. Each manual chapter links back to its math chapter.
+- Part IV is the implementation: how the app builds beliefs, profiles, composition, equity, and
+  EV, with derivations left to Part II.
 - Strategy/example chapters end with four lens blockquotes: Fundamentals, Intermediate,
   Advanced, Pro. The labels are questions, not reader levels.
 - The four `part-1-foundations/` chapters are the optional Refresher; they are listed after
-  the numbered parts and are written as "skip unless you need it".
-- The `part-2-games/` chapters are a "what changes" primer for Omaha Hi-Lo and draw, not a
-  from-zero rules course.
-- Worked examples use a consistent template: situation, setup table, action-line table,
-  range/composition analysis, generated numbers, decision, tier lenses, and an
-  `Open in analyzer` link.
-- Drills use: spot, a folded `Predict` prompt, exact app steps, a generated answer, tier
-  lenses, and a concept link.
-- Displayed part numbers changed when Part I and Part IX were added. Existing folder names and
-  built URLs were deliberately kept stable.
+  the numbered parts and are written as "skip unless you need it". The two math refreshers link
+  forward to Part II instead of duplicating the derivations.
+- The `part-2-games/` chapters are a "what changes" primer for Omaha Hi-Lo and draw, with the
+  sample-space and split arithmetic that differs by format.
+- Worked examples use a paper-first template: decision, prior counted in combinations,
+  likelihood, posterior, equity, EV branches reconciled with the generated table, sensitivity,
+  decision, lenses, and an `Open in analyzer` link.
+- Drills use: spot, a folded `Predict` prompt, exact app steps, a generated answer, a one-line
+  paper check, tier lenses, and a concept link.
+- Displayed part numbers changed when Part I, Part II, and the later parts were added. Existing
+  folder names and built URLs were deliberately kept stable.
 - The book is poker-facing. Implementation details belong in `docs/`, with links where useful.
 
 ## Control citations
@@ -105,14 +115,22 @@ The worked examples and drills include engine-generated tables:
 - Outputs: one `book/src/examples/generated/<id>.md` per scenario (20 today) and
   `book/src/reference/example-numbers.json`.
 - Tests: `src/examples/checks.test.ts` recomputes and compares the committed text; every drill
-  must have a pending hero decision and an EV table.
+  must have a pending hero decision and an EV table. `src/examples/bookMath.test.ts` checks the
+  arithmetic identities the book quotes: equity shares sum to 1, chips sum to the pot, required
+  equity is `call/(pot+call)`, aggressive EV decomposes into fold and called branches, call EV
+  agrees with the equity run within sampling noise, and the pinned numbers match.
 - `scripts/check-book.mjs` derives the expected generated set from `example-numbers.json`; the
   count is not hardcoded.
 - Do not hand-edit generated tables. Change the scenario or renderer and regenerate.
 
 The generated tables show the street/pot/actions, seed/trials, equity, hi/lo shares where
-applicable, EV candidates, and the river profile/trust sensitivity table. Prose should avoid
-inventing numbers that are not in the tables; label estimates as Monte Carlo.
+applicable, and EV candidates. For Hold'em, the EV table also carries the fields the arithmetic
+test needs (`kind`, `callAmount`, `allFoldProbability`, `foldPayoff`); non-aggressive rows render
+`—` for the fold/called branches. Every worked example carries a profile/trust sensitivity
+block; the four fixed-hand examples carry a fixed-hand note instead of a flat grid. The turn
+semi-bluff and river second-pair fragments also carry a five-seed sweep. The footer distinguishes
+Hold'em expected fold equity from variant sampled fold equity. Prose should avoid inventing
+numbers that are not in the tables; label estimates as Monte Carlo.
 
 ## Screenshots
 
@@ -124,7 +142,7 @@ inventing numbers that are not in the tables; label estimates as Monte Carlo.
 - Capture forces the Midnight theme before navigation (localStorage + dark media emulation) so
   the committed images do not depend on the capture machine's OS preference.
 - `scripts/check-book.mjs` verifies the images and warns when `src` changed after capture.
-- Part II references all eight; the introduction is a short tour and no longer embeds them.
+- Part III references all eight; the introduction is a short tour and no longer embeds them.
   The count remains eight, so the capture script and manifest are unchanged.
 - Palette validation for the four app themes is recorded in
   [Testing](testing.md#theme-and-accessibility-audits).

@@ -76,6 +76,21 @@ The inspector tabs stay the same in name, but their contents adapt:
 That consistency is deliberate. Once you understand the belief model, the format is a change
 of inputs, not a change of method.
 
+## The three sample spaces
+
+| Game        | Hole combinations | Five-card subsets per showdown | Split market |
+| ----------- | ----------------: | -----------------------------: | ------------ |
+| Hold'em     |             1,326 |          21 best-five of seven | No           |
+| Omaha Hi-Lo |           270,725 |          60 (2 hole + 3 board) | High and low |
+| 5-card draw |         2,598,960 |                1 postdraw hand | No           |
+
+The numbers are why the games feel different. Hold'em's 1,326 combinations make exact
+enumeration plausible in simple spots; Omaha's 60 evaluations per player make each trial
+expensive; draw's 2,598,960 hands make the draw itself the uncertainty. The belief model is the
+same in all three; the sample space and the settlement are not. The derivations are in
+[Counting the sample space](../math/counting-the-sample-space.md) and
+[Side pots, split pots, and settlement](../math/side-pots-and-settlement.md).
+
 > **Fundamentals lens —** Pick one format and learn its rules cold before switching. The same
 > words mean different things in different games.
 >

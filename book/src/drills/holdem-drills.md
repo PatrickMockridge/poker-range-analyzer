@@ -39,6 +39,10 @@ profitable. The four-bet candidates are close to zero or negative because the ha
 are the ones you already beat, while the hands that continue dominate you. Calling keeps the
 worse hands in.
 
+**Paper check:** `call / (pot + call) = 120 / (240 + 120) = 33.3%`; the table's equity is 42.1%,
+so the call clears the price. The call EV is 30.0 chips. The raise candidates have no fold
+equity (0.0%), so their EV is the called branch alone.
+
 > **Fundamentals lens —** You are getting the right price. Call and see a flop.
 >
 > **Intermediate lens —** Ace-king blocks aces and kings, but it still wants folds from worse
@@ -82,6 +86,10 @@ worse hands in.
 **Read it this way:** the call needs 33% and gets about 39%, so it clears the price. The
 three-bet has a little fold equity but loses more when called. Position is the reason the button
 can open wide; the big blind's defence is a price decision, not a range-equity contest.
+
+**Paper check:** `40 / (80 + 40) = 33.3%` required; equity 38.9%; call EV 7.1. The three-bet
+has 8.5% fold equity, and its called EV is negative (−1.3 for the smallest raise), so the fold
+branch does not pay for the raise.
 
 > **Fundamentals lens —** You are closing the action for a small price. Call.
 >
@@ -127,6 +135,10 @@ can open wide; the big blind's defence is a price decision, not a range-equity c
 size grows, so the extra chips buy little. The dry board is the reason: few draws connect, and
 the preflop raiser's range is stronger.
 
+**Paper check:** bet 40 has 67.2% fold equity. The all-fold branch alone is `0.672 × 120 = 80.6`
+chips, already close to the table's 84.9; the called branch adds the rest. Check is 66.8, so the
+small bet wins by about 18 chips.
+
 > **Fundamentals lens —** Bet small on a dry board. You win often and risk little.
 >
 > **Intermediate lens —** The bet is a range bet, not a value bet with ace-high.
@@ -171,6 +183,11 @@ Call, fold, or raise?
 **Read it this way:** the call is slightly negative at this price. Raising is best because fold
 equity is real, even though the called EV is deeply negative: the raise is a semi-bluff, not a
 value raise. This is the clearest example in the book of fold equity carrying a decision.
+
+**Paper check:** the call price is `140 / (420 + 140) = 25%`; the table's equity is 23.1% ±1.06,
+so the call is −8.1 ±6.0, marginal. The raise to 280 has 32.0% fold equity; the fold branch is
+`0.32 × 420 = 134.4` chips, while the called branch is −101.1. The fold branch is what makes the
+raise positive.
 
 > **Fundamentals lens —** You have a big draw. Calling is close; raising gives you another way to
 > win.
@@ -220,9 +237,15 @@ the opponent folds most of a weak range. The called EV is negative, so every ext
 on a larger size is a losing proposition. The blocker supports the bluff but the size is what
 makes it.
 
+**Paper check:** bet 40 has 76.1% fold equity. The fold branch is `0.761 × 120 = 91.3` chips;
+the called branch is −25.6. The displayed 76.1% is the model's expected all-fold probability,
+while the table's 84.6 uses the sampled all-fold frequency, so the reconstruction is slightly
+high. The larger sizes keep the same fold equity and lose more when called, which is why the
+smallest bet is best.
+
 > **Fundamentals lens —** You missed. A small bet can still win when the opponent gives up.
 >
-> **Intermediate lens —** Fold equity is doing the work; do not size up without more folds.
+> **Intermediate lens —** Fold equity is deciding the bet; do not size up without more folds.
 >
 > **Advanced lens —** The ace of spades removes the opponent's nut-flush draws, which are the
 > hands most likely to call or raise.
@@ -262,6 +285,11 @@ makes it.
 
 **Read it this way:** top pair is far ahead of the capped range, and the larger sizes keep
 adding value. This is the opposite of the bluff: when the opponent calls often enough, size up.
+
+**Paper check:** with 75.0% fold equity and a called EV of 298.9, the pot-size bet of 240
+reconstructs as `0.75 × 240 + 0.25 × 298.9 = 254.7`, matching the table's 254.5. Check is 225.2.
+The larger sizes keep the same fold equity and raise the called branch, which is why they keep
+adding value.
 
 > **Fundamentals lens —** Top pair on a safe river is a bet.
 >

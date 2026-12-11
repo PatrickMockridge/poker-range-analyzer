@@ -16,13 +16,16 @@ load any completed hand into the range checker hidden (default) or with opponent
 The companion book is built with mdBook for players with table time, not for absolute
 beginners. Part I diagnoses the four leaks that cap an intermediate win rate — getting bluffed
 off overpairs, overplaying draws, betting too often with draws, and losing big pots on wet
-boards. Part II is the task-based app manual: set up a hand, build and paint ranges, record the
-action line, read beliefs and composition, run equity and EV, read the pots, and play and
-review a simulated hand. The remaining parts cover the model, strategy, what changes in Omaha
-Hi-Lo and draw, eight worked examples with engine-generated numbers, twelve one-decision
-drills, and progression; a Refresher at the back collects the rules and arithmetic. The app
-header links to the book at `/book`; example links open the exact scenario, tab, and setup
-state, and the picker groups worked examples and drills.
+boards. Part II is the mathematics spine: counting, probability and price, expectation and
+decision trees, Bayes, ranges as distributions, Monte Carlo, settlement, and model risk, each
+derived and paired with the app screen that computes it. Part III is the task-based app manual:
+set up a hand, build and paint ranges, record the action line, read beliefs and composition,
+run equity and EV, read the pots, and play and review a simulated hand. The remaining parts
+cover the implementation, strategy, what changes in Omaha Hi-Lo and draw, eight paper-first
+worked examples with engine-generated numbers, twelve one-decision drills, and progression; a
+Refresher at the back collects the rules and arithmetic, and a formula sheet collects the
+results. The app header links to the book at `/book`; example links open the exact scenario,
+tab, and setup state, and the picker groups worked examples and drills.
 
 ## Games
 

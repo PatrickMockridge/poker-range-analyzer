@@ -1,8 +1,8 @@
 # One hand at four levels
 
-The same hand can be understood at four different depths. The cards do not change; the
-questions do. This chapter takes one turn decision and looks at it as a beginner, an
-intermediate player, an advanced player, and a pro.
+The same hand can be understood at four depths of mathematics. The cards do not change; the
+questions do. This chapter takes one turn decision and looks at it as a counting problem, an
+expectation problem, a Bayesian problem, and a model-risk problem.
 
 ## The hand
 
@@ -15,147 +15,140 @@ You are on the button with <span class="card black">A♠</span>
 - Turn: <span class="card black">9♣</span>. The big blind checks. You are to act.
 - Pot: 280 chips. You have the nut flush draw and an ace overcard.
 
-The analyzer's posterior for the big blind is not the preflop range; it is the range that
-called preflop, checked and called the flop, and checked the turn. That range is narrower and
-more value-heavy than the starting range. The hero's exact hand is fixed.
-
-<a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" href="../../?example=holdem-turn-semi-bluff">Open this hand in the analyzer ↗</a>
+<a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" data-tab="ev" data-setup="0" href="../../?example=holdem-turn-semi-bluff&amp;tab=ev&amp;setup=0">Open this hand in the analyzer ↗</a>
 
 ## The numbers
 
-The generated table below uses a fixed seed and trial count. The browser uses a different random
-seed when you press Run, so the numbers will move slightly within the confidence interval.
-
 {{#include ../examples/generated/holdem-turn-semi-bluff.md}}
 
-## Fundamentals lens
+## Level 1 — Counting
 
-A beginner sees: "I have a flush draw. I have nine outs. Should I call or bet?"
+The first question is the smallest: how many cards win the hand, and what is the chance one
+arrives?
 
-The beginner questions are the right ones:
-
-- **What is my hand?** Ace-high with a flush draw. Not a pair, not a made hand.
-- **How many outs?** Nine spades make the flush. The ace may also be an out if the opponent has
-  a pair of kings and no ace; that is not guaranteed, so do not count it as a full out.
-- **What is the price?** The opponent has checked; there is no bet to call. Checking is free.
-- **What can I win?** The pot is 280. A bet can win it now if the opponent folds.
-
-At this level, the key insight is that a draw is not a made hand. You are not betting because
-you are ahead. You are betting because you might win immediately or improve.
-
-The beginner should notice the difference between checking and betting:
-
-- Checking keeps the pot small and sees a free river.
-- Betting risks chips to win the pot now, and can also win if the draw hits.
-
-## Intermediate lens
-
-An intermediate player asks: "What is my fold equity, and what size should I use?"
-
-The opponent's range after the flop call is not the same as the preflop range. It contains more
-kings, more pairs, and some draws. The turn check does not remove much; the opponent could be
-checking a medium hand, a draw, or a strong hand planning to check-raise.
-
-The semi-bluff EV formula:
+Nine spades remain unseen. On the turn, forty-six cards are unseen:
 
 ```
-EV(bet) = F × P + (1 − F) × [E × (P + 2B) − B]
+P(river is a spade) = 9 / 46 = 19.57%
 ```
 
-The analyzer's EV table shows the fold equity and the called EV for each size. The best size in
-this example is the one that balances the fold branch and the called branch. The exact number
-depends on the profile; the structure is the lesson.
+The ace adds three outs, but they are not clean: an ace pairs the board's king only if the
+opponent does not hold a king, and it may make the opponent two pair. Count them as partial
+outs, not full ones. The rule of 2 gives `9 × 2 = 18%`, about 1.6 points low; the exact
+one-card probability is 19.57%.
 
-The intermediate player should also notice:
+The flush draw is not a made hand. The counting answer is "about one time in five." That is the
+floor, not the decision.
 
-- The fold equity is the same for every size in the current model (a documented limitation).
-  In reality, a larger bet folds more.
-- The called EV is positive for the smaller sizes because the draw has equity.
-- The all-in size has a worse EV because it risks too much for the additional fold equity.
+## Level 2 — Combinatorics and expectation
 
-## Advanced lens
+The second question is the range and the branches. The opponent's range is not the preflop
+range; it is the range that called the flop and checked the turn. Count the strong combinations
+first:
 
-An advanced player asks: "What is the composition of the opponent's range, and what does my bet
-do to it?"
+```
+AA: C(3,2) = 3   (A♠ dead)
+KK: C(3,2) = 3   (K♠ dead)
+99: C(3,2) = 3   (9♣ dead)
+77: C(3,2) = 3   (7♠ dead)
+```
 
-The Composition tab shows the posterior after the turn check. The range is value-heavy, with
-some draws and air. The hero's nut flush draw has two important properties:
+Those are 12 combinations of sets and overpairs. The range also contains suited aces, kings,
+medium pairs, and draws. The app's Range tab shows the full posterior mass.
 
-- **Nut potential:** if the flush comes, the hero has the nut flush, which wins the maximum.
-- **Blocker:** the <span class="card black">A♠</span> blocks the opponent's nut-flush
-  combinations. That makes the hero's draw stronger and the opponent's folding range
-  slightly different.
+The turn check is evidence. Under the tight profile, the check likelihood is `1 − bet
+frequency` for each bucket: value 20%, medium 65%, draw 80%, air 95%. At trust 0.8 the
+multipliers are 0.36, 0.72, 0.84, and 0.96. A check keeps the medium, draw, and air hands alive
+and discounts the value hands. That is why the posterior is not simply "the strong hands."
 
-The advanced player also considers the turn card:
-<span class="card black">9♣</span> is a blank for the board texture; it does not complete a
-straight or a flush. It may improve a hand like T9 or 98, but it does not change the range
-dramatically. The hero's draw is still live, and the opponent's range is still capped by the
-turn check (though not empty of strong hands).
+Now price the bet:
 
-The bet is not just a semi-bluff; it is a **range bet** with a strong draw. It puts pressure on
-the opponent's medium hands and builds a pot for the times the draw hits. The advanced player
-plans the river:
+```
+P = 280, B = 93
+EV(bet) = F × P + (1 − F) × C
+```
 
-- If the flush hits, bet for value.
-- If the board pairs, reassess; the opponent's full houses are possible.
-- If the river is a blank, decide whether to barrel again based on the opponent's range and
-  folding tendency.
+The generated table gives `F = 56.3%` and `C = 70.4`. Reconstruct:
 
-## Pro lens
+```
+0.563 × 280 + 0.437 × 70.4 = 157.6 + 30.8 = 188.4
+```
 
-A pro asks: "What assumptions are doing the work, and what would a strong, adaptable opponent
-do?"
+The table reports 188.9 because the EV uses the sampled all-fold frequency, 56.52%, not the
+displayed expected fold probability. The identity is exact with the sampled frequency. The key
+fact is that `C = 70.4` is positive: the draw has enough equity when called that the bet does
+not need folds to be profitable. Check is 105.8; Bet 93 is 188.9; the bet is the better action.
 
-The one-street EV is a local number. The pro knows:
+## Level 3 — Bayes and sensitivity
 
-- The model excludes re-raises. A strong opponent can check-raise the turn, which changes the
-  value of the bet.
-- The model excludes future streets. The turn bet is part of a three-street plan.
-- The profile is an assumption. A tight player who check-raises turns is not well described by
-  the tight profile's turn check.
-- The size-independent fold probability is a limitation. A larger bet should fold more in
-  reality.
+The third question is how much the answer depends on the belief. The river hand's sensitivity
+block is the template; for this turn hand, the grid changes the opponent profile and the trust:
 
-The pro tests the decision across profiles and trust levels. If the bet is the best action
-against a tight profile but not against a bluffy profile, the decision is exploitative. If it
-is best across a range of assumptions, it is robust.
+| Assumption | Best aggressive EV | Fold equity |
+| ---------- | -----------------: | ----------: |
+| balanced   |              174.9 |       47.0% |
+| tight      |              188.9 |       56.3% |
+| lag        |              171.2 |       42.5% |
+| bluffy     |              168.8 |       43.5% |
 
-The pro also considers **blockers and range coverage**:
+| Trust | Best aggressive EV | Fold equity |
+| ----- | -----------------: | ----------: |
+| 0%    |              152.5 |       43.3% |
+| 25%   |              162.5 |       46.9% |
+| 50%   |              173.4 |       50.9% |
+| 80%   |              188.9 |       56.3% |
+| 100%  |              191.1 |       57.0% |
 
-- The <span class="card black">A♠</span> blocks the nut flush, which is good for the hero's
-  draw and for the bluff.
-- The hero's hand does not block the opponent's top pair or sets, so the opponent's calling
-  range is still wide.
-- The bet represents a strong hand (a king, a set, or a flush draw). The hero's actual hand is
-  consistent with the story.
+The best action stays Bet 93 across the grid; the magnitude moves. The seed sweep makes the
+same point: five seeds give 186.2, 188.9, 192.4, 191.7, and 191.9, with intervals around ±3.5
+chips. The decision is stable even though the number is not.
 
-Against a strong player, the pro may choose a size that keeps the opponent's range wide on the
-river, or may check to realize equity and avoid the check-raise. The right answer depends on the
-opponent's tendencies, the stack depth, and the hero's image.
+The Bayesian point is the turn check. If the opponent were more likely to bet value hands, the
+check would be stronger evidence for medium and air; the posterior would be more bluff-heavy
+and the semi-bluff more attractive. If the opponent traps with value, the check is weaker
+evidence and the bet is worse. Trust controls how far that update moves. It is a linear blend
+toward no update, not a temperature, and it is not monotone in the decision.
+
+## Level 4 — Model risk
+
+The fourth question is what the model leaves out. The one-street EV omits:
+
+- **The check-raise.** A strong opponent can raise the turn. The model lets them fold or call,
+  so a bet that looks good here can be punished.
+- **The river.** The turn bet is part of a three-street plan. If the flush hits, the hero can
+  bet again; if the board pairs, the plan changes.
+- **Size-dependent folds.** The model uses the same fold probability for every size. In reality,
+  a larger bet folds more, which is why the real size ranking may differ from the model's.
+- **Opponent adjustment.** The profile is static. A player who notices the hero's frequency will
+  change their response.
+
+The protocol is the one from Chapter 8: base case, then profile, trust, precision, and a pinned
+range. If the decision flips inside the plausible grid, it is parameter-dependent. If it
+survives but the omitted branch would change it, it is structurally fragile.
 
 ## The four levels in one table
 
-| Level            | Question                                 | Answer in this hand                                                    |
-| ---------------- | ---------------------------------------- | ---------------------------------------------------------------------- |
-| **Beginner**     | What do I have?                          | Ace-high with a flush draw; not a made hand.                           |
-| **Intermediate** | What is the price and fold equity?       | Check is free; a bet can win now or improve. Compare sizes.            |
-| **Advanced**     | What is the range composition?           | Value-heavy opponent range; nut draw + blocker; plan the river.        |
-| **Pro**          | What assumptions and adjustments matter? | Profile, trust, re-raise risk, multi-street plan, opponent adaptation. |
+| Level           | Mathematical question                      | Answer in this hand                                                                          |
+| --------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| **Counting**    | What is the probability the draw arrives?  | `9/46 = 19.57%` for the flush; the ace is a partial out.                                     |
+| **Expectation** | What is the bet worth across its branches? | `EV = 0.5652×280 + 0.4348×70.4 = 188.9`; check 105.8.                                        |
+| **Bayes**       | How does the turn check change the range?  | The check discounts value and keeps medium/draw/air; the posterior is not the preflop range. |
+| **Model risk**  | What does the one-street tree omit?        | The check-raise, the river plan, size-dependent folds, and opponent adjustment.              |
 
 The hand does not get a different answer at each level. It gets a deeper understanding of the
-same decision. That is the progression the book is trying to teach.
+same decision. That is the progression this book is teaching.
 
-> **Fundamentals lens —** If you can answer the beginner question correctly, you are already ahead
-> of most players. The deeper questions build on it.
+> **Fundamentals lens —** Can you count the outs and name the price? If not, the higher levels
+> have no foundation.
 >
-> **Intermediate lens —** Learn the fold-equity structure. It is the bridge between equity and
-> EV.
+> **Intermediate lens —** Can you write the branch identity and reconstruct the EV? That is the
+> bridge from equity to a decision.
 >
-> **Advanced lens —** Read composition and plan the river. The turn bet is not the end of the
-> hand.
+> **Advanced lens —** Can you read the posterior and the sensitivity grid? The action is only
+> as good as the belief that supports it.
 >
-> **Pro lens —** Test the assumptions. The best line is the one that survives the opponent's
-> adjustment, not the one that maximizes EV against a single profile.
+> **Pro lens —** Can you name the omitted branch and say which way it moves the answer? The
+> model's blind spot is your edge.
 
 ## Drill this
 

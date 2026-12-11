@@ -60,4 +60,6 @@ belongs to one street; it does not model future betting.
 ## Related concepts
 
 - [EV, fold equity, and required equity](../part-3-engine/ev-and-fold-equity.md)
+- [Expectation and the decision tree](../math/expectation-and-decision-trees.md)
+- [Probability, price, and the odds of improving](../math/probability-and-price.md)
 - [Semi-bluffing: draws that bet](../part-4-strategy/semi-bluffing.md)

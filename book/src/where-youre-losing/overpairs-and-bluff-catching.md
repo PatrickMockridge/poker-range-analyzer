@@ -64,13 +64,29 @@ whether it is "strong."
 
 Run EV. Read the required-equity column against the candidate price. Then change the
 opponent's profile from balanced to tight and run it again. If the best action flips, the
-decision was profile-dependent; if it does not, the price was doing the work.
+decision was profile-dependent; if it does not, the price is deciding.
 
 The same logic applies preflop, where "I have aces" is a legitimate reason to get money in —
 but even there, the question is what the opponent's four-bet range contains, not how the aces
 look.
 
 <a class="open-in-analyzer" data-example="holdem-aa-vs-kk" data-tab="range" data-setup="0" href="../../?example=holdem-aa-vs-kk&amp;tab=range&amp;setup=0">Open aces versus kings on the Range tab ↗</a>
+
+## The arithmetic of the leak
+
+A bluff-catcher is a price comparison. If the pot before the opponent's bet is `P` and the bet
+is `B`, the required equity is `B / (P + 2B)`. Count the combinations that beat you and the
+combinations that bluff; the ratio is the range's composition. A range that is 70% value and
+30% bluffs is still a call at a 25% price, because 30% is greater than 25%. At a 40% price, the
+same range is a fold. The range did not change; the price did.
+
+The worked river hand makes the arithmetic concrete. The pot before the bet is 240, the bet is
+120, so the required equity is `120/480 = 25%`. The generated equity is 23.6% ±0.83 and the
+call EV is −9.3 ±4.0. The sensitivity grid is the same hand under four bluff frequencies:
+balanced −23.3, tight −9.3, lag −32.2, bluffy −42.0. Every cell is negative, so the fold is
+robust to the profile assumptions in the grid. That is a stronger statement than "the tight
+profile says fold." See [Probability and price](../math/probability-and-price.md) and
+[Bayes and beliefs](../math/bayes-and-beliefs.md).
 
 ## What to practice
 
@@ -91,8 +107,8 @@ write down the result. Compare the three numbers after the session.
 > **Intermediate lens —** The price and the range decide together. A bluff-catcher can be a
 > profitable call and still lose most of the time.
 >
-> **Advanced lens —** Which assumption is doing the work: the opponent's bluff frequency, the
-> blocker, or the price? Change one and see whether the decision survives.
+> **Advanced lens —** Which assumption changes the decision: the opponent's bluff frequency,
+> the blocker, or the price? Change one and see whether the decision survives.
 >
 > **Pro lens —** Against a player who over-bluffs, call more and bluff less. Against a player
 > who under-bluffs, fold more and bluff more. The adjustment is about the player, not the hand.

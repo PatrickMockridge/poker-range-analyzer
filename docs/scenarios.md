@@ -80,7 +80,7 @@ A drill is an ordinary scenario with three extra conventions:
 - the book presents it with a predict prompt, exact app steps, and a generated answer.
 
 `checks.test.ts` enforces the pending-decision and EV requirements for every drill. Drills are
-grouped by game in Part VIII; every drill is linked from the book at least once.
+grouped by game in Part IX; every drill is linked from the book at least once.
 
 The header picker groups the flat scenario list into **Worked examples** and **Drills** with
 `isDrillScenario`. When a known scenario is loaded, `Open in book` uses
@@ -99,15 +99,23 @@ contains the scenario's `data-example` anchor.
    link and an `{{#include generated/<id>.md}}`.
 6. Run `npm test` and `npm run book:check`.
 
+The generated manifest also carries the fields the book's arithmetic tests use: each EV row has
+`kind`; call rows carry `callAmount`; aggressive rows carry `allFoldProbability` and
+`foldPayoff`. Worked examples carry a `sensitivity` block (`ev` for a decision, `fixed` for a
+fixed complete-board hand, `equity` for a future unfixed equity example) and, for the turn
+semi-bluff and river second-pair, a five-row `seedSweep`. Do not add these by hand; extend
+`src/examples/checks.ts` and run `npm run book:numbers`.
+
 ## Generated numbers
 
 `measureScenario` uses the shared builders in `src/state/jobConfigs.ts`, conditions the
 current ranges, and runs the synchronous TypeScript engines with a fixed seed/trial count.
 The rendered Markdown includes street/pot/actions, equity (high/low for Omaha), EV candidates,
-and a profile/trust sensitivity table for the river example. `checks.test.ts` recomputes the
-tables for every scenario and compares them with the committed files; a mismatch tells you to
-run `npm run book:numbers`. `scripts/check-book.mjs` derives the expected generated-file set
-from `example-numbers.json` rather than a hardcoded count.
+a profile/trust sensitivity block for every worked example, a fixed-hand note where the hands
+are known, and a five-seed sweep for two scenarios. `checks.test.ts` recomputes the tables for
+every scenario and compares them with the committed files; a mismatch tells you to run
+`npm run book:numbers`. `scripts/check-book.mjs` derives the expected generated-file set from
+`example-numbers.json` rather than a hardcoded count.
 
 Numbers are estimates. The book labels them with seeds and confidence intervals. The browser
 uses a random seed when the user presses Run, so its values can differ within the interval.

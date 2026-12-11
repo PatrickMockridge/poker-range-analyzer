@@ -56,7 +56,7 @@ called: which rivers you continue on, and which you abandon.
    draw with the ace.
 4. **Size for the range you are against.** Against a range that calls too much, use a smaller
    size or check. Against a range that folds too much, a larger size can be right. The size is
-   a claim about the opponent, not a mood.
+   a claim about the opponent's calling range.
 5. **Plan the next street.** Before you bet, decide which turns and rivers you continue on. If
    the answer is "all of them," you are not semi-bluffing; you are stacking off.
 
@@ -69,6 +69,21 @@ the called equity add up to more than the check.
 Then open the combo-draw drill and predict the answer before you run it.
 
 <a class="open-in-analyzer" data-example="drill-holdem-turn-combo-draw-price" data-tab="ev" data-setup="0" href="../../?example=drill-holdem-turn-combo-draw-price&amp;tab=ev&amp;setup=0">Open the combo-draw price drill on the EV tab ↗</a>
+
+## The arithmetic of the leak
+
+A bet of `B` into a pot of `P` needs a fold frequency `F* = B/(P + B)` if the called branch loses
+the full bet (a pure bluff). With draw equity, the called branch is `C = E_called(P + 2B) − B`,
+and the requirement is `F* = |C|/(P + |C|)` when `C < 0`. The turn semi-bluff is the
+positive-called case: `P = 280`, `B = 93`, `C = 70.4`. The bet already makes money when called,
+so it needs no folds; the table's 56.3% fold equity is a bonus, and the 188.9 EV reconciles with
+the sampled all-fold frequency (Chapter 3).
+
+The call side uses a different fraction. The combo-draw drill calls 140 into 420, so the
+required equity is `140/560 = 25%`. The generated equity is 23.1% ±1.06 and the call EV is
+−8.1 ±6.0. That is close, not a clear fold. The price is the call price `B/(P + 2B)`, not the
+bluff frequency `B/(P + B)`. See [Probability and price](../math/probability-and-price.md) and
+[Expectation and the decision tree](../math/expectation-and-decision-trees.md).
 
 ## What to practice
 

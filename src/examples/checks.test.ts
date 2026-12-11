@@ -66,13 +66,57 @@ describe('generated book numbers', () => {
     }
   }, 120_000);
 
-  it('renders the river sensitivity tables', () => {
-    const river = SCENARIOS.find((scenario) => scenario.id === 'holdem-river-second-pair')!;
-    const numbers = measured(river);
-    expect(numbers.sensitivity?.profiles).toHaveLength(4);
-    expect(numbers.sensitivity?.trust).toHaveLength(5);
-    const markdown = renderScenarioNumbers(numbers);
-    expect(markdown).toContain('Same river decision');
-    expect(markdown).toContain('| Villain profile |');
-  }, 60_000);
+  it('renders sensitivity for every worked example and seed sweeps for two', () => {
+    const worked = SCENARIOS.filter((scenario) => !isDrillScenario(scenario.id));
+    const modes: string[] = [];
+    for (const scenario of worked) {
+      const numbers = measured(scenario);
+      expect(numbers.sensitivity, scenario.id).toBeDefined();
+      const block = numbers.sensitivity!;
+      modes.push(block.mode);
+      const markdown = renderScenarioNumbers(numbers);
+      expect(markdown).toContain('Same decision, different opponent assumptions');
+      if (block.mode === 'fixed') {
+        expect(block.profiles, scenario.id).toHaveLength(0);
+        expect(block.trust, scenario.id).toHaveLength(0);
+        expect(markdown).toContain('All hands are fixed');
+      } else {
+        expect(block.profiles, scenario.id).toHaveLength(4);
+        expect(block.trust, scenario.id).toHaveLength(5);
+      }
+    }
+    expect(modes.filter((mode) => mode === 'ev')).toHaveLength(4);
+    expect(modes.filter((mode) => mode === 'fixed')).toHaveLength(4);
+
+    const turn = measured(SCENARIOS.find((scenario) => scenario.id === 'holdem-turn-semi-bluff')!);
+    const river = measured(
+      SCENARIOS.find((scenario) => scenario.id === 'holdem-river-second-pair')!,
+    );
+    expect(turn.seedSweep).toHaveLength(5);
+    expect(river.seedSweep).toHaveLength(5);
+    expect(renderScenarioNumbers(turn)).toContain('### Seed sweep');
+    const checkLine = renderScenarioNumbers(turn)
+      .split('\n')
+      .find((line) => line.startsWith('| Check |'));
+    expect(checkLine).toContain('| — | — |');
+  }, 120_000);
+
+  it('records the fields the book arithmetic needs', () => {
+    for (const scenario of SCENARIOS) {
+      const numbers = measured(scenario);
+      expect(numbers.toActId === null, scenario.id).toBe(numbers.toActLabel === null);
+      for (const row of numbers.ev ?? []) {
+        expect(['fold', 'check', 'call', 'bet', 'raise'], scenario.id).toContain(row.kind);
+        if (row.kind === 'bet' || row.kind === 'raise') {
+          expect(row.allFoldProbability, scenario.id).toBeGreaterThanOrEqual(0);
+          expect(row.allFoldProbability, scenario.id).toBeLessThanOrEqual(1);
+          expect(row.foldPayoff, scenario.id).toBeTypeOf('number');
+        }
+        if (row.kind === 'call') {
+          expect(row.callAmount, scenario.id).toBeGreaterThan(0);
+          expect(row.requiredEquity, scenario.id).toBeGreaterThan(0);
+        }
+      }
+    }
+  }, 120_000);
 });

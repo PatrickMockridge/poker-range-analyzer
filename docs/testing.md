@@ -52,7 +52,8 @@ Run `npm run test:spec` after changing state, a control, or a clause.
 - **Workers:** protocol conversions, shard planning, seed derivation, merge functions, pooled
   intervals, progress/cancel.
 - **Book scenarios:** compile/replay, card collisions, URL parsing, reducer load/nonce,
-  generated-number determinism, book links/includes/images, display-only revealed cards.
+  generated-number determinism, book links/includes/images, display-only revealed cards, and
+  the `bookMath.test.ts` arithmetic identities the math chapters quote.
 - **Simulator:** seeded deals and draw replacements, street/phase transitions, all-in runouts,
   side-pot and hi/lo settlement, all-in draw turns, policy legality, style/difficulty
   differences, hidden-information fairness, sessions/rebuys, history persistence, and
@@ -76,8 +77,10 @@ these green before the committed package is updated.
 
 `src/examples/checks.test.ts` recomputes every scenario table with fixed seeds/trials and
 compares the rendered Markdown and JSON manifest with the committed files. It also asserts that
-every drill has a pending hero decision and a non-empty EV table. A mismatch means the engine,
-scenario, or rendering changed; run:
+every drill has a pending hero decision and a non-empty EV table, that all eight worked examples
+have a sensitivity block (four `ev`, four `fixed`), that two scenarios have five seed-sweep rows,
+and that non-aggressive rows render `—` for the fold/called branches. A mismatch means the
+engine, scenario, or rendering changed; run:
 
 ```bash
 npm run book:numbers
@@ -87,6 +90,13 @@ The generator uses Vite's SSR loader (`scripts/book/numbers.mjs`), so no extra T
 runner is needed. Tests use the TypeScript engine (forceTsEngine), and the generator runs
 without a loaded WASM core, so both use the same oracle.
 
+`src/examples/bookMath.test.ts` reads the committed `example-numbers.json` and asserts the
+arithmetic the book derives: equity shares sum to 1, chips sum to the pot, `requiredEquity =
+call/(pot+call)`, aggressive EV equals `q·foldPayoff + (1−q)·calledEv` with the sampled all-fold
+frequency, call EV agrees with the independent equity run within sampling noise, CIs are
+non-negative (and near-zero for fixed complete-board hands), sensitivity is present where
+required, and the pinned worked-example numbers match.
+
 ## Book checks
 
 `src/examples/bookLinks.test.ts` scans `book/src/**/*.md`:
@@ -95,7 +105,8 @@ without a loaded WASM core, so both use the same oracle.
 - every scenario is linked from the book;
 - every `{{#include}}` target exists;
 - every image reference exists;
-- `SUMMARY.md` lists every chapter (except generated snippets);
+- `SUMMARY.md` lists every chapter (except generated snippets), including the nine `math/`
+  chapters and the formula sheet;
 - every control citation uses a known `src/spec/controls.ts` id and `class="ui"`;
 - all 153 interactive control families are cited in `book/src/using-the-app/`;
 - deep links carry a valid tab/setup/mode and mirror them in the static href, with no seed.
@@ -135,9 +146,10 @@ A typical verification pass:
 5. Load `?example=omaha-quartering`; run hi/lo equity; check high/low/quartered.
 6. Load `?example=draw-missed-flush-bluff&tab=ev`; run EV.
 7. Load `?example=does-not-exist`; check the error banner and that the app remains usable.
-8. Open `/book/`; check Parts I–IX, the Refresher, and Reference in the sidebar. Open a Part I
-   leak chapter and follow a deep link.
-9. From Part II, follow a manual step and confirm the tab/setup land where the step says.
+8. Open `/book/`; check Parts I–X, the Refresher, and Reference in the sidebar. Open a Part I
+   leak chapter and follow a deep link; open a Part II math chapter and check that its formulas
+   and decision tree render as text.
+9. From Part III, follow a manual step and confirm the tab/setup land where the step says.
 10. Open a drill; confirm `?example=<drill-id>&tab=ev&setup=0` loads and the answer matches the
     generated include. Check the simulator link opens `?mode=sim`.
 11. Click all six inspector tabs; confirm the question changes and arrow keys move tabs.

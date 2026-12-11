@@ -55,4 +55,5 @@ or the stacks.
 ## Related concepts
 
 - [Equity, side pots, and hi/lo settlement](../part-3-engine/equity-and-side-pots.md)
+- [Side pots, split pots, and settlement](../math/side-pots-and-settlement.md)
 - [Difficult hands in tight spots](../part-4-strategy/difficult-hands.md)

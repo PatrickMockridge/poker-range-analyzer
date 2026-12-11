@@ -105,6 +105,22 @@ The practical workflow is:
 - **Ignoring the open size.** A larger open gives the blinds a worse price and narrows their
   defense.
 
+## The math of the range
+
+A preflop range is a combination count. A pair class is 6 combinations, a suited class is 4, and
+an offsuit class is 12. The difference between an early-position opening range and a button
+opening range is therefore mostly a difference in the **number of suited and offsuit
+combinations**, not in the number of pairs. Count one range class by class and the position
+advantage stops being a slogan: the button can add hands because it realizes more of their
+equity after the flop.
+
+The three-bet has its own price. A zero-equity bluff of `B` into a pot of `P` needs
+`F* = B/(P+B)` folds; a three-bet with blockers or playable equity needs less. The ratio of
+value combinations to bluff combinations in your three-betting range is the preflop version of
+the river ratio, and it is derived in
+[Expectation and the decision tree](../math/expectation-and-decision-trees.md). If the ratio is
+wrong, the opponent can call profitably with the top of their range and the bluffs lose money.
+
 > **Fundamentals lens —** Play tighter from early position and wider from the button. Use the
 > presets until you can explain why a hand is in the range.
 >

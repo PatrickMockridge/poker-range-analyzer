@@ -21,8 +21,10 @@ The EV tab reports, for each candidate:
 
 - **EV:** net chips from the decision point.
 - **95% interval:** the sampling uncertainty.
-- **Fold equity:** the probability that every opponent folds.
-- **Called EV:** the average payoff when at least one opponent calls.
+- **Fold equity:** for Hold'em, the model's expected all-fold probability; for variants, the
+  sampled all-fold frequency. Only bets and raises have this branch.
+- **Called EV:** the average payoff when at least one opponent calls. Only bets and raises have
+  this branch; a call or check row renders these cells as —.
 - **Required equity:** for a call, the equity needed to break even.
 - **Breakdown:** the all-fold and called branches, with their probabilities and average
   payoffs.
@@ -47,21 +49,28 @@ the price of a call is the most important number in poker.
 
 ## Fold equity
 
-Fold equity is the probability that a bet or raise wins without a showdown. The analyzer
-computes it from the opponents' profiles and their sampled hands. Each opponent's fold
-probability depends on the bucket of their hand and the profile's facing-bet frequencies. The
-product across all live opponents gives the all-fold probability.
+Fold equity is the part of a bet's value that comes from folds. The analyzer computes it from
+the opponents' profiles and their sampled hands. Each opponent's fold probability depends on the
+bucket of their hand and the profile's facing-bet frequencies. The product across all live
+opponents gives the all-fold probability.
 
-A bet's EV combines the fold branch and the called branch:
+There are two related numbers in the table, and they are not identical. The **Fold equity**
+column is the model's expected all-fold probability: the average, over sampled opponent hands,
+of the product of their per-hand fold probabilities. The variant column is the sampled all-fold
+frequency. The EV itself is computed from the sampled fold decisions. The identity
 
 ```
-EV(bet) = P(all fold) × pot before bet
-        + P(called) × EV when called
+EV(bet) = q × pot before bet + (1 − q) × called EV
 ```
 
-A semi-bluff is profitable when the fold branch plus the called-branch equity is positive. A
-pure bluff is profitable only when the fold branch dominates, because the called branch has
-low equity.
+holds when `q` is the sampled all-fold frequency, not the displayed expected Fold equity. That
+is why reconstructing the table from the Fold equity column can be off by a small amount. The
+derivation is in
+[Expectation and the decision tree](../math/expectation-and-decision-trees.md). A semi-bluff is
+profitable when the fold branch plus the called branch is positive. A pure bluff is profitable
+only when the fold branch dominates, because the called branch has low equity. The required
+equity for a call is derived in
+[Probability, price, and the odds of improving](../math/probability-and-price.md).
 
 ## One street, no re-raises
 
@@ -135,7 +144,7 @@ The breakdown tells you which.
 4. Look at required equity for the call and fold equity for the bets.
 5. Read the breakdown: is the EV coming from folds or from showdown?
 6. Change the profile or trust and rerun. Does the ranking of candidates change?
-7. Decide. The number is an input, not an answer.
+7. Decide. The number is one input; the sensitivity grid is the other.
 
 > **Fundamentals lens —** Compare the EV of fold and call. If the call's required equity is higher
 > than your estimated equity, fold.

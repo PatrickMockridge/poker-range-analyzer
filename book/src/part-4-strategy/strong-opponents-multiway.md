@@ -142,6 +142,20 @@ hypothesis.
 7. Would the decision survive a different profile or trust level?
 8. If not, what read would justify the decision?
 
+## The math of the adjustment
+
+A decision is **robust** over a set of assumptions if the best action does not change anywhere in
+the set. Formalize it as `A*(θ) = argmax_a EV(a|θ)` over the profile/trust grid. The river
+second-pair hand is robust for the fold: every call EV in the grid is negative. The turn
+semi-bluff is robust for Bet 93, but the size ranking inside the smaller sizes is inside the
+candidate noise. Those are different claims.
+
+The structural error is separate from the parameter error. The one-street model omits the
+check-raise, the future street, and size-dependent folds. A decision can be robust on the grid
+and still be wrong because of the omitted branch. Against a strong opponent, the adjustment loop
+is the part of the tree the model does not represent; plan it yourself. The derivation is in
+[Model risk and decision stability](../math/model-risk-and-decision-stability.md).
+
 > **Fundamentals lens —** Against strong players, bluff less and value-bet thinner. They notice
 > patterns.
 >

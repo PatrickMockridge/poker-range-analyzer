@@ -22,8 +22,11 @@ is deliberate: a Hold'em action line cannot be replayed as Omaha, and a 5-card h
 replayed as a 2-card hand.
 
 The default setup is a two-player Hold'em hand with 1,000-chip stacks, 10/20 blinds, and the
-button on seat 0. The default trust is 80%. The default precision is Standard, which uses
-20,000 equity trials for Hold'em and the corresponding variant trial counts.
+button on seat 0. The default trust is 80%. Precision maps to fixed trial counts. Hold'em equity:
+Fast 5,000, Standard 20,000, Precise 100,000. Hold'em EV: Fast 3,000; Standard 10,000 with up
+to four live players or 6,000 with more; Precise 50,000. Omaha equity: 2,000 / 8,000 / 25,000.
+Draw equity: 5,000 / 20,000 / 50,000. Omaha EV: 1,000 / 4,000 / 12,000. Draw EV: 2,000 /
+8,000 / 20,000. The counts are fixed so a replayed job is reproducible for a given precision.
 
 ## Replay from scratch
 
@@ -41,6 +44,14 @@ Every edit re-runs the action list from the beginning. The replay engine derives
 Because the state is derived, editing an earlier action automatically invalidates the later
 ones in the UI. The analyzer flags unreachable manual overrides rather than silently
 rewriting them.
+
+## Decision nodes are tree nodes
+
+Every decision in the replay is a node in the one-street tree: the acting player chooses an
+action, the live opponents fold or call, and the showdown settles the pot. The EV engine samples
+the chance nodes — the opponents' hands, the fold decisions, and the remaining board — instead
+of enumerating them. The tree is deliberately shallow; the missing branches are the subject of
+[Model risk and decision stability](../math/model-risk-and-decision-stability.md).
 
 ## Legal actions
 

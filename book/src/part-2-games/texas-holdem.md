@@ -117,6 +117,20 @@ defending range. Deal a flop and record a check. Compare the Composition tab bef
 your continuation bet. Then run Equity and EV. The numbers will not tell you the "right"
 answer, but they will show you which assumptions matter.
 
+## The sample space
+
+Hold'em has 1,326 two-card combinations, grouped into 169 classes: 13 pairs with 6 combinations
+each, 78 suited classes with 4, and 78 offsuit classes with 12. The best hand is the best five
+of seven cards, which is `C(7,5) = 21` five-card combinations to compare conceptually. The
+engine's evaluator does this comparison directly.
+
+The board runout is the expensive part. After two players' hole cards and a flop, 45 cards
+remain, so an exact heads-up enumeration has `C(45,2) = 990` turn/river pairs. On the turn it is
+44; on the river it is 1. That is why the analyzer samples most multi-street equity jobs. The
+counting derivation is in
+[Counting the sample space](../math/counting-the-sample-space.md); the sampling is in
+[Monte Carlo, variance, and confidence](../math/monte-carlo-and-uncertainty.md).
+
 > **Fundamentals lens —** Learn the 3/1/1 board and the best-five rule. Play fewer hands from
 > early position and more from the button.
 >

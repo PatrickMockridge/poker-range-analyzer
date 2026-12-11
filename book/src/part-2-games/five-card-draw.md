@@ -150,6 +150,24 @@ hands are known. Then open the EV tab and compare the candidate bets. The oppone
 frequency comes from the selected profile, not from the exact hand. That is the model's
 assumption. Change the profile to a calling station and watch the value of betting change.
 
+## The replacement arithmetic
+
+A five-card draw hand is one of `C(52,5) = 2,598,960` combinations. After the discard, the
+replacement is a choice from the remaining 47 cards:
+
+```
+C(47,1) = 47
+C(47,2) = 1,081
+C(47,3) = 16,215
+```
+
+A one-card four-flush draw hits on `9/47 = 19.15%`. A three-flush hand that draws two and needs
+both replacements to be hearts hits on `C(9,2)/C(47,2) = 36/1,081 = 3.33%`. An open-ended
+straight draw with eight outs hits on `8/47 = 17.02%`; two pair drawing to a full house has four
+outs, `4/47 = 8.51%`. These are card probabilities, not equity against the opponent's range. The
+app samples the actual replacement and then evaluates the final hands. The derivation is in
+[Probability, price, and the odds of improving](../math/probability-and-price.md).
+
 > **Fundamentals lens —** Learn the draw counts and what they usually mean. Do not chase without
 > the right price.
 >

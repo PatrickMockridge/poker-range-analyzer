@@ -98,4 +98,6 @@ the likelihood of the action under the player's profile and the trust level.
 ## Related concepts
 
 - [How ranges become beliefs](../part-3-engine/ranges-to-beliefs.md)
+- [Counting the sample space](../math/counting-the-sample-space.md)
+- [Ranges as distributions](../math/ranges-as-distributions.md)
 - [Range notation reference](../reference/range-notation.md)

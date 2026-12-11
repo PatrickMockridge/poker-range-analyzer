@@ -9,7 +9,26 @@
 
 | Action | EV | Fold equity | Called EV | Required | ±95% (chips) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Check | 0.0 | 0.0% | 0.0 | — | ±0.0 |
+| Check | 0.0 | — | — | — | ±0.0 |
 | Bet 40 | -40.0 | 0.0% | -40.0 | — | ±0.0 |
+
+### Same decision, different opponent assumptions
+
+| Villain profile | Call EV | Check EV | Best aggressive EV | Aggressive action | Fold equity |
+| --- | ---: | ---: | ---: | --- | ---: |
+| balanced | — | 0.0 | -40.0 | Bet 40 | 0.0% |
+| tight | — | 0.0 | -40.0 | Bet 40 | 0.0% |
+| lag | — | 0.0 | -40.0 | Bet 40 | 0.0% |
+| bluffy | — | 0.0 | -40.0 | Bet 40 | 0.0% |
+
+| Trust | Call EV | Check EV | Best aggressive EV | Aggressive action | Fold equity |
+| --- | ---: | ---: | ---: | --- | ---: |
+| 0% | — | 0.0 | -40.0 | Bet 40 | 0.0% |
+| 25% | — | 0.0 | -40.0 | Bet 40 | 0.0% |
+| 50% | — | 0.0 | -40.0 | Bet 40 | 0.0% |
+| 80% | — | 0.0 | -40.0 | Bet 40 | 0.0% |
+| 100% | — | 0.0 | -40.0 | Bet 40 | 0.0% |
+
+Hold'em fold equity is the model's expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.
 
 Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.

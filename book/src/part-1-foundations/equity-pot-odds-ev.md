@@ -30,9 +30,19 @@ the showdown, and repeats. The average share is the equity estimate.
 ## Outs
 
 An **out** is a card that improves your hand to a likely winner. If you have four hearts after
-the flop, there are nine hearts left in the deck, so you have nine outs to a flush. On the
-turn, with one card to come, your chance of hitting one of nine outs is about 19.6%. With two
-cards to come, it is about 35%.
+the flop, there are nine hearts left in the deck, so you have nine outs to a flush. Name the
+street and the denominator:
+
+```
+Flop to turn:  9 / 47 = 19.15%
+Turn to river: 9 / 46 = 19.57%
+Flop to river: 1 − (38/47)(37/46) = 34.97%
+```
+
+The familiar 19.6% is the turn-to-river number. With two cards to come, the exact chance is
+34.97%, not 38.7%; adding the two one-card probabilities double-counts the times you hit both.
+The full derivation is in
+[Probability, price, and the odds of improving](../math/probability-and-price.md).
 
 The familiar shortcuts:
 
@@ -140,7 +150,8 @@ The analyzer reports a **95% confidence interval** for each Monte Carlo estimate
 62.0% with a ±1.2 percentage-point interval means that, under the model, the true value is
 plausibly between 60.8% and 63.2%. More trials shrink the interval. The confidence interval
 does not tell you whether the model is right; it only tells you how much sampling noise is
-left.
+left. The derivation, including the 1.96 and the sample-size arithmetic, is in
+[Monte Carlo, variance, and confidence](../math/monte-carlo-and-uncertainty.md).
 
 ## Common arithmetic mistakes
 

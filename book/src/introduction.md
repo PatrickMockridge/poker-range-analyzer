@@ -16,7 +16,7 @@ your choices. <a data-app href="../">Open the analyzer</a> in a separate tab whi
 The analyzer is not a solver and this book is not a collection of solved charts. The
 profiles are assumptions about how players behave. The ranges are beliefs. The numbers are
 Monte Carlo estimates. Used honestly, those tools do something a hand chart cannot: they
-show you _why_ a hand is difficult, _which_ assumption is doing the work, and _what would
+show you _why_ a hand is difficult, _which_ assumption changes the decision, and _what would
 have to be true_ for a different line to be better.
 
 ## Who this book is for
@@ -49,11 +49,31 @@ The four leaks that cap most intermediate win rates:
 basics, and maps it to the chapters and drills that fix it. Read it first. It is the reason the
 rest of the book exists.
 
-Every strategy and example chapter ends with four lenses: **Fundamentals**, **Intermediate**,
-**Advanced**, and **Pro**. The lenses are not difficulty labels for the reader. They are four
-different questions about the same hand. A strong player still needs the fundamentals question
-— _what does my hand actually beat?_ — and an improving player can use the pro question —
-_what is this player trying to make me believe?_
+Every strategy, math, and example chapter ends with four lenses: **Fundamentals**,
+**Intermediate**, **Advanced**, and **Pro**. The lenses are not difficulty labels for the
+reader. They are four different questions about the same hand. A strong player still needs the
+fundamentals question — _what does my hand actually beat?_ — and an improving player can use the
+pro question — _what is this player trying to make me believe?_
+
+## The math, in one table
+
+Poker is a decision problem under uncertainty. The app computes the uncertainty; this book
+derives it. The table is the map from question to chapter to app surface.
+
+| Question                                  | Chapter                                                 | App surface                                    |
+| ----------------------------------------- | ------------------------------------------------------- | ---------------------------------------------- |
+| How many hands can the opponent have?     | [Counting](math/counting-the-sample-space.md)           | Range tab, river second pair                   |
+| What is the chance I improve?             | [Probability](math/probability-and-price.md)            | Equity tab, turn semi-bluff                    |
+| What price am I getting?                  | [Probability](math/probability-and-price.md)            | EV tab, river second pair                      |
+| What is a bet worth, including folds?     | [Expectation](math/expectation-and-decision-trees.md)   | EV tab, turn semi-bluff                        |
+| How should this action change my belief?  | [Bayes](math/bayes-and-beliefs.md)                      | Range and Profile tabs, river second pair      |
+| What is the shape of this range?          | [Distributions](math/ranges-as-distributions.md)        | Composition tab, river second pair             |
+| How much can I trust a sampled number?    | [Monte Carlo](math/monte-carlo-and-uncertainty.md)      | Equity tab, precision and seed sweep           |
+| Who wins which chips?                     | [Settlement](math/side-pots-and-settlement.md)          | Pots and Equity, side pot and Omaha quartering |
+| Is the decision robust to my assumptions? | [Model risk](math/model-risk-and-decision-stability.md) | EV tab, sensitivity table                      |
+
+The math part is not a prerequisite you endure before the poker. It is where the poker is
+decided. Every later chapter points back to it.
 
 ## The one idea: ranges are beliefs
 
@@ -95,7 +115,7 @@ The app has six inspector tabs. They answer six different questions:
 | Pots        | Where did the chips go: main pot, side pots, returns, and dead money?                       |
 
 Each tab shows its question in the app, so you can read the tool and the book in the same
-vocabulary. [Part II](using-the-app/open-and-load.md) is the task-by-task manual.
+vocabulary. [Part III](using-the-app/open-and-load.md) is the task-by-task manual.
 
 Two caveats are built into the tool and into this book:
 
@@ -112,22 +132,31 @@ your own observation. When the model and the player disagree, the player wins.
 [Part I](where-youre-losing/overview.md) is the diagnosis: four leaks, a self-test, and a map
 to the material that fixes them. Start there.
 
-[Part II](using-the-app/open-and-load.md) is the app manual: ten tasks that take you from
+[Part II](math/overview.md) is the mathematics: counting, probability, expectation, Bayes,
+distributions, sampling, settlement, and model risk. It is the spine of the book. Each
+chapter derives its formulas and ends with the app screen that computes them.
+
+[Part III](using-the-app/open-and-load.md) is the app manual: ten tasks that take you from
 loading a hand to running equity and EV, then playing and reviewing a simulated hand.
 
-[Part III](part-3-engine/ranges-to-beliefs.md) is the analyzer's mental model: how ranges
+[Part IV](part-3-engine/ranges-to-beliefs.md) is the analyzer's implementation: how ranges
 become beliefs, how profiles and trust work, and what equity and EV do and do not include.
-[Part IV](part-4-strategy/preflop.md) is strategy: texture, semi-bluffs, bluffs, marginal
-hands, and strong opponents. [Part V](part-2-games/executive-summary.md) covers what changes
-in Omaha Hi-Lo and 5-card draw; [Part VI](part-5-format-strategy/omaha-strategy.md) is
+[Part V](part-4-strategy/preflop.md) is strategy: texture, semi-bluffs, bluffs, marginal
+hands, and strong opponents. [Part VI](part-2-games/executive-summary.md) covers what changes
+in Omaha Hi-Lo and 5-card draw; [Part VII](part-5-format-strategy/omaha-strategy.md) is
 format-specific strategy.
 
-[Part VII](examples/worked-holdem.md) contains eight worked hands with boards, action lines,
-and engine-generated numbers. [Part VIII](drills/how-to-drill.md) contains twelve
-one-decision drills. [Part IX](part-6-tiers/beginner-intermediate.md) is progression: the
-intermediate plateau, the advanced game, and one hand analyzed at four levels. The
+[Part VIII](examples/worked-holdem.md) contains eight worked hands with boards, action lines,
+hand arithmetic, and engine-generated numbers. [Part IX](drills/how-to-drill.md) contains
+twelve one-decision drills. [Part X](part-6-tiers/beginner-intermediate.md) is progression:
+the intermediate plateau, the advanced game, and one hand analyzed at four levels. The
 [Refresher](part-1-foundations/hand-anatomy.md) and [Reference](reference/range-notation.md)
-collect the rules, notation, glossary, model assumptions, and a 30-day study plan.
+collect the rules, notation, formulas, glossary, model assumptions, and a 30-day study plan.
+
+There are two reading paths. **Math first** (recommended) reads Part II before the manual; you
+will recognize each control as the instrument for a derivation you have already seen. **App
+first** reads Part III, then Part II; you will have buttons in mind when the notation arrives.
+Either way, the math part is where the reasons live.
 
 Each worked example and drill has an **Open this hand in the analyzer** link. The link loads
 the exact scenario, and often opens the exact tab. You can then change a profile, move the

@@ -84,8 +84,9 @@ and the model.
 
 - **Days 1–5:** read [Part I](../where-youre-losing/overview.md). Pick the two leaks you
   recognize. Drill those before adding anything new.
-- **Days 6–10:** use [Part II](../using-the-app/open-and-load.md) to build the two ranges that
-  expose the leaks: a tight early-position range and a wide button range.
+- **Days 6–10:** read [Part II](../math/overview.md) for the arithmetic behind the leaks, then
+  use [Part III](../using-the-app/open-and-load.md) to build the two ranges that expose them:
+  a tight early-position range and a wide button range.
 - **Days 11–15:** flop texture and c-betting. Compare a small bet with a check on a dry board
   and a wet board.
 - **Days 16–20:** turn and river. Focus on bluff-catching, blockers, and the price.

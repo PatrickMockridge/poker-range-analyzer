@@ -1,7 +1,7 @@
 # Open the analyzer and load a hand
 
 This chapter is the shortest path from a cold page to a hand you can explore. Every later
-chapter in Part II starts from a page like this one.
+chapter in Part III starts from a page like this one.
 
 ## Before you start
 
@@ -57,7 +57,7 @@ The right column answers six different questions about the same hand.
 | Pots        | How are contributions, side pots, and returns built?         |
 
 Each tab shows its question in the app, so the manual and the tool stay in the same
-vocabulary. Part II has one task chapter for each of these, in order.
+vocabulary. Part III has one task chapter for each of these, in order.
 
 ## Try it
 
@@ -77,4 +77,5 @@ Then change the appearance and confirm the data colors and card faces stay legib
 ## Related concepts
 
 - [Setup, replay, and legal action](../part-3-engine/setup-and-replay.md)
+- [The mathematics of a decision](../math/overview.md)
 - [The scenario loader](../reference/assumptions-and-limits.md)

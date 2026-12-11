@@ -21,7 +21,7 @@ import {
   buildVariantEvConfig,
   profileMap,
 } from '../state/jobConfigs';
-import { SCENARIOS } from './index';
+import { isDrillScenario, SCENARIOS } from './index';
 import { compileScenario } from './scenario';
 import type { ScenarioDefinition } from './types';
 
@@ -44,23 +44,55 @@ export interface EquityRow {
   quartered?: number;
 }
 
+export type EvKind = 'fold' | 'check' | 'call' | 'bet' | 'raise';
+
 export interface EvRow {
   label: string;
+  kind: EvKind;
   ev: number;
   ci95: number;
   foldEquity: number;
   calledEv: number;
   requiredEquity?: number;
+  /** Chips added by the hero for a call candidate. */
+  callAmount?: number;
+  /** Sampled all-fold frequency (Hold'em); the fold branch probability for variants. */
+  allFoldProbability?: number;
+  /** Average payoff when the aggressive branch folds everyone out. */
+  foldPayoff?: number;
   heroHighShare?: number;
   heroLowShare?: number;
 }
 
+export type SensitivityMode = 'ev' | 'equity' | 'fixed';
+
 export interface SensitivityRow {
   label: string;
+  callEv: number | null;
+  checkEv: number | null;
+  aggressiveEv: number | null;
+  aggressiveLabel: string | null;
+  foldEquity: number | null;
+  equity: number | null;
+  chips: number | null;
+  ci95: number | null;
+}
+
+export interface SensitivityBlock {
+  mode: SensitivityMode;
+  note?: string;
+  profiles: SensitivityRow[];
+  trust: SensitivityRow[];
+}
+
+export interface SeedSweepRow {
+  seed: number;
+  checkEv: number | null;
   callEv: number | null;
   aggressiveEv: number | null;
   aggressiveLabel: string | null;
   foldEquity: number | null;
+  ci95: number | null;
 }
 
 export interface ScenarioNumbers {
@@ -69,6 +101,7 @@ export interface ScenarioNumbers {
   variant: AnalyzerState['variant'];
   street: string;
   toActLabel: string | null;
+  toActId: number | null;
   handOver: boolean;
   multiPot: boolean;
   pot: number;
@@ -77,10 +110,8 @@ export interface ScenarioNumbers {
   trials: number;
   equity: EquityRow[];
   ev?: EvRow[];
-  sensitivity?: {
-    profiles: SensitivityRow[];
-    trust: SensitivityRow[];
-  };
+  sensitivity?: SensitivityBlock;
+  seedSweep?: SeedSweepRow[];
 }
 
 export const EXAMPLE_CHECKS: Record<string, ExampleCheckOptions> = {
@@ -161,14 +192,28 @@ function holdemNumbers(
     ...buildHoldemEvConfig(state, replay, conditioning, decision, options),
     profiles: profileMap(Object.values(state.profiles)),
   });
-  const ev = report.candidates.map((candidate) => ({
-    label: candidate.candidate.label ?? candidate.candidate.kind,
-    ev: candidate.ev,
-    ci95: candidate.ci95,
-    foldEquity: candidate.foldEquity,
-    calledEv: candidate.calledEv,
-    requiredEquity: candidate.requiredEquity,
-  }));
+  const ev = report.candidates.map((candidate) => {
+    const kind = candidate.candidate.kind;
+    const aggressive = kind === 'bet' || kind === 'raise';
+    return {
+      label: candidate.candidate.label ?? kind,
+      kind,
+      ev: candidate.ev,
+      ci95: candidate.ci95,
+      foldEquity: candidate.foldEquity,
+      calledEv: candidate.calledEv,
+      requiredEquity: candidate.requiredEquity,
+      ...(kind === 'call' && candidate.callAmount !== undefined
+        ? { callAmount: candidate.callAmount }
+        : {}),
+      ...(aggressive
+        ? {
+            allFoldProbability: 1 - candidate.callProbability,
+            foldPayoff: report.totalPot,
+          }
+        : {}),
+    };
+  });
   return { equity, ev };
 }
 
@@ -232,20 +277,33 @@ function variantNumbers(
     ...buildVariantEvConfig(state, replay, beliefs, heroId, candidates, options),
     profiles: profileMap(Object.values(state.profiles)),
   });
-  const ev = report.candidates.map((candidate) => ({
-    label: candidate.label,
-    ev: candidate.ev,
-    ci95: candidate.ci95,
-    foldEquity: candidate.foldEquity,
-    calledEv: candidate.calledEv,
-    requiredEquity: candidate.requiredEquity,
-    ...(state.variant === 'omaha-hilo'
-      ? {
-          heroHighShare: candidate.heroHighShare,
-          heroLowShare: candidate.heroLowShare,
-        }
-      : {}),
-  }));
+  const ev = report.candidates.map((candidate) => {
+    const aggressive = candidate.kind === 'bet' || candidate.kind === 'raise';
+    return {
+      label: candidate.label,
+      kind: candidate.kind,
+      ev: candidate.ev,
+      ci95: candidate.ci95,
+      foldEquity: candidate.foldEquity,
+      calledEv: candidate.calledEv,
+      requiredEquity: candidate.requiredEquity,
+      ...(candidate.kind === 'call'
+        ? { callAmount: candidates.find((entry) => entry.id === candidate.id)?.amount }
+        : {}),
+      ...(aggressive
+        ? {
+            allFoldProbability: candidate.foldEquity,
+            foldPayoff: candidate.foldEv,
+          }
+        : {}),
+      ...(state.variant === 'omaha-hilo'
+        ? {
+            heroHighShare: candidate.heroHighShare,
+            heroLowShare: candidate.heroLowShare,
+          }
+        : {}),
+    };
+  });
   return { equity, ev };
 }
 
@@ -260,12 +318,14 @@ export function measureScenario(
       ? holdemNumbers(state, replay, options)
       : variantNumbers(state, replay, options);
   const pot = replay.contributions.reduce((sum, chips) => sum + chips, 0);
+  const worked = !isDrillScenario(def.id);
   return {
     scenarioId: def.id,
     title: def.title,
     variant: state.variant,
     street: replay.street,
     toActLabel: replay.toAct !== null ? (state.seats[replay.toAct]?.label ?? null) : null,
+    toActId: replay.toAct,
     handOver: replay.handOver,
     multiPot: replay.pot.layers.length > 1,
     pot,
@@ -274,20 +334,36 @@ export function measureScenario(
     trials: options.trials,
     equity: numbers.equity,
     ev: numbers.ev,
-    sensitivity:
-      def.id === 'holdem-river-second-pair' ? measureRiverSensitivity(def, options) : undefined,
+    sensitivity: worked ? measureSensitivity(def, options) : undefined,
+    seedSweep: worked ? measureSeedSweep(def, options) : undefined,
   };
 }
 
-function evSummary(
-  state: AnalyzerState,
-  options: ExampleCheckOptions,
-): {
-  callEv: number | null;
-  aggressiveEv: number | null;
-  aggressiveLabel: string | null;
-  foldEquity: number | null;
-} {
+const SENSITIVITY_PROFILES = ['balanced', 'tight', 'lag', 'bluffy'] as const;
+const SENSITIVITY_TRUST = [0, 0.25, 0.5, 0.8, 1] as const;
+const INSPECTED_SEAT = 1;
+
+const SEED_SWEEP: Record<string, readonly number[]> = {
+  'holdem-turn-semi-bluff': [20261212, 20261213, 20261214, 20261215, 20261216],
+  'holdem-river-second-pair': [20261213, 20261214, 20261215, 20261216, 20261217],
+};
+
+type Summary = Omit<SensitivityRow, 'label'>;
+
+function emptySummary(): Summary {
+  return {
+    callEv: null,
+    checkEv: null,
+    aggressiveEv: null,
+    aggressiveLabel: null,
+    foldEquity: null,
+    equity: null,
+    chips: null,
+    ci95: null,
+  };
+}
+
+function holdemEvSummary(state: AnalyzerState, options: ExampleCheckOptions): Summary {
   const { replay } = replayed(state);
   const profiles = new Map(Object.entries(state.profiles));
   const conditioning = conditionHand({
@@ -298,42 +374,155 @@ function evSummary(
     trust: state.trust,
   });
   const { decision } = buildDecision(state, replay);
-  if (!decision) {
-    return { callEv: null, aggressiveEv: null, aggressiveLabel: null, foldEquity: null };
-  }
+  if (!decision) return emptySummary();
   const report = runCandidateEv({
     ...buildHoldemEvConfig(state, replay, conditioning, decision, options),
     profiles: profileMap(Object.values(state.profiles)),
   });
   const call = report.candidates.find((candidate) => candidate.candidate.kind === 'call');
+  const check = report.candidates.find((candidate) => candidate.candidate.kind === 'check');
   const aggressive = report.candidates
     .filter(
       (candidate) => candidate.candidate.kind === 'bet' || candidate.candidate.kind === 'raise',
     )
     .sort((a, b) => b.ev - a.ev)[0];
   return {
+    ...emptySummary(),
     callEv: call?.ev ?? null,
+    checkEv: check?.ev ?? null,
     aggressiveEv: aggressive?.ev ?? null,
     aggressiveLabel: aggressive?.candidate.label ?? null,
     foldEquity: aggressive?.foldEquity ?? null,
+    ci95: aggressive?.ci95 ?? null,
   };
 }
 
-function measureRiverSensitivity(
+function variantEvSummary(state: AnalyzerState, options: ExampleCheckOptions): Summary {
+  const { replay } = replayed(state);
+  const heroId = replay.toAct;
+  if (heroId === null) return emptySummary();
+  const beliefs = variantBeliefs(state, replay);
+  const candidates = buildVariantCandidates(state, replay, heroId);
+  if (candidates.length === 0) return emptySummary();
+  const report = runVariantCandidateEv({
+    ...buildVariantEvConfig(state, replay, beliefs, heroId, candidates, options),
+    profiles: profileMap(Object.values(state.profiles)),
+  });
+  const call = report.candidates.find((candidate) => candidate.kind === 'call');
+  const check = report.candidates.find((candidate) => candidate.kind === 'check');
+  const aggressive = report.candidates
+    .filter((candidate) => candidate.kind === 'bet' || candidate.kind === 'raise')
+    .sort((a, b) => b.ev - a.ev)[0];
+  return {
+    ...emptySummary(),
+    callEv: call?.ev ?? null,
+    checkEv: check?.ev ?? null,
+    aggressiveEv: aggressive?.ev ?? null,
+    aggressiveLabel: aggressive?.label ?? null,
+    foldEquity: aggressive?.foldEquity ?? null,
+    ci95: aggressive?.ci95 ?? null,
+  };
+}
+
+function equitySummary(state: AnalyzerState, options: ExampleCheckOptions): Summary {
+  const { replay } = replayed(state);
+  if (state.variant === 'holdem') {
+    const profiles = new Map(Object.entries(state.profiles));
+    const conditioning = conditionHand({
+      hand: toHandState(state),
+      replay,
+      profiles,
+      featureCache: new BoardFeatureCache(),
+      trust: state.trust,
+    });
+    const result = runSidePotEquity(buildHoldemEquityConfig(state, replay, conditioning, options));
+    const hero = result.players[0];
+    return {
+      ...emptySummary(),
+      equity: hero?.equity ?? null,
+      chips: hero?.chipsEv ?? null,
+      ci95: hero?.ci95 ?? null,
+    };
+  }
+  const beliefs = variantBeliefs(state, replay);
+  const result = runVariantEquity(buildVariantEquityConfig(state, replay, beliefs, options));
+  const hero = result.players[0];
+  return {
+    ...emptySummary(),
+    equity: hero?.equity ?? null,
+    chips: hero?.chipsEv ?? null,
+    ci95: hero?.ci95 ?? null,
+  };
+}
+
+function summaryFor(
+  state: AnalyzerState,
+  options: ExampleCheckOptions,
+  mode: SensitivityMode,
+): Summary {
+  if (mode === 'equity') return equitySummary(state, options);
+  return state.variant === 'holdem'
+    ? holdemEvSummary(state, options)
+    : variantEvSummary(state, options);
+}
+
+function sensitivityMode(
+  def: ScenarioDefinition,
+  replay: ReturnType<typeof replayHand>['replay'],
+): SensitivityMode {
+  if (replay.handOver || replay.toAct === null) {
+    return def.seats.every((seat) => seat.holeCards !== undefined) ? 'fixed' : 'equity';
+  }
+  return 'ev';
+}
+
+function measureSensitivity(
   def: ScenarioDefinition,
   options: ExampleCheckOptions,
-): { profiles: SensitivityRow[]; trust: SensitivityRow[] } {
-  const profiles: SensitivityRow[] = ['balanced', 'tight', 'lag', 'bluffy'].map((profileId) => {
-    const state = compiled(def);
-    state.seats[1] = { ...state.seats[1], profileId };
-    return { label: profileId, ...evSummary(state, options) };
+): SensitivityBlock {
+  const state = compiled(def);
+  const { replay } = replayed(state);
+  const mode = sensitivityMode(def, replay);
+  if (mode === 'fixed') {
+    return {
+      mode,
+      note: 'All hands are fixed; profile and trust cannot move these numbers. The interval reflects the runout sample.',
+      profiles: [],
+      trust: [],
+    };
+  }
+  const profiles = SENSITIVITY_PROFILES.map((profileId) => {
+    const next = compiled(def);
+    next.seats[INSPECTED_SEAT] = { ...next.seats[INSPECTED_SEAT]!, profileId };
+    return { label: profileId, ...summaryFor(next, options, mode) };
   });
-  const trust: SensitivityRow[] = [0, 0.25, 0.5, 0.8, 1].map((value) => {
-    const state = compiled(def);
-    state.trust = value;
-    return { label: `${Math.round(value * 100)}%`, ...evSummary(state, options) };
+  const trust = SENSITIVITY_TRUST.map((value) => {
+    const next = compiled(def);
+    next.trust = value;
+    return { label: `${Math.round(value * 100)}%`, ...summaryFor(next, options, mode) };
   });
-  return { profiles, trust };
+  return { mode, profiles, trust };
+}
+
+function measureSeedSweep(
+  def: ScenarioDefinition,
+  options: ExampleCheckOptions,
+): SeedSweepRow[] | undefined {
+  const seeds = SEED_SWEEP[def.id];
+  if (!seeds) return undefined;
+  return seeds.map((seed) => {
+    const state = compiled(def);
+    const summary = holdemEvSummary(state, { ...options, seed });
+    return {
+      seed,
+      checkEv: summary.checkEv,
+      callEv: summary.callEv,
+      aggressiveEv: summary.aggressiveEv,
+      aggressiveLabel: summary.aggressiveLabel,
+      foldEquity: summary.foldEquity,
+      ci95: summary.ci95,
+    };
+  });
 }
 
 function pct(value: number): string {
@@ -397,8 +586,9 @@ export function renderScenarioNumbers(numbers: ScenarioNumbers): string {
     lines.push('| Action | EV | Fold equity | Called EV | Required | ±95% (chips) |');
     lines.push('| --- | ---: | ---: | ---: | ---: | ---: |');
     for (const row of numbers.ev) {
+      const aggressive = row.kind === 'bet' || row.kind === 'raise';
       lines.push(
-        `| ${cell(row.label)} | ${chips(row.ev)} | ${pct(row.foldEquity)} | ${chips(row.calledEv)} | ${row.requiredEquity !== undefined ? pct(row.requiredEquity) : '—'} | ±${row.ci95.toFixed(1)} |`,
+        `| ${cell(row.label)} | ${chips(row.ev)} | ${aggressive ? pct(row.foldEquity) : '—'} | ${aggressive ? chips(row.calledEv) : '—'} | ${row.requiredEquity !== undefined ? pct(row.requiredEquity) : '—'} | ±${row.ci95.toFixed(1)} |`,
       );
     }
     if (
@@ -424,24 +614,18 @@ export function renderScenarioNumbers(numbers: ScenarioNumbers): string {
   }
 
   if (numbers.sensitivity) {
-    lines.push('');
-    lines.push('### Same river decision, different opponent assumptions');
-    lines.push('');
-    lines.push(
-      '| Villain profile | Call EV | Best aggressive EV | Aggressive action | Fold equity |',
-    );
-    lines.push('| --- | ---: | ---: | --- | ---: |');
-    for (const row of numbers.sensitivity.profiles) {
-      lines.push(sensitivityLine(row));
-    }
-    lines.push('');
-    lines.push('| Trust | Call EV | Best aggressive EV | Aggressive action | Fold equity |');
-    lines.push('| --- | ---: | ---: | --- | ---: |');
-    for (const row of numbers.sensitivity.trust) {
-      lines.push(sensitivityLine(row));
-    }
+    lines.push(...renderSensitivity(numbers.sensitivity));
+  }
+  if (numbers.seedSweep && numbers.seedSweep.length > 0) {
+    lines.push(...renderSeedSweep(numbers.seedSweep));
   }
 
+  if (numbers.ev && numbers.ev.length > 0) {
+    lines.push('');
+    lines.push(
+      "Hold'em fold equity is the model's expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.",
+    );
+  }
   lines.push('');
   lines.push(
     'Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.',
@@ -449,8 +633,62 @@ export function renderScenarioNumbers(numbers: ScenarioNumbers): string {
   return `${lines.join('\n')}\n`;
 }
 
-function sensitivityLine(row: SensitivityRow): string {
-  return `| ${cell(row.label)} | ${row.callEv !== null ? chips(row.callEv) : '—'} | ${row.aggressiveEv !== null ? chips(row.aggressiveEv) : '—'} | ${row.aggressiveLabel ? cell(row.aggressiveLabel) : '—'} | ${row.foldEquity !== null ? pct(row.foldEquity) : '—'} |`;
+function numberCell(value: number | null): string {
+  return value === null ? '—' : chips(value);
+}
+
+function evSensitivityLine(row: SensitivityRow): string {
+  return `| ${cell(row.label)} | ${numberCell(row.callEv)} | ${numberCell(row.checkEv)} | ${numberCell(row.aggressiveEv)} | ${row.aggressiveLabel ? cell(row.aggressiveLabel) : '—'} | ${row.foldEquity !== null ? pct(row.foldEquity) : '—'} |`;
+}
+
+function equitySensitivityLine(row: SensitivityRow): string {
+  return `| ${cell(row.label)} | ${row.equity !== null ? pct(row.equity) : '—'} | ${numberCell(row.chips)} | ${row.ci95 !== null ? `±${(row.ci95 * 100).toFixed(2)}pp` : '—'} |`;
+}
+
+function renderSensitivity(block: SensitivityBlock): string[] {
+  const lines: string[] = ['', '### Same decision, different opponent assumptions', ''];
+  if (block.mode === 'fixed') {
+    lines.push(block.note ?? 'All hands are fixed; profile and trust cannot move these numbers.');
+    return lines;
+  }
+  if (block.mode === 'equity') {
+    lines.push('| Assumption | Hero equity | Hero chips | ±95% |');
+    lines.push('| --- | ---: | ---: | ---: |');
+    for (const row of block.profiles) lines.push(equitySensitivityLine(row));
+    lines.push('');
+    lines.push('| Trust | Hero equity | Hero chips | ±95% |');
+    lines.push('| --- | ---: | ---: | ---: |');
+    for (const row of block.trust) lines.push(equitySensitivityLine(row));
+    return lines;
+  }
+  lines.push(
+    '| Villain profile | Call EV | Check EV | Best aggressive EV | Aggressive action | Fold equity |',
+  );
+  lines.push('| --- | ---: | ---: | ---: | --- | ---: |');
+  for (const row of block.profiles) lines.push(evSensitivityLine(row));
+  lines.push('');
+  lines.push(
+    '| Trust | Call EV | Check EV | Best aggressive EV | Aggressive action | Fold equity |',
+  );
+  lines.push('| --- | ---: | ---: | ---: | --- | ---: |');
+  for (const row of block.trust) lines.push(evSensitivityLine(row));
+  return lines;
+}
+
+function renderSeedSweep(rows: SeedSweepRow[]): string[] {
+  const lines: string[] = [
+    '',
+    '### Seed sweep: noise versus the interval',
+    '',
+    '| Seed | Check EV | Call EV | Best aggressive EV | Aggressive action | Fold equity | ±95% (chips) |',
+    '| --- | ---: | ---: | ---: | --- | ---: | ---: |',
+  ];
+  for (const row of rows) {
+    lines.push(
+      `| ${row.seed} | ${numberCell(row.checkEv)} | ${numberCell(row.callEv)} | ${numberCell(row.aggressiveEv)} | ${row.aggressiveLabel ? cell(row.aggressiveLabel) : '—'} | ${row.foldEquity !== null ? pct(row.foldEquity) : '—'} | ${row.ci95 !== null ? `±${row.ci95.toFixed(1)}` : '—'} |`,
+    );
+  }
+  return lines;
 }
 
 export function generateExampleArtifacts(): {

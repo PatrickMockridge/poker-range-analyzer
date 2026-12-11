@@ -5,6 +5,7 @@
     "variant": "holdem",
     "street": "preflop",
     "toActLabel": null,
+    "toActId": null,
     "handOver": false,
     "multiPot": false,
     "pot": 2000,
@@ -30,7 +31,13 @@
         "tie": 0.0058,
         "ci95": 0.0052210201999034625
       }
-    ]
+    ],
+    "sensitivity": {
+      "mode": "fixed",
+      "note": "All hands are fixed; profile and trust cannot move these numbers. The interval reflects the runout sample.",
+      "profiles": [],
+      "trust": []
+    }
   },
   "holdem-turn-semi-bluff": {
     "scenarioId": "holdem-turn-semi-bluff",
@@ -38,6 +45,7 @@
     "variant": "holdem",
     "street": "turn",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 280,
@@ -67,6 +75,7 @@
     "ev": [
       {
         "label": "Check",
+        "kind": "check",
         "ev": 105.84,
         "ci95": 2.5797452988820426,
         "foldEquity": 0,
@@ -74,38 +83,206 @@
       },
       {
         "label": "Bet 93",
+        "kind": "bet",
         "ev": 188.8613,
         "ci95": 3.509544489586221,
         "foldEquity": 0.5626462322964977,
-        "calledEv": 70.389374425023
+        "calledEv": 70.389374425023,
+        "allFoldProbability": 0.5652,
+        "foldPayoff": 280
       },
       {
         "label": "Bet 140",
+        "kind": "bet",
         "ev": 184.842,
         "ci95": 4.088935588466729,
         "foldEquity": 0.5626462322964977,
-        "calledEv": 67.26134585289515
+        "calledEv": 67.26134585289515,
+        "allFoldProbability": 0.5527,
+        "foldPayoff": 280
       },
       {
         "label": "Bet 210",
+        "kind": "bet",
         "ev": 177.667,
         "ci95": 4.895012284250343,
         "foldEquity": 0.5626462322964977,
-        "calledEv": 44.589371980676326
+        "calledEv": 44.589371980676326,
+        "allFoldProbability": 0.5653,
+        "foldPayoff": 280
       },
       {
         "label": "Bet 280",
+        "kind": "bet",
         "ev": 166.754,
         "ci95": 5.793142775455603,
         "foldEquity": 0.5626462322964977,
-        "calledEv": 23.26456585808207
+        "calledEv": 23.26456585808207,
+        "allFoldProbability": 0.5589,
+        "foldPayoff": 280
       },
       {
         "label": "Bet 860",
+        "kind": "bet",
         "ev": 97.928,
         "ci95": 13.011623039268951,
         "foldEquity": 0.5626462322964977,
-        "calledEv": -138.74885004599815
+        "calledEv": -138.74885004599815,
+        "allFoldProbability": 0.5652,
+        "foldPayoff": 280
+      }
+    ],
+    "sensitivity": {
+      "mode": "ev",
+      "profiles": [
+        {
+          "label": "balanced",
+          "callEv": null,
+          "checkEv": 106.078,
+          "aggressiveEv": 174.9463,
+          "aggressiveLabel": "Bet 93",
+          "foldEquity": 0.47017739938083425,
+          "equity": null,
+          "chips": null,
+          "ci95": 3.7173248604696427
+        },
+        {
+          "label": "tight",
+          "callEv": null,
+          "checkEv": 105.84,
+          "aggressiveEv": 188.8613,
+          "aggressiveLabel": "Bet 93",
+          "foldEquity": 0.5626462322964977,
+          "equity": null,
+          "chips": null,
+          "ci95": 3.509544489586221
+        },
+        {
+          "label": "lag",
+          "callEv": null,
+          "checkEv": 108.388,
+          "aggressiveEv": 171.1683,
+          "aggressiveLabel": "Bet 93",
+          "foldEquity": 0.42452941176470105,
+          "equity": null,
+          "chips": null,
+          "ci95": 3.7698359040030187
+        },
+        {
+          "label": "bluffy",
+          "callEv": null,
+          "checkEv": 104.272,
+          "aggressiveEv": 168.7609,
+          "aggressiveLabel": "Bet 93",
+          "foldEquity": 0.43494375,
+          "equity": null,
+          "chips": null,
+          "ci95": 3.766910672465429
+        }
+      ],
+      "trust": [
+        {
+          "label": "0%",
+          "callEv": null,
+          "checkEv": 97.958,
+          "aggressiveEv": 152.4868,
+          "aggressiveLabel": "Bet 93",
+          "foldEquity": 0.4330376017363075,
+          "equity": null,
+          "chips": null,
+          "ci95": 3.867909698587076
+        },
+        {
+          "label": "25%",
+          "callEv": null,
+          "checkEv": 100.156,
+          "aggressiveEv": 162.4767,
+          "aggressiveLabel": "Bet 93",
+          "foldEquity": 0.46945418849037895,
+          "equity": null,
+          "chips": null,
+          "ci95": 3.777432110998605
+        },
+        {
+          "label": "50%",
+          "callEv": null,
+          "checkEv": 102.466,
+          "aggressiveEv": 173.3889,
+          "aggressiveLabel": "Bet 93",
+          "foldEquity": 0.5086003266634957,
+          "equity": null,
+          "chips": null,
+          "ci95": 3.677421159122306
+        },
+        {
+          "label": "80%",
+          "callEv": null,
+          "checkEv": 105.84,
+          "aggressiveEv": 188.8613,
+          "aggressiveLabel": "Bet 93",
+          "foldEquity": 0.5626462322964977,
+          "equity": null,
+          "chips": null,
+          "ci95": 3.509544489586221
+        },
+        {
+          "label": "100%",
+          "callEv": null,
+          "checkEv": 104.552,
+          "aggressiveEv": 191.0813,
+          "aggressiveLabel": "Bet 93",
+          "foldEquity": 0.5697229251331426,
+          "equity": null,
+          "chips": null,
+          "ci95": 3.4822050665504305
+        }
+      ]
+    },
+    "seedSweep": [
+      {
+        "seed": 20261212,
+        "checkEv": 105.84,
+        "callEv": null,
+        "aggressiveEv": 188.8613,
+        "aggressiveLabel": "Bet 93",
+        "foldEquity": 0.5626462322964977,
+        "ci95": 3.509544489586221
+      },
+      {
+        "seed": 20261213,
+        "checkEv": 103.236,
+        "callEv": null,
+        "aggressiveEv": 186.2123,
+        "aggressiveLabel": "Bet 93",
+        "foldEquity": 0.5575690799162843,
+        "ci95": 3.5444678599921358
+      },
+      {
+        "seed": 20261214,
+        "checkEv": 105.896,
+        "callEv": null,
+        "aggressiveEv": 192.4452,
+        "aggressiveLabel": "Bet 93",
+        "foldEquity": 0.5699038634878772,
+        "ci95": 3.48587894957013
+      },
+      {
+        "seed": 20261215,
+        "checkEv": 107.8,
+        "callEv": null,
+        "aggressiveEv": 191.7354,
+        "aggressiveLabel": "Bet 93",
+        "foldEquity": 0.5597235563134618,
+        "ci95": 3.504050943483621
+      },
+      {
+        "seed": 20261216,
+        "checkEv": 105.266,
+        "callEv": null,
+        "aggressiveEv": 191.9459,
+        "aggressiveLabel": "Bet 93",
+        "foldEquity": 0.5658701961088266,
+        "ci95": 3.497921432330445
       }
     ]
   },
@@ -115,6 +292,7 @@
     "variant": "holdem",
     "street": "river",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 360,
@@ -144,6 +322,7 @@
     "ev": [
       {
         "label": "Fold",
+        "kind": "fold",
         "ev": 0,
         "ci95": 0,
         "foldEquity": 0,
@@ -151,117 +330,218 @@
       },
       {
         "label": "Call 120",
+        "kind": "call",
         "ev": -9.264,
         "ci95": 3.96340973905861,
         "foldEquity": 0,
         "calledEv": 0,
-        "requiredEquity": 0.25
+        "requiredEquity": 0.25,
+        "callAmount": 120
       },
       {
         "label": "Raise to 240",
+        "kind": "raise",
         "ev": -85.896,
         "ci95": 5.328736358706953,
         "foldEquity": 0.1863840732169216,
-        "calledEv": -186.84326710816777
+        "calledEv": -186.84326710816777,
+        "allFoldProbability": 0.1846,
+        "foldPayoff": 360
       },
       {
         "label": "Raise to 300",
+        "kind": "raise",
         "ev": -126.54,
         "ci95": 5.9878288193087155,
         "foldEquity": 0.1863840732169216,
-        "calledEv": -238.89217134416543
+        "calledEv": -238.89217134416543,
+        "allFoldProbability": 0.1876,
+        "foldPayoff": 360
       },
       {
         "label": "Raise to 390",
+        "kind": "raise",
         "ev": -189.618,
         "ci95": 6.968611631898864,
         "foldEquity": 0.1863840732169216,
-        "calledEv": -315.87063453025087
+        "calledEv": -315.87063453025087,
+        "allFoldProbability": 0.18679999999999997,
+        "foldPayoff": 360
       },
       {
         "label": "Raise to 480",
+        "kind": "raise",
         "ev": -252.072,
         "ci95": 7.967720556397203,
         "foldEquity": 0.1863840732169216,
-        "calledEv": -392.11599901695746
+        "calledEv": -392.11599901695746,
+        "allFoldProbability": 0.18620000000000003,
+        "foldPayoff": 360
       },
       {
         "label": "Raise to 880",
+        "kind": "raise",
         "ev": -527.92,
         "ci95": 12.457505801811855,
         "foldEquity": 0.1863840732169216,
-        "calledEv": -732.1525215252152
+        "calledEv": -732.1525215252152,
+        "allFoldProbability": 0.18700000000000006,
+        "foldPayoff": 360
       }
     ],
     "sensitivity": {
+      "mode": "ev",
       "profiles": [
         {
           "label": "balanced",
           "callEv": -23.328,
+          "checkEv": null,
           "aggressiveEv": -102.168,
           "aggressiveLabel": "Raise to 240",
-          "foldEquity": 0.11901578947368535
+          "foldEquity": 0.11901578947368535,
+          "equity": null,
+          "chips": null,
+          "ci95": 5.2483434894019805
         },
         {
           "label": "tight",
           "callEv": -9.264,
+          "checkEv": null,
           "aggressiveEv": -85.896,
           "aggressiveLabel": "Raise to 240",
-          "foldEquity": 0.1863840732169216
+          "foldEquity": 0.1863840732169216,
+          "equity": null,
+          "chips": null,
+          "ci95": 5.328736358706953
         },
         {
           "label": "lag",
           "callEv": -32.208,
+          "checkEv": null,
           "aggressiveEv": -112.008,
           "aggressiveLabel": "Raise to 240",
-          "foldEquity": 0.08236470588235055
+          "foldEquity": 0.08236470588235055,
+          "equity": null,
+          "chips": null,
+          "ci95": 5.181325447942231
         },
         {
           "label": "bluffy",
           "callEv": -42,
+          "checkEv": null,
           "aggressiveEv": -125.328,
           "aggressiveLabel": "Raise to 240",
-          "foldEquity": 0.083275
+          "foldEquity": 0.083275,
+          "equity": null,
+          "chips": null,
+          "ci95": 4.936639374648563
         }
       ],
       "trust": [
         {
           "label": "0%",
           "callEv": -43.536,
+          "checkEv": null,
           "aggressiveEv": -129.588,
           "aggressiveLabel": "Raise to 240",
-          "foldEquity": 0.12874069009047087
+          "foldEquity": 0.12874069009047087,
+          "equity": null,
+          "chips": null,
+          "ci95": 4.720151672896217
         },
         {
           "label": "25%",
           "callEv": -36.624,
+          "checkEv": null,
           "aggressiveEv": -121.2,
           "aggressiveLabel": "Raise to 240",
-          "foldEquity": 0.14087355354513217
+          "foldEquity": 0.14087355354513217,
+          "equity": null,
+          "chips": null,
+          "ci95": 4.8412936347220255
         },
         {
           "label": "50%",
           "callEv": -26.544,
+          "checkEv": null,
           "aggressiveEv": -108.588,
           "aggressiveLabel": "Raise to 240",
-          "foldEquity": 0.15752556280244445
+          "foldEquity": 0.15752556280244445,
+          "equity": null,
+          "chips": null,
+          "ci95": 5.033420672912702
         },
         {
           "label": "80%",
           "callEv": -9.264,
+          "checkEv": null,
           "aggressiveEv": -85.896,
           "aggressiveLabel": "Raise to 240",
-          "foldEquity": 0.1863840732169216
+          "foldEquity": 0.1863840732169216,
+          "equity": null,
+          "chips": null,
+          "ci95": 5.328736358706953
         },
         {
           "label": "100%",
           "callEv": -44.256,
+          "checkEv": null,
           "aggressiveEv": -128.628,
           "aggressiveLabel": "Raise to 240",
-          "foldEquity": 0.10852777193351472
+          "foldEquity": 0.10852777193351472,
+          "equity": null,
+          "chips": null,
+          "ci95": 4.8010366080006674
         }
       ]
-    }
+    },
+    "seedSweep": [
+      {
+        "seed": 20261213,
+        "checkEv": null,
+        "callEv": -9.264,
+        "aggressiveEv": -85.896,
+        "aggressiveLabel": "Raise to 240",
+        "foldEquity": 0.1863840732169216,
+        "ci95": 5.328736358706953
+      },
+      {
+        "seed": 20261214,
+        "checkEv": null,
+        "callEv": -6,
+        "aggressiveEv": -79.08,
+        "aggressiveLabel": "Raise to 240",
+        "foldEquity": 0.19079076372817785,
+        "ci95": 5.406899127501456
+      },
+      {
+        "seed": 20261215,
+        "checkEv": null,
+        "callEv": -8.592,
+        "aggressiveEv": -83.784,
+        "aggressiveLabel": "Raise to 240",
+        "foldEquity": 0.18587302756154617,
+        "ci95": 5.358802064744604
+      },
+      {
+        "seed": 20261216,
+        "checkEv": null,
+        "callEv": -10.224,
+        "aggressiveEv": -85.176,
+        "aggressiveLabel": "Raise to 240",
+        "foldEquity": 0.18498664001683737,
+        "ci95": 5.347159085220847
+      },
+      {
+        "seed": 20261217,
+        "checkEv": null,
+        "callEv": -13.248,
+        "aggressiveEv": -88.488,
+        "aggressiveLabel": "Raise to 240",
+        "foldEquity": 0.18071733641910923,
+        "ci95": 5.307105064092943
+      }
+    ]
   },
   "drill-holdem-ak-facing-threebet": {
     "scenarioId": "drill-holdem-ak-facing-threebet",
@@ -269,6 +549,7 @@
     "variant": "holdem",
     "street": "preflop",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 240,
@@ -298,6 +579,7 @@
     "ev": [
       {
         "label": "Fold",
+        "kind": "fold",
         "ev": 0,
         "ci95": 0,
         "foldEquity": 0,
@@ -305,39 +587,53 @@
       },
       {
         "label": "Call 120",
+        "kind": "call",
         "ev": 29.97,
         "ci95": 3.4657100259196523,
         "foldEquity": 0,
         "calledEv": 0,
-        "requiredEquity": 0.3333333333333333
+        "requiredEquity": 0.3333333333333333,
+        "callAmount": 120
       },
       {
         "label": "Raise to 300",
+        "kind": "raise",
         "ev": 9.95,
         "ci95": 5.776183376532755,
         "foldEquity": 0,
-        "calledEv": 9.95
+        "calledEv": 9.95,
+        "allFoldProbability": 0,
+        "foldPayoff": 240
       },
       {
         "label": "Raise to 360",
+        "kind": "raise",
         "ev": -0.06,
         "ci95": 6.9314200518393045,
         "foldEquity": 0,
-        "calledEv": -0.06
+        "calledEv": -0.06,
+        "allFoldProbability": 0,
+        "foldPayoff": 240
       },
       {
         "label": "Raise to 420",
+        "kind": "raise",
         "ev": -10.07,
         "ci95": 8.086656727145856,
         "foldEquity": 0,
-        "calledEv": -10.07
+        "calledEv": -10.07,
+        "allFoldProbability": 0,
+        "foldPayoff": 240
       },
       {
         "label": "Raise to 1000",
+        "kind": "raise",
         "ev": -106.83333333333333,
         "ci95": 19.253944588442515,
         "foldEquity": 0,
-        "calledEv": -106.83333333333333
+        "calledEv": -106.83333333333333,
+        "allFoldProbability": 0,
+        "foldPayoff": 240
       }
     ]
   },
@@ -347,6 +643,7 @@
     "variant": "holdem",
     "street": "preflop",
     "toActLabel": "You (BB)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 80,
@@ -376,6 +673,7 @@
     "ev": [
       {
         "label": "Fold",
+        "kind": "fold",
         "ev": 0,
         "ci95": 0,
         "foldEquity": 0,
@@ -383,39 +681,53 @@
       },
       {
         "label": "Call 40",
+        "kind": "call",
         "ev": 7.06,
         "ci95": 1.4608151438061332,
         "foldEquity": 0,
         "calledEv": 0,
-        "requiredEquity": 0.3333333333333333
+        "requiredEquity": 0.3333333333333333,
+        "callAmount": 40
       },
       {
         "label": "Raise to 100",
+        "kind": "raise",
         "ev": 5.57,
         "ci95": 2.4035175823095427,
         "foldEquity": 0.08502450980392329,
-        "calledEv": -1.2998361551064992
+        "calledEv": -1.2998361551064992,
+        "allFoldProbability": 0.08450000000000002,
+        "foldPayoff": 80
       },
       {
         "label": "Raise to 120",
+        "kind": "raise",
         "ev": 1.13,
         "ci95": 2.864252724561853,
         "foldEquity": 0.08502450980392329,
-        "calledEv": -6.055646481178396
+        "calledEv": -6.055646481178396,
+        "allFoldProbability": 0.08350000000000002,
+        "foldPayoff": 80
       },
       {
         "label": "Raise to 140",
+        "kind": "raise",
         "ev": -3.0866666666666664,
         "ci95": 3.3227706529670775,
         "foldEquity": 0.08502450980392329,
-        "calledEv": -10.92102863395951
+        "calledEv": -10.92102863395951,
+        "allFoldProbability": 0.08616666666666672,
+        "foldPayoff": 80
       },
       {
         "label": "Raise to 1000",
+        "kind": "raise",
         "ev": -179.25666666666666,
         "ci95": 23.412107439095823,
         "foldEquity": 0.08502450980392329,
-        "calledEv": -202.36340533672174
+        "calledEv": -202.36340533672174,
+        "allFoldProbability": 0.08183333333333331,
+        "foldPayoff": 80
       }
     ]
   },
@@ -425,6 +737,7 @@
     "variant": "holdem",
     "street": "flop",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 120,
@@ -454,6 +767,7 @@
     "ev": [
       {
         "label": "Check",
+        "kind": "check",
         "ev": 66.75,
         "ci95": 1.445765738285425,
         "foldEquity": 0,
@@ -461,38 +775,53 @@
       },
       {
         "label": "Bet 40",
+        "kind": "bet",
         "ev": 84.91,
         "ci95": 1.7872145417616891,
         "foldEquity": 0.671765902237203,
-        "calledEv": 10.855365474339036
+        "calledEv": 10.855365474339036,
+        "allFoldProbability": 0.6785,
+        "foldPayoff": 120
       },
       {
         "label": "Bet 60",
+        "kind": "bet",
         "ev": 81.01,
         "ci95": 2.044731880705471,
         "foldEquity": 0.671765902237203,
-        "calledEv": -0.2776349614395887
+        "calledEv": -0.2776349614395887,
+        "allFoldProbability": 0.6758333333333333,
+        "foldPayoff": 120
       },
       {
         "label": "Bet 90",
+        "kind": "bet",
         "ev": 77.41,
         "ci95": 2.46218596925036,
         "foldEquity": 0.671765902237203,
-        "calledEv": -6.8818272095332675
+        "calledEv": -6.8818272095332675,
+        "allFoldProbability": 0.6643333333333333,
+        "foldPayoff": 120
       },
       {
         "label": "Bet 120",
+        "kind": "bet",
         "ev": 71.63,
         "ci95": 2.8525624682894035,
         "foldEquity": 0.671765902237203,
-        "calledEv": -27.845134997452877
+        "calledEv": -27.845134997452877,
+        "allFoldProbability": 0.6728333333333333,
+        "foldPayoff": 120
       },
       {
         "label": "Bet 940",
+        "kind": "bet",
         "ev": -52.626666666666665,
         "ci95": 14.225220536878597,
         "foldEquity": 0.671765902237203,
-        "calledEv": -398.9178356713427
+        "calledEv": -398.9178356713427,
+        "allFoldProbability": 0.6673333333333333,
+        "foldPayoff": 120
       }
     ]
   },
@@ -502,6 +831,7 @@
     "variant": "holdem",
     "street": "turn",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 420,
@@ -531,6 +861,7 @@
     "ev": [
       {
         "label": "Fold",
+        "kind": "fold",
         "ev": 0,
         "ci95": 0,
         "foldEquity": 0,
@@ -538,46 +869,63 @@
       },
       {
         "label": "Call 140",
+        "kind": "call",
         "ev": -8.073333333333334,
         "ci95": 5.974819310285954,
         "foldEquity": 0,
         "calledEv": 0,
-        "requiredEquity": 0.25
+        "requiredEquity": 0.25,
+        "callAmount": 140
       },
       {
         "label": "Raise to 280",
+        "kind": "raise",
         "ev": 62.906666666666666,
         "ci95": 9.45083481008185,
         "foldEquity": 0.3195661853455462,
-        "calledEv": -101.05058365758755
+        "calledEv": -101.05058365758755,
+        "allFoldProbability": 0.31466666666666665,
+        "foldPayoff": 420
       },
       {
         "label": "Raise to 350",
+        "kind": "raise",
         "ev": 37.38,
         "ci95": 10.696201127614524,
         "foldEquity": 0.3195661853455462,
-        "calledEv": -137.48421563865955
+        "calledEv": -137.48421563865955,
+        "allFoldProbability": 0.31366666666666665,
+        "foldPayoff": 420
       },
       {
         "label": "Raise to 455",
+        "kind": "raise",
         "ev": -0.84,
         "ci95": 12.516323030571629,
         "foldEquity": 0.3195661853455462,
-        "calledEv": -202.85150468672916
+        "calledEv": -202.85150468672916,
+        "allFoldProbability": 0.32433333333333336,
+        "foldPayoff": 420
       },
       {
         "label": "Raise to 560",
+        "kind": "raise",
         "ev": -49.86333333333334,
         "ci95": 14.398075924122537,
         "foldEquity": 0.3195661853455462,
-        "calledEv": -266.6000974184121
+        "calledEv": -266.6000974184121,
+        "allFoldProbability": 0.31566666666666665,
+        "foldPayoff": 420
       },
       {
         "label": "Raise to 860",
+        "kind": "raise",
         "ev": -166.48666666666668,
         "ci95": 19.722600945648267,
         "foldEquity": 0.3195661853455462,
-        "calledEv": -445.87598425196853
+        "calledEv": -445.87598425196853,
+        "allFoldProbability": 0.32266666666666666,
+        "foldPayoff": 420
       }
     ]
   },
@@ -587,6 +935,7 @@
     "variant": "holdem",
     "street": "river",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 120,
@@ -616,6 +965,7 @@
     "ev": [
       {
         "label": "Check",
+        "kind": "check",
         "ev": 27.71,
         "ci95": 1.2518340375518366,
         "foldEquity": 0,
@@ -623,38 +973,53 @@
       },
       {
         "label": "Bet 40",
+        "kind": "bet",
         "ev": 84.62,
         "ci95": 1.7028808919475253,
         "foldEquity": 0.7608636650536652,
-        "calledEv": -25.596707818930042
+        "calledEv": -25.596707818930042,
+        "allFoldProbability": 0.757,
+        "foldPayoff": 120
       },
       {
         "label": "Bet 60",
+        "kind": "bet",
         "ev": 81.97,
         "ci95": 1.900142097079409,
         "foldEquity": 0.7608636650536652,
-        "calledEv": -41.030345800988
+        "calledEv": -41.030345800988,
+        "allFoldProbability": 0.7638333333333334,
+        "foldPayoff": 120
       },
       {
         "label": "Bet 90",
+        "kind": "bet",
         "ev": 75.645,
         "ci95": 2.2248639043905585,
         "foldEquity": 0.7608636650536652,
-        "calledEv": -68.34394904458598
+        "calledEv": -68.34394904458598,
+        "allFoldProbability": 0.7645,
+        "foldPayoff": 120
       },
       {
         "label": "Bet 120",
+        "kind": "bet",
         "ev": 70.48,
         "ci95": 2.5531924282931224,
         "foldEquity": 0.7608636650536652,
-        "calledEv": -90.42492917847025
+        "calledEv": -90.42492917847025,
+        "allFoldProbability": 0.7646666666666667,
+        "foldPayoff": 120
       },
       {
         "label": "Bet 940",
+        "kind": "bet",
         "ev": -90.96666666666667,
         "ci95": 11.776804038057813,
         "foldEquity": 0.7608636650536652,
-        "calledEv": -765.1748251748252
+        "calledEv": -765.1748251748252,
+        "allFoldProbability": 0.7616666666666667,
+        "foldPayoff": 120
       }
     ]
   },
@@ -664,6 +1029,7 @@
     "variant": "holdem",
     "street": "river",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 240,
@@ -693,6 +1059,7 @@
     "ev": [
       {
         "label": "Check",
+        "kind": "check",
         "ev": 225.16,
         "ci95": 1.4340125833385615,
         "foldEquity": 0,
@@ -700,38 +1067,53 @@
       },
       {
         "label": "Bet 80",
+        "kind": "bet",
         "ev": 235.34666666666666,
         "ci95": 2.1412116395363463,
         "foldEquity": 0.7504002735114816,
-        "calledEv": 221.46082337317398
+        "calledEv": 221.46082337317398,
+        "allFoldProbability": 0.749,
+        "foldPayoff": 240
       },
       {
         "label": "Bet 120",
+        "kind": "bet",
         "ev": 241.64,
         "ci95": 2.57555614552922,
         "foldEquity": 0.7504002735114816,
-        "calledEv": 246.28352490421457
+        "calledEv": 246.28352490421457,
+        "allFoldProbability": 0.739,
+        "foldPayoff": 240
       },
       {
         "label": "Bet 180",
+        "kind": "bet",
         "ev": 247.03,
         "ci95": 3.199464030911011,
         "foldEquity": 0.7504002735114816,
-        "calledEv": 268.6743711760707
+        "calledEv": 268.6743711760707,
+        "allFoldProbability": 0.7548333333333334,
+        "foldPayoff": 240
       },
       {
         "label": "Bet 240",
+        "kind": "bet",
         "ev": 254.48,
         "ci95": 3.876370115442195,
         "foldEquity": 0.7504002735114816,
-        "calledEv": 298.9016949152542
+        "calledEv": 298.9016949152542,
+        "allFoldProbability": 0.7541666666666667,
+        "foldPayoff": 240
       },
       {
         "label": "Bet 880",
+        "kind": "bet",
         "ev": 332.52,
         "ci95": 11.382755651789147,
         "foldEquity": 0.7504002735114816,
-        "calledEv": 616.6078697421981
+        "calledEv": 616.6078697421981,
+        "allFoldProbability": 0.7543333333333333,
+        "foldPayoff": 240
       }
     ]
   },
@@ -741,6 +1123,7 @@
     "variant": "omaha-hilo",
     "street": "river",
     "toActLabel": null,
+    "toActId": null,
     "handOver": false,
     "multiPot": false,
     "pot": 180,
@@ -787,7 +1170,13 @@
         "scoop": 0,
         "quartered": 0
       }
-    ]
+    ],
+    "sensitivity": {
+      "mode": "fixed",
+      "note": "All hands are fixed; profile and trust cannot move these numbers. The interval reflects the runout sample.",
+      "profiles": [],
+      "trust": []
+    }
   },
   "omaha-split-scoop": {
     "scenarioId": "omaha-split-scoop",
@@ -795,6 +1184,7 @@
     "variant": "omaha-hilo",
     "street": "river",
     "toActLabel": null,
+    "toActId": null,
     "handOver": false,
     "multiPot": false,
     "pot": 120,
@@ -828,7 +1218,13 @@
         "scoop": 0,
         "quartered": 0
       }
-    ]
+    ],
+    "sensitivity": {
+      "mode": "fixed",
+      "note": "All hands are fixed; profile and trust cannot move these numbers. The interval reflects the runout sample.",
+      "profiles": [],
+      "trust": []
+    }
   },
   "drill-omaha-nut-low-turn-price": {
     "scenarioId": "drill-omaha-nut-low-turn-price",
@@ -836,6 +1232,7 @@
     "variant": "omaha-hilo",
     "street": "turn",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 80,
@@ -873,6 +1270,7 @@
     "ev": [
       {
         "label": "Fold",
+        "kind": "fold",
         "ev": 0,
         "ci95": 0,
         "foldEquity": 0,
@@ -882,29 +1280,37 @@
       },
       {
         "label": "Call 40",
+        "kind": "call",
         "ev": 29.06,
         "ci95": 0.7920907820698333,
         "foldEquity": 0,
         "calledEv": 29.06,
         "requiredEquity": 0.3333333333333333,
+        "callAmount": 40,
         "heroHighShare": 13.38,
         "heroLowShare": 55.68
       },
       {
         "label": "Raise to 80",
+        "kind": "raise",
         "ev": 35.1,
         "ci95": 1.320151303449722,
         "foldEquity": 0,
         "calledEv": 35.1,
+        "allFoldProbability": 0,
+        "foldPayoff": 0,
         "heroHighShare": 22.3,
         "heroLowShare": 92.8
       },
       {
         "label": "Raise to 160",
+        "kind": "raise",
         "ev": 47.18,
         "ci95": 2.3762723462094995,
         "foldEquity": 0,
         "calledEv": 47.18,
+        "allFoldProbability": 0,
+        "foldPayoff": 0,
         "heroHighShare": 40.14,
         "heroLowShare": 167.04
       }
@@ -916,6 +1322,7 @@
     "variant": "omaha-hilo",
     "street": "river",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 200,
@@ -953,6 +1360,7 @@
     "ev": [
       {
         "label": "Fold",
+        "kind": "fold",
         "ev": 0,
         "ci95": 0,
         "foldEquity": 0,
@@ -962,38 +1370,49 @@
       },
       {
         "label": "Call 80",
+        "kind": "call",
         "ev": -10,
         "ci95": 0,
         "foldEquity": 0,
         "calledEv": -10,
         "requiredEquity": 0.2857142857142857,
+        "callAmount": 80,
         "heroHighShare": 0,
         "heroLowShare": 70
       },
       {
         "label": "Raise to 160",
+        "kind": "raise",
         "ev": -50,
         "ci95": 0,
         "foldEquity": 0,
         "calledEv": -50,
+        "allFoldProbability": 0,
+        "foldPayoff": 0,
         "heroHighShare": 0,
         "heroLowShare": 110
       },
       {
         "label": "Raise to 200",
+        "kind": "raise",
         "ev": -70,
         "ci95": 0,
         "foldEquity": 0,
         "calledEv": -70,
+        "allFoldProbability": 0,
+        "foldPayoff": 0,
         "heroHighShare": 0,
         "heroLowShare": 130
       },
       {
         "label": "Raise to 360",
+        "kind": "raise",
         "ev": -150,
         "ci95": 0,
         "foldEquity": 0,
         "calledEv": -150,
+        "allFoldProbability": 0,
+        "foldPayoff": 0,
         "heroHighShare": 0,
         "heroLowShare": 210
       }
@@ -1005,6 +1424,7 @@
     "variant": "omaha-hilo",
     "street": "river",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 220,
@@ -1042,6 +1462,7 @@
     "ev": [
       {
         "label": "Fold",
+        "kind": "fold",
         "ev": 0,
         "ci95": 0,
         "foldEquity": 0,
@@ -1051,38 +1472,49 @@
       },
       {
         "label": "Call 100",
+        "kind": "call",
         "ev": -20,
         "ci95": 0,
         "foldEquity": 0,
         "calledEv": -20,
         "requiredEquity": 0.3125,
+        "callAmount": 100,
         "heroHighShare": 0,
         "heroLowShare": 80
       },
       {
         "label": "Raise to 200",
+        "kind": "raise",
         "ev": -70,
         "ci95": 0,
         "foldEquity": 0,
         "calledEv": -70,
+        "allFoldProbability": 0,
+        "foldPayoff": 0,
         "heroHighShare": 0,
         "heroLowShare": 130
       },
       {
         "label": "Raise to 220",
+        "kind": "raise",
         "ev": -80,
         "ci95": 0,
         "foldEquity": 0,
         "calledEv": -80,
+        "allFoldProbability": 0,
+        "foldPayoff": 0,
         "heroHighShare": 0,
         "heroLowShare": 140
       },
       {
         "label": "Raise to 420",
+        "kind": "raise",
         "ev": -180,
         "ci95": 0,
         "foldEquity": 0,
         "calledEv": -180,
+        "allFoldProbability": 0,
+        "foldPayoff": 0,
         "heroHighShare": 0,
         "heroLowShare": 240
       }
@@ -1094,6 +1526,7 @@
     "variant": "five-card-draw",
     "street": "postdraw",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 80,
@@ -1123,6 +1556,7 @@
     "ev": [
       {
         "label": "Check",
+        "kind": "check",
         "ev": 80,
         "ci95": 0,
         "foldEquity": 0,
@@ -1130,12 +1564,121 @@
       },
       {
         "label": "Bet 40",
+        "kind": "bet",
         "ev": 97.464,
         "ci95": 0.38883589511340094,
         "foldEquity": 0.5634,
-        "calledEv": 120
+        "calledEv": 120,
+        "allFoldProbability": 0.5634,
+        "foldPayoff": 80
       }
-    ]
+    ],
+    "sensitivity": {
+      "mode": "ev",
+      "profiles": [
+        {
+          "label": "balanced",
+          "callEv": null,
+          "checkEv": 80,
+          "aggressiveEv": 105.296,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0.3676,
+          "equity": null,
+          "chips": null,
+          "ci95": 0.3780069150656375
+        },
+        {
+          "label": "tight",
+          "callEv": null,
+          "checkEv": 80,
+          "aggressiveEv": 97.464,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0.5634,
+          "equity": null,
+          "chips": null,
+          "ci95": 0.38883589511340094
+        },
+        {
+          "label": "lag",
+          "callEv": null,
+          "checkEv": 80,
+          "aggressiveEv": 108.064,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0.2984,
+          "equity": null,
+          "chips": null,
+          "ci95": 0.3587238584770185
+        },
+        {
+          "label": "bluffy",
+          "callEv": null,
+          "checkEv": 80,
+          "aggressiveEv": 105.064,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0.3734,
+          "equity": null,
+          "chips": null,
+          "ci95": 0.37922627029339623
+        }
+      ],
+      "trust": [
+        {
+          "label": "0%",
+          "callEv": null,
+          "checkEv": 80,
+          "aggressiveEv": 97.464,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0.5634,
+          "equity": null,
+          "chips": null,
+          "ci95": 0.38883589511340094
+        },
+        {
+          "label": "25%",
+          "callEv": null,
+          "checkEv": 80,
+          "aggressiveEv": 97.464,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0.5634,
+          "equity": null,
+          "chips": null,
+          "ci95": 0.38883589511340094
+        },
+        {
+          "label": "50%",
+          "callEv": null,
+          "checkEv": 80,
+          "aggressiveEv": 97.464,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0.5634,
+          "equity": null,
+          "chips": null,
+          "ci95": 0.38883589511340094
+        },
+        {
+          "label": "80%",
+          "callEv": null,
+          "checkEv": 80,
+          "aggressiveEv": 97.464,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0.5634,
+          "equity": null,
+          "chips": null,
+          "ci95": 0.38883589511340094
+        },
+        {
+          "label": "100%",
+          "callEv": null,
+          "checkEv": 80,
+          "aggressiveEv": 97.464,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0.5634,
+          "equity": null,
+          "chips": null,
+          "ci95": 0.38883589511340094
+        }
+      ]
+    }
   },
   "draw-missed-flush-bluff": {
     "scenarioId": "draw-missed-flush-bluff",
@@ -1143,6 +1686,7 @@
     "variant": "five-card-draw",
     "street": "postdraw",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 80,
@@ -1172,6 +1716,7 @@
     "ev": [
       {
         "label": "Check",
+        "kind": "check",
         "ev": 0,
         "ci95": 0,
         "foldEquity": 0,
@@ -1179,12 +1724,121 @@
       },
       {
         "label": "Bet 40",
+        "kind": "bet",
         "ev": -40,
         "ci95": 0,
         "foldEquity": 0,
-        "calledEv": -40
+        "calledEv": -40,
+        "allFoldProbability": 0,
+        "foldPayoff": 0
       }
-    ]
+    ],
+    "sensitivity": {
+      "mode": "ev",
+      "profiles": [
+        {
+          "label": "balanced",
+          "callEv": null,
+          "checkEv": 0,
+          "aggressiveEv": -40,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0,
+          "equity": null,
+          "chips": null,
+          "ci95": 0
+        },
+        {
+          "label": "tight",
+          "callEv": null,
+          "checkEv": 0,
+          "aggressiveEv": -40,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0,
+          "equity": null,
+          "chips": null,
+          "ci95": 0
+        },
+        {
+          "label": "lag",
+          "callEv": null,
+          "checkEv": 0,
+          "aggressiveEv": -40,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0,
+          "equity": null,
+          "chips": null,
+          "ci95": 0
+        },
+        {
+          "label": "bluffy",
+          "callEv": null,
+          "checkEv": 0,
+          "aggressiveEv": -40,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0,
+          "equity": null,
+          "chips": null,
+          "ci95": 0
+        }
+      ],
+      "trust": [
+        {
+          "label": "0%",
+          "callEv": null,
+          "checkEv": 0,
+          "aggressiveEv": -40,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0,
+          "equity": null,
+          "chips": null,
+          "ci95": 0
+        },
+        {
+          "label": "25%",
+          "callEv": null,
+          "checkEv": 0,
+          "aggressiveEv": -40,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0,
+          "equity": null,
+          "chips": null,
+          "ci95": 0
+        },
+        {
+          "label": "50%",
+          "callEv": null,
+          "checkEv": 0,
+          "aggressiveEv": -40,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0,
+          "equity": null,
+          "chips": null,
+          "ci95": 0
+        },
+        {
+          "label": "80%",
+          "callEv": null,
+          "checkEv": 0,
+          "aggressiveEv": -40,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0,
+          "equity": null,
+          "chips": null,
+          "ci95": 0
+        },
+        {
+          "label": "100%",
+          "callEv": null,
+          "checkEv": 0,
+          "aggressiveEv": -40,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0,
+          "equity": null,
+          "chips": null,
+          "ci95": 0
+        }
+      ]
+    }
   },
   "drill-draw-pat-two-pair-value": {
     "scenarioId": "drill-draw-pat-two-pair-value",
@@ -1192,6 +1846,7 @@
     "variant": "five-card-draw",
     "street": "postdraw",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 80,
@@ -1221,6 +1876,7 @@
     "ev": [
       {
         "label": "Check",
+        "kind": "check",
         "ev": 65.99,
         "ci95": 0.6662990739750432,
         "foldEquity": 0,
@@ -1228,10 +1884,13 @@
       },
       {
         "label": "Bet 40",
+        "kind": "bet",
         "ev": 69.52,
         "ci95": 1.1664407751446277,
         "foldEquity": 0.5615,
-        "calledEv": 56.100342075256556
+        "calledEv": 56.100342075256556,
+        "allFoldProbability": 0.5615,
+        "foldPayoff": 80
       }
     ]
   },
@@ -1241,6 +1900,7 @@
     "variant": "five-card-draw",
     "street": "postdraw",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 80,
@@ -1270,6 +1930,7 @@
     "ev": [
       {
         "label": "Check",
+        "kind": "check",
         "ev": 49.32,
         "ci95": 0.8524134416584479,
         "foldEquity": 0,
@@ -1277,10 +1938,13 @@
       },
       {
         "label": "Bet 40",
+        "kind": "bet",
         "ev": 53.765,
         "ci95": 1.380222198399591,
         "foldEquity": 0.467375,
-        "calledEv": 30.74395681764844
+        "calledEv": 30.74395681764844,
+        "allFoldProbability": 0.467375,
+        "foldPayoff": 80
       }
     ]
   },
@@ -1290,6 +1954,7 @@
     "variant": "five-card-draw",
     "street": "postdraw",
     "toActLabel": "You (BTN)",
+    "toActId": 0,
     "handOver": false,
     "multiPot": false,
     "pot": 120,
@@ -1319,6 +1984,7 @@
     "ev": [
       {
         "label": "Fold",
+        "kind": "fold",
         "ev": 0,
         "ci95": 0,
         "foldEquity": 0,
@@ -1326,18 +1992,23 @@
       },
       {
         "label": "Call 40",
+        "kind": "call",
         "ev": -0.26,
         "ci95": 1.514905732539157,
         "foldEquity": 0,
         "calledEv": -0.26,
-        "requiredEquity": 0.25
+        "requiredEquity": 0.25,
+        "callAmount": 40
       },
       {
         "label": "Raise to 80",
+        "kind": "raise",
         "ev": 16.02,
         "ci95": 2.280997062672374,
         "foldEquity": 0.37375,
-        "calledEv": -46.035928143712574
+        "calledEv": -46.035928143712574,
+        "allFoldProbability": 0.37375,
+        "foldPayoff": 120
       }
     ]
   },
@@ -1347,6 +2018,7 @@
     "variant": "holdem",
     "street": "river",
     "toActLabel": null,
+    "toActId": null,
     "handOver": false,
     "multiPot": true,
     "pot": 1300,
@@ -1381,6 +2053,12 @@
         "tie": 0,
         "ci95": 0
       }
-    ]
+    ],
+    "sensitivity": {
+      "mode": "fixed",
+      "note": "All hands are fixed; profile and trust cannot move these numbers. The interval reflects the runout sample.",
+      "profiles": [],
+      "trust": []
+    }
   }
 }

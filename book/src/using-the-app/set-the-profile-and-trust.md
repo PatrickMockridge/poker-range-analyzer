@@ -55,4 +55,5 @@ cards did not change. The assumption about what the bet means did.
 ## Related concepts
 
 - [Profiles, trust, and the posterior](../part-3-engine/profiles-and-trust.md)
+- [Bayes, likelihood, and the posterior range](../math/bayes-and-beliefs.md)
 - [Advanced to pro: exploitation, assumptions, and model risk](../part-6-tiers/advanced-pro.md)

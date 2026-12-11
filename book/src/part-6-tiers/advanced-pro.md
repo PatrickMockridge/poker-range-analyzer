@@ -80,7 +80,7 @@ A practical method:
 2. Lower trust when the action is ambiguous or the player is tricky.
 3. Raise trust when the action is consistent with a strong read.
 4. Run the EV at the low and high trust values.
-5. If the decision flips, the read is doing the work; make sure the read is real.
+5. If the decision flips, the read is deciding; make sure the read is real.
 
 ## Model risk
 

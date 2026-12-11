@@ -48,18 +48,26 @@ measurement cheap.
 
 ## How the parts fit
 
-- [Part II](../using-the-app/open-and-load.md) is the app manual. Use it with the analyzer
+- [Part II](../math/overview.md) is the mathematics: counting, probability, expectation,
+  Bayes, distributions, sampling, settlement, and model risk. Each leak below has an arithmetic
+  section that points into it.
+- [Part III](../using-the-app/open-and-load.md) is the app manual. Use it with the analyzer
   open.
-- [Part III](../part-3-engine/ranges-to-beliefs.md) explains how ranges become beliefs, why
-  the profile is an assumption, and what the model does not include.
-- [Part IV](../part-4-strategy/preflop.md) is the strategy core: texture, polarization,
+- [Part IV](../part-3-engine/ranges-to-beliefs.md) explains how the app implements the math:
+  how ranges become beliefs, why the profile is an assumption, and what the model does not
+  include.
+- [Part V](../part-4-strategy/preflop.md) is the strategy core: texture, polarization,
   semi-bluffs, bluffs, marginal hands, and strong opponents.
-- [Part V](../part-2-games/executive-summary.md) covers what changes in Omaha Hi-Lo and
-  5-card draw; [Part VI](../part-5-format-strategy/omaha-strategy.md) is format strategy.
-- [Part VII](../examples/worked-holdem.md) has eight worked hands. [Part VIII](../drills/how-to-drill.md)
+- [Part VI](../part-2-games/executive-summary.md) covers what changes in Omaha Hi-Lo and
+  5-card draw; [Part VII](../part-5-format-strategy/omaha-strategy.md) is format strategy.
+- [Part VIII](../examples/worked-holdem.md) has eight worked hands. [Part IX](../drills/how-to-drill.md)
   has twelve one-decision drills.
 - The [Refresher](../part-1-foundations/hand-anatomy.md) is optional. It is there for the
   rules and arithmetic you may want to check, not because this book assumes you need them.
+
+Before you read the leaks, try the self-test: count the combinations in a range, price a call,
+and state one posterior in words. If any of the three is uncomfortable, Part II is the place to
+start.
 
 ## The four lenses
 
@@ -68,7 +76,7 @@ Strategy chapters end with four lenses: **Fundamentals**, **Intermediate**, **Ad
 
 - **Fundamentals:** what does my hand actually beat?
 - **Intermediate:** what does the action do to the range?
-- **Advanced:** which assumption is doing the work, and what would change the decision?
+- **Advanced:** which assumption changes the decision, and what evidence would change it?
 - **Pro:** what is the opponent trying to make me believe, and how do I exploit it?
 
 A strong player still needs the fundamentals question. An improving player can use the pro
@@ -78,7 +86,7 @@ question. Read the lens that answers the question you are avoiding.
 
 The analyzer is not a solver, and this book is not a chart set. The profiles are assumptions
 about how players behave. The ranges are beliefs. The numbers are Monte Carlo estimates. Used
-honestly, the tool shows you _why_ a hand is difficult, _which_ assumption is doing the work,
+honestly, the tool shows you _why_ a hand is difficult, _which_ assumption changes the decision,
 and _what would have to be true_ for a different line to be better. When the model and the
 player disagree, the player wins.
 

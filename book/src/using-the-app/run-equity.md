@@ -61,4 +61,6 @@ hand.
 ## Related concepts
 
 - [Equity, pot odds, and expected value](../part-1-foundations/equity-pot-odds-ev.md)
+- [Monte Carlo, variance, and confidence](../math/monte-carlo-and-uncertainty.md)
+- [Side pots, split pots, and settlement](../math/side-pots-and-settlement.md)
 - [Equity, side pots, and hi/lo settlement](../part-3-engine/equity-and-side-pots.md)

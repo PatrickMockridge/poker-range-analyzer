@@ -54,9 +54,13 @@ That is why the analyzer can produce a semi-bluff portion without hand-written r
 "bet the nut flush draw." A strong draw is more likely to bet because the profile says draws
 bet and the draw quality makes the specific hand more likely to be in the betting portion.
 
-Blockers work the same way for air. A hand that blocks the opponent's strong hands is more
-likely to be chosen as a bluff. This is a heuristic, not a solver output, but it captures an
-important strategic idea: **not all air is equal**.
+The blocker score is the share of the other live players' belief mass that shares a card with
+the candidate hand, computed by inclusion–exclusion. Conditioning uses the range-wide
+`vsOpponent` score. The app also computes a `vsValue` table, but the conditioning path does not
+use it; the score is a heuristic overlap feature, not a conditional probability given your
+hand. The exact formula is in
+[Ranges as distributions](../math/ranges-as-distributions.md). The strategic idea is still the
+same: not all air is equal.
 
 ## Trust
 
@@ -68,7 +72,9 @@ posterior = prior × (1 − trust + trust × likelihood)
 ```
 
 At 0%, the action does not change the range. At 100%, the profile's likelihood applies fully.
-The default is 80%.
+The default is 80%. Trust is a linear blend toward no update, not a temperature `L^β`; it never
+raises a hand above its prior. The derivation and the comparison are in
+[Bayes, likelihood, and the posterior range](../math/bayes-and-beliefs.md).
 
 Trust is not "how good is the player." It is "how much do I want this action to move my
 belief?" Two players can require different trust for the same action:

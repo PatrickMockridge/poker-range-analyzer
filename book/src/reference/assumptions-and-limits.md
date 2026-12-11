@@ -32,9 +32,15 @@ the assumptions and limits that matter most for the book's conclusions.
 
 - The model update is
   `posterior = prior × (1 − trust + trust × P(action | hand))`.
-- The likelihood is not normalized across the range; the absolute scale is preserved. An
-  action that is unlikely for every hand reduces the range mass.
-- Trust is a user assumption. It is not a measure of model accuracy.
+- This is **smoothed Bayes with omitted normalization**. The likelihood is not divided by the
+  evidence. Normalized shares, composition, and sampling are scale-invariant; the displayed
+  effective combo mass is not. An action that is unlikely for every hand reduces the range mass.
+- Trust is a linear blend toward no update, not a temperature `L^β`. It is a user assumption,
+  not a measure of model accuracy.
+- Actions are conditioned sequentially against the other live players' current beliefs.
+- The blocker score is computed for the acting player's candidate against the other live
+  players' beliefs. Conditioning uses the range-wide `vsOpponent` table; `vsValue` is computed
+  but unused in conditioning.
 - Conditioning is computed synchronously on the main thread. The heavy feature tables and
   samplers run in WASM, but a very slow device may still see a brief hitch on draw-precise
   settings.
@@ -44,8 +50,12 @@ the assumptions and limits that matter most for the book's conclusions.
 - Equity is a showdown estimate. It does not include fold equity or future betting.
 - Most runs are Monte Carlo. The reported 95% interval describes sampling noise, not model
   error.
-- Some heads-up jobs can be enumerated exactly; the trial count and the absence of a
-  confidence interval distinguish those runs.
+- **The analyzer's Equity tab calls the side-pot equity engine, which is always Monte Carlo.**
+  The standalone engine has an exact heads-up path (two players, at least three board cards,
+  estimated evaluations at most 2,000,000), used by the outs tool and the benchmarks, but not by
+  the tab.
+- A 0.00pp interval can mean a deterministic sample: fixed hands on a complete board, or a fixed
+  postdraw hand. It does not mean exact enumeration.
 - Equity is computed against the current posterior range, not against the starting range.
 - Omaha Hi-Lo settles high and low halves separately, including quartering.
 - Side pots are settled per layer. A short stack can win the main pot and not the side pot.
@@ -61,6 +71,11 @@ the assumptions and limits that matter most for the book's conclusions.
 - Future betting, implied odds, and multi-street planning are excluded.
 - Fold probability is bucket-based, not size-based. The size comparison changes the pot math
   but not the opponent's response frequency in this version.
+- For Hold'em, the **Fold equity** column is the model's expected all-fold probability. For
+  variants, it is the sampled all-fold frequency. The EV identity uses the sampled all-fold
+  probability; reconstructing the table from the displayed expected Fold equity can differ by a
+  small amount.
+- A call or check has no fold/called branch. The generated table renders those cells as —.
 - Required equity for a call is `call / (pot before call + call)`.
 - The EV is in chips from the decision point. It is not tournament equity.
 - Omaha EV adds high and low shares; the total EV is a weighted combination.
@@ -102,6 +117,11 @@ the assumptions and limits that matter most for the book's conclusions.
 - The WASM package is fetched on load (about 100 KB gzipped). If instantiation fails, the app
   uses the TypeScript engine.
 - `npm run build` does not build the book; `npm run build:all` or `npm run deploy` does.
+- The book's generated fragments include a profile/trust sensitivity block for every worked
+  example and a five-seed sweep for two of them. The sensitivity block is an assumption grid,
+  not a probability distribution over opponents.
+- Composition is computed deterministically from belief weights; it has no sampling interval.
+  Equity is sampled and does have one.
 
 ## Using the book responsibly
 

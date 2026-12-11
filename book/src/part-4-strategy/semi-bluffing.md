@@ -118,6 +118,25 @@ The profile and trust sliders let you see both worlds.
 - **Betting the turn and giving up on the river without a plan.** The barrel is a multi-street
   decision. The flop bet should set up the turn, and the turn bet should set up the river.
 
+## The math of the semi-bluff
+
+A semi-bluff is a bet tree with two branches:
+
+```
+EV(bet) = F × P + (1 − F) × C
+C = E_called × (P + 2B) − B
+```
+
+If the called branch loses money, the bet needs `F* = |C|/(P + |C|)` folds. If the called branch
+makes money, `F* = 0`: the bet does not need folds to be profitable.
+
+The turn semi-bluff is the worked case. `P = 280`, `B = 93`, the called EV is 70.4, and the
+sampled all-fold frequency is 56.52%. The EV is
+`0.5652 × 280 + 0.4348 × 70.4 = 188.9`, against 105.8 for checking. The draw is profitable when
+called, so the fold equity is a bonus. Smaller sizes keep the called branch healthier; larger
+sizes buy folds at a worse price. The derivation is in
+[Expectation and the decision tree](../math/expectation-and-decision-trees.md).
+
 > **Fundamentals lens —** A semi-bluff is a bet with a draw. It wins by folding the opponent or by
 > hitting the draw.
 >

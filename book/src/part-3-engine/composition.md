@@ -50,8 +50,10 @@ low equity; another can have 25% high and 50% low. The total equity is a weighte
 whole pot, but the strategic meaning is different. The analyzer shows high and low separately
 so you can see the two-way structure.
 
-The Omaha composition is sampled, like the equity. It is an estimate, not an exact
-enumeration. The trial count and confidence interval matter.
+Composition is computed from the belief weights; it is not sampled. The equity is sampled, and
+the trial count and confidence interval apply to the equity. The composition has no interval
+because no random draws are involved. The derivation is in
+[Ranges as distributions](../math/ranges-as-distributions.md).
 
 ## Draw: made, draw, air, and the draw-count distribution
 

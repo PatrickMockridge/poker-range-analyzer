@@ -149,6 +149,27 @@ bluff is a donation.
 - **Forgetting the re-raise.** A strong opponent can raise, and the one-street model does not
   include that.
 
+## The math of the bluff
+
+A zero-equity bluff of `B` into a pot of `P` wins `P` when the opponent folds and loses `B` when
+they call:
+
+```
+EV(bluff) = F × P − (1 − F) × B
+set 0: F* = B/(P + B)
+```
+
+A pot-size bluff needs 50% folds; a half-pot bluff needs 33.3%; a three-quarter-pot bluff needs
+42.9%. Multiway, the all-fold probability is the product of the individual fold frequencies. If
+two opponents each fold 50%, the bluff succeeds immediately only 25% of the time, which is below
+the 33.3% a half-pot bluff needs. That is why multiway bluffs need stronger blockers and better
+stories, not more enthusiasm.
+
+The ratio of bluffs to value bets is the same arithmetic from the other side. If your betting
+range has too few value combos, the opponent can call every bluff; if it has too many, the
+opponent can fold every marginal hand. The derivation is in
+[Expectation and the decision tree](../math/expectation-and-decision-trees.md).
+
 > **Fundamentals lens —** Bluff less than you think. Pick spots where the opponent's range is
 > weak and they can fold.
 >

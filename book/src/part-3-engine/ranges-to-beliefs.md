@@ -31,16 +31,24 @@ For a modelled action, the posterior weight is:
 posteriorWeight(hand) = priorWeight(hand) × (1 − trust + trust × P(action | hand))
 ```
 
+This is **smoothed Bayes with omitted normalization**. The textbook update is `prior ×
+likelihood`, divided by the evidence. The app replaces the likelihood with
+`(1 − t) + t × likelihood`, which pulls the update toward the prior at low trust, and it keeps
+the absolute scale instead of dividing by the evidence. The normalized shares, the composition,
+and the sampling are scale-invariant; the displayed effective combo mass is not. The derivation
+and the comparison with textbook Bayes are in
+[Bayes, likelihood, and the posterior range](../math/bayes-and-beliefs.md).
+
 The model computes `P(action | hand)` from the hand's bucket, the betting context, and the
-profile. The trust slider controls how far the posterior moves from the prior:
+profile. Trust controls how far the posterior moves:
 
 - trust 0%: `posterior = prior`; the action has no effect.
-- trust 100%: `posterior = prior × P(action | hand)`; the action applies fully.
+- trust 100%: `posterior = prior × P(action | hand)`, unnormalized.
 - trust 80%: a blend of the two.
 
 The update keeps the absolute likelihood scale. An action that is unlikely for most hands
 removes range mass; an action that is likely for many hands preserves it. The Composition tab
-shows the before/after mix, and the Range tab shows the exact class weights.
+shows the before/after mix, and the Range tab shows the class weights.
 
 ## Features: why a hand takes an action
 
@@ -50,7 +58,7 @@ board and the hand:
 - made-hand category and rank;
 - kicker strength;
 - draw type and quality (flush draw, open-ended, gutshot, combo draw);
-- blockers (which strong hands the hand makes less likely);
+- blockers (how much the hand overlaps the other players' ranges);
 - for Omaha, constrained high hand, A–5 low, high/low draw quality, and blockers;
 - for draw, made category, pair/trips rank, flush/four-flush, straight-draw shape, and draw
   quality.
