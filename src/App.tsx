@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, type Dispatch } from 'react';
+import { useEffect, useMemo, useReducer, useState, type Dispatch } from 'react';
 import { compositionOf } from './engine/belief/conditioning';
 import { BoardFeatureCache } from './engine/belief/features';
 import { defaultProfile } from './engine/belief/policy';
@@ -20,26 +20,152 @@ import { HandSetupPanel } from './components/analyzer/HandSetupPanel';
 import { Inspector } from './components/analyzer/Inspector';
 import { StreetBoardEditor } from './components/analyzer/StreetBoardEditor';
 import { HeroHandPicker } from './components/HeroHandPicker';
-import { AppHeader } from './components/AppHeader';
+import { AppHeader, type AppMode } from './components/AppHeader';
+import { SimReviewBanner } from './components/sim/SimReviewBanner';
+import { SimulatorApp } from './components/sim/SimulatorApp';
+import { compileScenario } from './examples/scenario';
 import { useExampleLoader, type ExampleLoader } from './examples/useExampleLoader';
+import { buildReviewScenario } from './sim/review';
+import { simReducer } from './sim/reducer';
+import { createInitialSimState, loadHistory } from './sim/session';
+import type { SimHandSummary } from './sim/types';
+
+interface ReviewState {
+  hand: SimHandSummary;
+  revealed: boolean;
+}
+
+function initialMode(): AppMode {
+  if (typeof window === 'undefined') return 'analyzer';
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('example')) return 'analyzer';
+  return params.get('mode') === 'sim' ? 'simulator' : 'analyzer';
+}
+
+function replaceModeUrl(mode: AppMode): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = mode === 'simulator' ? '?mode=sim' : window.location.pathname;
+    window.history.replaceState(null, '', url);
+  } catch {
+    // A blocked history update must not prevent mode changes.
+  }
+}
 
 export default function App() {
   const [state, dispatch] = useReducer(analyzerReducer, undefined, createInitialAnalyzerState);
+  const [mode, setMode] = useState<AppMode>(initialMode);
+  const [review, setReview] = useState<ReviewState | null>(null);
+  const [simState, simDispatch] = useReducer(simReducer, undefined, () =>
+    createInitialSimState(loadHistory()),
+  );
   const exampleLoader = useExampleLoader(dispatch);
-  if (state.variant !== 'holdem') {
-    return <VariantApp state={state} dispatch={dispatch} exampleLoader={exampleLoader} />;
+
+  const switchMode = (next: AppMode): void => {
+    setMode(next);
+    replaceModeUrl(next);
+  };
+
+  const loadExample = (id: string): boolean => {
+    const loaded = exampleLoader.load(id);
+    if (loaded) {
+      setReview(null);
+      setMode('analyzer');
+    }
+    return loaded;
+  };
+
+  const openReview = (hand: SimHandSummary, revealOpponents: boolean): void => {
+    const definition = buildReviewScenario(hand, {
+      revealOpponents,
+      focusSeatId: hand.table.heroSeatId ?? undefined,
+    });
+    const compiled = compileScenario(definition);
+    if (!compiled.state) {
+      console.warn('Could not load simulated hand review', compiled.errors);
+      return;
+    }
+    dispatch({
+      type: 'LOAD_SCENARIO',
+      scenarioId: definition.id,
+      state: compiled.state,
+    });
+    setReview({ hand, revealed: revealOpponents });
+    setMode('analyzer');
+    if (typeof window !== 'undefined') {
+      try {
+        window.history.replaceState(null, '', window.location.pathname);
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  if (mode === 'simulator') {
+    return (
+      <SimulatorApp
+        state={simState}
+        dispatch={simDispatch}
+        mode={mode}
+        onMode={switchMode}
+        onReview={openReview}
+      />
+    );
   }
-  return <HoldemApp state={state} dispatch={dispatch} exampleLoader={exampleLoader} />;
+
+  const exampleLoaderWithClear: ExampleLoader = { ...exampleLoader, load: loadExample };
+  const reviewForApp = review;
+  const toggleReview = (revealed: boolean): void => {
+    if (reviewForApp) openReview(reviewForApp.hand, revealed);
+  };
+  const exitReview = (): void => switchMode('simulator');
+
+  if (state.variant !== 'holdem') {
+    return (
+      <VariantApp
+        state={state}
+        dispatch={dispatch}
+        exampleLoader={exampleLoaderWithClear}
+        mode={mode}
+        onMode={switchMode}
+        review={reviewForApp}
+        onToggleReview={toggleReview}
+        onExitReview={exitReview}
+      />
+    );
+  }
+  return (
+    <HoldemApp
+      state={state}
+      dispatch={dispatch}
+      exampleLoader={exampleLoaderWithClear}
+      mode={mode}
+      onMode={switchMode}
+      review={reviewForApp}
+      onToggleReview={toggleReview}
+      onExitReview={exitReview}
+    />
+  );
 }
 
 function HoldemApp({
   state,
   dispatch,
   exampleLoader,
+  mode,
+  onMode,
+  review,
+  onToggleReview,
+  onExitReview,
 }: {
   state: AnalyzerState;
   dispatch: Dispatch<AnalyzerAction>;
   exampleLoader: ExampleLoader;
+  mode: AppMode;
+  onMode: (mode: AppMode) => void;
+  review: ReviewState | null;
+  onToggleReview: (revealed: boolean) => void;
+  onExitReview: () => void;
 }) {
   const featureCache = useMemo(() => new BoardFeatureCache(), []);
   const equityWorker = useEquityWorker();
@@ -80,6 +206,9 @@ function HoldemApp({
         cards.add(seat.fixedHand[0]);
         cards.add(seat.fixedHand[1]);
       }
+      if (seat.revealedHand) {
+        for (const card of seat.revealedHand) cards.add(card);
+      }
     }
     return cards;
   }, [boardCards, state.seats]);
@@ -95,6 +224,7 @@ function HoldemApp({
         seats: state.seats.map((seat) => ({
           range: Array.from(seat.startingRange),
           fixed: seat.fixedHand,
+          revealed: seat.revealedHand,
           profile: seat.profileId,
           stack: seat.stack,
         })),
@@ -137,6 +267,7 @@ function HoldemApp({
     <main
       className="app analyzer-app"
       data-app-ready="true"
+      data-app-mode="analyzer"
       data-loaded-example={state.loadedExample ?? ''}
     >
       <AppHeader
@@ -144,11 +275,21 @@ function HoldemApp({
         badges={[replay.street, `pot ${replay.grossPot}`, toCallLabel]}
         precision={state.ui.precision}
         onPrecision={(precision) => dispatch({ type: 'SET_PRECISION', precision })}
+        mode={mode}
+        onMode={onMode}
         loadedExample={state.loadedExample}
         onLoadExample={exampleLoader.load}
         exampleError={exampleLoader.error}
         onDismissExampleError={exampleLoader.dismiss}
       />
+      {review && state.loadedExample === review.hand.id && (
+        <SimReviewBanner
+          hand={review.hand}
+          revealed={review.revealed}
+          onToggle={onToggleReview}
+          onExit={onExitReview}
+        />
+      )}
 
       <HandSetupPanel
         state={state}

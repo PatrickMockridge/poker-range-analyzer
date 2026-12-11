@@ -4,6 +4,7 @@ import type { Replay } from '../../engine/hand/types';
 import { compositionColor, seatColor } from '../../lib/colors';
 import { pct } from '../../lib/format';
 import type { AnalyzerState } from '../../state/analyzerReducer';
+import { CardView } from '../CardView';
 
 export interface SeatComposition {
   value: number;
@@ -71,6 +72,14 @@ export function VariantSeatStrip({
                     : `${belief ? sparseEquivalentCombos(belief).toFixed(0) : 0} combos`}
                   {equity !== undefined ? ` · ${pct(equity)} equity` : ''}
                 </span>
+                {seat.revealedHand && (
+                  <span className="analyzer-seat-hand" aria-label="Revealed hole cards">
+                    {seat.revealedHand.map((card) => (
+                      <CardView key={card} card={card} />
+                    ))}
+                    <span className="badge tiny">revealed</span>
+                  </span>
+                )}
                 {composition && (
                   <span
                     className="mini-composition"

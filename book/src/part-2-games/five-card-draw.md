@@ -33,10 +33,11 @@ discards and replacements. Those cards become dead and cannot appear again. In t
 draw examples, the exact draw is fixed so the arithmetic is reproducible. In real play you
 usually know only the count, so the analyzer samples hidden replacements with the draw model.
 
-Draw order is clockwise from the player to the left of the button. All-in players are skipped
-and treated as standing pat. With ten players, fifty cards are dealt from a fifty-two-card
-deck, so a draw can exhaust the deck. The analyzer surfaces that condition instead of
-silently failing.
+Draw order is clockwise from the player to the left of the button. All-in players still draw;
+only folded players skip the draw round. With a large table, fifty cards can be dealt from a
+fifty-two-card deck, so a draw can exhaust the deck. The analyzer surfaces that condition
+instead of silently failing, and the simulator caps draw tables at five seats because the
+engine does not reshuffle.
 
 ## What the draw count tells you
 

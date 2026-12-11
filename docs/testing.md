@@ -30,7 +30,11 @@ thresholds.
 - **Workers:** protocol conversions, shard planning, seed derivation, merge functions, pooled
   intervals, progress/cancel.
 - **Book scenarios:** compile/replay, card collisions, URL parsing, reducer load/nonce,
-  generated-number determinism, book links/includes/images.
+  generated-number determinism, book links/includes/images, display-only revealed cards.
+- **Simulator:** seeded deals and draw replacements, street/phase transitions, all-in runouts,
+  side-pot and hi/lo settlement, all-in draw turns, policy legality, style/difficulty
+  differences, hidden-information fairness, sessions/rebuys, history persistence, and
+  hidden/revealed review conversion.
 - **State:** reducer actions, selectors, shared job config builders.
 
 ## Parity tests
@@ -84,6 +88,12 @@ A typical verification pass:
 
 The screenshot script is itself a headless smoke test: it loads eight scenarios, switches
 tabs, runs equity/EV for two shots, and fails if a scenario or panel does not render.
+
+`npm run sim:smoke` builds on the same preview + headless Chromium pattern. It deals a seeded
+two-seat Hold'em hand, auto-plays it, reviews it hidden and revealed, starts a short-stack draw
+hand to force the draw round, reviews it, and checks that both hands appear in history. It
+fails on missing actions, leaked cards in hidden review, or console errors. Run it after
+`npm run build`.
 
 ## Deploy verification
 

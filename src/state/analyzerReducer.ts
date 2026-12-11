@@ -15,7 +15,6 @@ import type {
   RangeSource,
   Street,
 } from '../engine/hand/types';
-import { variantPresetAsRange, variantPresetsFor } from '../engine/variant/presets';
 import { variantSpec } from '../engine/variant/registry';
 import type {
   BettingStructure,
@@ -23,6 +22,7 @@ import type {
   VariantId,
   VariantRange,
 } from '../engine/variant/types';
+import { DEFAULT_NEW_SEAT_RANGE, holdemRangeFor, variantRangeFor } from './rangeDefaults';
 
 export type AnalyzerTab = 'range' | 'composition' | 'policy' | 'equity' | 'ev' | 'pots';
 export type GridMode = 'prior' | 'posterior';
@@ -38,6 +38,8 @@ export interface AnalyzerSeatState {
   variantRange: VariantRange | null;
   profileId: string;
   fixedHand: Card[] | null;
+  /** Display-only cards revealed in a simulated-hand review; never a belief pin. */
+  revealedHand: Card[] | null;
 }
 
 export interface AnalyzerUiState {
@@ -146,8 +148,6 @@ export type AnalyzerAction =
   | { type: 'RESET_HAND' }
   | { type: 'LOAD_SCENARIO'; scenarioId: string; state: AnalyzerState };
 
-const DEFAULT_NEW_SEAT_RANGE = '22+,A2s+,K9s+,QTs+,JTs,T9s,98s,ATo+,KJo+';
-
 function defaultProfiles(): Record<string, PolicyProfile> {
   return Object.fromEntries(DEFAULT_PROFILES) as Record<string, PolicyProfile>;
 }
@@ -161,44 +161,8 @@ function newSeat(id: number): AnalyzerSeatState {
     variantRange: null,
     profileId: 'balanced',
     fixedHand: null,
+    revealedHand: null,
   };
-}
-
-function holdemRangeFor(position: Position): RangeWeights {
-  if (position === 'BB') {
-    try {
-      return presetRange('BB_defend_vs_BTN');
-    } catch {
-      return parseRange(DEFAULT_NEW_SEAT_RANGE).weights;
-    }
-  }
-  if (position === 'SB') {
-    try {
-      return presetRange('SB_open');
-    } catch {
-      return parseRange(DEFAULT_NEW_SEAT_RANGE).weights;
-    }
-  }
-  try {
-    return presetRange(`${position}_open`);
-  } catch {
-    return parseRange(DEFAULT_NEW_SEAT_RANGE).weights;
-  }
-}
-
-function variantRangeFor(variant: VariantId, position: Position): VariantRange | null {
-  if (variant === 'holdem') return null;
-  const prefix = variant === 'omaha-hilo' ? 'omaha' : 'draw';
-  const presets = variantPresetsFor(variant);
-  let id: string;
-  if (position === 'BB') id = `${prefix}_BB_defend_vs_BTN`;
-  else if (position === 'SB') id = `${prefix}_SB_open`;
-  else id = `${prefix}_${position}_open`;
-  const preset =
-    presets.find((entry) => entry.id === id) ??
-    presets.find((entry) => entry.action === 'open') ??
-    presets[0];
-  return preset ? variantPresetAsRange(preset) : null;
 }
 
 function defaultFixedLimit(bigBlind: number): FixedLimitConfig {
@@ -227,6 +191,7 @@ export function createInitialAnalyzerState(): AnalyzerState {
         variantRange: null,
         profileId: 'balanced',
         fixedHand: null,
+        revealedHand: null,
       },
       {
         id: 1,
@@ -236,6 +201,7 @@ export function createInitialAnalyzerState(): AnalyzerState {
         variantRange: null,
         profileId: 'balanced',
         fixedHand: null,
+        revealedHand: null,
       },
     ]),
     buttonSeatId: 0,
@@ -290,6 +256,7 @@ function usedCards(state: AnalyzerState): Set<Card> {
   if (state.board.river !== null) used.add(state.board.river);
   for (const seat of state.seats) {
     if (seat.fixedHand) for (const card of seat.fixedHand) used.add(card);
+    if (seat.revealedHand) for (const card of seat.revealedHand) used.add(card);
   }
   for (const action of state.actions) {
     if (!action.draw) continue;
@@ -336,6 +303,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
           action.variant === 'holdem' ? holdemRangeFor(positions[index]) : seat.startingRange,
         variantRange: variantRangeFor(action.variant, positions[index]),
         fixedHand: null,
+        revealedHand: null,
       }));
       return {
         ...state,
@@ -425,6 +393,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
       seats[0] = {
         ...seats[0],
         fixedHand: action.hand ? action.hand.slice() : null,
+        revealedHand: null,
       };
       return { ...state, seats };
     }
@@ -435,6 +404,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
       seats[action.seatId] = {
         ...seat,
         fixedHand: action.hand ? action.hand.slice() : null,
+        revealedHand: null,
       };
       return { ...state, seats };
     }

@@ -13,6 +13,7 @@ in the companion book:
 | --------------------------------------------------- | ------------------------------------------- |
 | Understand the app's data flow                      | [Architecture](architecture.md)             |
 | Work on a game format                               | [Games](games.md)                           |
+| Work on the AI hand simulator                       | [Hand simulator](simulator.md)              |
 | Work on ranges, notation, profiles, or conditioning | [Range model](range-model.md)               |
 | Work on the Rust/WASM engine or worker pool         | [Calculation engine](calculation-engine.md) |
 | Add or change a one-click book example              | [Scenarios](scenarios.md)                   |

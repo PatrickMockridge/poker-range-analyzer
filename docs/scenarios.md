@@ -23,7 +23,8 @@ A scenario contains:
 - `version: 1`, slug `id`, `title`, `blurb`;
 - `variant` (`holdem`, `omaha-hilo`, `five-card-draw`);
 - optional `betting`, `fixedLimit`, `trust`, `precision`;
-- 2–10 `seats`: label, stack, built-in `profileId`, range notation, optional exact hole cards;
+- 2–10 `seats`: label, stack, built-in `profileId`, range notation, optional exact hole cards,
+  optional display-only `revealedHoleCards` (used by simulated-hand review);
 - `buttonSeatId`, `smallBlind`, `bigBlind`, optional `ante`;
 - optional `board` (`flop`, `turn`, `river` as card strings);
 - `actions`: street, seat, kind, amount/raiseTo, source (`carry`/`model`), optional draw
@@ -31,7 +32,12 @@ A scenario contains:
 - optional `focus`: selected seat, 1-based action index, tab, grid mode, setup open.
 
 v1 deliberately excludes manual per-combo pins and custom profile objects. Use built-in
-profiles and notation. Add fields later behind a schema version bump.
+profiles and notation. Add further fields behind a schema version bump.
+
+`revealedHoleCards` is display-only: it is validated for card count and uniqueness, appears in
+the seat strip, and is deliberately omitted from `toHandState`. It cannot be combined with
+`holeCards` on the same seat. Simulated-hand reviews use it so revealing opponents for audit
+does not collapse the range posterior. See [Hand simulator](simulator.md#review-in-the-range-checker).
 
 ## Compiler
 

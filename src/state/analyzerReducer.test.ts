@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMBO_CLASS, COMBO_COUNT, classIdFromRanks, parseCards } from '../engine/cards';
+import { COMBO_CLASS, COMBO_COUNT, classIdFromRanks, parseCard, parseCards } from '../engine/cards';
 import {
   analyzerReducer,
   createInitialAnalyzerState,
@@ -95,6 +95,30 @@ describe('analyzer reducer', () => {
     state = analyzerReducer(state, { type: 'UNDO_ACTION' });
     expect(state.actions).toHaveLength(2);
     expect(state.ui.selectedActionId).toBeNull();
+  });
+
+  it('keeps display-only revealed cards out of the board and belief state', () => {
+    const state = initial();
+    const revealed = parseCard('As');
+    const withRevealed: AnalyzerState = {
+      ...state,
+      seats: state.seats.map((seat, index) =>
+        index === 1 ? { ...seat, revealedHand: [revealed] } : seat,
+      ),
+    };
+    const blocked = analyzerReducer(withRevealed, {
+      type: 'ADD_BOARD_CARD',
+      street: 'flop',
+      card: revealed,
+    });
+    expect(blocked.board.flop).toHaveLength(0);
+    expect(toHandState(withRevealed).seats[1].fixedHand).toBeUndefined();
+    const pinned = analyzerReducer(withRevealed, {
+      type: 'SET_SEAT_HAND',
+      seatId: 1,
+      hand: parseCards('Ks Kd'),
+    });
+    expect(pinned.seats[1].revealedHand).toBeNull();
   });
 
   it('adds and removes board cards with street cascades', () => {

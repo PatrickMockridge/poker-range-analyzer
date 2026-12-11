@@ -11,9 +11,11 @@ part.
 ## Layers
 
 ```
-src/components/      React UI: setup, seat strip, timelines, action entry, inspector
-src/state/           analyzer reducer, selectors, shared job config builders
-src/hooks/           worker hooks (equity, EV)
+src/components/      React UI: analyzer, simulator, shared header
+src/components/sim/  simulator setup, table, controls, result, history, review banner
+src/state/           analyzer reducer, selectors, shared job config builders, range defaults
+src/hooks/           worker hooks (equity, EV) and the simulator controller
+src/sim/             pure simulator: deal, replay machine, policy, session, review
 src/examples/        book scenario definitions, compiler, measurement, checks
 src/engine/          pure TypeScript engine: cards, replay, beliefs, equity, EV
 src/engine/wasm/     WASM session adapters and parity tests
@@ -28,6 +30,10 @@ rust/poker-core/     Rust numeric engine
 config, seats, button, blinds/ante, board, actions, profiles, trust, UI state, and the loaded
 book example id. The reducer actions cover setup edits, action entry, range editing, profile
 editing, selection, and book scenario loading.
+
+`AnalyzerSeatState` carries `fixedHand` (a belief pin) and `revealedHand` (display-only cards
+from a simulated-hand review). `toHandState` includes only `fixedHand`; revealed cards never
+enter the belief engine.
 
 `createInitialAnalyzerState()` starts in Hold'em with two seats, 1,000-chip stacks, 10/20
 blinds, and the button on seat 0. `LOAD_SCENARIO` replaces the state with a compiled book
@@ -81,12 +87,31 @@ shards (`mergeResults.ts`), results are merged with trial-weighted means and poo
 intervals, and cancellation drops queued shards. Each worker has its own WASM instance. See
 [Calculation engine](calculation-engine.md).
 
+## Simulator
+
+`src/sim/` is a pure domain layer that plays hands against engine-driven opponents. The
+`machine.ts` state machine builds a `HandState`, reuses `replayHand`/`getLegalActions`, and
+settles with the same side-pot/hi-lo settlement code as the analyzer. The policy layer uses
+the shared feature caches, conditioning functions, profiles, and equity/EV engines; an
+internal all-revealed replay validates cards while each decision receives only a public view
+plus the acting seat's cards.
+
+`src/hooks/useSimController.ts` schedules NPC actions and all-in runout steps. The simulator
+reducer owns session stacks, automatic rebuys, button rotation, and completed-hand history.
+See [Hand simulator](simulator.md) for the difficulty table, fairness boundary, and review
+conversion.
+
 ## UI
 
 The duplicated headers were replaced by `src/components/AppHeader.tsx`, which renders the
-status badges, the book-example picker, the precision selector, and the Book link
-(`/book/`, new tab). `src/examples/useExampleLoader.ts` reads `?example=<id>`, compiles the
-scenario, and dispatches `LOAD_SCENARIO`.
+status badges, the book-example picker, the precision selector, the Analyzer/Simulator mode
+switch, and the Book link (`/book/`, new tab). `src/examples/useExampleLoader.ts` reads
+`?example=<id>`, compiles the scenario, and dispatches `LOAD_SCENARIO`.
+
+`src/App.tsx` also owns the top-level mode (`?mode=sim`), the simulator reducer, and the
+review context. Simulated hands are converted to a `ScenarioDefinition` by
+`src/sim/review.ts`, compiled, and loaded with `LOAD_SCENARIO`; a banner in the analyzer
+toggles display-only revealed cards or returns to the simulator.
 
 `src/App.tsx` renders `HoldemApp` or `VariantApp`; both use the shared header and reset the
 equity/EV hooks when `scenarioNonce` changes. The app root exposes `data-app-ready` and

@@ -21,6 +21,7 @@
 | `npm run book:numbers`            | Regenerate the example number tables and JSON manifest      |
 | `npm run book:check`              | Run example/book checks plus `scripts/check-book.mjs`       |
 | `npm run screenshots`             | Capture the eight app screenshots                           |
+| `npm run sim:smoke`               | Headless Hold'em + draw simulator smoke (needs `build`)     |
 | `npm run build`                   | Typecheck and build the app into `dist` (no mdBook)         |
 | `npm run build:all`               | Build the book, then the app                                |
 | `npm run preview`                 | Serve `dist`                                                |
@@ -70,8 +71,12 @@ binaryen rejects the bulk-memory instructions emitted by rustc 1.95; see
 - **WASM fallback:** the app silently uses the TypeScript engine if instantiation fails; check
   the console warning and the network request for the hashed `.wasm`.
 - **Book `/book` 503:** `public/book/index.html` is missing; run `npm run book`.
-- **Port conflicts:** Vite dev uses 5173, preview/screenshot capture uses 4173, mdBook serve
-  uses 3001, screenshot Chromium CDP uses 9333. Stop a stale process or pass different ports.
+- **Port conflicts:** Vite dev uses 5173, preview/screenshot capture uses 4173, the simulator
+  smoke uses 4174, mdBook serve uses 3001, screenshot Chromium CDP uses 9333, and the simulator
+  smoke CDP uses 9334. Stop a stale process or pass different ports.
+- **Simulator stuck on “Waiting for the table”:** check `state.error` in the banner, confirm the
+  acting seat is not the hero with auto-play off, and check the browser console. Run the
+  simulator smoke script to exercise the controller end to end.
 - **Generated numbers stale:** `npm test` fails with the file name; run
   `npm run book:numbers`.
 - **Example does not load:** check the console error banner. The compiler reports the first

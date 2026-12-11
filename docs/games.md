@@ -47,8 +47,8 @@ Settlement details:
 - Streets: predraw betting → draw exchange → postdraw betting → showdown.
 - Public draw count 0–5; exact discards/replacements can be recorded for known hands.
 - Hidden replacements are sampled by the draw model.
-- All-in players are skipped in the draw and treated as standing pat.
-- Ten players × five cards leaves two cards; deck exhaustion is surfaced.
+- All-in players still take their draw turn; only folded seats skip the draw.
+- The simulator caps draw tables at five seats because the engine has no reshuffle; deck exhaustion is surfaced.
 - Evaluator: `src/engine/evaluator.ts`; draw features/model in `src/engine/belief/draw*.ts`.
 - Equity/EV are postdraw-only.
 
@@ -62,7 +62,9 @@ Settlement details:
   default raise cap 4;
 - short all-in raises do not reopen betting;
 - heads-up button posts the small blind and acts first preflop;
-- draw order, exact draw card collisions, and all-in skipping.
+- draw order, exact draw card collisions, and all-in draw turns.
+
+The simulator reuses these rules through `src/sim/machine.ts`; see [Hand simulator](simulator.md).
 
 The conventions are documented in [Limitations](limitations.md) and the book's
 [assumptions page](https://patrickmockridge.github.io/poker-range-analyzer/book/reference/assumptions-and-limits.html).

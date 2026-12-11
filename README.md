@@ -9,6 +9,10 @@ EV.
 - **Strategy book:** https://patrickmockridge.github.io/poker-range-analyzer/book/
 - **Developer docs:** [docs/README.md](docs/README.md)
 
+The same app includes a **hand simulator** (`?mode=sim` or the header switch): play or
+auto-play against engine-driven opponents with four difficulty levels and six styles, then
+load any completed hand into the range checker hidden (default) or with opponents revealed.
+
 The companion book is built with mdBook and covers basic poker rules, the rules and executive
 summary of each game, how the range checker works, semi-bluffing, bluffing, difficult hands
 against strong opponents, and eight worked examples with engine-generated numbers. The app
@@ -63,6 +67,9 @@ publishes both to GitHub Pages.
   reports 95% intervals.
 - **EV** compares fold, check, call, and bet/raise sizes with fold equity and required equity
   on one street.
+- **Simulator** deals seeded hands, drives NPCs from the same conditioning/profile/equity
+  engine with beginner–pro difficulty tiers, and converts completed hands into review
+  scenarios. Opponent cards are hidden by default; revealed cards are display-only.
 - The numeric engine is Rust/WASM with a TypeScript oracle/fallback and a sharded worker pool.
 
 ## Documentation
@@ -72,6 +79,7 @@ publishes both to GitHub Pages.
 | [Developer docs](docs/README.md)                 | Index of architecture, games, ranges, engine, testing, deployment |
 | [Architecture](docs/architecture.md)             | State, replay, beliefs, workers, WASM, component map              |
 | [Games](docs/games.md)                           | Implementation notes for the three formats, with book links       |
+| [Hand simulator](docs/simulator.md)              | AI policy, difficulty/style, review mapping, sessions, limits     |
 | [Range model](docs/range-model.md)               | Classes, combos, notation, features, profiles, presets            |
 | [Calculation engine](docs/calculation-engine.md) | Rust/WASM sessions, parity, sharding, benchmarks                  |
 | [Scenario loader](docs/scenarios.md)             | Book example schema, URL contract, validation                     |
@@ -89,9 +97,10 @@ rust/poker-core/       Rust numeric engine (cdylib): evaluators, RNG, sampling, 
 src/wasm/              committed wasm-pack output + browser/Node loaders
 src/engine/            cards, evaluators, ranges, notation, replay, beliefs, equity, EV, draws
 src/workers/           worker protocol, shard planning/merge, pooled client
-src/state/             analyzer reducer/selectors, shared job configs
+src/state/             analyzer reducer/selectors, shared job configs, range defaults
 src/examples/          book scenarios, compiler, generated-number checks
-src/components/        setup, timelines, action entry, inspector, header
+src/sim/               simulator deal/machine/policy/session, hand review conversion
+src/components/        analyzer UI, simulator table/controls, shared header
 book/                  mdBook source and theme
 docs/                  developer documentation
 ```
@@ -104,13 +113,14 @@ npm test
 npm run test:coverage
 npm run format:check
 npm run build
+npm run sim:smoke    # headless simulator + review smoke; run after build
 npm run book:check   # links, example ids, generated numbers, screenshots
 ```
 
 The test suite covers replay and legality for 2–10 players, side pots and hi/lo settlement,
 draw mechanics, sparse ranges and notation, conditioning, variant equity/EV, WASM/TypeScript
 parity, shard merging, the book example compiler, generated number tables, and book links.
-Current baseline: 387 tests across 58 files. See [docs/testing.md](docs/testing.md).
+Current baseline: 426 tests across 64 files. See [docs/testing.md](docs/testing.md).
 
 ## Deployment
 
@@ -128,7 +138,8 @@ it. See [docs/deployment.md](docs/deployment.md).
 ## Limitations
 
 Profiles are assumptions, not GTO. EV is one street with no re-raises or future betting. Draw
-equity and EV are postdraw-only. Model outputs are Monte Carlo estimates with confidence
-intervals. See [docs/limitations.md](docs/limitations.md) and the book's
+equity and EV are postdraw-only. Simulator opponents use the same model rather than a solver;
+draw tables are capped at five seats in the simulator. Model outputs are Monte Carlo estimates
+with confidence intervals. See [docs/limitations.md](docs/limitations.md) and the book's
 [Assumptions and limits](https://patrickmockridge.github.io/poker-range-analyzer/book/reference/assumptions-and-limits.html)
 page.

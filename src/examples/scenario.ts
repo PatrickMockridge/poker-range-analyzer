@@ -161,6 +161,26 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
       }
     }
 
+    let revealedHand: Card[] | null = null;
+    if (seat.revealedHoleCards !== undefined) {
+      if (seat.holeCards !== undefined) {
+        errors.push(`seat ${index + 1}: use holeCards or revealedHoleCards, not both`);
+      }
+      try {
+        revealedHand = parseCards(seat.revealedHoleCards);
+      } catch (error) {
+        errors.push(`seat ${index + 1} revealed cards: ${(error as Error).message}`);
+      }
+      if (revealedHand && revealedHand.length !== spec.holeCards) {
+        errors.push(
+          `seat ${index + 1}: ${spec.holeCards} revealed cards required; got ${revealedHand.length}`,
+        );
+      }
+      if (revealedHand) {
+        for (const card of revealedHand) addCard(card, `seat ${index + 1} revealed card`);
+      }
+    }
+
     return {
       id: index,
       label: seat.label ?? (index === 0 ? 'You' : `Opponent ${index}`),
@@ -169,6 +189,7 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
       variantRange: parsedRange.variantRange,
       profileId: seat.profileId,
       fixedHand,
+      revealedHand,
     };
   });
 

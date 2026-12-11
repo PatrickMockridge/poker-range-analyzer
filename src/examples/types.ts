@@ -15,6 +15,11 @@ export interface ScenarioSeat {
   range: string;
   /** Exact hole cards, space-separated, e.g. "As Ks". */
   holeCards?: string;
+  /**
+   * Display-only cards for a simulated-hand review. They are shown in the seat
+   * strip but deliberately not pinned into the belief engine.
+   */
+  revealedHoleCards?: string;
 }
 
 export interface ScenarioDraw {

@@ -22,6 +22,7 @@
     "book:numbers": "node scripts/book/numbers.mjs",
     "book:check": "vitest run src/examples && node scripts/check-book.mjs && node scripts/check-docs.mjs",
     "screenshots": "node scripts/capture-screenshots.mjs",
+    "sim:smoke": "node scripts/sim-smoke.mjs",
     "build:all": "npm run book && npm run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

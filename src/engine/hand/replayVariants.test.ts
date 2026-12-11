@@ -227,7 +227,7 @@ describe('5-card draw replay', () => {
     expect(replayHand(notInHand).errors[0].code).toBe('ILLEGAL_DRAW');
   });
 
-  it('skips all-in seats and treats them as standing pat', () => {
+  it('still lets all-in seats take their draw turn', () => {
     const hand = makeHand([seat(0, 1000), seat(1, 40, parseCards('2c 3d 4h 5s 7c'))], {
       variant: 'five-card-draw',
       betting: 'fixed-limit',
@@ -236,6 +236,7 @@ describe('5-card draw replay', () => {
         act('predraw', 0, 'call', { amount: 10 }),
         act('predraw', 1, 'bet', { amount: 20 }),
         act('predraw', 0, 'call', { amount: 20 }),
+        act('draw', 1, 'draw', { draw: { discardCount: 0 } }),
         act('draw', 0, 'draw', { draw: { discardCount: 0 } }),
         act('postdraw', 0, 'check'),
       ],
@@ -243,6 +244,39 @@ describe('5-card draw replay', () => {
     const { replay, errors } = replayHand(hand);
     expect(errors).toEqual([]);
     expect(replay.street).toBe('postdraw');
+  });
+
+  it('allows an all-in seat to draw and exposes its legal draw action', () => {
+    const hand = makeHand(
+      [seat(0, 10, parseCards('As Ks Qs Js 9s')), seat(1, 20, parseCards('Ah Kh Qh Jh 9h'))],
+      {
+        variant: 'five-card-draw',
+        actions: [
+          act('draw', 1, 'draw', { draw: { discardCount: 0 } }),
+          act('draw', 0, 'draw', { draw: { discardCount: 0 } }),
+        ],
+      },
+    );
+    const { replay, errors } = replayHand(hand);
+    expect(errors).toEqual([]);
+    expect(replay.street).toBe('draw');
+    expect(replay.toAct).toBeNull();
+
+    const partial = makeHand(
+      [seat(0, 10, parseCards('As Ks Qs Js 9s')), seat(1, 20, parseCards('Ah Kh Qh Jh 9h'))],
+      {
+        variant: 'five-card-draw',
+        actions: [act('draw', 1, 'draw', { draw: { discardCount: 0 } })],
+      },
+    );
+    const partialReplay = replayHand(partial);
+    expect(partialReplay.errors).toEqual([]);
+    expect(partialReplay.replay.toAct).toBe(0);
+    expect(getLegalActions(partial, partialReplay.replay, 0)).toContainEqual({
+      kind: 'draw',
+      min: 0,
+      max: 5,
+    });
   });
 
   it('has no community board', () => {

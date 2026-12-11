@@ -1660,3 +1660,463 @@ h2 {
   resize: vertical;
   font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
 }
+
+/* Simulator */
+
+.mode-nav {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.header-link.active {
+  border-color: var(--accent);
+  background: rgba(57, 135, 229, 0.16);
+  color: var(--text);
+}
+
+.analyzer-seat-hand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.analyzer-seat-hand .card {
+  min-width: 26px;
+  height: 34px;
+  padding: 1px 3px;
+  border-radius: 4px;
+}
+
+.analyzer-seat-hand .card-rank {
+  font-size: 12px;
+}
+
+.analyzer-seat-hand .card-suit {
+  font-size: 10px;
+}
+
+.sim-setup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.sim-seed-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.sim-seed-row .input {
+  flex: 1;
+}
+
+.sim-seat-config {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.sim-seat-config-row {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.sim-seat-config-head {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sim-setup-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.sim-toolbar {
+  margin-bottom: 12px;
+}
+
+.sim-workspace {
+  grid-template-columns: minmax(0, 1.3fr) minmax(340px, 0.7fr);
+}
+
+.sim-table-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sim-table-felt {
+  position: relative;
+  min-height: 560px;
+  border: 1px solid var(--border-strong);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at center, rgba(42, 96, 78, 0.75), rgba(16, 36, 31, 0.95) 68%),
+    var(--surface);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.45);
+}
+
+.sim-table-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 46%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.sim-board {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: 66px;
+}
+
+.sim-pot {
+  color: var(--secondary);
+  font-size: 13px;
+}
+
+.sim-pot strong {
+  color: var(--text);
+  font-size: 18px;
+}
+
+.sim-seat {
+  position: absolute;
+  z-index: 2;
+  width: 176px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.sim-seat.active {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.sim-seat.hero {
+  border-color: rgba(57, 135, 229, 0.65);
+}
+
+.sim-seat.folded {
+  opacity: 0.45;
+}
+
+.sim-seat-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.sim-seat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sim-seat-cards {
+  display: flex;
+  gap: 4px;
+  margin-top: 7px;
+  min-height: 42px;
+  align-items: center;
+}
+
+.sim-seat-cards .card {
+  min-width: 30px;
+  height: 42px;
+  padding: 1px 3px;
+  border-radius: 4px;
+}
+
+.sim-seat-cards .card-rank {
+  font-size: 12px;
+}
+
+.sim-seat-cards .card-suit {
+  font-size: 10px;
+}
+
+.sim-card-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 42px;
+  border-radius: 4px;
+  border: 1px solid #6b5a2b;
+  background: repeating-linear-gradient(45deg, #2c3f63, #2c3f63 4px, #22314d 4px, #22314d 8px);
+  color: #c9b267;
+  font-size: 12px;
+}
+
+.sim-seat-bet {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--secondary);
+  font-size: 11px;
+}
+
+.sim-table-note {
+  margin: 0;
+}
+
+.sim-controls,
+.sim-log,
+.sim-result,
+.sim-history {
+  margin-bottom: 12px;
+}
+
+.sim-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.sim-sizing {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.sim-sizing input[type='range'] {
+  width: 100%;
+  margin: 8px 0;
+}
+
+.sim-draw-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sim-draw-cards {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.sim-card-toggle {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.sim-card-toggle.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(57, 135, 229, 0.25);
+}
+
+.sim-log-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-log-group h3 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sim-log-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.sim-log-seat {
+  min-width: 90px;
+  color: var(--secondary);
+}
+
+.sim-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 10px 0;
+}
+
+.sim-result-grid h3,
+.sim-showdown h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sim-result-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sim-result-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.sim-showdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.sim-showdown-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.sim-showdown-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sim-showdown-cards .card {
+  min-width: 28px;
+  height: 38px;
+  padding: 1px 3px;
+}
+
+.sim-showdown-cards .card-rank {
+  font-size: 12px;
+}
+
+.sim-showdown-cards .card-suit {
+  font-size: 10px;
+}
+
+.sim-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sim-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.sim-review-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid rgba(57, 135, 229, 0.5);
+  border-radius: 10px;
+  background: rgba(57, 135, 229, 0.1);
+}
+
+.good {
+  color: var(--good, #3fa76a);
+}
+
+.critical {
+  color: var(--critical, #d9534f);
+}
+
+@media (max-width: 1120px) {
+  .sim-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sim-setup-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sim-table-felt {
+    min-height: 500px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sim-setup-grid,
+  .sim-seat-config-row,
+  .sim-result-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sim-seat-config-head {
+    display: none;
+  }
+
+  .sim-table-felt {
+    min-height: 430px;
+  }
+
+  .sim-seat {
+    width: 138px;
+    padding: 6px;
+  }
+
+  .sim-seat-cards .card,
+  .sim-card-back {
+    min-width: 22px;
+    height: 32px;
+  }
+}

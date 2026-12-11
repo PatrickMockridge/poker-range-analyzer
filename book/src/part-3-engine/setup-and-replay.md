@@ -88,11 +88,12 @@ computed only for the pots they can win.
 
 For 5-card draw, replay also handles:
 
-- the public draw count for each live, non-all-in player;
+- the public draw count for each live player, including all-in players;
 - exact discards and replacements for known hands;
 - hidden replacements for unknown hands;
-- all-in players being skipped and treated as standing pat;
-- deck exhaustion when ten players × five cards leaves only two cards.
+- folded players skipping the draw round;
+- deck exhaustion when replacements run out; the simulator caps draw tables at five seats
+  because the engine does not reshuffle.
 
 A draw action must be recorded for each live player in draw order. Betting during the draw is
 illegal. Postdraw betting cannot start until the draw round is complete.

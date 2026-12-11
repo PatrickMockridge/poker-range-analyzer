@@ -80,6 +80,49 @@ describe('book scenarios', () => {
     expect(exampleHref('omaha-quartering')).toBe('?example=omaha-quartering');
   });
 
+  it('supports display-only revealed cards without pinning the belief engine', () => {
+    const base = SCENARIOS_BY_ID.get('holdem-aa-vs-kk')!;
+    const revealed: ScenarioDefinition = {
+      ...base,
+      seats: [
+        base.seats[0],
+        {
+          ...base.seats[1],
+          holeCards: undefined,
+          revealedHoleCards: 'Ks Kd',
+        },
+      ],
+    };
+    const result = compileScenario(revealed);
+    expect(result.errors).toEqual([]);
+    expect(result.state).not.toBeNull();
+    if (!result.state) return;
+    expect(result.state.seats[1].fixedHand).toBeNull();
+    expect(result.state.seats[1].revealedHand).not.toBeNull();
+    expect(toHandState(result.state).seats[1].fixedHand).toBeUndefined();
+
+    const duplicate = compileScenario({
+      ...base,
+      seats: [
+        base.seats[0],
+        { ...base.seats[1], holeCards: undefined, revealedHoleCards: 'As Kd' },
+      ],
+    });
+    expect(duplicate.errors.join(' ')).toMatch(/Duplicate card As/);
+
+    const both = compileScenario({
+      ...base,
+      seats: [base.seats[0], { ...base.seats[1], revealedHoleCards: 'Ks Kd' }],
+    });
+    expect(both.errors.join(' ')).toMatch(/not both/);
+
+    const wrongCount = compileScenario({
+      ...base,
+      seats: [base.seats[0], { ...base.seats[1], holeCards: undefined, revealedHoleCards: 'Ks' }],
+    });
+    expect(wrongCount.errors.join(' ')).toMatch(/revealed cards required/);
+  });
+
   it('rejects broken scenarios with readable errors', () => {
     const base = SCENARIOS[0];
     const broken = (over: Partial<ScenarioDefinition>): ScenarioDefinition => ({

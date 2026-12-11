@@ -1,11 +1,16 @@
 import type { Precision } from '../state/analyzerReducer';
 import { SCENARIOS } from '../examples';
 
+export type AppMode = 'analyzer' | 'simulator';
+
 export interface AppHeaderProps {
   subtitle: string;
   badges: string[];
   precision: Precision;
   onPrecision: (precision: Precision) => void;
+  mode?: AppMode;
+  onMode?: (mode: AppMode) => void;
+  showExamples?: boolean;
   loadedExample: string | null;
   onLoadExample: (id: string) => void;
   exampleError: string | null;
@@ -17,11 +22,15 @@ export function AppHeader({
   badges,
   precision,
   onPrecision,
+  mode = 'analyzer',
+  onMode,
+  showExamples = true,
   loadedExample,
   onLoadExample,
   exampleError,
   onDismissExampleError,
 }: AppHeaderProps) {
+  const knownExample = SCENARIOS.some((scenario) => scenario.id === loadedExample);
   return (
     <>
       <header className="app-header">
@@ -30,26 +39,48 @@ export function AppHeader({
           <p className="muted">{subtitle}</p>
         </div>
         <div className="header-status">
+          {onMode && (
+            <div className="mode-nav" role="group" aria-label="App mode">
+              <button
+                type="button"
+                className={`header-link${mode === 'analyzer' ? ' active' : ''}`}
+                aria-pressed={mode === 'analyzer'}
+                onClick={() => onMode('analyzer')}
+              >
+                Analyzer
+              </button>
+              <button
+                type="button"
+                className={`header-link${mode === 'simulator' ? ' active' : ''}`}
+                aria-pressed={mode === 'simulator'}
+                onClick={() => onMode('simulator')}
+              >
+                Simulator
+              </button>
+            </div>
+          )}
           {badges.map((badge) => (
             <span className="badge" key={badge}>
               {badge}
             </span>
           ))}
-          <select
-            className="select compact examples-select"
-            value={loadedExample ?? ''}
-            aria-label="Book examples"
-            onChange={(event) => {
-              if (event.target.value) onLoadExample(event.target.value);
-            }}
-          >
-            <option value="">Load example…</option>
-            {SCENARIOS.map((scenario) => (
-              <option value={scenario.id} key={scenario.id}>
-                {scenario.title}
-              </option>
-            ))}
-          </select>
+          {showExamples && (
+            <select
+              className="select compact examples-select"
+              value={knownExample ? (loadedExample ?? '') : ''}
+              aria-label="Book examples"
+              onChange={(event) => {
+                if (event.target.value) onLoadExample(event.target.value);
+              }}
+            >
+              <option value="">Load example…</option>
+              {SCENARIOS.map((scenario) => (
+                <option value={scenario.id} key={scenario.id}>
+                  {scenario.title}
+                </option>
+              ))}
+            </select>
+          )}
           <select
             className="select compact"
             value={precision}

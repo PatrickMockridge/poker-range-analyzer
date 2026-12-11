@@ -29,6 +29,27 @@
 - Fixed-limit raise-cap and odd-chip rules are one documented convention; room variations and
   heads-up exceptions are simplified.
 
+## Simulator
+
+- **Engine-driven, not GTO.** NPCs use the six behavioral profiles, conditioned ranges, and
+  the one-street equity/EV kernels. Difficulty changes information and noise, not a solver.
+- **One-street decisions.** Advanced/pro estimate fold equity; they do not plan future
+  streets, re-raises, or ICM.
+- **Five-card draw is 5-max in the simulator** because the engine treats discards as dead and
+  does not reshuffle. Larger draw tables need an engine change.
+- **All-in runouts** settle from the pre-dealt board. The review action line stops at the final
+  action, while the board shows the full runout.
+- **Cash-game sessions** auto-rebuy a busted seat to its starting stack; there is no tournament
+  elimination or table breaking.
+- **Hidden/revealed review.** `revealedHoleCards` is display-only and never becomes a belief
+  pin. Exact hidden draw exchanges stay hidden even when the final five cards are revealed.
+- **Synchronous decisions.** Pro decisions use small trial budgets on the main thread; a very
+  slow device may see a short hitch.
+- **History** is stored in this browser only. Incognito skips new saves; there is no server
+  sync.
+
+See [Hand simulator](simulator.md) for the policy design and review mapping.
+
 ## UI and performance
 
 - Conditioned beliefs are computed synchronously on the main thread. The heavy kernels run in
@@ -37,7 +58,8 @@
   the TypeScript engine.
 - Changing earlier state can invalidate downstream manual overrides; the UI flags them.
 - The book example loader accepts only bundled scenario ids; arbitrary state is not
-  serialized into URLs.
+  serialized into URLs. Simulated-hand reviews are loaded through the same compiled scenario
+  path and are also not serialized into URLs.
 
 ## Rules conventions
 
@@ -47,7 +69,8 @@
 - Short all-in raises do not reopen betting.
 - Heads-up button posts the small blind and acts first preflop.
 - Omaha Hi-Lo: A–5 low, 8-or-better, five distinct ranks, exactly 2 hole + 3 board.
-- Draw: all-in players are skipped and treated as standing pat; deck exhaustion is surfaced.
+- Draw: all-in players still take their draw turn; folded seats are skipped. Deck exhaustion is
+  surfaced. The simulator caps draw tables at five seats because there is no reshuffle.
 
 For the poker-facing discussion, see the book's
 [Assumptions and limits](https://patrickmockridge.github.io/poker-range-analyzer/book/reference/assumptions-and-limits.html)

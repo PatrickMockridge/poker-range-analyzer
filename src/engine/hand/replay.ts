@@ -74,7 +74,8 @@ function findNextDrawer(
   for (let offset = 1; offset <= n; offset++) {
     const seatId = (startSeatId + offset) % n;
     const seat = seats[seatId];
-    if (seat.folded || seat.allIn || seat.stack <= 0) continue;
+    // All-in seats still draw; only folded seats skip the draw round.
+    if (seat.folded) continue;
     if (!drawn.has(seatId)) return seatId;
   }
   return null;
@@ -422,7 +423,8 @@ export function replayHand(hand: HandState): ReplayResult {
       roundClosed = toAct === null;
     }
 
-    if (seat.folded || seat.allIn || seat.stack <= 0) {
+    // All-in seats cannot bet, but they still draw.
+    if (seat.folded || (street !== 'draw' && (seat.allIn || seat.stack <= 0))) {
       errors.push({
         code: 'SEAT_INACTIVE',
         message: `${seat.label} cannot act`,
@@ -755,13 +757,15 @@ export function replayHand(hand: HandState): ReplayResult {
 export function getLegalActions(hand: HandState, replay: Replay, seatId: number): LegalAction[] {
   if (replay.handOver || replay.toAct !== seatId) return [];
   const seat = replay.seats[seatId];
-  if (!seat || seat.folded || seat.allIn || seat.stack <= 0) return [];
+  if (!seat || seat.folded) return [];
   const spec = variantSpec(hand.variant);
   const rules = bettingRulesOf(hand);
 
+  // An all-in seat cannot bet, but it still takes its draw turn.
   if (replay.street === 'draw') {
     return [{ kind: 'draw', min: 0, max: spec.holeCards }];
   }
+  if (seat.allIn || seat.stack <= 0) return [];
 
   const toCall = Math.max(0, replay.currentBet - seat.committedStreet);
   const actions: LegalAction[] = [];

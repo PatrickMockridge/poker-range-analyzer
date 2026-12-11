@@ -29,8 +29,10 @@ import { VariantActionEntry, type AddedVariantAction } from './VariantActionEntr
 import { VariantActionTimeline } from './VariantActionTimeline';
 import { VariantInspector } from './VariantInspector';
 import { VariantSeatStrip, type SeatComposition } from './VariantSeatStrip';
-import { AppHeader } from '../AppHeader';
+import { AppHeader, type AppMode } from '../AppHeader';
+import { SimReviewBanner } from '../sim/SimReviewBanner';
 import type { ExampleLoader } from '../../examples/useExampleLoader';
+import type { SimHandSummary } from '../../sim/types';
 
 function boardCards(state: AnalyzerState): number[] {
   return [
@@ -66,10 +68,20 @@ export function VariantApp({
   state,
   dispatch,
   exampleLoader,
+  mode,
+  onMode,
+  review,
+  onToggleReview,
+  onExitReview,
 }: {
   state: AnalyzerState;
   dispatch: Dispatch<AnalyzerAction>;
   exampleLoader: ExampleLoader;
+  mode: AppMode;
+  onMode: (mode: AppMode) => void;
+  review: { hand: SimHandSummary; revealed: boolean } | null;
+  onToggleReview: (revealed: boolean) => void;
+  onExitReview: () => void;
 }) {
   const spec = variantSpec(state.variant);
   const omahaCache = useMemo(() => new OmahaFeatureCache(), []);
@@ -158,6 +170,7 @@ export function VariantApp({
     const cards = new Set<Card>(board);
     for (const seat of state.seats) {
       if (seat.fixedHand) for (const card of seat.fixedHand) cards.add(card);
+      if (seat.revealedHand) for (const card of seat.revealedHand) cards.add(card);
     }
     for (const action of state.actions) {
       if (!action.draw) continue;
@@ -182,6 +195,7 @@ export function VariantApp({
           range: seat.startingRange,
           variantRange: seat.variantRange,
           fixed: seat.fixedHand,
+          revealed: seat.revealedHand,
           profile: seat.profileId,
           stack: seat.stack,
         })),
@@ -240,6 +254,7 @@ export function VariantApp({
     <main
       className="app analyzer-app"
       data-app-ready="true"
+      data-app-mode="analyzer"
       data-loaded-example={state.loadedExample ?? ''}
     >
       <AppHeader
@@ -253,11 +268,21 @@ export function VariantApp({
         ]}
         precision={state.ui.precision}
         onPrecision={(precision) => dispatch({ type: 'SET_PRECISION', precision })}
+        mode={mode}
+        onMode={onMode}
         loadedExample={state.loadedExample}
         onLoadExample={exampleLoader.load}
         exampleError={exampleLoader.error}
         onDismissExampleError={exampleLoader.dismiss}
       />
+      {review && state.loadedExample === review.hand.id && (
+        <SimReviewBanner
+          hand={review.hand}
+          revealed={review.revealed}
+          onToggle={onToggleReview}
+          onExit={onExitReview}
+        />
+      )}
 
       <HandSetupPanel
         state={state}
