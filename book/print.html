@@ -29,7 +29,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/poker-838bb0d0.css">
+        <link rel="stylesheet" href="theme/poker-b31500fa.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-fcb5a328.js";
+            window.path_to_searchindex_js = "searchindex-03e3544f.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-bfba2170.js"></script>
+        <script src="toc-5d598837.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -241,18 +241,23 @@ frequency. Each action then changes the mix of buckets that remains. That is the
 everything in this book.</p>
 <h2 id="what-the-analyzer-shows"><a class="header" href="#what-the-analyzer-shows">What the analyzer shows</a></h2>
 <p>The app has six inspector tabs. They answer six different questions:</p>
-<ul>
-<li><strong>Range</strong> — what hands does this player have now, and how did the action change the
-starting range? Hold’em uses the 13×13 grid; Omaha and draw use class lists.</li>
-<li><strong>Composition</strong> — how much of the range is value, medium, draw, and air? Omaha splits
-high and low. Draw shows made hands, draws, and the public draw-count distribution.</li>
-<li><strong>Profile</strong> — how often does this player bet, fold, call, or raise with each bucket?</li>
-<li><strong>Equity</strong> — if everyone’s current range went to showdown, how much of the pot would each
-player win? Side pots and hi/lo halves are settled separately.</li>
-<li><strong>EV</strong> — at your decision, what is each candidate action worth in chips? This includes
-fold equity when opponents may fold.</li>
-<li><strong>Pots</strong> — where did the chips go? Main pot, side pots, uncalled returns, and dead money.</li>
-</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Tab</th><th>Question</th></tr>
+</thead>
+<tbody>
+<tr><td>Range</td><td>What hands can this player hold now?</td></tr>
+<tr><td>Composition</td><td>How much of each range is value, medium, draw, or air?</td></tr>
+<tr><td>Profile</td><td>What betting frequencies and trust produced that range?</td></tr>
+<tr><td>Equity</td><td>If the ranges went to showdown, how often does each player win and how does the pot settle?</td></tr>
+<tr><td>EV</td><td>What is each legal action worth on this street, including fold equity?</td></tr>
+<tr><td>Pots</td><td>Where did the chips go: main pot, side pots, returns, and dead money?</td></tr>
+</tbody>
+</table>
+</div>
+<p><a href="#open-the-analyzer-and-load-a-hand">Part I</a> is a task-by-task manual for these tabs and for the
+simulator. Read it with the app open.</p>
 <p>Two caveats are built into the tool and into this book:</p>
 <ol>
 <li><strong>The profile is an assumption.</strong> The analyzer’s six profiles are useful starting
@@ -262,55 +267,20 @@ no re-raises. The number is a decision aid, not a full game-tree solution.</li>
 </ol>
 <p>The escape hatches are the <strong>trust</strong> slider, manual range pinning, and — most importantly —
 your own observation. When the model and the player disagree, the player wins.</p>
-<h2 id="a-first-look-at-the-interface"><a class="header" href="#a-first-look-at-the-interface">A first look at the interface</a></h2>
-<p>The screenshots below are from the analyzer. Most correspond to the worked examples in Part
-VII; the header’s Examples picker can load any of them.</p>
-<figure class="screenshot">
-  <img src="images/app/01-hand-setup.png" alt="The hand setup panel with players, stacks, blinds, and range controls." />
-  <figcaption>Hand setup: game, betting structure, seats, stacks, blinds, button, and starting ranges.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/02-seat-strip.png" alt="The seat strip showing positions, stacks, ranges, and equity." />
-  <figcaption>The seat strip. Positions are derived from the button; ranges and equity update as the hand is replayed.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/03-range-tab.png" alt="The Hold&#39;em range grid after a modelled action." />
-  <figcaption>The Range tab. The grid shows the posterior range; the notation editor accepts or exports range text.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/04-composition-tab.png" alt="The composition tab with value, medium, draw, and air bars." />
-  <figcaption>Composition. The bars compare the prior range with the range after the selected action.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/05-profile-tab.png" alt="The profile tab showing per-bucket frequencies and the trust slider." />
-  <figcaption>Profile. Each bucket has its own bet, fold, call, and raise frequencies; trust controls how strongly the model applies.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/06-equity-tab.png" alt="The equity tab with side-pot shares and confidence intervals." />
-  <figcaption>Equity. Each live player is sampled from their current posterior; side pots and hi/lo layers are settled separately.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/07-ev-tab.png" alt="The EV tab comparing candidate actions, fold equity, and required equity." />
-  <figcaption>EV. Candidate actions are compared in chips from the decision point, with fold equity and called EV broken out.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/08-pots-tab.png" alt="The pots tab showing main pot, side pot, and uncalled returns." />
-  <figcaption>Pots. Layers show which players are eligible for each part of the pot; folded money and uncalled bets are separated.</figcaption>
-</figure>
-<p>The exact layout may change as the app evolves. The questions the tabs answer will not.</p>
 <h2 id="how-to-read-the-book"><a class="header" href="#how-to-read-the-book">How to read the book</a></h2>
-<p>Part I covers the rules and arithmetic every poker player needs. If you are new, read it in
-order. Part II explains Hold’em, Omaha Hi-Lo, and 5-card draw, including a one-page
-executive summary of each. Part III is the analyzer’s mental model: how ranges become
-beliefs, how profiles and trust work, and what equity and EV do and do not include. Part IV
-is strategy: texture, semi-bluffs, bluffs, marginal hands, and strong opponents. Part V is
-format-specific strategy. Part VI is organized by skill tier, including one hand analyzed
-at four levels. Part VII contains eight worked hands with boards, action lines, and
-engine-generated numbers. The reference pages collect notation, the glossary, the model’s
-assumptions, and a 30-day study plan.</p>
-<p>Each worked example has an <strong>Open this hand in the analyzer</strong> link. The link loads the exact
-scenario into the app. You can then change a profile, move the trust slider, edit a range,
-or run equity and EV yourself.</p>
+<p>Part I is the user manual: ten tasks that take you from loading a hand to running equity and
+EV, then playing and reviewing a simulated hand. If you want to use the app now, start there.</p>
+<p>Part II covers the rules and arithmetic every poker player needs. Part III explains Hold’em,
+Omaha Hi-Lo, and 5-card draw. Part IV is the analyzer’s mental model: how ranges become
+beliefs, how profiles and trust work, and what equity and EV do and do not include. Part V is
+strategy: texture, semi-bluffs, bluffs, marginal hands, and strong opponents. Part VI is
+format-specific strategy. Part VII is organized by skill tier, including one hand analyzed at
+four levels. Part VIII contains eight worked hands with boards, action lines, and
+engine-generated numbers. Part IX contains twelve one-decision drills. The reference pages
+collect notation, the glossary, the model’s assumptions, and a 30-day study plan.</p>
+<p>Each worked example and drill has an <strong>Open this hand in the analyzer</strong> link. The link loads
+the exact scenario, and often opens the exact tab. You can then change a profile, move the
+trust slider, edit a range, or run equity and EV yourself.</p>
 <blockquote>
 <p><strong>A note on certainty.</strong> A range estimate is not a promise. When this book says “the
 range is mostly value,” it means “under the stated assumptions, the model assigns most of
@@ -318,6 +288,746 @@ the weight to value hands.” If the player is a maniac, the assumption is wrong
 chapter is about making better assumptions — and the rest of the book is about knowing
 when a better assumption changes the decision.</p>
 </blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="open-the-analyzer-and-load-a-hand"><a class="header" href="#open-the-analyzer-and-load-a-hand">Open the analyzer and load a hand</a></h1>
+<p>This chapter is the shortest path from a cold page to a hand you can explore. Every later
+chapter in Part I starts from a page like this one.</p>
+<h2 id="before-you-start"><a class="header" href="#before-you-start">Before you start</a></h2>
+<p><a class="open-in-analyzer" data-example="holdem-aa-vs-kk" data-tab="range" data-setup="0" href="../?example=holdem-aa-vs-kk&amp;tab=range&amp;setup=0">Open aces versus kings in the analyzer ↗</a></p>
+<h2 id="do-this"><a class="header" href="#do-this">Do this</a></h2>
+<ol>
+<li>Use the <span class="ui" data-control="app.mode">Analyzer / Simulator</span> switch in the
+header to choose a mode. The analyzer replays and studies a hand; the simulator deals and
+plays one.</li>
+<li>Open <span class="ui" data-control="app.example-select">Load example…</span> and pick one of
+the bundled hands. The app compiles the scenario, checks the action line, and replaces the
+current hand.</li>
+<li>Set <span class="ui" data-control="app.precision">Simulation precision</span> to Fast,
+Standard, or Precise. It changes how many Monte Carlo trials the equity and EV jobs run.</li>
+<li>Use <span class="ui" data-control="app.book-link">Book</span> to return to this manual at any
+time. It opens in a new tab.</li>
+<li>If a link names an unknown example, the app shows a non-blocking banner. Press
+<span class="ui" data-control="app.example-error.dismiss">Dismiss</span> and keep working.</li>
+</ol>
+<figure class="screenshot">
+  <img src="images/app/02-seat-strip.png" alt="The analyzer after loading a Hold&#39;em example, showing the seat strip and ranges." />
+  <figcaption>The header, seat strip, and the loaded example. The seat strip is the quickest summary of who is in the hand and what each range contains.</figcaption>
+</figure>
+<h2 id="what-the-app-did"><a class="header" href="#what-the-app-did">What the app did</a></h2>
+<p>Loading an example is not a page reload. The scenario is compiled into analyzer state and
+dispatched as one <code>LOAD_SCENARIO</code> action. That action replaces the seats, board, action line,
+profiles, and the selected tab, and it increments the scenario nonce so any in-flight equity or
+EV result from the previous hand is ignored.</p>
+<p>The URL changes to the example query (plus any presentation overrides from the link), so a
+reload reproduces the same hand.</p>
+<h2 id="the-six-inspector-tabs"><a class="header" href="#the-six-inspector-tabs">The six inspector tabs</a></h2>
+<p>The right column answers six different questions about the same hand.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Tab</th><th>Question it answers</th></tr>
+</thead>
+<tbody>
+<tr><td>Range</td><td>What hands can each player hold now?</td></tr>
+<tr><td>Composition</td><td>How much of each range is value, medium, draw, or air?</td></tr>
+<tr><td>Profile</td><td>What betting frequencies and trust produced that range?</td></tr>
+<tr><td>Equity</td><td>How often does each player win, and how does the pot settle?</td></tr>
+<tr><td>EV</td><td>What is each legal action worth on this street?</td></tr>
+<tr><td>Pots</td><td>How are contributions, side pots, and returns built?</td></tr>
+</tbody>
+</table>
+</div>
+<p>Part I has one task chapter for each of these, in order.</p>
+<h2 id="try-it"><a class="header" href="#try-it">Try it</a></h2>
+<p>Load <code>holdem-aa-vs-kk</code>, then load <code>holdem-turn-semi-bluff</code>. Watch which tab the second example
+opens on and which seats change. The app is showing you that a scenario carries its own focus.</p>
+<h2 id="common-mistakes"><a class="header" href="#common-mistakes">Common mistakes</a></h2>
+<ul>
+<li><strong>Typing an example id into the page path.</strong> Examples are selected by the <code>example</code> query
+parameter or the picker, not by a file path.</li>
+<li><strong>Expecting a slow job to survive a new hand.</strong> Loading a scenario cancels equity and EV work
+from the previous scenario by generation.</li>
+<li><strong>Changing precision after a run.</strong> The result already on screen was produced at the old
+precision; rerun to apply the new one.</li>
+</ul>
+<h2 id="related-concepts"><a class="header" href="#related-concepts">Related concepts</a></h2>
+<ul>
+<li><a href="#setup-replay-and-legal-action">Setup, replay, and legal action</a></li>
+<li><a href="#assumptions-and-limits">The scenario loader</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="set-up-the-table-board-and-hole-cards"><a class="header" href="#set-up-the-table-board-and-hole-cards">Set up the table, board, and hole cards</a></h1>
+<p>Use this chapter to build a hand from scratch: the game, the players, the blinds, the button,
+the board, and the hero’s cards. Everything here changes the state the rest of the app reads.</p>
+<h2 id="before-you-start-1"><a class="header" href="#before-you-start-1">Before you start</a></h2>
+<p><a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" data-tab="range" data-setup="1" href="../?example=holdem-turn-semi-bluff&amp;tab=range&amp;setup=1">Open an example with the setup panel expanded ↗</a></p>
+<h2 id="do-this-1"><a class="header" href="#do-this-1">Do this</a></h2>
+<h3 id="choose-the-game-and-betting-structure"><a class="header" href="#choose-the-game-and-betting-structure">Choose the game and betting structure</a></h3>
+<ol>
+<li>If the setup panel is collapsed, press <span class="ui" data-control="analyzer.setup.toggle">Show</span>
+to expand it.</li>
+<li>Pick the game with <span class="ui" data-control="analyzer.setup.variant">Game</span>: Texas
+Hold’em, Omaha Hi-Lo, or 5-card draw.</li>
+<li>Pick the betting structure with <span class="ui" data-control="analyzer.setup.betting">Betting</span>:
+no-limit, pot-limit, or fixed-limit.</li>
+<li>For fixed-limit games, set the small bet, big bet, and raise cap with
+<span class="ui" data-control="analyzer.setup.fixed-limit">Small bet / Big bet / Raise cap</span>.</li>
+<li>Set the blinds and any ante with <span class="ui" data-control="analyzer.setup.blinds">Small blind / Big blind / Ante</span>,
+and choose who has the button with <span class="ui" data-control="analyzer.setup.button">Button</span>.</li>
+</ol>
+<h3 id="build-the-seats"><a class="header" href="#build-the-seats">Build the seats</a></h3>
+<ol>
+<li>Rename a player with <span class="ui" data-control="analyzer.setup.edit-seat">Player</span>.</li>
+<li>Change a stack with <span class="ui" data-control="analyzer.setup.stack">Stack</span>.</li>
+<li>Choose an opponent model with <span class="ui" data-control="analyzer.setup.profile">Profile</span>.
+The profiles are descriptions, not solvers: balanced, tight, lag, passive, station, and
+bluffy.</li>
+<li>Jump to a seat’s range with <span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>.</li>
+<li>Remove a seat with <span class="ui" data-control="analyzer.setup.remove-seat">Remove</span>, or
+add one with <span class="ui" data-control="analyzer.setup.add-seat">+ Add player</span>.</li>
+<li>In the seat strip above the table, select the acting or focused seat with
+<span class="ui" data-control="analyzer.seat.select">seat</span>, add a player with
+<span class="ui" data-control="analyzer.seat.add">+ Add player</span>, or remove one with
+<span class="ui" data-control="analyzer.seat.remove">remove</span>. The variant analyzers use
+<span class="ui" data-control="variant.seat.select">seat select</span>,
+<span class="ui" data-control="variant.seat.add">add seat</span>, and
+<span class="ui" data-control="variant.seat.remove">remove seat</span>.</li>
+<li>Start over with <span class="ui" data-control="analyzer.setup.clear-actions">Clear action line</span>
+(keep the table) or <span class="ui" data-control="analyzer.setup.reset">Reset</span> (return
+to the default hand).</li>
+</ol>
+<h3 id="set-the-heros-cards-and-the-board"><a class="header" href="#set-the-heros-cards-and-the-board">Set the hero’s cards and the board</a></h3>
+<ol>
+<li>Pick each hero card with <span class="ui" data-control="hero.pick-card">Pick card</span>. A
+loaded scenario may pin the hero’s hand; press <span class="ui" data-control="hero.unlock">Unlock</span>
+to edit it, and <span class="ui" data-control="hero.remove-card">remove</span> a card you no
+longer want.</li>
+<li>The card popover opens from <span class="ui" data-control="card-picker.trigger">a card slot</span>.
+Choose any of the 52 cards with <span class="ui" data-control="card-picker.card">card</span>.
+Cards already used elsewhere are disabled.</li>
+<li>Deal the board with <span class="ui" data-control="analyzer.board.add-flop">Add flop</span>,
+<span class="ui" data-control="analyzer.board.add-turn">Add turn</span>, and
+<span class="ui" data-control="analyzer.board.add-river">Add river</span>. Remove a card with
+<span class="ui" data-control="analyzer.board.remove-card">remove card</span>, or clear the
+board with <span class="ui" data-control="analyzer.board.clear">Clear</span>.</li>
+</ol>
+<figure class="screenshot">
+  <img src="images/app/01-hand-setup.png" alt="The expanded hand setup panel showing the game, betting, blinds, and seat table." />
+  <figcaption>Hand setup. Game, betting, blinds, and button are above the seat table; each row carries the label, position, stack, profile, range, and remove controls.</figcaption>
+</figure>
+<h2 id="what-the-app-did-1"><a class="header" href="#what-the-app-did-1">What the app did</a></h2>
+<p>Each control dispatches one declared action. Changing the game replaces the range
+representation, board, and action line because the shapes are different. Adding or removing a
+seat relabels positions and clears any action selection that no longer exists. Board additions
+are checked against the street shape: a turn needs a flop, a river needs a turn, and no card can
+appear twice.</p>
+<p>Editing the hero’s hand or the board does not change the beliefs of the other players; it
+changes the cards those beliefs must avoid.</p>
+<h2 id="try-it-1"><a class="header" href="#try-it-1">Try it</a></h2>
+<p>Load the example with the setup panel open, then:</p>
+<ol>
+<li>Change the big blind from 20 to 50 and watch the pot, call prices, and legal sizes move.</li>
+<li>Remove the big blind and add a third player; check how the positions relabel.</li>
+<li>Unlock the hero’s hand, change one card, and watch the Range tab’s combo counts change.</li>
+</ol>
+<h2 id="common-mistakes-1"><a class="header" href="#common-mistakes-1">Common mistakes</a></h2>
+<ul>
+<li><strong>Adding a turn before a flop.</strong> The board editor rejects it; deal the flop first.</li>
+<li><strong>Forgetting that a fixed-limit game needs a small bet and big bet.</strong> The defaults come from
+the big blind, but you can override them.</li>
+<li><strong>Expecting a loaded hand to stay fixed.</strong> Use Unlock when you want to edit a pinned hand.</li>
+</ul>
+<h2 id="related-concepts-1"><a class="header" href="#related-concepts-1">Related concepts</a></h2>
+<ul>
+<li><a href="#positions-blinds-and-betting-order">Positions, blinds, and betting order</a></li>
+<li><a href="#setup-replay-and-legal-action">Setup, replay, and legal action</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="build-and-edit-a-range"><a class="header" href="#build-and-edit-a-range">Build and edit a range</a></h1>
+<p>A range is the set of hands a player can hold, with a weight for each. This chapter covers the
+two ways to edit one: painting the grid and typing notation. It also covers the source switch
+that decides whether the model, the previous range, a chart, or a manual pin produces the range
+at an action.</p>
+<h2 id="before-you-start-2"><a class="header" href="#before-you-start-2">Before you start</a></h2>
+<p><a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" data-tab="range" data-setup="0" href="../?example=holdem-turn-semi-bluff&amp;tab=range&amp;setup=0">Open the turn semi-bluff on the Range tab ↗</a></p>
+<h2 id="do-this-2"><a class="header" href="#do-this-2">Do this</a></h2>
+<h3 id="read-the-grid-before-you-paint"><a class="header" href="#read-the-grid-before-you-paint">Read the grid before you paint</a></h3>
+<ol>
+<li>Choose <span class="ui" data-control="analyzer.range.grid-mode">Prior</span> to see the
+range before the selected action, or <span class="ui" data-control="analyzer.range.grid-mode">Posterior</span>
+to see it after.</li>
+<li>The <span class="ui" data-control="analyzer.range.grid">grid</span> shows one weighted cell
+per starting hand class. The notation below it lists the combos behind the class.</li>
+<li>Choose a starting baseline with <span class="ui" data-control="analyzer.range.preset">Preset</span>
+when you want a known chart instead of a blank range.</li>
+</ol>
+<h3 id="paint-weights"><a class="header" href="#paint-weights">Paint weights</a></h3>
+<ol>
+<li>Pick a brush weight with <span class="ui" data-control="analyzer.range.brush">0 / 25 / 50 / 75 / 100</span>,
+or drag <span class="ui" data-control="analyzer.range.brush-slider">Custom weight</span> for
+an in-between value.</li>
+<li>Click or drag across <span class="ui" data-control="range.grid.cell">a grid cell</span> to
+paint that weight. Right-click or press Backspace to erase. The 169 cells share one family;
+the same gesture works on every cell.</li>
+</ol>
+<h3 id="choose-the-source-for-an-action"><a class="header" href="#choose-the-source-for-an-action">Choose the source for an action</a></h3>
+<ol>
+<li>Select an action in the timeline, then use
+<span class="ui" data-control="analyzer.range.source">Source</span>:
+<strong>Model</strong> reweights by the profile, <strong>Carry</strong> keeps the previous range, <strong>Chart</strong> applies a
+preset, and <strong>Pinned range</strong> keeps a manual edit.</li>
+<li>When the source is Chart, choose the chart with
+<span class="ui" data-control="analyzer.range.chart">Chart</span>.</li>
+</ol>
+<h3 id="import-and-export-notation"><a class="header" href="#import-and-export-notation">Import and export notation</a></h3>
+<ol>
+<li>Type or paste range text into <span class="ui" data-control="notation.text">the notation box</span>.
+The notation follows the <a href="#range-notation-reference">range notation reference</a>.</li>
+<li>Press <span class="ui" data-control="notation.import">Import</span> to replace the range.</li>
+<li>Press <span class="ui" data-control="notation.copy">Export / copy</span> to copy the current
+range back out.</li>
+<li>Tick <span class="ui" data-control="notation.merge">Merge</span> to add the typed hands to the
+existing range instead of replacing it.</li>
+</ol>
+<h3 id="the-variant-analyzers"><a class="header" href="#the-variant-analyzers">The variant analyzers</a></h3>
+<p>Omaha and draw use class lists instead of the 13×13 grid. The same ideas apply:</p>
+<ol>
+<li>Start from <span class="ui" data-control="variant.range.preset">Preset</span>, or type class
+notation into <span class="ui" data-control="variant.range.notation">Notation</span> and press
+<span class="ui" data-control="variant.range.apply-notation">Replace starting range</span>.</li>
+<li>Filter the class list with <span class="ui" data-control="variant.range.search">Search classes</span>,
+then set each class’s weight with <span class="ui" data-control="variant.range.class-weight">class weight</span>.</li>
+<li>Choose <span class="ui" data-control="variant.range.source">Source</span> (Model, Carry, Chart,
+or Manual) and, for a chart, <span class="ui" data-control="variant.range.chart">Chart</span>.</li>
+<li>Pin the visible posterior with <span class="ui" data-control="variant.range.pin">Pin posterior range</span>,
+remove the pin with <span class="ui" data-control="variant.range.clear-pin">Clear pin</span>,
+or write a manual range in <span class="ui" data-control="variant.range.manual-notation">Manual notation</span>
+and commit it with <span class="ui" data-control="variant.range.apply-manual">Set manual range</span>.</li>
+</ol>
+<figure class="screenshot">
+  <img src="images/app/03-range-tab.png" alt="The Hold&#39;em Range tab showing the weighted grid, notation editor, and action source controls." />
+  <figcaption>The Range tab. Prior and Posterior show the range before and after the selected action; the grid, notation editor, and source controls all describe the same range.</figcaption>
+</figure>
+<h2 id="what-the-app-did-2"><a class="header" href="#what-the-app-did-2">What the app did</a></h2>
+<p>Painting a cell dispatches a weight change for that class at the selected node. Import parses
+the notation, reports errors without changing the range, and applies only a valid parse. The
+source switch does not rewrite weights: it changes which range the next action uses, so you can
+keep a manual pin and switch back to the model without losing either.</p>
+<p>Prior and posterior are two readings of the same node. The posterior is the prior reweighted by
+the likelihood of the action under the player’s profile and the trust level.</p>
+<h2 id="try-it-2"><a class="header" href="#try-it-2">Try it</a></h2>
+<ol>
+<li>Load the semi-bluff example on the Range tab.</li>
+<li>Select the flop bet in the timeline and compare Prior with Posterior.</li>
+<li>Set Source to Carry, then back to Model; watch the posterior change without painting anything.</li>
+<li>Copy the notation, clear the range, and paste it back with Merge ticked.</li>
+</ol>
+<h2 id="common-mistakes-2"><a class="header" href="#common-mistakes-2">Common mistakes</a></h2>
+<ul>
+<li><strong>Painting while the grid is read-only.</strong> A Model or Carry source is computed; switch the
+source to Pinned or edit the starting range instead.</li>
+<li><strong>Expecting Merge to overwrite.</strong> Merge adds; Import replaces.</li>
+<li><strong>Confusing the two grids.</strong> Prior is the range entering the action; Posterior is the range
+leaving it.</li>
+</ul>
+<h2 id="related-concepts-2"><a class="header" href="#related-concepts-2">Related concepts</a></h2>
+<ul>
+<li><a href="#how-ranges-become-beliefs">How ranges become beliefs</a></li>
+<li><a href="#range-notation-reference">Range notation reference</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="record-and-repair-the-action-line"><a class="header" href="#record-and-repair-the-action-line">Record and repair the action line</a></h1>
+<p>The action line is the hand’s history. Every street, seat, action, and size in it drives the
+replay: whose turn it is, what is legal, the pot, and the beliefs. This chapter shows how to
+record an action and how to repair one you recorded wrongly.</p>
+<h2 id="before-you-start-3"><a class="header" href="#before-you-start-3">Before you start</a></h2>
+<p><a class="open-in-analyzer" data-example="holdem-river-second-pair" data-tab="ev" data-setup="0" href="../?example=holdem-river-second-pair&amp;tab=ev&amp;setup=0">Open a completed river hand ↗</a></p>
+<h2 id="do-this-3"><a class="header" href="#do-this-3">Do this</a></h2>
+<h3 id="read-the-line"><a class="header" href="#read-the-line">Read the line</a></h3>
+<ol>
+<li>Each row in the timeline is one action. Select a row with
+<span class="ui" data-control="analyzer.timeline.action">action</span> to focus the node the
+Range and Composition tabs describe.</li>
+<li>Remove an action and everything after it with
+<span class="ui" data-control="analyzer.timeline.truncate">truncate</span>. The app refuses to
+delete through an illegal point; fix the line instead.</li>
+<li>The variant analyzers use <span class="ui" data-control="variant.timeline.action">action</span>
+and <span class="ui" data-control="variant.timeline.truncate">truncate</span> the same way.</li>
+</ol>
+<h3 id="add-the-next-action"><a class="header" href="#add-the-next-action">Add the next action</a></h3>
+<p>The <strong>Next action</strong> panel always describes the legal actor and the prices.</p>
+<ol>
+<li>Press <span class="ui" data-control="analyzer.entry.check">Check</span> when there is no bet.</li>
+<li>Press <span class="ui" data-control="analyzer.entry.call">Call N</span> to match the current
+bet. The button shows the exact amount.</li>
+<li>Press <span class="ui" data-control="analyzer.entry.fold">Fold</span> to end that player’s
+participation.</li>
+<li>For a bet, choose a fraction with
+<span class="ui" data-control="analyzer.entry.bet-fraction">1/3 / 1/2 / 3/4 / Pot</span>,
+type an exact size in <span class="ui" data-control="analyzer.entry.bet-input">Bet amount</span>,
+and commit with <span class="ui" data-control="analyzer.entry.bet-confirm">Bet N</span>.</li>
+<li>For a raise, use
+<span class="ui" data-control="analyzer.entry.raise-fraction">raise fractions</span>,
+<span class="ui" data-control="analyzer.entry.raise-input">raise-to amount</span>, and
+<span class="ui" data-control="analyzer.entry.raise-confirm">Raise to N</span>.</li>
+<li>Press <span class="ui" data-control="analyzer.entry.all-in">All-in</span> to commit the
+remaining stack.</li>
+<li>Choose how the action updates the range with
+<span class="ui" data-control="analyzer.entry.source">Range source</span>: Model, Carry, or a
+preset chart. Pick the chart with <span class="ui" data-control="analyzer.entry.preset">Preset chart</span>.</li>
+</ol>
+<h3 id="record-variant-actions"><a class="header" href="#record-variant-actions">Record variant actions</a></h3>
+<p>Omaha Hi-Lo and 5-card draw add their own shapes.</p>
+<ol>
+<li>The variant entry panel exposes <span class="ui" data-control="variant.entry.fold">Fold</span>,
+<span class="ui" data-control="variant.entry.check">Check</span>, and
+<span class="ui" data-control="variant.entry.call">Call N</span>.</li>
+<li>Size a bet with <span class="ui" data-control="variant.entry.bet-size">size buttons</span>,
+<span class="ui" data-control="variant.entry.bet-input">bet input</span>, and
+<span class="ui" data-control="variant.entry.bet-confirm">Add bet</span>; size a raise with
+<span class="ui" data-control="variant.entry.raise-size">raise sizes</span>,
+<span class="ui" data-control="variant.entry.raise-input">raise-to input</span>, and
+<span class="ui" data-control="variant.entry.raise-confirm">Add raise</span>.</li>
+<li>Choose the range update with <span class="ui" data-control="variant.entry.source">Range source</span>
+and, for charts, <span class="ui" data-control="variant.entry.chart">Chart</span>.</li>
+<li>In the draw round, press <span class="ui" data-control="variant.entry.draw-stand">Stand pat</span>
+or one of <span class="ui" data-control="variant.entry.draw-count">Draw 1 … Draw 5</span>.</li>
+<li>For a draw with known cards, toggle the discards with
+<span class="ui" data-control="variant.entry.discard-toggle">card toggles</span>, choose each
+replacement with <span class="ui" data-control="variant.entry.replacement-pick">Replacement N</span>,
+and commit with <span class="ui" data-control="variant.entry.draw-exact">Draw N with exact cards</span>.</li>
+<li>To record the draw without naming the replacements, use
+<span class="ui" data-control="variant.entry.draw-hidden">Draw N with hidden replacements</span>.
+The range then reflects the draw-count likelihood for the unknown cards instead of a known
+exchange.</li>
+</ol>
+<h2 id="what-the-app-did-3"><a class="header" href="#what-the-app-did-3">What the app did</a></h2>
+<p>An added action is appended with the next monotonically increasing id. The replay recomputes
+turn order, the current bet, the pot, side-pot layers, and the legal actions for the new actor.
+If the action is illegal—wrong street, wrong actor, a raise below the minimum—the app reports
+the error and does not append it.</p>
+<p>The range source is recorded on the action, not applied as a global setting. That is why the
+same hand can use Carry for a blind-vs-blind call and Model for a river bet. Truncation removes
+the selected action and all later actions, so the replay returns to the earlier state.</p>
+<h2 id="try-it-3"><a class="header" href="#try-it-3">Try it</a></h2>
+<ol>
+<li>Open the river example and read the last three rows.</li>
+<li>Truncate the river bet, then re-add it with a different size.</li>
+<li>Switch the new action’s source from Model to Carry and compare the Range tab before and
+after it.</li>
+<li>In a draw hand, record a Draw 2 without exact cards, then record another with exact cards;
+compare the Composition tab’s draw-count distribution.</li>
+</ol>
+<h2 id="common-mistakes-3"><a class="header" href="#common-mistakes-3">Common mistakes</a></h2>
+<ul>
+<li><strong>Somebody else is to act.</strong> The panel names the actor; record their action first.</li>
+<li><strong>A fixed-limit raise beyond the cap.</strong> The cap comes from the setup panel.</li>
+<li><strong>A pot-limit bet above the pot.</strong> The input’s maximum is the pot; the app rejects larger.</li>
+<li><strong>Truncating too far.</strong> Truncate removes the selected row and every row after it.</li>
+</ul>
+<h2 id="related-concepts-3"><a class="header" href="#related-concepts-3">Related concepts</a></h2>
+<ul>
+<li><a href="#setup-replay-and-legal-action">Hand replay and legal action</a></li>
+<li><a href="#5-card-draw-predraw-draw-and-postdraw">5-card draw: predraw, draw, and postdraw</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="read-the-range-and-composition-tabs"><a class="header" href="#read-the-range-and-composition-tabs">Read the Range and Composition tabs</a></h1>
+<p>The Range tab shows which hands remain. The Composition tab rolls the same hands into four
+buckets so you can see the shape of a range at a glance: value, medium, draw, and air. Use them
+together: the grid gives detail, composition gives the summary.</p>
+<h2 id="before-you-start-4"><a class="header" href="#before-you-start-4">Before you start</a></h2>
+<p><a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" data-tab="composition" data-setup="0" href="../?example=holdem-turn-semi-bluff&amp;tab=composition&amp;setup=0">Open the semi-bluff on the Composition tab ↗</a></p>
+<h2 id="do-this-4"><a class="header" href="#do-this-4">Do this</a></h2>
+<ol>
+<li>Choose an inspector tab with
+<span class="ui" data-control="analyzer.inspector.tab">Range / Composition / Profile / Equity / EV / Pots</span>.
+The variant analyzers use <span class="ui" data-control="variant.inspector.tab">the same six tabs</span>.</li>
+<li>Select an action in the timeline to set the node. Both tabs now describe the range at that
+point in the hand.</li>
+<li>On <strong>Range</strong>, read the combo count and the node badges. A node summary tells you how many
+combos the range contains before and after the action.</li>
+<li>On <strong>Composition</strong>, read the four bars. The outline is the prior; the fill is the posterior.
+The assumption line names the profile and trust that produced the posterior.</li>
+<li>Read the kept and dropped lists. They name the classes that gained or lost the most weight.</li>
+<li>Warnings call out degenerate assumptions, such as a range with no value hands or a board that
+removes most of a range.</li>
+</ol>
+<figure class="screenshot">
+  <img src="images/app/04-composition-tab.png" alt="The Composition tab showing value, medium, draw, and air bars before and after an action." />
+  <figcaption>Composition. The bars compare the prior (outline) with the posterior (fill); the kept and dropped lists explain which classes moved.</figcaption>
+</figure>
+<h2 id="what-the-app-did-4"><a class="header" href="#what-the-app-did-4">What the app did</a></h2>
+<p>Composition is a projection of the posterior, not a separate calculation. Every combo is
+classified once by its made-hand strength on the current street, then the classes are summed by
+weight. Changing a profile, a frequency, or the trust slider changes the posterior, which
+changes the buckets. Painting the grid changes the prior, and the next action’s posterior is
+computed from it.</p>
+<p>For Omaha the four buckets split high and low. For draw the draw tab also shows the public
+draw-count distribution, so you can compare the hands that drew zero, one, two, or three cards.</p>
+<h2 id="try-it-4"><a class="header" href="#try-it-4">Try it</a></h2>
+<ol>
+<li>Open the example on Composition and note which bucket dominates.</li>
+<li>Change the opponent’s profile from Tight to Calling Station on the Profile tab, then return to
+Composition.</li>
+<li>Move the trust slider from 0% to 100% and watch the bars converge toward the prior or the
+model.</li>
+<li>Select the previous action and compare the same buckets one street earlier.</li>
+</ol>
+<h2 id="common-mistakes-4"><a class="header" href="#common-mistakes-4">Common mistakes</a></h2>
+<ul>
+<li><strong>Reading the posterior as certainty.</strong> It is a weighted set of hands under the stated
+profile and trust, with sampling error in the equity that follows.</li>
+<li><strong>Comparing buckets across variants.</strong> Omaha high and low are separate shares; do not add them
+into one percentage without reading the labels.</li>
+<li><strong>Forgetting the selected node.</strong> The tabs describe the selected action, not always the end
+of the hand.</li>
+</ul>
+<h2 id="related-concepts-4"><a class="header" href="#related-concepts-4">Related concepts</a></h2>
+<ul>
+<li><a href="#ranges-sizing-and-the-four-buckets">Ranges, sizing, and the four buckets</a></li>
+<li><a href="#composition-and-bucket-diagnostics">Composition and bucket diagnostics</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="set-the-profile-and-trust"><a class="header" href="#set-the-profile-and-trust">Set the profile and trust</a></h1>
+<p>A profile is the model’s assumption about how a player bets with each kind of hand. Trust says
+how much of the posterior should come from that assumption rather than from the previous range.
+These are the two controls that decide what “the range” means in every tab.</p>
+<h2 id="before-you-start-5"><a class="header" href="#before-you-start-5">Before you start</a></h2>
+<p><a class="open-in-analyzer" data-example="holdem-river-second-pair" data-tab="policy" data-setup="0" href="../?example=holdem-river-second-pair&amp;tab=policy&amp;setup=0">Open the river bluff-catcher on the Profile tab ↗</a></p>
+<h2 id="do-this-5"><a class="header" href="#do-this-5">Do this</a></h2>
+<ol>
+<li>Open the <strong>Profile</strong> tab.</li>
+<li>Choose a built-in profile for each seat with
+<span class="ui" data-control="policy.profile">Profile</span>. The app ships balanced, tight,
+lag, passive, station, and bluffy.</li>
+<li>Move <span class="ui" data-control="policy.trust">Trust the model</span> from 0% to 100%.
+At 0% the posterior follows the previous range; at 100% it follows the profile.</li>
+<li>Adjust the sixteen frequency sliders with
+<span class="ui" data-control="policy.frequency">Value / Medium / Draw / Air × Bet / Fold / Call / Raise</span>.
+Each slider changes how likely the profile is to take that action with that bucket.</li>
+<li>Read the profile description and the trust percentage beside the slider.</li>
+</ol>
+<figure class="screenshot">
+  <img src="images/app/05-profile-tab.png" alt="The Profile tab showing the opponent profile, trust slider, and per-bucket frequency sliders." />
+  <figcaption>Profile and trust. The frequencies are per bucket and per facing action; trust controls how strongly the posterior follows them.</figcaption>
+</figure>
+<h2 id="what-the-app-did-5"><a class="header" href="#what-the-app-did-5">What the app did</a></h2>
+<p>Changing a profile replaces that seat’s frequency table. Moving trust reweights the likelihood
+used at every action for that seat. Neither control edits the action line or the prior range:
+they change the interpretation of the actions that are already recorded.</p>
+<p>This is why the same hand can produce different ranges for a tight opponent and a station. The
+cards did not change. The assumption about what the bet means did.</p>
+<h2 id="try-it-5"><a class="header" href="#try-it-5">Try it</a></h2>
+<ol>
+<li>Open the river example on the Profile tab.</li>
+<li>Set the opponent to Tight and note the call EV on the EV tab.</li>
+<li>Change the profile to Station and rerun EV.</li>
+<li>Move trust from 100% to 0% and rerun again. The three answers show how much of the decision
+rests on the profile.</li>
+</ol>
+<h2 id="common-mistakes-5"><a class="header" href="#common-mistakes-5">Common mistakes</a></h2>
+<ul>
+<li><strong>Treating a profile as a solver.</strong> It is a stated assumption with hand-tuned frequencies, not
+a game-theoretic equilibrium.</li>
+<li><strong>Changing trust without rerunning.</strong> Equity and EV results on screen were computed at the old
+trust; rerun to see the new posterior.</li>
+<li><strong>Tuning sixteen sliders to force an answer.</strong> Prefer a built-in profile and a trust level,
+then use the sensitivity tables to see how fragile the answer is.</li>
+</ul>
+<h2 id="related-concepts-5"><a class="header" href="#related-concepts-5">Related concepts</a></h2>
+<ul>
+<li><a href="#profiles-trust-and-the-posterior">Profiles, trust, and the posterior</a></li>
+<li><a href="#advanced-to-pro-exploitation-assumptions-and-model-risk">Advanced to pro: exploitation, assumptions, and model risk</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="run-equity-and-read-side-pots"><a class="header" href="#run-equity-and-read-side-pots">Run equity and read side pots</a></h1>
+<p>Equity answers one question: if the remaining players showed down now, how often would each
+one win, and how would the chips settle? The job samples every live player’s posterior, deals
+the missing board, evaluates the hands, and settles the pot including side pots and hi/lo
+splits.</p>
+<h2 id="before-you-start-6"><a class="header" href="#before-you-start-6">Before you start</a></h2>
+<p><a class="open-in-analyzer" data-example="holdem-sidepot-river-seven" data-tab="equity" data-setup="0" href="../?example=holdem-sidepot-river-seven&amp;tab=equity&amp;setup=0">Open a three-way side-pot hand on the Equity tab ↗</a></p>
+<h2 id="do-this-6"><a class="header" href="#do-this-6">Do this</a></h2>
+<ol>
+<li>Open the <strong>Equity</strong> tab.</li>
+<li>Check the warnings first: a board that is too short for showdown, fewer than two live seats,
+or a replay error disables the run.</li>
+<li>Press <span class="ui" data-control="analyzer.equity.run">Run equity</span>.</li>
+<li>While it runs, read the progress line. Press
+<span class="ui" data-control="analyzer.equity.cancel">Cancel</span> to stop; the panel keeps
+the last completed result.</li>
+<li>Read the table by player: equity, chips, win, tie, and the 95% interval. In a multi-pot hand
+the chips column is more useful than the raw win rate because it already applies the layers.</li>
+<li>Read the meta row: trials, elapsed time, the seed, the pot, and a stale warning when the
+inputs changed after the run.</li>
+<li>The variant analyzers use <span class="ui" data-control="variant.equity.run">Run equity</span>
+and <span class="ui" data-control="variant.equity.cancel">Cancel</span>. Omaha adds high,
+low, scoop, and quartered shares; draw adds a draw-count note.</li>
+</ol>
+<figure class="screenshot">
+  <img src="images/app/06-equity-tab.png" alt="Equity results for a three-way hand with a main pot and side pots." />
+  <figcaption>Equity after a run. Each player's equity is a share of the whole pot; the chips column shows how the side-pot layers settle that share.</figcaption>
+</figure>
+<h2 id="what-the-app-did-6"><a class="header" href="#what-the-app-did-6">What the app did</a></h2>
+<p>The run builds an equity configuration from the current state and replay: the board, the dead
+cards, each live player’s posterior range, and the pot structure. The worker pool splits the
+trials into shards, samples them, and merges the shard results by trial weight.</p>
+<p>A result is tied to the inputs that produced it. Change the board, a range, a profile, trust, or
+the action line and the meta row marks the result stale. Rerun to refresh it. Loading a new
+scenario cancels work from the old one by generation, so a slow result cannot land on a new
+hand.</p>
+<h2 id="try-it-6"><a class="header" href="#try-it-6">Try it</a></h2>
+<ol>
+<li>Run equity on the side-pot example and note the chips column.</li>
+<li>Truncate the last action, rerun, and compare the pot and the intervals.</li>
+<li>Change one opponent’s profile and rerun; the equity moves within the range assumptions.</li>
+<li>Run at Fast and then Precise precision; compare the interval widths.</li>
+</ol>
+<h2 id="common-mistakes-6"><a class="header" href="#common-mistakes-6">Common mistakes</a></h2>
+<ul>
+<li><strong>Reading equity as a strategy.</strong> Equity is a showdown share, not the EV of the current action.
+Use the EV tab for the decision.</li>
+<li><strong>Forgetting the stale marker.</strong> A result computed before an edit is not the result for the
+current hand.</li>
+<li><strong>Ignoring the interval.</strong> A 1–2 percentage-point interval can be the difference between a
+call and a fold at the margin.</li>
+</ul>
+<h2 id="related-concepts-6"><a class="header" href="#related-concepts-6">Related concepts</a></h2>
+<ul>
+<li><a href="#equity-pot-odds-and-expected-value">Equity, pot odds, and expected value</a></li>
+<li><a href="#equity-side-pots-and-hilo-settlement">Equity, side pots, and hi/lo settlement</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="run-ev-and-compare-candidate-actions"><a class="header" href="#run-ev-and-compare-candidate-actions">Run EV and compare candidate actions</a></h1>
+<p>EV answers a different question from equity: what is each legal action worth right now? The
+job evaluates the candidates for the player to act—fold, check, call, and a set of bet or raise
+sizes—including fold equity and the called portion.</p>
+<h2 id="before-you-start-7"><a class="header" href="#before-you-start-7">Before you start</a></h2>
+<p><a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" data-tab="ev" data-setup="0" href="../?example=holdem-turn-semi-bluff&amp;tab=ev&amp;setup=0">Open the turn semi-bluff on the EV tab ↗</a></p>
+<h2 id="do-this-7"><a class="header" href="#do-this-7">Do this</a></h2>
+<ol>
+<li>Open the <strong>EV</strong> tab.</li>
+<li>Read the decision line. It names the street, the player to act, the pot, and the amount to
+call. If no decision exists, the hint explains why: the hand is over, another player is to
+act, the round is closed, or a street is missing.</li>
+<li>Press <span class="ui" data-control="analyzer.ev.run">Run EV</span>.</li>
+<li>Press <span class="ui" data-control="analyzer.ev.cancel">Cancel</span> to stop a run; the
+previous result stays visible.</li>
+<li>Read the candidate table: action, EV, fold equity, called EV, required equity, and the 95%
+interval. Compare the best size with check or call.</li>
+<li>Read the breakdown to see how fold equity and called equity combine, and the footer for the
+model assumptions.</li>
+<li>The variant analyzers use <span class="ui" data-control="variant.ev.run">Run EV</span> and
+<span class="ui" data-control="variant.ev.cancel">Cancel</span>. Omaha adds high and low
+shares; draw reports postdraw EV only.</li>
+</ol>
+<figure class="screenshot">
+  <img src="images/app/07-ev-tab.png" alt="EV candidates for a turn semi-bluff, showing fold equity, called EV, and required equity." />
+  <figcaption>EV candidates. The best row is not always the largest size; fold equity and called EV move in opposite directions.</figcaption>
+</figure>
+<h2 id="what-the-app-did-7"><a class="header" href="#what-the-app-did-7">What the app did</a></h2>
+<p>The run fixes the current decision, enumerates the legal candidates, and samples opponent hands
+from the posteriors. Each candidate is evaluated twice: the times the opponent folds, and the
+times the opponent continues. The EV is the weighted sum, and the interval reflects the Monte
+Carlo trials.</p>
+<p>The decision is recomputed from the replay before the run. If you change the action line, the
+selected actor, or the board, the old table becomes stale and the panel says so. The result
+belongs to one street; it does not model future betting.</p>
+<h2 id="try-it-7"><a class="header" href="#try-it-7">Try it</a></h2>
+<ol>
+<li>Run EV on the semi-bluff and compare the best bet size with check.</li>
+<li>Change the opponent from Tight to Station and rerun; fold equity falls, so the best size may
+change.</li>
+<li>Move trust and rerun; the ranking can flip when the posterior moves.</li>
+<li>Load a river hand and compare call with fold at different sizes.</li>
+</ol>
+<h2 id="common-mistakes-7"><a class="header" href="#common-mistakes-7">Common mistakes</a></h2>
+<ul>
+<li><strong>Running EV before a decision exists.</strong> Record the prior action first.</li>
+<li><strong>Comparing EV across streets.</strong> Each run is one street with no re-raises or future betting.</li>
+<li><strong>Ignoring required equity.</strong> A call can have positive EV and still be worse than folding
+when the price is wrong.</li>
+<li><strong>Trusting a single seed.</strong> The interval tells you how much the estimate can move.</li>
+</ul>
+<h2 id="related-concepts-7"><a class="header" href="#related-concepts-7">Related concepts</a></h2>
+<ul>
+<li><a href="#ev-fold-equity-and-required-equity">EV, fold equity, and required equity</a></li>
+<li><a href="#semi-bluffing-draws-that-bet">Semi-bluffing: draws that bet</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="read-the-pots-and-finish-the-hand"><a class="header" href="#read-the-pots-and-finish-the-hand">Read the pots and finish the hand</a></h1>
+<p>The Pots tab explains where every chip is. It shows contributions, the main pot and each side
+pot, uncalled returns, and the dead money from folded players. Read it whenever a stack is short
+or a player is all-in: the equity percentages are shares of the whole pot, but the layers decide
+who can win which part.</p>
+<h2 id="before-you-start-8"><a class="header" href="#before-you-start-8">Before you start</a></h2>
+<p><a class="open-in-analyzer" data-example="holdem-sidepot-river-seven" data-tab="pots" data-setup="0" href="../?example=holdem-sidepot-river-seven&amp;tab=pots&amp;setup=0">Open the side-pot example on the Pots tab ↗</a></p>
+<h2 id="do-this-8"><a class="header" href="#do-this-8">Do this</a></h2>
+<ol>
+<li>Open the <strong>Pots</strong> tab.</li>
+<li>Read the gross pot and the contributions table. Each row shows what a player committed, what
+remains behind, and whether they are live, folded, or all-in.</li>
+<li>Read the layers. The main pot includes every contribution up to the smallest live stack; each
+side pot covers the next layer. A short all-in player is eligible only for the layers they
+covered.</li>
+<li>Read the returns. An uncalled portion of a bet comes back to the bettor; it is not part of the
+pot that is won.</li>
+<li>Read the dead money. Folded contributions stay in the pot but their owners cannot win it.</li>
+</ol>
+<figure class="screenshot">
+  <img src="images/app/08-pots-tab.png" alt="The Pots tab showing the main pot, a side pot, and uncalled returns." />
+  <figcaption>Pots. The layers show who is eligible for each portion; returns and dead money explain the chips that are not simply won.</figcaption>
+</figure>
+<h2 id="what-the-app-did-8"><a class="header" href="#what-the-app-did-8">What the app did</a></h2>
+<p>The replay builds the pot from the action line, not from the stack table. A contribution exists
+because an action committed chips. When a player is all-in for less than the current bet, the
+excess is either called by others into a side pot or returned. The equity engine uses the same
+layers when it settles a sampled showdown, which is why the Equity tab’s chips column can differ
+from equity multiplied by the gross pot.</p>
+<p>The tab has no controls: it is a projection of the replay. To change it, change the action line
+or the stacks.</p>
+<h2 id="try-it-8"><a class="header" href="#try-it-8">Try it</a></h2>
+<ol>
+<li>Note which players are eligible for the side pot.</li>
+<li>Truncate the all-in action and watch the layers collapse into the main pot.</li>
+<li>Change a short stack in the setup panel and compare the layer boundaries.</li>
+<li>Run equity and check that the chips column sums to the gross pot.</li>
+</ol>
+<h2 id="common-mistakes-8"><a class="header" href="#common-mistakes-8">Common mistakes</a></h2>
+<ul>
+<li><strong>Adding equity percentages as if there were one pot.</strong> A player’s equity share is settled
+through the layers, so the chips column is the honest comparison.</li>
+<li><strong>Counting an uncalled bet as won money.</strong> It is returned.</li>
+<li><strong>Forgetting dead money.</strong> Folded chips enlarge the pot without giving their owner a chance
+to win it.</li>
+</ul>
+<h2 id="related-concepts-8"><a class="header" href="#related-concepts-8">Related concepts</a></h2>
+<ul>
+<li><a href="#equity-side-pots-and-hilo-settlement">Equity, side pots, and hi/lo settlement</a></li>
+<li><a href="#difficult-hands-in-tight-spots">Difficult hands in tight spots</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="play-and-review-a-simulated-hand"><a class="header" href="#play-and-review-a-simulated-hand">Play and review a simulated hand</a></h1>
+<p>The simulator deals a seeded hand, drives the opponents from the same profile and equity engine
+as the analyzer, and lets you play the hero seat or spectate. Finished hands can be reviewed in
+the analyzer with opponents hidden (the default) or revealed.</p>
+<h2 id="before-you-start-9"><a class="header" href="#before-you-start-9">Before you start</a></h2>
+<p><a data-app="" data-mode="sim" href="../?mode=sim">Open the simulator ↗</a></p>
+<p>The header switch is the other way in: use <span class="ui" data-control="app.mode">Simulator</span>
+and the URL becomes <code>?mode=sim</code>.</p>
+<h2 id="set-up-a-session"><a class="header" href="#set-up-a-session">Set up a session</a></h2>
+<ol>
+<li>Expand the setup panel with <span class="ui" data-control="sim.setup.toggle">Show setup</span>.</li>
+<li>Choose <span class="ui" data-control="sim.setup.variant">Game</span> and
+<span class="ui" data-control="sim.setup.betting">Betting</span>. Fixed-limit adds
+<span class="ui" data-control="sim.setup.fixed-limit">Small bet / Big bet / Raise cap</span>.</li>
+<li>Set the number of players with <span class="ui" data-control="sim.setup.seats">Seats</span>.
+Draw games are capped at five seats.</li>
+<li>Choose the hero seat with <span class="ui" data-control="sim.setup.hero">Hero</span>, or tick
+<strong>Spectate (all AI)</strong> to let every seat play itself.</li>
+<li>Set <span class="ui" data-control="sim.setup.blinds">Small blind / Big blind / Ante</span> and
+<span class="ui" data-control="sim.setup.button">Button</span>.</li>
+<li>Pin the deal with <span class="ui" data-control="sim.setup.seed">Seed</span>, or draw a new
+one with <span class="ui" data-control="sim.setup.seed-random">Randomize</span>. The same seed
+and session reproduce the same cards.</li>
+<li>Configure each seat in the seat table: <span class="ui" data-control="sim.setup.seat-label">label</span>,
+<span class="ui" data-control="sim.setup.seat-stack">stack</span>,
+<span class="ui" data-control="sim.setup.seat-style">style</span>, and
+<span class="ui" data-control="sim.setup.seat-difficulty">difficulty</span>.</li>
+<li>Press <span class="ui" data-control="sim.setup.start">Deal first hand</span> to begin, or
+<strong>Start new session</strong> after a hand.</li>
+</ol>
+<h2 id="play-the-hand"><a class="header" href="#play-the-hand">Play the hand</a></h2>
+<ol>
+<li>Use <span class="ui" data-control="sim.toolbar.autoplay">Auto-play hero</span> to let the
+engine act for you, or leave it off and act yourself.</li>
+<li>Control the pace with <span class="ui" data-control="sim.toolbar.speed">Speed</span>.</li>
+<li>Toggle opponent cards with <span class="ui" data-control="sim.toolbar.show-hands">Show cards / Hide cards</span>.</li>
+<li>Use <span class="ui" data-control="sim.toolbar.next">Next hand</span> after a result, or
+<span class="ui" data-control="sim.toolbar.new-session">New session</span> to reset the
+stacks and seat settings.</li>
+<li>If a session error appears, read it and press
+<span class="ui" data-control="sim.toolbar.dismiss-error">Dismiss</span>.</li>
+</ol>
+<h2 id="the-hero-action-panel"><a class="header" href="#the-hero-action-panel">The hero action panel</a></h2>
+<p>When it is your turn, the panel offers exactly the legal actions.</p>
+<ol>
+<li>Press <span class="ui" data-control="sim.hero.fold">Fold</span>,
+<span class="ui" data-control="sim.hero.check">Check</span>, or
+<span class="ui" data-control="sim.hero.call">Call N</span>.</li>
+<li>For a bet, drag <span class="ui" data-control="sim.hero.bet-slider">the bet slider</span>,
+use <span class="ui" data-control="sim.hero.bet-fraction">33% / 50% / 75% / Pot</span>, or
+press <span class="ui" data-control="sim.hero.bet-allin">All-in</span>, then commit with
+<span class="ui" data-control="sim.hero.bet-confirm">Bet N</span>.</li>
+<li>For a raise, use <span class="ui" data-control="sim.hero.raise-slider">the raise slider</span>,
+<span class="ui" data-control="sim.hero.raise-fraction">raise fractions</span>, or
+<span class="ui" data-control="sim.hero.raise-allin">All-in</span>, then commit with
+<span class="ui" data-control="sim.hero.raise-confirm">Raise to N</span>.</li>
+</ol>
+<h2 id="the-draw-round"><a class="header" href="#the-draw-round">The draw round</a></h2>
+<p>In 5-card draw, the hero chooses discards after the predraw betting.</p>
+<ol>
+<li>Toggle the cards to discard with <span class="ui" data-control="sim.draw.card">card buttons</span>.</li>
+<li>Press <span class="ui" data-control="sim.draw.stand">Stand pat</span> to keep all five.</li>
+<li>Press <span class="ui" data-control="sim.draw.confirm">Draw N</span> to replace the selected
+cards.</li>
+</ol>
+<h2 id="finish-and-review"><a class="header" href="#finish-and-review">Finish and review</a></h2>
+<ol>
+<li>When the hand ends, read the result panel: the heading, your net, the pots, the showdown, and
+the footer.</li>
+<li>Press <span class="ui" data-control="sim.result.review-hidden">Review hidden</span> to open
+the hand in the analyzer with opponent cards hidden. This is the default and the honest
+review.</li>
+<li>Press <span class="ui" data-control="sim.result.review-revealed">Review revealed</span> to
+open the same hand with the opponent cards shown as display-only cards.</li>
+<li>Use <span class="ui" data-control="sim.result.next">Next hand</span> or
+<span class="ui" data-control="sim.result.new-session">New session</span>.</li>
+</ol>
+<h2 id="history"><a class="header" href="#history">History</a></h2>
+<ol>
+<li>Open the saved hands with <span class="ui" data-control="sim.toolbar.history">History</span>.</li>
+<li>Turn off saving with <span class="ui" data-control="sim.history.incognito">Incognito</span>,
+or erase the saved hands with <span class="ui" data-control="sim.history.clear">Clear</span>.</li>
+<li>Close the panel with <span class="ui" data-control="sim.history.close">Close</span>.</li>
+<li>Review any saved hand with <span class="ui" data-control="sim.history.review">Review hidden / Review revealed</span>.</li>
+</ol>
+<h2 id="review-in-the-analyzer"><a class="header" href="#review-in-the-analyzer">Review in the analyzer</a></h2>
+<p>A review opens the analyzer with a banner naming the simulated hand.</p>
+<ol>
+<li>Toggle the opponent cards with
+<span class="ui" data-control="review.toggle-reveal">Reveal opponents / Hide opponents</span>.
+Revealed cards are display-only; they do not become belief pins.</li>
+<li>Press <span class="ui" data-control="review.exit">Back to simulator</span> to return.</li>
+</ol>
+<p>While the review is open, the Range, Composition, Equity, EV, and Pots tabs work exactly as they
+do for a book scenario. The difference is that you built the hand by playing it.</p>
+<h2 id="what-the-app-did-9"><a class="header" href="#what-the-app-did-9">What the app did</a></h2>
+<p>The simulator is a second reducer over a seeded session. It deals from the seed, asks the
+engine for each opponent’s action, and converts the completed hand into a validated review
+scenario. The review path compiles that scenario and loads it like any other example, so the
+analyzer never needs a second state model.</p>
+<p>The hidden review is the teaching mode: you see the action line, the board, and the ranges, but
+not the cards. Reveal is a separate display-only state that the equity and belief engines ignore.</p>
+<h2 id="try-it-9"><a class="header" href="#try-it-9">Try it</a></h2>
+<ol>
+<li>Deal a hand with Auto-play hero off and make three decisions yourself.</li>
+<li>Review it hidden, then reveal the opponents.</li>
+<li>Replay the same seed with a different opponent style and compare the review’s ranges.</li>
+</ol>
+<h2 id="common-mistakes-9"><a class="header" href="#common-mistakes-9">Common mistakes</a></h2>
+<ul>
+<li><strong>Treating revealed cards as evidence.</strong> They are display-only; the beliefs were computed
+from ranges, not from the reveal.</li>
+<li><strong>Expecting a saved hand to include the reveal.</strong> The history stores the hand; reveal is a
+view toggle.</li>
+<li><strong>Changing the seed mid-hand.</strong> The seed is a session setting; start a new session to change it.</li>
+</ul>
+<h2 id="related-concepts-9"><a class="header" href="#related-concepts-9">Related concepts</a></h2>
+<ul>
+<li><a href="#setup-replay-and-legal-action">Setup, replay, and legal action</a></li>
+<li><a href="#30-day-study-plan">30-day study plan</a></li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="a-poker-hand-from-deal-to-showdown"><a class="header" href="#a-poker-hand-from-deal-to-showdown">A poker hand from deal to showdown</a></h1>
 <p>Before ranges, before betting, before any cleverness, there is a deck and a set of rules for
@@ -1085,7 +1795,7 @@ runs in three stages:</p>
 </ol>
 <p>The analyzer calls the streets <code>predraw</code>, <code>draw</code>, and <code>postdraw</code>. A hand is not finished
 until the postdraw betting round closes.</p>
-<h2 id="the-draw-round"><a class="header" href="#the-draw-round">The draw round</a></h2>
+<h2 id="the-draw-round-1"><a class="header" href="#the-draw-round-1">The draw round</a></h2>
 <p>The draw is the defining feature of the game. Each player records how many cards they want
 to replace:</p>
 <ul>
@@ -2052,6 +2762,11 @@ depth. A chart is a baseline, not a cage.</p>
 three-betting range, and your postflop strategy have to fit together. The analyzer shows the
 consequences one street at a time.</p>
 </blockquote>
+<h2 id="drill-this"><a class="header" href="#drill-this">Drill this</a></h2>
+<ul>
+<li><a href="#holdem-drills">Ace-king facing a three-bet</a></li>
+<li><a href="#holdem-drills">King-nine suited in the big blind</a></li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="flop-texture-and-continuation-betting"><a class="header" href="#flop-texture-and-continuation-betting">Flop texture and continuation betting</a></h1>
 <p>The flop is where ranges become boards. Preflop ranges are wide and similar; the flop selects
@@ -2160,6 +2875,10 @@ semi-bluff.</p>
 <p><strong>Pro lens —</strong> The flop is a multi-street problem. The best flop bet is the one that sets up
 the turn and river you want to play.</p>
 </blockquote>
+<h2 id="drill-this-1"><a class="header" href="#drill-this-1">Drill this</a></h2>
+<ul>
+<li><a href="#holdem-drills">Continuation bet on a dry king-high flop</a></li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="turn-and-river-polarization-and-blockers"><a class="header" href="#turn-and-river-polarization-and-blockers">Turn and river: polarization and blockers</a></h1>
 <p>The turn and river are where ranges become narrow. By the river, the action line has removed
@@ -2266,6 +2985,12 @@ different risk profiles.</p>
 <p><strong>Pro lens —</strong> The river is the closest the analyzer gets to a complete decision. The
 opponent’s re-raise and your future image are the missing pieces; supply them yourself.</p>
 </blockquote>
+<h2 id="drill-this-2"><a class="header" href="#drill-this-2">Drill this</a></h2>
+<ul>
+<li><a href="#holdem-drills">Combo draw facing a turn bet</a></li>
+<li><a href="#holdem-drills">River bluff with the ace of spades</a></li>
+<li><a href="#holdem-drills">Thin value with top pair</a></li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="semi-bluffing-draws-that-bet"><a class="header" href="#semi-bluffing-draws-that-bet">Semi-bluffing: draws that bet</a></h1>
 <p>A <strong>semi-bluff</strong> is a bet with a hand that is not currently best but has a meaningful chance to
@@ -2377,6 +3102,10 @@ that maximizes their sum, not the one with the most fold equity.</p>
 <p><strong>Pro lens —</strong> Plan the turn and river before you bet the flop. A semi-bluff is a story with
 three chapters, not one.</p>
 </blockquote>
+<h2 id="drill-this-3"><a class="header" href="#drill-this-3">Drill this</a></h2>
+<ul>
+<li><a href="#holdem-drills">Combo draw facing a turn bet</a></li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="bluffing-air-blockers-and-fold-equity"><a class="header" href="#bluffing-air-blockers-and-fold-equity">Bluffing: air, blockers, and fold equity</a></h1>
 <p>A <strong>bluff</strong> is a bet with a hand that has little or no chance to win at showdown. It is
@@ -2505,6 +3234,10 @@ bluffing is easy to exploit.</p>
 <p><strong>Pro lens —</strong> Bluffing is a frequency decision, not a hand decision. Choose the candidates
 that make your range credible and your opponent indifferent.</p>
 </blockquote>
+<h2 id="drill-this-4"><a class="header" href="#drill-this-4">Drill this</a></h2>
+<ul>
+<li><a href="#holdem-drills">River bluff with the ace of spades</a></li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="difficult-hands-in-tight-spots"><a class="header" href="#difficult-hands-in-tight-spots">Difficult hands in tight spots</a></h1>
 <p>Some hands are easy: the nuts, the pure bluff, the obvious fold. The hands that separate
@@ -2621,6 +3354,10 @@ with different risks.</p>
 The best line is the one that is robust to their adjustments, not the one that maximizes EV
 against a single profile.</p>
 </blockquote>
+<h2 id="drill-this-5"><a class="header" href="#drill-this-5">Drill this</a></h2>
+<ul>
+<li><a href="#holdem-drills">Thin value with top pair</a></li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="strong-adaptable-opponents-and-multiway-pots"><a class="header" href="#strong-adaptable-opponents-and-multiway-pots">Strong, adaptable opponents and multiway pots</a></h1>
 <p>Against weak players, the correct strategy is often simple: value-bet more, bluff less, and
@@ -2860,6 +3597,12 @@ premium.</p>
 <p><strong>Pro lens —</strong> Pot-limit Omaha Hi-Lo is a commitment game. The best hand is the one that can
 scoop and survive the board.</p>
 </blockquote>
+<h2 id="drill-this-6"><a class="header" href="#drill-this-6">Drill this</a></h2>
+<ul>
+<li><a href="#omaha-hi-lo-drills">Nut low draw facing a pot bet</a></li>
+<li><a href="#omaha-hi-lo-drills">Nut low on a paired board</a></li>
+<li><a href="#omaha-hi-lo-drills">Quartering risk on the river</a></li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="5-card-draw-strategy-pat-hands-draws-and-the-draw-round"><a class="header" href="#5-card-draw-strategy-pat-hands-draws-and-the-draw-round">5-card draw strategy: pat hands, draws, and the draw round</a></h1>
 <p>Five-card draw is a game of information. The draw count is public, the exact cards are hidden,
@@ -2969,6 +3712,12 @@ give away your hand.</p>
 <p><strong>Pro lens —</strong> The postdraw betting round is where the information asymmetry pays. Strong
 players exploit predictable draw counts and predictable pat-hand ranges.</p>
 </blockquote>
+<h2 id="drill-this-7"><a class="header" href="#drill-this-7">Drill this</a></h2>
+<ul>
+<li><a href="#5-card-draw-drills">Two pair against a two-card draw</a></li>
+<li><a href="#5-card-draw-drills">Pair against a three-card draw</a></li>
+<li><a href="#5-card-draw-drills">Bluff-catching a two-card draw</a></li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="beginner-to-intermediate-habits-and-a-practice-plan"><a class="header" href="#beginner-to-intermediate-habits-and-a-practice-plan">Beginner to intermediate: habits and a practice plan</a></h1>
 <p>The gap between beginner and intermediate is not a secret chart. It is a set of habits:
@@ -3353,6 +4102,10 @@ hand.</p>
 <p><strong>Pro lens —</strong> Test the assumptions. The best line is the one that survives the opponent’s
 adjustment, not the one that maximizes EV against a single profile.</p>
 </blockquote>
+<h2 id="drill-this-8"><a class="header" href="#drill-this-8">Drill this</a></h2>
+<ul>
+<li><a href="#holdem-drills">Combo draw facing a turn bet</a></li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="worked-holdem-hands"><a class="header" href="#worked-holdem-hands">Worked Hold’em hands</a></h1>
 <p>This chapter contains two Hold’em hands. The first is a fixed-hand matchup that isolates
@@ -4231,6 +4984,907 @@ changes; the fold is the robust choice under the tight profile. Then open the si
 example and read the Pots tab. The layers are the whole story.</p>
 </blockquote>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="how-to-use-the-drills"><a class="header" href="#how-to-use-the-drills">How to use the drills</a></h1>
+<p>A drill is one decision. The point is not to read an answer; it is to commit to one first, then
+make the app tell you what your assumptions imply.</p>
+<p>Each drill has the same five parts:</p>
+<ol>
+<li><strong>The spot</strong> — the variant, the stacks, your hand, and the decision.</li>
+<li><strong>Predict</strong> — a folded prompt with the questions to ask. Write your answer down before you
+open it.</li>
+<li><strong>Do it in the app</strong> — a link that loads the exact hand on the EV tab, then numbered steps
+that name the controls.</li>
+<li><strong>The engine’s answer</strong> — a generated table committed with the book. It is not hand-written;
+it is the same engine the app runs at the same seed.</li>
+<li><strong>Tier lenses</strong> — one sentence at each skill level, plus a link to the concept chapter.</li>
+</ol>
+<p>The app and the book use the same scenario definitions, so the numbers you see after opening a
+drill are the numbers in the table. If they differ, the book is stale and <code>npm run book:numbers</code>
+needs to run.</p>
+<h2 id="a-method-that-works"><a class="header" href="#a-method-that-works">A method that works</a></h2>
+<ol>
+<li><strong>Predict before you click.</strong> Write one sentence: action and reason.</li>
+<li><strong>Open the drill.</strong> Confirm the player to act and the price.</li>
+<li><strong>Run EV.</strong> Do not change the profile first.</li>
+<li><strong>Compare the ranking</strong>, not just the best action. If your action is second by a small
+amount, your reasoning may still be right.</li>
+<li><strong>Stress the assumption.</strong> Change the opponent’s profile or the trust slider and rerun. Ask
+which assumption the answer depends on.</li>
+<li><strong>Write the lesson in one line.</strong> “Against a tight range, call; against a station, raise” is
+a better takeaway than “the solver says call.”</li>
+</ol>
+<h2 id="the-drill-library"><a class="header" href="#the-drill-library">The drill library</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>#</th><th>Drill</th><th>Variant</th><th>Decision</th><th>Chapter</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>Ace-king facing a three-bet</td><td>Hold’em</td><td>4-bet / call / fold</td><td><a href="#holdem-drills">Hold’em drills</a></td></tr>
+<tr><td>2</td><td>King-nine suited in the big blind</td><td>Hold’em</td><td>call / fold / three-bet</td><td><a href="#holdem-drills">Hold’em drills</a></td></tr>
+<tr><td>3</td><td>Continuation bet on a dry king-high flop</td><td>Hold’em</td><td>bet / check</td><td><a href="#holdem-drills">Hold’em drills</a></td></tr>
+<tr><td>4</td><td>Combo draw facing a turn bet</td><td>Hold’em</td><td>call / fold / raise</td><td><a href="#holdem-drills">Hold’em drills</a></td></tr>
+<tr><td>5</td><td>River bluff with the ace of spades</td><td>Hold’em</td><td>bet / check</td><td><a href="#holdem-drills">Hold’em drills</a></td></tr>
+<tr><td>6</td><td>Thin value with top pair</td><td>Hold’em</td><td>bet / check</td><td><a href="#holdem-drills">Hold’em drills</a></td></tr>
+<tr><td>7</td><td>Nut low draw facing a pot bet</td><td>Omaha Hi-Lo</td><td>call / fold / raise</td><td><a href="#omaha-hi-lo-drills">Omaha Hi-Lo drills</a></td></tr>
+<tr><td>8</td><td>Nut low on a paired board</td><td>Omaha Hi-Lo</td><td>call / fold / raise</td><td><a href="#omaha-hi-lo-drills">Omaha Hi-Lo drills</a></td></tr>
+<tr><td>9</td><td>Quartering risk on the river</td><td>Omaha Hi-Lo</td><td>call / fold / raise</td><td><a href="#omaha-hi-lo-drills">Omaha Hi-Lo drills</a></td></tr>
+<tr><td>10</td><td>Two pair against a two-card draw</td><td>5-card draw</td><td>bet / check</td><td><a href="#5-card-draw-drills">5-card draw drills</a></td></tr>
+<tr><td>11</td><td>Pair against a three-card draw</td><td>5-card draw</td><td>bet / check</td><td><a href="#5-card-draw-drills">5-card draw drills</a></td></tr>
+<tr><td>12</td><td>Bluff-catching a two-card draw</td><td>5-card draw</td><td>call / fold / raise</td><td><a href="#5-card-draw-drills">5-card draw drills</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="if-a-drill-feels-too-easy"><a class="header" href="#if-a-drill-feels-too-easy">If a drill feels too easy</a></h2>
+<p>Raise the difficulty by changing the assumption, not the hand:</p>
+<ul>
+<li>set the opponent to the profile that most punishes your answer;</li>
+<li>move trust to 0% and then 100%;</li>
+<li>load the same drill again and pick the opposite action, then run EV and explain the gap.</li>
+</ul>
+<p>The eight fuller worked examples in <a href="#worked-holdem-hands">Part VIII</a> show the same
+method with a complete hand: setup, action line, ranges, composition, equity, EV, and pots.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="holdem-drills"><a class="header" href="#holdem-drills">Hold’em drills</a></h1>
+<p>Six one-decision spots. Read the spot, write your answer, open the hand, and compare your
+reasoning with the engine’s candidate table. The full answer for every drill is generated from
+the committed scenario, so it matches what the app shows at the same seed.</p>
+<h2 id="drill-1-ace-king-facing-a-three-bet"><a class="header" href="#drill-1-ace-king-facing-a-three-bet">Drill 1: ace-king facing a three-bet</a></h2>
+<p><strong>Variant:</strong> Hold’em, no-limit. <strong>Spot:</strong> BTN vs BB, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card black">A♠</span> <span class="card black">K♠</span>.
+<strong>Decision:</strong> you open to 60, a tight big blind three-bets to 180. Four-bet, call, or fold?</p>
+<h3 id="predict"><a class="header" href="#predict">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the two questions to ask</summary>
+<ol>
+<li>What equity does ace-king have against a tight three-bet range?</li>
+<li>What price does calling offer, and what happens to the hands you beat when you four-bet?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app"><a class="header" href="#do-it-in-the-app">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-holdem-ak-facing-threebet" data-tab="ev" data-setup="0" href="../?example=drill-holdem-ak-facing-threebet&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Check that <span class="ui" data-control="analyzer.entry.head">the next action panel</span>
+names you as the player to act.</li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span>.</li>
+<li>Press <span class="ui" data-control="analyzer.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="analyzer.ev.table">the candidate table</span> with
+your answer.</li>
+</ol>
+<h3 id="the-engines-answer"><a class="header" href="#the-engines-answer">The engine’s answer</a></h3>
+<p><strong>Street:</strong> preflop · <strong>Pot:</strong> 240 chips · <strong>Actions:</strong> 2 · <strong>To act:</strong> You (BTN)</p>
+<p><strong>Seed:</strong> 20261219 · <strong>Trials:</strong> 6,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">42.1%</td><td style="text-align: right">101.2</td><td style="text-align: right">23.0%</td><td style="text-align: right">38.4%</td><td style="text-align: right">0.97pp</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">57.9%</td><td style="text-align: right">138.8</td><td style="text-align: right">38.7%</td><td style="text-align: right">38.4%</td><td style="text-align: right">0.97pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 120</td><td style="text-align: right">30.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">33.3%</td><td style="text-align: right">±3.5</td></tr>
+<tr><td>Raise to 300</td><td style="text-align: right">9.9</td><td style="text-align: right">0.0%</td><td style="text-align: right">9.9</td><td style="text-align: right">—</td><td style="text-align: right">±5.8</td></tr>
+<tr><td>Raise to 360</td><td style="text-align: right">-0.1</td><td style="text-align: right">0.0%</td><td style="text-align: right">-0.1</td><td style="text-align: right">—</td><td style="text-align: right">±6.9</td></tr>
+<tr><td>Raise to 420</td><td style="text-align: right">-10.1</td><td style="text-align: right">0.0%</td><td style="text-align: right">-10.1</td><td style="text-align: right">—</td><td style="text-align: right">±8.1</td></tr>
+<tr><td>Raise to 1000</td><td style="text-align: right">-106.8</td><td style="text-align: right">0.0%</td><td style="text-align: right">-106.8</td><td style="text-align: right">—</td><td style="text-align: right">±19.3</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> ace-king has about 42% equity and needs only 33% to call, so calling is
+profitable. The four-bet candidates are close to zero or negative because the hands that fold
+are the ones you already beat, while the hands that continue dominate you. Calling keeps the
+worse hands in.</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> You are getting the right price. Call and see a flop.</p>
+<p><strong>Intermediate lens —</strong> Ace-king blocks aces and kings, but it still wants folds from worse
+hands. A four-bet turns the hand into a bluff.</p>
+<p><strong>Advanced lens —</strong> The tie share is large. Much of the equity comes from chopping with the
+other ace-king combos, not from winning.</p>
+<p><strong>Pro lens —</strong> Against a range that never folds, the four-bet is pure spew. Against a range
+that over-folds, the ranking can change; make the profile do the work.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#preflop-ranges-by-position">Preflop ranges by position</a>.</p>
+<h2 id="drill-2-king-nine-suited-in-the-big-blind"><a class="header" href="#drill-2-king-nine-suited-in-the-big-blind">Drill 2: king-nine suited in the big blind</a></h2>
+<p><strong>Variant:</strong> Hold’em, no-limit. <strong>Spot:</strong> BB vs BTN, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card black">K♠</span> <span class="card black">9♠</span>.
+<strong>Decision:</strong> a loose button opens to 60. Call, fold, or three-bet?</p>
+<h3 id="predict-1"><a class="header" href="#predict-1">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the questions to ask</summary>
+<ol>
+<li>What price is the call, and how often will you flop a hand you can continue with?</li>
+<li>Does a three-bet fold out better hands, or only worse ones?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app-1"><a class="header" href="#do-it-in-the-app-1">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-holdem-bb-k9s-vs-btn" data-tab="ev" data-setup="0" href="../?example=drill-holdem-bb-k9s-vs-btn&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span>.</li>
+<li>Press <span class="ui" data-control="analyzer.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="analyzer.ev.table">call and raise candidates</span>.</li>
+</ol>
+<h3 id="the-engines-answer-1"><a class="header" href="#the-engines-answer-1">The engine’s answer</a></h3>
+<p><strong>Street:</strong> preflop · <strong>Pot:</strong> 80 chips · <strong>Actions:</strong> 1 · <strong>To act:</strong> You (BB)</p>
+<p><strong>Seed:</strong> 20261220 · <strong>Trials:</strong> 6,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BB)</td><td style="text-align: right">38.9%</td><td style="text-align: right">31.1</td><td style="text-align: right">37.5%</td><td style="text-align: right">2.9%</td><td style="text-align: right">1.21pp</td></tr>
+<tr><td>Opponent (BTN)</td><td style="text-align: right">61.1%</td><td style="text-align: right">48.9</td><td style="text-align: right">59.7%</td><td style="text-align: right">2.9%</td><td style="text-align: right">1.21pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 40</td><td style="text-align: right">7.1</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">33.3%</td><td style="text-align: right">±1.5</td></tr>
+<tr><td>Raise to 100</td><td style="text-align: right">5.6</td><td style="text-align: right">8.5%</td><td style="text-align: right">-1.3</td><td style="text-align: right">—</td><td style="text-align: right">±2.4</td></tr>
+<tr><td>Raise to 120</td><td style="text-align: right">1.1</td><td style="text-align: right">8.5%</td><td style="text-align: right">-6.1</td><td style="text-align: right">—</td><td style="text-align: right">±2.9</td></tr>
+<tr><td>Raise to 140</td><td style="text-align: right">-3.1</td><td style="text-align: right">8.5%</td><td style="text-align: right">-10.9</td><td style="text-align: right">—</td><td style="text-align: right">±3.3</td></tr>
+<tr><td>Raise to 1000</td><td style="text-align: right">-179.3</td><td style="text-align: right">8.5%</td><td style="text-align: right">-202.4</td><td style="text-align: right">—</td><td style="text-align: right">±23.4</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> the call needs 33% and gets about 39%, so it clears the price. The
+three-bet has a little fold equity but loses more when called. Position is the reason the button
+can open wide; the big blind’s defence is a price decision, not a range-equity contest.</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> You are closing the action for a small price. Call.</p>
+<p><strong>Intermediate lens —</strong> Suitedness and the king give you enough playability to realise equity.</p>
+<p><strong>Advanced lens —</strong> A three-bet only works if the button folds too often. Here the profile
+does not.</p>
+<p><strong>Pro lens —</strong> Frequency matters more than the hand: if you defend K9s here, keep the rest of
+the defence coherent so the button cannot profitably open any two.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#preflop-ranges-by-position">Preflop ranges by position</a>.</p>
+<h2 id="drill-3-continuation-bet-on-a-dry-king-high-flop"><a class="header" href="#drill-3-continuation-bet-on-a-dry-king-high-flop">Drill 3: continuation bet on a dry king-high flop</a></h2>
+<p><strong>Variant:</strong> Hold’em, no-limit. <strong>Spot:</strong> BTN vs BB, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card black">A♠</span> <span class="card black">Q♠</span>.
+<strong>Board:</strong> <span class="card red">K♦</span> <span class="card black">7♣</span>
+<span class="card red">2♥</span>. The big blind checks. Bet or check?</p>
+<h3 id="predict-2"><a class="header" href="#predict-2">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the two questions to ask</summary>
+<ol>
+<li>Whose range has more strong hands on this board?</li>
+<li>Which worse hands can call a bet, and which better hands can fold?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app-2"><a class="header" href="#do-it-in-the-app-2">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-holdem-cbet-dry-king" data-tab="ev" data-setup="0" href="../?example=drill-holdem-cbet-dry-king&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span>.</li>
+<li>Press <span class="ui" data-control="analyzer.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="analyzer.ev.table">the bet sizes with check</span>.</li>
+</ol>
+<h3 id="the-engines-answer-2"><a class="header" href="#the-engines-answer-2">The engine’s answer</a></h3>
+<p><strong>Street:</strong> flop · <strong>Pot:</strong> 120 chips · <strong>Actions:</strong> 3 · <strong>To act:</strong> You (BTN)</p>
+<p><strong>Seed:</strong> 20261221 · <strong>Trials:</strong> 6,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">56.3%</td><td style="text-align: right">67.5</td><td style="text-align: right">52.3%</td><td style="text-align: right">8.1%</td><td style="text-align: right">1.20pp</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">43.7%</td><td style="text-align: right">52.5</td><td style="text-align: right">39.7%</td><td style="text-align: right">8.1%</td><td style="text-align: right">1.20pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Check</td><td style="text-align: right">66.8</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±1.4</td></tr>
+<tr><td>Bet 40</td><td style="text-align: right">84.9</td><td style="text-align: right">67.2%</td><td style="text-align: right">10.9</td><td style="text-align: right">—</td><td style="text-align: right">±1.8</td></tr>
+<tr><td>Bet 60</td><td style="text-align: right">81.0</td><td style="text-align: right">67.2%</td><td style="text-align: right">-0.3</td><td style="text-align: right">—</td><td style="text-align: right">±2.0</td></tr>
+<tr><td>Bet 90</td><td style="text-align: right">77.4</td><td style="text-align: right">67.2%</td><td style="text-align: right">-6.9</td><td style="text-align: right">—</td><td style="text-align: right">±2.5</td></tr>
+<tr><td>Bet 120</td><td style="text-align: right">71.6</td><td style="text-align: right">67.2%</td><td style="text-align: right">-27.8</td><td style="text-align: right">—</td><td style="text-align: right">±2.9</td></tr>
+<tr><td>Bet 940</td><td style="text-align: right">-52.6</td><td style="text-align: right">67.2%</td><td style="text-align: right">-398.9</td><td style="text-align: right">—</td><td style="text-align: right">±14.2</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> the small bet is best. Fold equity is high, but called EV falls as the
+size grows, so the extra chips buy little. The dry board is the reason: few draws connect, and
+the preflop raiser’s range is stronger.</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> Bet small on a dry board. You win often and risk little.</p>
+<p><strong>Intermediate lens —</strong> The bet is a range bet, not a value bet with ace-high.</p>
+<p><strong>Advanced lens —</strong> Size down when the board offers few draws and the caller’s range is
+capped.</p>
+<p><strong>Pro lens —</strong> Ask which hands in the caller’s range can raise. If the answer is almost none,
+the small size dominates.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#flop-texture-and-continuation-betting">Flop texture and continuation betting</a>.</p>
+<h2 id="drill-4-combo-draw-facing-a-turn-bet"><a class="header" href="#drill-4-combo-draw-facing-a-turn-bet">Drill 4: combo draw facing a turn bet</a></h2>
+<p><strong>Variant:</strong> Hold’em, no-limit. <strong>Spot:</strong> BTN vs BB, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card black">8♠</span> <span class="card black">7♠</span>.
+<strong>Board:</strong> <span class="card black">K♠</span> <span class="card black">5♠</span>
+<span class="card red">2♦</span> <span class="card red">Q♥</span>. The big blind bets 140.
+Call, fold, or raise?</p>
+<h3 id="predict-3"><a class="header" href="#predict-3">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the questions to ask</summary>
+<ol>
+<li>What is the call price, and how many outs do you have?</li>
+<li>What does a raise need to achieve when it is called?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app-3"><a class="header" href="#do-it-in-the-app-3">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-holdem-turn-combo-draw-price" data-tab="ev" data-setup="0" href="../?example=drill-holdem-turn-combo-draw-price&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span>.</li>
+<li>Press <span class="ui" data-control="analyzer.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="analyzer.ev.table">call and raise candidates</span>.</li>
+</ol>
+<h3 id="the-engines-answer-3"><a class="header" href="#the-engines-answer-3">The engine’s answer</a></h3>
+<p><strong>Street:</strong> turn · <strong>Pot:</strong> 420 chips · <strong>Actions:</strong> 6 · <strong>To act:</strong> You (BTN)</p>
+<p><strong>Seed:</strong> 20261222 · <strong>Trials:</strong> 6,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">23.1%</td><td style="text-align: right">96.8</td><td style="text-align: right">22.7%</td><td style="text-align: right">0.7%</td><td style="text-align: right">1.06pp</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">77.0%</td><td style="text-align: right">323.2</td><td style="text-align: right">76.6%</td><td style="text-align: right">0.7%</td><td style="text-align: right">1.06pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 140</td><td style="text-align: right">-8.1</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">25.0%</td><td style="text-align: right">±6.0</td></tr>
+<tr><td>Raise to 280</td><td style="text-align: right">62.9</td><td style="text-align: right">32.0%</td><td style="text-align: right">-101.1</td><td style="text-align: right">—</td><td style="text-align: right">±9.5</td></tr>
+<tr><td>Raise to 350</td><td style="text-align: right">37.4</td><td style="text-align: right">32.0%</td><td style="text-align: right">-137.5</td><td style="text-align: right">—</td><td style="text-align: right">±10.7</td></tr>
+<tr><td>Raise to 455</td><td style="text-align: right">-0.8</td><td style="text-align: right">32.0%</td><td style="text-align: right">-202.9</td><td style="text-align: right">—</td><td style="text-align: right">±12.5</td></tr>
+<tr><td>Raise to 560</td><td style="text-align: right">-49.9</td><td style="text-align: right">32.0%</td><td style="text-align: right">-266.6</td><td style="text-align: right">—</td><td style="text-align: right">±14.4</td></tr>
+<tr><td>Raise to 860</td><td style="text-align: right">-166.5</td><td style="text-align: right">32.0%</td><td style="text-align: right">-445.9</td><td style="text-align: right">—</td><td style="text-align: right">±19.7</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> the call is slightly negative at this price. Raising is best because fold
+equity is real, even though the called EV is deeply negative: the raise is a semi-bluff, not a
+value raise. This is the clearest example in the book of fold equity carrying a decision.</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> You have a big draw. Calling is close; raising gives you another way to
+win.</p>
+<p><strong>Intermediate lens —</strong> Compare the call EV with the raise EV, then look at the fold-equity
+column.</p>
+<p><strong>Advanced lens —</strong> The raise is only good while the opponent can fold. Against a station, the
+ranking reverses.</p>
+<p><strong>Pro lens —</strong> The best size is the one that maximises fold equity per chip risked, not the
+one with the most outs.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#semi-bluffing-draws-that-bet">Semi-bluffing: draws that bet</a>.</p>
+<h2 id="drill-5-river-bluff-with-the-ace-of-spades"><a class="header" href="#drill-5-river-bluff-with-the-ace-of-spades">Drill 5: river bluff with the ace of spades</a></h2>
+<p><strong>Variant:</strong> Hold’em, no-limit. <strong>Spot:</strong> BTN vs BB, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card black">A♠</span> <span class="card red">5♦</span>.
+<strong>Board:</strong> <span class="card black">K♠</span> <span class="card black">Q♠</span>
+<span class="card red">7♥</span> <span class="card black">4♣</span>
+<span class="card red">2♦</span>. The big blind checks. Bet or check?</p>
+<h3 id="predict-4"><a class="header" href="#predict-4">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the questions to ask</summary>
+<ol>
+<li>Which hands does your blocker remove from the opponent’s range?</li>
+<li>What size gives the best ratio of folds to risk?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app-4"><a class="header" href="#do-it-in-the-app-4">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-holdem-river-ace-blocker" data-tab="ev" data-setup="0" href="../?example=drill-holdem-river-ace-blocker&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span>.</li>
+<li>Press <span class="ui" data-control="analyzer.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="analyzer.ev.table">check with the bet sizes</span>.</li>
+</ol>
+<h3 id="the-engines-answer-4"><a class="header" href="#the-engines-answer-4">The engine’s answer</a></h3>
+<p><strong>Street:</strong> river · <strong>Pot:</strong> 120 chips · <strong>Actions:</strong> 7 · <strong>To act:</strong> You (BTN)</p>
+<p><strong>Seed:</strong> 20261223 · <strong>Trials:</strong> 6,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">23.7%</td><td style="text-align: right">28.4</td><td style="text-align: right">22.2%</td><td style="text-align: right">3.0%</td><td style="text-align: right">1.05pp</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">76.3%</td><td style="text-align: right">91.6</td><td style="text-align: right">74.8%</td><td style="text-align: right">3.0%</td><td style="text-align: right">1.05pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Check</td><td style="text-align: right">27.7</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±1.3</td></tr>
+<tr><td>Bet 40</td><td style="text-align: right">84.6</td><td style="text-align: right">76.1%</td><td style="text-align: right">-25.6</td><td style="text-align: right">—</td><td style="text-align: right">±1.7</td></tr>
+<tr><td>Bet 60</td><td style="text-align: right">82.0</td><td style="text-align: right">76.1%</td><td style="text-align: right">-41.0</td><td style="text-align: right">—</td><td style="text-align: right">±1.9</td></tr>
+<tr><td>Bet 90</td><td style="text-align: right">75.6</td><td style="text-align: right">76.1%</td><td style="text-align: right">-68.3</td><td style="text-align: right">—</td><td style="text-align: right">±2.2</td></tr>
+<tr><td>Bet 120</td><td style="text-align: right">70.5</td><td style="text-align: right">76.1%</td><td style="text-align: right">-90.4</td><td style="text-align: right">—</td><td style="text-align: right">±2.6</td></tr>
+<tr><td>Bet 940</td><td style="text-align: right">-91.0</td><td style="text-align: right">76.1%</td><td style="text-align: right">-765.2</td><td style="text-align: right">—</td><td style="text-align: right">±11.8</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> checking wins a little at showdown; the small bet wins much more because
+the opponent folds most of a weak range. The called EV is negative, so every extra chip risked
+on a larger size is a losing proposition. The blocker supports the bluff but the size is what
+makes it.</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> You missed. A small bet can still win when the opponent gives up.</p>
+<p><strong>Intermediate lens —</strong> Fold equity is doing the work; do not size up without more folds.</p>
+<p><strong>Advanced lens —</strong> The ace of spades removes the opponent’s nut-flush draws, which are the
+hands most likely to call or raise.</p>
+<p><strong>Pro lens —</strong> If the opponent never folds a pair here, check and take the showdown.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#bluffing-air-blockers-and-fold-equity">Bluffing: air, blockers, and fold equity</a>.</p>
+<h2 id="drill-6-thin-value-with-top-pair-on-the-river"><a class="header" href="#drill-6-thin-value-with-top-pair-on-the-river">Drill 6: thin value with top pair on the river</a></h2>
+<p><strong>Variant:</strong> Hold’em, no-limit. <strong>Spot:</strong> BTN vs BB, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card red">K♥</span> <span class="card red">J♥</span>.
+<strong>Board:</strong> <span class="card red">K♦</span> <span class="card black">8♣</span>
+<span class="card black">4♠</span> <span class="card red">2♥</span>
+<span class="card black">9♠</span>. The big blind checks. Bet or check?</p>
+<h3 id="predict-5"><a class="header" href="#predict-5">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the two questions to ask</summary>
+<ol>
+<li>Is the opponent’s range capped, or can it still hold a better king?</li>
+<li>Which worse hands call a bet, and how much will they pay?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app-5"><a class="header" href="#do-it-in-the-app-5">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-holdem-thin-value-river" data-tab="ev" data-setup="0" href="../?example=drill-holdem-thin-value-river&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span>.</li>
+<li>Press <span class="ui" data-control="analyzer.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="analyzer.ev.table">check with the value sizes</span>.</li>
+</ol>
+<h3 id="the-engines-answer-5"><a class="header" href="#the-engines-answer-5">The engine’s answer</a></h3>
+<p><strong>Street:</strong> river · <strong>Pot:</strong> 240 chips · <strong>Actions:</strong> 8 · <strong>To act:</strong> You (BTN)</p>
+<p><strong>Seed:</strong> 20261224 · <strong>Trials:</strong> 6,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">94.7%</td><td style="text-align: right">227.3</td><td style="text-align: right">94.4%</td><td style="text-align: right">0.6%</td><td style="text-align: right">0.56pp</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">5.3%</td><td style="text-align: right">12.7</td><td style="text-align: right">5.0%</td><td style="text-align: right">0.6%</td><td style="text-align: right">0.56pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Check</td><td style="text-align: right">225.2</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±1.4</td></tr>
+<tr><td>Bet 80</td><td style="text-align: right">235.3</td><td style="text-align: right">75.0%</td><td style="text-align: right">221.5</td><td style="text-align: right">—</td><td style="text-align: right">±2.1</td></tr>
+<tr><td>Bet 120</td><td style="text-align: right">241.6</td><td style="text-align: right">75.0%</td><td style="text-align: right">246.3</td><td style="text-align: right">—</td><td style="text-align: right">±2.6</td></tr>
+<tr><td>Bet 180</td><td style="text-align: right">247.0</td><td style="text-align: right">75.0%</td><td style="text-align: right">268.7</td><td style="text-align: right">—</td><td style="text-align: right">±3.2</td></tr>
+<tr><td>Bet 240</td><td style="text-align: right">254.5</td><td style="text-align: right">75.0%</td><td style="text-align: right">298.9</td><td style="text-align: right">—</td><td style="text-align: right">±3.9</td></tr>
+<tr><td>Bet 880</td><td style="text-align: right">332.5</td><td style="text-align: right">75.0%</td><td style="text-align: right">616.6</td><td style="text-align: right">—</td><td style="text-align: right">±11.4</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> top pair is far ahead of the capped range, and the larger sizes keep
+adding value. This is the opposite of the bluff: when the opponent calls often enough, size up.</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> Top pair on a safe river is a bet.</p>
+<p><strong>Intermediate lens —</strong> Thin value means worse hands still call. Check the called EV, not just
+the equity.</p>
+<p><strong>Advanced lens —</strong> The opponent’s line—check-call, check, check—caps the range. That is why
+the bigger sizes win.</p>
+<p><strong>Pro lens —</strong> Against a player who folds everything but two pair, the small size may be
+better despite the lower EV at this seed; rerun with that profile.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#turn-and-river-polarization-and-blockers">Turn and river: polarization and blockers</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="omaha-hi-lo-drills"><a class="header" href="#omaha-hi-lo-drills">Omaha Hi-Lo drills</a></h1>
+<p>Three one-decision spots where the high and low halves pull in different directions. Omaha
+Hi-Lo rewards reading shares, not just whether a hand is ahead.</p>
+<h2 id="drill-1-nut-low-draw-facing-a-pot-bet"><a class="header" href="#drill-1-nut-low-draw-facing-a-pot-bet">Drill 1: nut low draw facing a pot bet</a></h2>
+<p><strong>Variant:</strong> Omaha Hi-Lo, pot-limit. <strong>Spot:</strong> BTN vs BB, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card black">A♠</span> <span class="card black">2♠</span>
+<span class="card red">K♦</span> <span class="card red">Q♦</span>.
+<strong>Board:</strong> <span class="card black">4♠</span> <span class="card red">5♥</span>
+<span class="card black">7♣</span> <span class="card black">T♠</span>. The big blind bets the
+pot, 40. Call, fold, or raise?</p>
+<h3 id="predict-6"><a class="header" href="#predict-6">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the questions to ask</summary>
+<ol>
+<li>How much of the pot can you win with the low, and how much with the flush draw?</li>
+<li>What does the pot-sized bet do to the price for each half?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app-6"><a class="header" href="#do-it-in-the-app-6">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-omaha-nut-low-turn-price" data-tab="ev" data-setup="0" href="../?example=drill-omaha-nut-low-turn-price&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span>.</li>
+<li>Press <span class="ui" data-control="variant.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="variant.ev.table">call and raise rows</span>.</li>
+</ol>
+<h3 id="the-engines-answer-6"><a class="header" href="#the-engines-answer-6">The engine’s answer</a></h3>
+<p><strong>Street:</strong> turn · <strong>Pot:</strong> 80 chips · <strong>Actions:</strong> 5 · <strong>To act:</strong> You (BTN)</p>
+<p><strong>Seed:</strong> 20261225 · <strong>Trials:</strong> 6,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">57.6%</td><td style="text-align: right">46.1</td><td style="text-align: right">22.9%</td><td style="text-align: right">69.4%</td><td style="text-align: right">0.67pp</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">42.4%</td><td style="text-align: right">33.9</td><td style="text-align: right">7.7%</td><td style="text-align: right">69.4%</td><td style="text-align: right">0.67pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">High</th><th style="text-align: right">Low</th><th style="text-align: right">Scoop</th><th style="text-align: right">Quartered</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">11.4%</td><td style="text-align: right">46.2%</td><td style="text-align: right">22.9%</td><td style="text-align: right">0.0%</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">38.6%</td><td style="text-align: right">3.9%</td><td style="text-align: right">7.7%</td><td style="text-align: right">0.0%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 40</td><td style="text-align: right">29.1</td><td style="text-align: right">0.0%</td><td style="text-align: right">29.1</td><td style="text-align: right">33.3%</td><td style="text-align: right">±0.8</td></tr>
+<tr><td>Raise to 80</td><td style="text-align: right">35.1</td><td style="text-align: right">0.0%</td><td style="text-align: right">35.1</td><td style="text-align: right">—</td><td style="text-align: right">±1.3</td></tr>
+<tr><td>Raise to 160</td><td style="text-align: right">47.2</td><td style="text-align: right">0.0%</td><td style="text-align: right">47.2</td><td style="text-align: right">—</td><td style="text-align: right">±2.4</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">High share</th><th style="text-align: right">Low share</th></tr>
+</thead>
+<tbody>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr>
+<tr><td>Call 40</td><td style="text-align: right">13.4</td><td style="text-align: right">55.7</td></tr>
+<tr><td>Raise to 80</td><td style="text-align: right">22.3</td><td style="text-align: right">92.8</td></tr>
+<tr><td>Raise to 160</td><td style="text-align: right">40.1</td><td style="text-align: right">167.0</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> the hand has a large low share and a small high share. Calling is
+profitable; raising is better because the opponent can fold and because the extra money goes in
+while you hold the nut low draw. The 2+3 rule matters: both hole cards must play, and A2 plays.</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> The nut low draw is worth continuing. Call at least.</p>
+<p><strong>Intermediate lens —</strong> The low is the bigger half of your equity here; the flush draw is a
+bonus.</p>
+<p><strong>Advanced lens —</strong> A raise can win the high half outright and charge a worse low draw.</p>
+<p><strong>Pro lens —</strong> Against a player who never folds, the raise is thinner; the call becomes the
+safer line.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#omaha-hi-lo-strategy-scoop-quarter-counterfeit">Omaha Hi-Lo strategy: scoop, quarter, counterfeit</a>.</p>
+<h2 id="drill-2-nut-low-on-a-paired-board"><a class="header" href="#drill-2-nut-low-on-a-paired-board">Drill 2: nut low on a paired board</a></h2>
+<p><strong>Variant:</strong> Omaha Hi-Lo, pot-limit. <strong>Spot:</strong> BTN vs BB, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card red">A♥</span> <span class="card red">2♥</span>
+<span class="card black">K♠</span> <span class="card black">Q♠</span>.
+<strong>Board:</strong> <span class="card black">3♣</span> <span class="card red">4♦</span>
+<span class="card red">5♥</span> <span class="card black">5♠</span>
+<span class="card red">J♦</span>. The big blind bets 80. Call, fold, or raise?</p>
+<h3 id="predict-1-1"><a class="header" href="#predict-1-1">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the questions to ask</summary>
+<ol>
+<li>Who wins the high half?</li>
+<li>If the low is split, what share of the pot does a call actually win?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app-1-1"><a class="header" href="#do-it-in-the-app-1-1">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-omaha-low-only-paired-board" data-tab="ev" data-setup="0" href="../?example=drill-omaha-low-only-paired-board&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">Equity</span> first and read the
+high and low shares.</li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span> and press
+<span class="ui" data-control="variant.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="variant.ev.table">call with the raise rows</span>.</li>
+</ol>
+<h3 id="the-engines-answer-1-1"><a class="header" href="#the-engines-answer-1-1">The engine’s answer</a></h3>
+<p><strong>Street:</strong> river · <strong>Pot:</strong> 200 chips · <strong>Actions:</strong> 8 · <strong>To act:</strong> You (BTN)</p>
+<p><strong>Seed:</strong> 20261226 · <strong>Trials:</strong> 6,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">25.0%</td><td style="text-align: right">50.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">100.0%</td><td style="text-align: right">0.00pp</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">75.0%</td><td style="text-align: right">150.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">100.0%</td><td style="text-align: right">0.00pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">High</th><th style="text-align: right">Low</th><th style="text-align: right">Scoop</th><th style="text-align: right">Quartered</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">0.0%</td><td style="text-align: right">25.0%</td><td style="text-align: right">0.0%</td><td style="text-align: right">100.0%</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">50.0%</td><td style="text-align: right">25.0%</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 80</td><td style="text-align: right">-10.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-10.0</td><td style="text-align: right">28.6%</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Raise to 160</td><td style="text-align: right">-50.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-50.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Raise to 200</td><td style="text-align: right">-70.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-70.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Raise to 360</td><td style="text-align: right">-150.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-150.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">High share</th><th style="text-align: right">Low share</th></tr>
+</thead>
+<tbody>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr>
+<tr><td>Call 80</td><td style="text-align: right">0.0</td><td style="text-align: right">70.0</td></tr>
+<tr><td>Raise to 160</td><td style="text-align: right">0.0</td><td style="text-align: right">110.0</td></tr>
+<tr><td>Raise to 200</td><td style="text-align: right">0.0</td><td style="text-align: right">130.0</td></tr>
+<tr><td>Raise to 360</td><td style="text-align: right">0.0</td><td style="text-align: right">210.0</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> the hero wins only a quarter of the pot. The opponent takes the high half
+and ties the low, so the call needs more than the 25% share it actually wins. Every raise loses
+more. This is the quartering trap in its purest form.</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> The nut low is not the whole pot. If the high is lost and the low is
+shared, you win a quarter.</p>
+<p><strong>Intermediate lens —</strong> Read the low share and the quartered column, not just the headline
+equity.</p>
+<p><strong>Advanced lens —</strong> The paired board is a warning: it changes who can win the high half and
+makes quartering more likely.</p>
+<p><strong>Pro lens —</strong> Against a range with weaker lows, the call improves; against this range, fold.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#omaha-hi-lo-the-23-rule-the-low-and-quartering">Omaha Hi-Lo: the 2+3 rule, the low, and quartering</a>.</p>
+<h2 id="drill-3-quartering-risk-on-the-river"><a class="header" href="#drill-3-quartering-risk-on-the-river">Drill 3: quartering risk on the river</a></h2>
+<p><strong>Variant:</strong> Omaha Hi-Lo, pot-limit. <strong>Spot:</strong> BTN vs BB, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card red">A♦</span> <span class="card red">2♦</span>
+<span class="card black">K♣</span> <span class="card black">Q♣</span>.
+<strong>Board:</strong> <span class="card black">3♠</span> <span class="card red">4♥</span>
+<span class="card black">5♣</span> <span class="card black">J♠</span>
+<span class="card red">J♦</span>. The big blind bets 100. Call, fold, or raise?</p>
+<h3 id="predict-2-1"><a class="header" href="#predict-2-1">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the question to ask</summary>
+<ol>
+<li>If both players hold the nut low, what fraction of the pot does each one win?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app-2-1"><a class="header" href="#do-it-in-the-app-2-1">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-omaha-quartering-river-call" data-tab="ev" data-setup="0" href="../?example=drill-omaha-quartering-river-call&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">Equity</span> and read the
+quartered column.</li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span> and press
+<span class="ui" data-control="variant.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="variant.ev.table">call with fold</span>.</li>
+</ol>
+<h3 id="the-engines-answer-2-1"><a class="header" href="#the-engines-answer-2-1">The engine’s answer</a></h3>
+<p><strong>Street:</strong> river · <strong>Pot:</strong> 220 chips · <strong>Actions:</strong> 8 · <strong>To act:</strong> You (BTN)</p>
+<p><strong>Seed:</strong> 20261227 · <strong>Trials:</strong> 6,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">25.0%</td><td style="text-align: right">55.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">100.0%</td><td style="text-align: right">0.00pp</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">75.0%</td><td style="text-align: right">165.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">100.0%</td><td style="text-align: right">0.00pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">High</th><th style="text-align: right">Low</th><th style="text-align: right">Scoop</th><th style="text-align: right">Quartered</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">0.0%</td><td style="text-align: right">25.0%</td><td style="text-align: right">0.0%</td><td style="text-align: right">100.0%</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">50.0%</td><td style="text-align: right">25.0%</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 100</td><td style="text-align: right">-20.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-20.0</td><td style="text-align: right">31.3%</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Raise to 200</td><td style="text-align: right">-70.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-70.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Raise to 220</td><td style="text-align: right">-80.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-80.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Raise to 420</td><td style="text-align: right">-180.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-180.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">High share</th><th style="text-align: right">Low share</th></tr>
+</thead>
+<tbody>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0</td></tr>
+<tr><td>Call 100</td><td style="text-align: right">0.0</td><td style="text-align: right">80.0</td></tr>
+<tr><td>Raise to 200</td><td style="text-align: right">0.0</td><td style="text-align: right">130.0</td></tr>
+<tr><td>Raise to 220</td><td style="text-align: right">0.0</td><td style="text-align: right">140.0</td></tr>
+<tr><td>Raise to 420</td><td style="text-align: right">0.0</td><td style="text-align: right">240.0</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> both players hold the nut low. The opponent’s ace-high or pair wins the
+high half, and the low is split. The hero’s quarter is worth 25% of the pot, but the call price
+requires more than that. Folding is correct.</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> A quarter is not half. Count the high half too.</p>
+<p><strong>Intermediate lens —</strong> Required equity is compared with the share you actually win, not with
+the strength of your low.</p>
+<p><strong>Advanced lens —</strong> The river jack pair makes the high half decisive; before it, the call was
+closer.</p>
+<p><strong>Pro lens —</strong> If the opponent can bluff this river, the call improves; the profile decides.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#omaha-hi-lo-strategy-scoop-quarter-counterfeit">Omaha Hi-Lo strategy: scoop, quarter, counterfeit</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="5-card-draw-drills"><a class="header" href="#5-card-draw-drills">5-card draw drills</a></h1>
+<p>Three one-decision spots after the draw. The public draw count is information: it changes what
+the opponent’s range can contain and how often a bet should be called.</p>
+<h2 id="drill-1-two-pair-against-a-two-card-draw"><a class="header" href="#drill-1-two-pair-against-a-two-card-draw">Drill 1: two pair against a two-card draw</a></h2>
+<p><strong>Variant:</strong> 5-card draw, fixed-limit. <strong>Spot:</strong> BTN vs BB, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card black">J♠</span> <span class="card black">J♥</span>
+<span class="card black">7♣</span> <span class="card black">7♦</span>
+<span class="card black">2♠</span>. You stand pat. The big blind draws two and checks.
+Bet or check?</p>
+<h3 id="predict-7"><a class="header" href="#predict-7">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the two questions to ask</summary>
+<ol>
+<li>What does a two-card draw suggest about the opponent’s range?</li>
+<li>How often will that range fold to a bet, and what calls?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app-7"><a class="header" href="#do-it-in-the-app-7">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-draw-pat-two-pair-value" data-tab="ev" data-setup="0" href="../?example=drill-draw-pat-two-pair-value&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span>.</li>
+<li>Press <span class="ui" data-control="variant.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="variant.ev.table">check with bet</span>.</li>
+</ol>
+<h3 id="the-engines-answer-7"><a class="header" href="#the-engines-answer-7">The engine’s answer</a></h3>
+<p><strong>Street:</strong> postdraw · <strong>Pot:</strong> 80 chips · <strong>Actions:</strong> 5 · <strong>To act:</strong> You (BTN)</p>
+<p><strong>Seed:</strong> 20261228 · <strong>Trials:</strong> 8,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">82.6%</td><td style="text-align: right">66.1</td><td style="text-align: right">82.6%</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.83pp</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">17.4%</td><td style="text-align: right">13.9</td><td style="text-align: right">17.4%</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.83pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Check</td><td style="text-align: right">66.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">66.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.7</td></tr>
+<tr><td>Bet 40</td><td style="text-align: right">69.5</td><td style="text-align: right">56.1%</td><td style="text-align: right">56.1</td><td style="text-align: right">—</td><td style="text-align: right">±1.2</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> the bet is better than checking, but the margin comes from fold equity.
+When the opponent calls, the bet is worse than checking, because two pair is often beaten by a
+hand that draws two and calls. The fix against a caller is to bet less often, not bigger—the
+fixed-limit size is fixed.</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> Two pair is strong after the draw. Bet for value.</p>
+<p><strong>Intermediate lens —</strong> A two-card draw is often a big pair or a strong draw. The called EV
+tells you what happens when it connects.</p>
+<p><strong>Advanced lens —</strong> This is a thin value bet, not a slam dunk. The fold equity is doing much
+of the work.</p>
+<p><strong>Pro lens —</strong> Against a station who never folds a pair, checking may be better; rerun with
+that profile.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#5-card-draw-strategy-pat-hands-draws-and-the-draw-round">5-card draw strategy: pat hands, draws, and the draw round</a>.</p>
+<h2 id="drill-2-pair-against-a-three-card-draw"><a class="header" href="#drill-2-pair-against-a-three-card-draw">Drill 2: pair against a three-card draw</a></h2>
+<p><strong>Variant:</strong> 5-card draw, fixed-limit. <strong>Spot:</strong> BTN vs BB, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card black">9♠</span> <span class="card black">9♥</span>
+<span class="card black">K♣</span> <span class="card black">5♦</span>
+<span class="card black">2♠</span>. The big blind draws three and checks. Bet or check?</p>
+<h3 id="predict-1-2"><a class="header" href="#predict-1-2">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the question to ask</summary>
+<ol>
+<li>A three-card draw is usually a pair or a draw. How often does it call a bet?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app-1-2"><a class="header" href="#do-it-in-the-app-1-2">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-draw-pair-vs-three-card-draw" data-tab="ev" data-setup="0" href="../?example=drill-draw-pair-vs-three-card-draw&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">Composition</span> and read the
+draw-count note.</li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span> and press
+<span class="ui" data-control="variant.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="variant.ev.table">check with bet</span>.</li>
+</ol>
+<h3 id="the-engines-answer-1-2"><a class="header" href="#the-engines-answer-1-2">The engine’s answer</a></h3>
+<p><strong>Street:</strong> postdraw · <strong>Pot:</strong> 80 chips · <strong>Actions:</strong> 5 · <strong>To act:</strong> You (BTN)</p>
+<p><strong>Seed:</strong> 20261229 · <strong>Trials:</strong> 8,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">63.0%</td><td style="text-align: right">50.4</td><td style="text-align: right">63.0%</td><td style="text-align: right">0.0%</td><td style="text-align: right">1.06pp</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">37.0%</td><td style="text-align: right">29.6</td><td style="text-align: right">37.0%</td><td style="text-align: right">0.0%</td><td style="text-align: right">1.06pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Check</td><td style="text-align: right">49.3</td><td style="text-align: right">0.0%</td><td style="text-align: right">49.3</td><td style="text-align: right">—</td><td style="text-align: right">±0.9</td></tr>
+<tr><td>Bet 40</td><td style="text-align: right">53.8</td><td style="text-align: right">46.7%</td><td style="text-align: right">30.7</td><td style="text-align: right">—</td><td style="text-align: right">±1.4</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> the bet is slightly better than checking, again because the opponent folds
+often. The pair is only moderately ahead when called. The three-card draw count is the clue: the
+range contains many unimproved hands.</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> A pair is worth a bet after the draw.</p>
+<p><strong>Intermediate lens —</strong> Check the draw count; three cards means more air in the range.</p>
+<p><strong>Advanced lens —</strong> Thin value depends on the fold frequency. The profile supplies it.</p>
+<p><strong>Pro lens —</strong> If the opponent only draws three with strong hands, the bet loses its edge.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#5-card-draw-strategy-pat-hands-draws-and-the-draw-round">5-card draw strategy: pat hands, draws, and the draw round</a>.</p>
+<h2 id="drill-3-bluff-catching-a-two-card-draw"><a class="header" href="#drill-3-bluff-catching-a-two-card-draw">Drill 3: bluff-catching a two-card draw</a></h2>
+<p><strong>Variant:</strong> 5-card draw, fixed-limit. <strong>Spot:</strong> BTN vs BB, 1,000 stacks, blinds 10/20.
+<strong>Your hand:</strong> <span class="card black">9♠</span> <span class="card black">9♥</span>
+<span class="card black">A♣</span> <span class="card black">K♦</span>
+<span class="card black">2♠</span>. You stand pat. The big blind draws two and bets.
+Call, fold, or raise?</p>
+<h3 id="predict-2-2"><a class="header" href="#predict-2-2">Predict</a></h3>
+<details class="drill-reveal">
+<summary>Show the two questions to ask</summary>
+<ol>
+<li>What is the price, and what share of the pot does a call win against this range?</li>
+<li>Can a raise win often enough to beat calling?</li>
+</ol>
+</details>
+<h3 id="do-it-in-the-app-2-2"><a class="header" href="#do-it-in-the-app-2-2">Do it in the app</a></h3>
+<ol>
+<li><a class="open-in-analyzer" data-example="drill-draw-bluffcatch-two-card-draw" data-tab="ev" data-setup="0" href="../?example=drill-draw-bluffcatch-two-card-draw&amp;tab=ev&amp;setup=0">Open this drill in the analyzer ↗</a></li>
+<li>Open <span class="ui" data-control="analyzer.inspector.tab">EV</span>.</li>
+<li>Press <span class="ui" data-control="variant.ev.run">Run EV</span>.</li>
+<li>Compare <span class="ui out" data-output="variant.ev.table">fold, call, and raise</span>.</li>
+</ol>
+<h3 id="the-engines-answer-2-2"><a class="header" href="#the-engines-answer-2-2">The engine’s answer</a></h3>
+<p><strong>Street:</strong> postdraw · <strong>Pot:</strong> 120 chips · <strong>Actions:</strong> 5 · <strong>To act:</strong> You (BTN)</p>
+<p><strong>Seed:</strong> 20261230 · <strong>Trials:</strong> 8,000</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Equity</th><th style="text-align: right">Chips</th><th style="text-align: right">Win</th><th style="text-align: right">Tie</th><th style="text-align: right">±95%</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">24.5%</td><td style="text-align: right">29.4</td><td style="text-align: right">24.5%</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.94pp</td></tr>
+<tr><td>Opponent (BB)</td><td style="text-align: right">75.5%</td><td style="text-align: right">90.6</td><td style="text-align: right">75.5%</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.94pp</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 40</td><td style="text-align: right">-0.3</td><td style="text-align: right">0.0%</td><td style="text-align: right">-0.3</td><td style="text-align: right">25.0%</td><td style="text-align: right">±1.5</td></tr>
+<tr><td>Raise to 80</td><td style="text-align: right">16.0</td><td style="text-align: right">37.4%</td><td style="text-align: right">-46.0</td><td style="text-align: right">—</td><td style="text-align: right">±2.3</td></tr>
+</tbody>
+</table>
+</div>
+<p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
+<p><strong>Read it this way:</strong> the call is almost exactly break-even at this seed: the required equity is
+25% and the hand wins about 24.5%. Raising is better here because the opponent folds often. The
+interval on the call is wider than the margin, so the honest summary is “call is a coin flip,
+fold is fine, raise if the opponent can fold.”</p>
+<blockquote>
+<p><strong>Beginner lens —</strong> You have a pair. Calling is close; folding is not a blunder.</p>
+<p><strong>Intermediate lens —</strong> Compare equity with required equity; a 0.5-point gap is inside the
+noise.</p>
+<p><strong>Advanced lens —</strong> The raise is a bluff with a pair, not a value raise. Fold equity is the
+reason it wins.</p>
+<p><strong>Pro lens —</strong> The decision depends on the opponent’s betting frequency, which the profile
+approximates. Change the profile and rerun before trusting the ranking.</p>
+</blockquote>
+<p><strong>Concept:</strong> <a href="#5-card-draw-strategy-pat-hands-draws-and-the-draw-round">5-card draw strategy: pat hands, draws, and the draw round</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="range-notation-reference"><a class="header" href="#range-notation-reference">Range notation reference</a></h1>
 <p>The analyzer accepts range text in three notations. The notation is a compact way to describe
 a weighted set of combinations. It is used in the starting-range editor, the chart presets,
@@ -4576,7 +6230,8 @@ build a repeatable study loop.</p>
 <li><strong>Review block:</strong> write down one decision you would change and why.</li>
 </ul>
 <p>If you miss a day, continue from where you left off. The plan is organized in weeks, not
-strict days.</p>
+strict days. If you are new to the app, start with <a href="#open-the-analyzer-and-load-a-hand">Open the analyzer and load a hand</a>
+and the rest of Part I.</p>
 <h2 id="week-1-foundations"><a class="header" href="#week-1-foundations">Week 1: foundations</a></h2>
 <p><strong>Goal:</strong> rules, rankings, position, and the four buckets.</p>
 <ul>
@@ -4586,8 +6241,8 @@ name a hand from any five cards.</li>
 by hand.</li>
 <li>Days 4–5: read the ranges and buckets chapter. Use the Hold’em grid to build three ranges:
 a tight early-position range, a wide button range, and a big-blind defense range.</li>
-<li>Day 6: open a worked Hold’em example. Predict the posterior before you look at the Range
-tab. Write down where you were wrong.</li>
+<li>Day 6: open a worked Hold’em example or a <a href="#holdem-drills">Hold’em drill</a>.
+Predict the posterior before you look at the Range tab. Write down where you were wrong.</li>
 <li>Day 7: review. Write one paragraph on the difference between a hand and a range.</li>
 </ul>
 <p><strong>Drill:</strong> On every call you make this week, say the required equity out loud. Compare it with
@@ -4607,13 +6262,16 @@ draw, predict the opponent’s hand category from the draw count before the show
 <p><strong>Goal:</strong> use the tool’s model correctly and start applying strategy.</p>
 <ul>
 <li>Day 15: read the setup and replay chapter. Build a hand from scratch and make an illegal
-action to see the error.</li>
-<li>Day 16: read the ranges-to-beliefs chapter. Switch an action between Carry and Model.</li>
+action to see the error, following <a href="#set-up-the-table-board-and-hole-cards">Set up the table, board, and hole cards</a>.</li>
+<li>Day 16: read the ranges-to-beliefs chapter. Switch an action between Carry and Model with
+<a href="#build-and-edit-a-range">Build and edit a range</a>.</li>
 <li>Day 17: read the profiles and trust chapter. Move the trust slider from 0% to 100% on a
-worked example.</li>
-<li>Day 18: read the composition chapter. Compare the before/after bars on a c-bet.</li>
-<li>Days 19–20: read the equity and EV chapters. Run equity and EV on the same spot and explain
-the difference.</li>
+worked example, following <a href="#set-the-profile-and-trust">Set the profile and trust</a>.</li>
+<li>Day 18: read the composition chapter. Compare the before/after bars on a c-bet with
+<a href="#read-the-range-and-composition-tabs">Read the Range and Composition tabs</a>.</li>
+<li>Days 19–20: read the equity and EV chapters. Run equity and EV on the same spot with
+<a href="#run-equity-and-read-side-pots">Run equity</a> and <a href="#run-ev-and-compare-candidate-actions">Run EV</a>, then
+explain the difference.</li>
 <li>Day 21: read the preflop and flop strategy chapters. Pick one concept per session.</li>
 </ul>
 <p><strong>Drill:</strong> For every postflop action you review, write the range composition before and after.
@@ -4662,6 +6320,21 @@ review is about the decision, not the outcome.</p>
 </ul>
 <p>Do not track only win rate. Win rate is noisy and can reinforce bad habits. Track the quality
 of the decisions.</p>
+<h2 id="the-twelve-drills"><a class="header" href="#the-twelve-drills">The twelve drills</a></h2>
+<p>Each drill is one decision with a predict step and an engine-generated answer. Rotate through
+them as your drill block.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Game</th><th>Drills</th></tr>
+</thead>
+<tbody>
+<tr><td>Hold’em</td><td><a href="#holdem-drills">Ace-king facing a three-bet</a>, <a href="#holdem-drills">King-nine suited in the big blind</a>, <a href="#holdem-drills">Continuation bet on a dry king-high flop</a>, <a href="#holdem-drills">Combo draw facing a turn bet</a>, <a href="#holdem-drills">River bluff with the ace of spades</a>, <a href="#holdem-drills">Thin value with top pair</a></td></tr>
+<tr><td>Omaha Hi-Lo</td><td><a href="#omaha-hi-lo-drills">Nut low draw facing a pot bet</a>, <a href="#omaha-hi-lo-drills">Nut low on a paired board</a>, <a href="#omaha-hi-lo-drills">Quartering risk on the river</a></td></tr>
+<tr><td>5-card draw</td><td><a href="#5-card-draw-drills">Two pair against a two-card draw</a>, <a href="#5-card-draw-drills">Pair against a three-card draw</a>, <a href="#5-card-draw-drills">Bluff-catching a two-card draw</a></td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="drills-by-level"><a class="header" href="#drills-by-level">Drills by level</a></h2>
 <h3 id="beginner"><a class="header" href="#beginner">Beginner</a></h3>
 <ul>
@@ -4735,7 +6408,7 @@ changing the assumptions that do not survive contact with the table.</p>
         <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="theme/app-link-685251b8.js"></script>
+        <script src="theme/app-link-2223777b.js"></script>
 
         <script>
         window.addEventListener('load', function() {

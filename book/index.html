@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/poker-838bb0d0.css">
+        <link rel="stylesheet" href="theme/poker-b31500fa.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-fcb5a328.js";
+            window.path_to_searchindex_js = "searchindex-03e3544f.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-bfba2170.js"></script>
+        <script src="toc-5d598837.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -243,18 +243,23 @@ frequency. Each action then changes the mix of buckets that remains. That is the
 everything in this book.</p>
 <h2 id="what-the-analyzer-shows"><a class="header" href="#what-the-analyzer-shows">What the analyzer shows</a></h2>
 <p>The app has six inspector tabs. They answer six different questions:</p>
-<ul>
-<li><strong>Range</strong> — what hands does this player have now, and how did the action change the
-starting range? Hold’em uses the 13×13 grid; Omaha and draw use class lists.</li>
-<li><strong>Composition</strong> — how much of the range is value, medium, draw, and air? Omaha splits
-high and low. Draw shows made hands, draws, and the public draw-count distribution.</li>
-<li><strong>Profile</strong> — how often does this player bet, fold, call, or raise with each bucket?</li>
-<li><strong>Equity</strong> — if everyone’s current range went to showdown, how much of the pot would each
-player win? Side pots and hi/lo halves are settled separately.</li>
-<li><strong>EV</strong> — at your decision, what is each candidate action worth in chips? This includes
-fold equity when opponents may fold.</li>
-<li><strong>Pots</strong> — where did the chips go? Main pot, side pots, uncalled returns, and dead money.</li>
-</ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Tab</th><th>Question</th></tr>
+</thead>
+<tbody>
+<tr><td>Range</td><td>What hands can this player hold now?</td></tr>
+<tr><td>Composition</td><td>How much of each range is value, medium, draw, or air?</td></tr>
+<tr><td>Profile</td><td>What betting frequencies and trust produced that range?</td></tr>
+<tr><td>Equity</td><td>If the ranges went to showdown, how often does each player win and how does the pot settle?</td></tr>
+<tr><td>EV</td><td>What is each legal action worth on this street, including fold equity?</td></tr>
+<tr><td>Pots</td><td>Where did the chips go: main pot, side pots, returns, and dead money?</td></tr>
+</tbody>
+</table>
+</div>
+<p><a href="using-the-app/open-and-load.html">Part I</a> is a task-by-task manual for these tabs and for the
+simulator. Read it with the app open.</p>
 <p>Two caveats are built into the tool and into this book:</p>
 <ol>
 <li><strong>The profile is an assumption.</strong> The analyzer’s six profiles are useful starting
@@ -264,55 +269,20 @@ no re-raises. The number is a decision aid, not a full game-tree solution.</li>
 </ol>
 <p>The escape hatches are the <strong>trust</strong> slider, manual range pinning, and — most importantly —
 your own observation. When the model and the player disagree, the player wins.</p>
-<h2 id="a-first-look-at-the-interface"><a class="header" href="#a-first-look-at-the-interface">A first look at the interface</a></h2>
-<p>The screenshots below are from the analyzer. Most correspond to the worked examples in Part
-VII; the header’s Examples picker can load any of them.</p>
-<figure class="screenshot">
-  <img src="images/app/01-hand-setup.png" alt="The hand setup panel with players, stacks, blinds, and range controls." />
-  <figcaption>Hand setup: game, betting structure, seats, stacks, blinds, button, and starting ranges.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/02-seat-strip.png" alt="The seat strip showing positions, stacks, ranges, and equity." />
-  <figcaption>The seat strip. Positions are derived from the button; ranges and equity update as the hand is replayed.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/03-range-tab.png" alt="The Hold&#39;em range grid after a modelled action." />
-  <figcaption>The Range tab. The grid shows the posterior range; the notation editor accepts or exports range text.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/04-composition-tab.png" alt="The composition tab with value, medium, draw, and air bars." />
-  <figcaption>Composition. The bars compare the prior range with the range after the selected action.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/05-profile-tab.png" alt="The profile tab showing per-bucket frequencies and the trust slider." />
-  <figcaption>Profile. Each bucket has its own bet, fold, call, and raise frequencies; trust controls how strongly the model applies.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/06-equity-tab.png" alt="The equity tab with side-pot shares and confidence intervals." />
-  <figcaption>Equity. Each live player is sampled from their current posterior; side pots and hi/lo layers are settled separately.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/07-ev-tab.png" alt="The EV tab comparing candidate actions, fold equity, and required equity." />
-  <figcaption>EV. Candidate actions are compared in chips from the decision point, with fold equity and called EV broken out.</figcaption>
-</figure>
-<figure class="screenshot">
-  <img src="images/app/08-pots-tab.png" alt="The pots tab showing main pot, side pot, and uncalled returns." />
-  <figcaption>Pots. Layers show which players are eligible for each part of the pot; folded money and uncalled bets are separated.</figcaption>
-</figure>
-<p>The exact layout may change as the app evolves. The questions the tabs answer will not.</p>
 <h2 id="how-to-read-the-book"><a class="header" href="#how-to-read-the-book">How to read the book</a></h2>
-<p>Part I covers the rules and arithmetic every poker player needs. If you are new, read it in
-order. Part II explains Hold’em, Omaha Hi-Lo, and 5-card draw, including a one-page
-executive summary of each. Part III is the analyzer’s mental model: how ranges become
-beliefs, how profiles and trust work, and what equity and EV do and do not include. Part IV
-is strategy: texture, semi-bluffs, bluffs, marginal hands, and strong opponents. Part V is
-format-specific strategy. Part VI is organized by skill tier, including one hand analyzed
-at four levels. Part VII contains eight worked hands with boards, action lines, and
-engine-generated numbers. The reference pages collect notation, the glossary, the model’s
-assumptions, and a 30-day study plan.</p>
-<p>Each worked example has an <strong>Open this hand in the analyzer</strong> link. The link loads the exact
-scenario into the app. You can then change a profile, move the trust slider, edit a range,
-or run equity and EV yourself.</p>
+<p>Part I is the user manual: ten tasks that take you from loading a hand to running equity and
+EV, then playing and reviewing a simulated hand. If you want to use the app now, start there.</p>
+<p>Part II covers the rules and arithmetic every poker player needs. Part III explains Hold’em,
+Omaha Hi-Lo, and 5-card draw. Part IV is the analyzer’s mental model: how ranges become
+beliefs, how profiles and trust work, and what equity and EV do and do not include. Part V is
+strategy: texture, semi-bluffs, bluffs, marginal hands, and strong opponents. Part VI is
+format-specific strategy. Part VII is organized by skill tier, including one hand analyzed at
+four levels. Part VIII contains eight worked hands with boards, action lines, and
+engine-generated numbers. Part IX contains twelve one-decision drills. The reference pages
+collect notation, the glossary, the model’s assumptions, and a 30-day study plan.</p>
+<p>Each worked example and drill has an <strong>Open this hand in the analyzer</strong> link. The link loads
+the exact scenario, and often opens the exact tab. You can then change a profile, move the
+trust slider, edit a range, or run equity and EV yourself.</p>
 <blockquote>
 <p><strong>A note on certainty.</strong> A range estimate is not a promise. When this book says “the
 range is mostly value,” it means “under the stated assumptions, the model assigns most of
@@ -326,7 +296,7 @@ when a better assumption changes the decision.</p>
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
 
-                            <a rel="next prefetch" href="part-1-foundations/hand-anatomy.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="using-the-app/open-and-load.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -337,7 +307,7 @@ when a better assumption changes the decision.</p>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
 
-                    <a rel="next prefetch" href="part-1-foundations/hand-anatomy.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="using-the-app/open-and-load.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
@@ -366,7 +336,7 @@ when a better assumption changes the decision.</p>
         <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="theme/app-link-685251b8.js"></script>
+        <script src="theme/app-link-2223777b.js"></script>
 
 
 
