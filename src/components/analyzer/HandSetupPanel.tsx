@@ -1,4 +1,6 @@
 import type { Replay } from '../../engine/hand/types';
+import type { BettingStructure, VariantId } from '../../engine/variant/types';
+import { VARIANT_LIST } from '../../engine/variant/registry';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 
 export function HandSetupPanel({
@@ -14,6 +16,9 @@ export function HandSetupPanel({
   onEditStartingRange,
   onClearActions,
   onReset,
+  onVariant,
+  onBetting,
+  onFixedLimit,
 }: {
   state: AnalyzerState;
   replay: Replay;
@@ -27,6 +32,9 @@ export function HandSetupPanel({
   onEditStartingRange: (seatId: number) => void;
   onClearActions: () => void;
   onReset: () => void;
+  onVariant: (variant: VariantId) => void;
+  onBetting: (betting: BettingStructure) => void;
+  onFixedLimit: (field: 'smallBet' | 'bigBet' | 'raiseCap', value: number) => void;
 }) {
   return (
     <section className="panel setup-panel">
@@ -57,6 +65,76 @@ export function HandSetupPanel({
       {state.setupOpen && (
         <>
           <div className="setup-globals">
+            <label className="field">
+              <span className="field-label">Game</span>
+              <select
+                className="select"
+                value={state.variant}
+                onChange={(event) => {
+                  const variant = event.target.value as VariantId;
+                  if (
+                    state.actions.length === 0 ||
+                    window.confirm(
+                      'Changing the game clears the action line and hole cards. Continue?',
+                    )
+                  ) {
+                    onVariant(variant);
+                  }
+                }}
+              >
+                {VARIANT_LIST.map((variant) => (
+                  <option key={variant.id} value={variant.id}>
+                    {variant.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span className="field-label">Betting</span>
+              <select
+                className="select"
+                value={state.betting}
+                onChange={(event) => onBetting(event.target.value as BettingStructure)}
+              >
+                <option value="no-limit">No-limit</option>
+                <option value="pot-limit">Pot-limit</option>
+                <option value="fixed-limit">Fixed-limit</option>
+              </select>
+            </label>
+            {state.betting === 'fixed-limit' && (
+              <>
+                <label className="field">
+                  <span className="field-label">Small bet</span>
+                  <input
+                    className="input"
+                    type="number"
+                    min={1}
+                    value={state.fixedLimit.smallBet}
+                    onChange={(event) => onFixedLimit('smallBet', Number(event.target.value))}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Big bet</span>
+                  <input
+                    className="input"
+                    type="number"
+                    min={1}
+                    value={state.fixedLimit.bigBet}
+                    onChange={(event) => onFixedLimit('bigBet', Number(event.target.value))}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Raise cap</span>
+                  <input
+                    className="input"
+                    type="number"
+                    min={1}
+                    value={state.fixedLimit.raiseCap}
+                    onChange={(event) => onFixedLimit('raiseCap', Number(event.target.value))}
+                  />
+                </label>
+              </>
+            )}
             <label className="field">
               <span className="field-label">Small blind</span>
               <input

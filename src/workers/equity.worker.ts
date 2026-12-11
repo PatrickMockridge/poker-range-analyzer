@@ -1,11 +1,15 @@
 import { CancelledError, EquityError } from '../engine/equity';
 import { SidePotEquityError } from '../engine/equity/sidePotEquity';
+import { VariantEquityError } from '../engine/equity/variantEquity';
 import { EvError } from '../engine/ev/candidateEv';
+import { VariantEvError } from '../engine/ev/variantCandidateEv';
 import {
   runEquityJob,
   runEvJob,
   runOutsJob,
   runSidePotEquityJob,
+  runVariantEquityJob,
+  runVariantEvJob,
   type JobProgress,
 } from '../engine/runJobs';
 import {
@@ -13,6 +17,8 @@ import {
   toEquityConfig,
   toEvConfig,
   toSidePotEquityConfig,
+  toVariantEquityConfig,
+  toVariantEvConfig,
   type JobPhase,
   type WorkerRequest,
   type WorkerResponse,
@@ -38,6 +44,12 @@ function describeError(error: unknown): { code: string; message: string; playerI
     return { code: error.code, message: error.message };
   }
   if (error instanceof EvError) {
+    return { code: error.code, message: error.message };
+  }
+  if (error instanceof VariantEquityError) {
+    return { code: error.code, message: error.message };
+  }
+  if (error instanceof VariantEvError) {
     return { code: error.code, message: error.message };
   }
   if (error instanceof Error) return { code: 'INTERNAL', message: error.message };
@@ -90,6 +102,18 @@ async function handle(request: WorkerRequest): Promise<void> {
     } else if (request.type === 'sidepot-equity') {
       const result = await runSidePotEquityJob(toSidePotEquityConfig(request.config), {
         onProgress: makeProgress('showdown'),
+        isCancelled,
+      });
+      postIfCurrent(jobId, { type: 'result', jobId, result });
+    } else if (request.type === 'variant-equity') {
+      const result = await runVariantEquityJob(toVariantEquityConfig(request.config), {
+        onProgress: makeProgress('showdown'),
+        isCancelled,
+      });
+      postIfCurrent(jobId, { type: 'result', jobId, result });
+    } else if (request.type === 'variant-ev') {
+      const result = await runVariantEvJob(toVariantEvConfig(request.config), {
+        onProgress: makeProgress('ev'),
         isCancelled,
       });
       postIfCurrent(jobId, { type: 'result', jobId, result });

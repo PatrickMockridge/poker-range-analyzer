@@ -142,7 +142,7 @@ function drawQuality(flags: number): number {
   return 0;
 }
 
-function observedChoiceOf(action: ActionRecord, context: ActionContext): ObservedChoice {
+export function observedChoiceOf(action: ActionRecord, context: ActionContext): ObservedChoice {
   if (action.kind === 'check') return { kind: 'check' };
   if (action.kind === 'fold') return { kind: 'fold' };
   if (action.kind === 'call') return { kind: 'call' };

@@ -4,10 +4,12 @@ import type {
   SerializedEvConfig,
   SerializedOutsConfig,
   SerializedSidePotConfig,
+  SerializedVariantEquityConfig,
+  SerializedVariantEvConfig,
 } from '../workers/protocol';
 import { EquityWorkerClient, type JobError, type JobResult } from '../workers/workerClient';
 
-export type JobKind = 'equity' | 'outs' | 'sidepot' | 'ev';
+export type JobKind = 'equity' | 'outs' | 'sidepot' | 'ev' | 'variant-equity' | 'variant-ev';
 export type JobStatus = 'idle' | 'running' | 'done' | 'error' | 'cancelled';
 
 export interface ProgressState {
@@ -56,7 +58,9 @@ export function useEquityWorker() {
         | { type: 'equity'; config: SerializedEquityConfig }
         | { type: 'outs'; config: SerializedOutsConfig }
         | { type: 'sidepot-equity'; config: SerializedSidePotConfig }
-        | { type: 'ev'; config: SerializedEvConfig },
+        | { type: 'ev'; config: SerializedEvConfig }
+        | { type: 'variant-equity'; config: SerializedVariantEquityConfig }
+        | { type: 'variant-ev'; config: SerializedVariantEvConfig },
     ) => {
       setState({ status: 'running', kind, progress: null, result: null, error: null });
       getClient().run(request, {
@@ -98,7 +102,25 @@ export function useEquityWorker() {
     (config: SerializedEvConfig) => start('ev', { type: 'ev', config }),
     [start],
   );
+  const runVariantEquity = useCallback(
+    (config: SerializedVariantEquityConfig) =>
+      start('variant-equity', { type: 'variant-equity', config }),
+    [start],
+  );
+  const runVariantEv = useCallback(
+    (config: SerializedVariantEvConfig) => start('variant-ev', { type: 'variant-ev', config }),
+    [start],
+  );
   const cancel = useCallback(() => getClient().cancel(), [getClient]);
 
-  return { state, runEquity, runOuts, runSidePotEquity, runEv, cancel };
+  return {
+    state,
+    runEquity,
+    runOuts,
+    runSidePotEquity,
+    runEv,
+    runVariantEquity,
+    runVariantEv,
+    cancel,
+  };
 }

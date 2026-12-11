@@ -252,3 +252,82 @@ describe('analyzer reducer', () => {
     expect(state).toEqual(initial());
   });
 });
+
+describe('variant state', () => {
+  it('switches to Omaha and seeds ten-handed variant ranges', () => {
+    let state = initial();
+    state = analyzerReducer(state, {
+      type: 'ADD_ACTION',
+      street: 'preflop',
+      seatId: 0,
+      kind: 'call',
+      amount: 10,
+    });
+    state = analyzerReducer(state, { type: 'SET_VARIANT', variant: 'omaha-hilo' });
+    expect(state.variant).toBe('omaha-hilo');
+    expect(state.betting).toBe('pot-limit');
+    expect(state.actions).toHaveLength(0);
+    expect(state.board.flop).toHaveLength(0);
+    expect(state.seats[0].fixedHand).toBeNull();
+    expect(state.seats[0].variantRange?.entries.length).toBeGreaterThan(0);
+    expect(state.seats[0].variantRange?.variant).toBe('omaha-hilo');
+    expect(toHandState(state).variant).toBe('omaha-hilo');
+  });
+
+  it('updates variant classes, ranges, and exact five-card hands', () => {
+    let state = initial();
+    state = analyzerReducer(state, { type: 'SET_VARIANT', variant: 'five-card-draw' });
+    state = analyzerReducer(state, {
+      type: 'SET_VARIANT_CLASS_WEIGHT',
+      seatId: 0,
+      classKey: 'AAKQJ|2,1,1,1',
+      weight: 50,
+    });
+    expect(
+      state.seats[0].variantRange?.entries.some(
+        (entry) => entry.kind === 'class' && entry.classKey === 'AAKQJ|2,1,1,1',
+      ),
+    ).toBe(true);
+    state = analyzerReducer(state, {
+      type: 'SET_VARIANT_CLASS_WEIGHT',
+      seatId: 0,
+      classKey: 'AAKQJ|2,1,1,1',
+      weight: 0,
+    });
+    expect(
+      state.seats[0].variantRange?.entries.some(
+        (entry) => entry.kind === 'class' && entry.classKey === 'AAKQJ|2,1,1,1',
+      ),
+    ).toBe(false);
+    state = analyzerReducer(state, {
+      type: 'SET_HERO_HAND',
+      hand: parseCards('As Ad Ks Qh 9c'),
+    });
+    expect(state.seats[0].fixedHand).toHaveLength(5);
+    state = analyzerReducer(state, {
+      type: 'ADD_ACTION',
+      street: 'draw',
+      seatId: 0,
+      kind: 'draw',
+      draw: { discardCount: 2, discards: parseCards('Qh 9c') },
+    });
+    expect(state.actions[0].draw?.discardCount).toBe(2);
+    expect(state.actions[0].draw?.discards).toHaveLength(2);
+  });
+
+  it('tracks fixed-limit and betting-structure settings', () => {
+    let state = initial();
+    state = analyzerReducer(state, {
+      type: 'SET_BETTING_STRUCTURE',
+      betting: 'fixed-limit',
+    });
+    expect(state.betting).toBe('fixed-limit');
+    expect(state.fixedLimit).toEqual({ smallBet: 20, bigBet: 40, raiseCap: 4 });
+    state = analyzerReducer(state, {
+      type: 'SET_FIXED_LIMIT',
+      fixedLimit: { smallBet: 10, bigBet: 20, raiseCap: 5 },
+    });
+    expect(state.fixedLimit).toEqual({ smallBet: 10, bigBet: 20, raiseCap: 5 });
+    expect(toHandState(state).fixedLimit).toEqual({ smallBet: 10, bigBet: 20, raiseCap: 5 });
+  });
+});

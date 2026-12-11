@@ -3,7 +3,14 @@ import { parseCards } from './cards';
 import { CancelledError, EquityError, type PlayerSpec } from './equity';
 import { parseRange } from './notation';
 import { emptyRange } from './range';
-import { runEquityJob, runEvJob, runOutsJob, runSidePotEquityJob } from './runJobs';
+import {
+  runEquityJob,
+  runEvJob,
+  runOutsJob,
+  runSidePotEquityJob,
+  runVariantEquityJob,
+  runVariantEvJob,
+} from './runJobs';
 import type { SidePotPlayerSpec } from './equity/sidePotEquity';
 import { DEFAULT_PROFILES } from './belief/policy';
 
@@ -178,5 +185,104 @@ describe('runOutsJob', () => {
     expect(report.baseline).toBeGreaterThan(0);
     expect(report.baseline).toBeLessThan(1);
     expect(report.outs.length).toBeGreaterThan(0);
+  });
+});
+
+describe('variant job runners', () => {
+  it('runs sliced Omaha hi-lo equity with progress', async () => {
+    const progress: number[] = [];
+    const result = await runVariantEquityJob(
+      {
+        variant: 'omaha-hilo',
+        players: [
+          { id: 0, label: 'Low', fixedHand: parseCards('As 6d Qd Jd') },
+          { id: 1, label: 'High', fixedHand: parseCards('Ad 7h Ks Kd') },
+        ],
+        board: parseCards('2c 3d 4h 5s Kc'),
+        potLayers: [{ amount: 100, eligiblePlayerIds: [0, 1] }],
+        trials: 40,
+        seed: 2,
+      },
+      { onProgress: (p) => progress.push(p.done) },
+    );
+    expect(result.variant).toBe('omaha-hilo');
+    expect(result.trials).toBe(40);
+    expect(progress.length).toBeGreaterThan(0);
+    expect(result.players[0].equity).toBeCloseTo(0.5, 10);
+  });
+
+  it('runs sliced post-draw equity', async () => {
+    const result = await runVariantEquityJob({
+      variant: 'five-card-draw',
+      players: [
+        { id: 0, label: 'You', fixedHand: parseCards('As Ad 2c 3d 4h') },
+        { id: 1, label: 'Villain', fixedHand: parseCards('Ks Qh Js 9d 8c') },
+      ],
+      board: [],
+      potLayers: [{ amount: 100, eligiblePlayerIds: [0, 1] }],
+      trials: 30,
+      seed: 3,
+    });
+    expect(result.variant).toBe('five-card-draw');
+    expect(result.players[0].equity).toBeCloseTo(1, 10);
+  });
+
+  it('runs sliced variant EV and honours cancellation', async () => {
+    const report = await runVariantEvJob({
+      variant: 'omaha-hilo',
+      heroId: 0,
+      players: [
+        {
+          id: 0,
+          label: 'Hero',
+          profileId: 'balanced',
+          fixedHand: parseCards('As 5d 6c 7c'),
+          stack: 1000,
+          totalCommitted: 50,
+          committedStreet: 0,
+          allIn: false,
+          folded: false,
+        },
+        {
+          id: 1,
+          label: 'Villain',
+          profileId: 'balanced',
+          fixedHand: parseCards('Kd Qh Js Td'),
+          stack: 1000,
+          totalCommitted: 50,
+          committedStreet: 0,
+          allIn: false,
+          folded: false,
+        },
+      ],
+      board: parseCards('2c 3d 4h 8s Kc'),
+      currentBet: 0,
+      profiles: DEFAULT_PROFILES,
+      candidates: [
+        { id: 'check', label: 'Check', kind: 'check', amount: 0 },
+        { id: 'bet', label: 'Bet 50', kind: 'bet', amount: 50 },
+      ],
+      trials: 20,
+      seed: 4,
+    });
+    expect(report.candidates).toHaveLength(2);
+    expect(report.candidates[1].ev).toBeGreaterThan(100);
+
+    await expect(
+      runVariantEquityJob(
+        {
+          variant: 'omaha-hilo',
+          players: [
+            { id: 0, label: 'A', fixedHand: parseCards('As 5d 6c 7c') },
+            { id: 1, label: 'B', fixedHand: parseCards('Kd Qh Js Td') },
+          ],
+          board: parseCards('2c 3d 4h 8s Kc'),
+          potLayers: [{ amount: 100, eligiblePlayerIds: [0, 1] }],
+          trials: 100_000,
+          seed: 1,
+        },
+        { isCancelled: () => true },
+      ),
+    ).rejects.toBeInstanceOf(CancelledError);
   });
 });

@@ -2,9 +2,17 @@ import type { OutsVsFieldReport } from '../engine/draws';
 import type { EquityResult } from '../engine/equity';
 import type { SidePotEquityResult } from '../engine/equity/sidePotEquity';
 import type { CandidateEvReport } from '../engine/ev/candidateEv';
+import type { VariantEquityResult } from '../engine/equity/variantEquity';
+import type { VariantEvReport } from '../engine/ev/variantCandidateEv';
 import type { JobRequest, WorkerRequest, WorkerResponse, WorkerProgress } from './protocol';
 
-export type JobResult = EquityResult | OutsVsFieldReport | SidePotEquityResult | CandidateEvReport;
+export type JobResult =
+  | EquityResult
+  | OutsVsFieldReport
+  | SidePotEquityResult
+  | CandidateEvReport
+  | VariantEquityResult
+  | VariantEvReport;
 
 export interface JobError {
   code: string;
@@ -90,6 +98,10 @@ export class EquityWorkerClient {
       message = { type: 'outs', jobId, config: request.config };
     } else if (request.type === 'sidepot-equity') {
       message = { type: 'sidepot-equity', jobId, config: request.config };
+    } else if (request.type === 'variant-equity') {
+      message = { type: 'variant-equity', jobId, config: request.config };
+    } else if (request.type === 'variant-ev') {
+      message = { type: 'variant-ev', jobId, config: request.config };
     } else {
       message = { type: 'ev', jobId, config: request.config };
     }

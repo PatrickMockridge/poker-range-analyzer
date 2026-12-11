@@ -1,8 +1,11 @@
 import type { Card } from '../cards';
 import type { RangeWeights } from '../range';
+import type { BettingStructure, FixedLimitConfig, VariantId, VariantRange } from '../variant/types';
 
-export type Street = 'preflop' | 'flop' | 'turn' | 'river';
-export type ActionKind = 'check' | 'bet' | 'call' | 'raise' | 'fold';
+export type HoldemStreet = 'preflop' | 'flop' | 'turn' | 'river';
+export type DrawStreet = 'predraw' | 'draw' | 'postdraw';
+export type Street = HoldemStreet | DrawStreet;
+export type ActionKind = 'check' | 'bet' | 'call' | 'raise' | 'fold' | 'draw';
 export type RangeSource = 'carry' | 'preset' | 'model' | 'manual';
 
 export type Position = 'BTN' | 'SB' | 'BB' | 'UTG' | 'UTG1' | 'UTG2' | 'MP' | 'MP1' | 'HJ' | 'CO';
@@ -11,12 +14,14 @@ export interface Seat {
   id: number;
   label: string;
   stack: number;
-  /** Preflop range before any modelled action. */
+  /** Hold'em preflop range before any modelled action. */
   startingRange: RangeWeights;
+  /** Variant starting range for Omaha/draw. */
+  variantRange?: VariantRange;
   /** Policy profile id used when a source is 'model'. */
   profileId: string;
-  /** Your known hole cards (or an exposed opponent hand). */
-  fixedHand?: readonly [Card, Card];
+  /** Your known hole cards (or an exposed opponent hand); 2/4/5 by variant. */
+  fixedHand?: readonly Card[];
 }
 
 export interface ActionRecord {
@@ -30,8 +35,16 @@ export interface ActionRecord {
   raiseTo?: number;
   source: RangeSource;
   presetId?: string;
-  /** Per-combo belief override; replaces the posterior at this node. */
+  /** Hold'em per-combo belief override; replaces the posterior at this node. */
   manualRange?: Float32Array;
+  /** Variant (Omaha/draw) belief override; replaces the posterior at this node. */
+  manualVariantRange?: VariantRange;
+  /** Draw-exchange record (5-card draw). `discardCount` is public. */
+  draw?: {
+    discardCount: number;
+    discards?: Card[];
+    replacements?: Card[];
+  };
 }
 
 export interface BoardState {
@@ -41,6 +54,11 @@ export interface BoardState {
 }
 
 export interface HandState {
+  /** Defaults to hold'em when omitted. */
+  variant?: VariantId;
+  /** Defaults to the variant's traditional structure when omitted. */
+  betting?: BettingStructure;
+  fixedLimit?: FixedLimitConfig;
   seats: Seat[];
   buttonSeatId: number;
   smallBlind: number;
@@ -76,6 +94,8 @@ export type ReplayErrorCode =
   | 'ILLEGAL_BET'
   | 'ILLEGAL_CALL'
   | 'ILLEGAL_RAISE'
+  | 'ILLEGAL_DRAW'
+  | 'DRAW_INCOMPLETE'
   | 'SEAT_INACTIVE';
 
 export interface ReplayError {
@@ -130,6 +150,8 @@ export interface Replay {
   contributions: number[];
   /** Context for each successfully applied action, in order. */
   actionContexts: ActionContext[];
+  /** Fixed-limit only: bets/raises made on the current betting round. */
+  betsThisStreet?: number;
   /** Validation errors encountered while replaying (also returned alongside). */
   errors: ReplayError[];
 }
@@ -144,4 +166,5 @@ export type LegalAction =
   | { kind: 'call'; amount: number }
   | { kind: 'bet'; min: number; max: number }
   | { kind: 'raise'; minRaiseTo: number; maxRaiseTo: number }
-  | { kind: 'fold' };
+  | { kind: 'fold' }
+  | { kind: 'draw'; min: number; max: number };

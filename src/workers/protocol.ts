@@ -14,6 +14,13 @@ import type {
   EvPlayerState,
   HeroCandidate,
 } from '../engine/ev/candidateEv';
+import type { VariantEquityConfig, VariantEquityResult } from '../engine/equity/variantEquity';
+import type {
+  VariantEvConfig,
+  VariantEvReport,
+  VariantHeroCandidate,
+} from '../engine/ev/variantCandidateEv';
+import type { SparseBelief, VariantId } from '../engine/variant/types';
 
 export interface SerializedPlayer {
   label: string;
@@ -85,15 +92,53 @@ export interface SerializedEvConfig {
   seed: number;
 }
 
+export interface SerializedVariantPlayer {
+  id: number;
+  label: string;
+  profileId: string;
+  belief?: SparseBelief;
+  fixedHand?: number[];
+  stack: number;
+  totalCommitted: number;
+  committedStreet: number;
+  allIn: boolean;
+  folded: boolean;
+}
+
+export interface SerializedVariantEquityConfig {
+  variant: VariantId;
+  players: SerializedVariantPlayer[];
+  board: number[];
+  deadCards: number[];
+  potLayers: SerializedSidePotLayer[];
+  trials: number;
+  seed: number;
+}
+
+export interface SerializedVariantEvConfig {
+  variant: VariantId;
+  heroId: number;
+  players: SerializedVariantPlayer[];
+  board: number[];
+  deadCards: number[];
+  currentBet: number;
+  profiles: PolicyProfile[];
+  candidates: VariantHeroCandidate[];
+  trials: number;
+  seed: number;
+}
+
 export type JobRequest =
   | { type: 'equity'; config: SerializedEquityConfig }
   | { type: 'outs'; config: SerializedOutsConfig }
   | { type: 'sidepot-equity'; config: SerializedSidePotConfig }
-  | { type: 'ev'; config: SerializedEvConfig };
+  | { type: 'ev'; config: SerializedEvConfig }
+  | { type: 'variant-equity'; config: SerializedVariantEquityConfig }
+  | { type: 'variant-ev'; config: SerializedVariantEvConfig };
 
 export type WorkerRequest = (JobRequest & { jobId: number }) | { type: 'cancel'; jobId: number };
 
-export type JobPhase = 'sampling' | 'exact' | 'showdown' | 'ev' | 'finalizing';
+export type JobPhase = 'sampling' | 'exact' | 'showdown' | 'ev' | 'draw' | 'low' | 'finalizing';
 
 export interface WorkerProgress {
   type: 'progress';
@@ -108,7 +153,13 @@ export interface WorkerProgress {
 export interface WorkerResult {
   type: 'result';
   jobId: number;
-  result: EquityResult | OutsVsFieldReport | SidePotEquityResult | CandidateEvReport;
+  result:
+    | EquityResult
+    | OutsVsFieldReport
+    | SidePotEquityResult
+    | CandidateEvReport
+    | VariantEquityResult
+    | VariantEvReport;
 }
 
 export interface WorkerCancelled {
@@ -187,6 +238,50 @@ export function toSidePotEquityConfig(config: SerializedSidePotConfig): SidePotE
       amount: layer.amount,
       eligiblePlayerIds: layer.eligiblePlayerIds,
     })),
+    trials: config.trials,
+    seed: config.seed,
+  };
+}
+
+export function toVariantEquityConfig(config: SerializedVariantEquityConfig): VariantEquityConfig {
+  return {
+    variant: config.variant,
+    players: config.players.map((player) => ({
+      id: player.id,
+      label: player.label,
+      belief: player.belief,
+      fixedHand: player.fixedHand,
+      folded: player.folded,
+    })),
+    board: config.board,
+    deadCards: config.deadCards,
+    potLayers: config.potLayers,
+    trials: config.trials,
+    seed: config.seed,
+  };
+}
+
+export function toVariantEvConfig(config: SerializedVariantEvConfig): VariantEvConfig {
+  return {
+    variant: config.variant,
+    heroId: config.heroId,
+    players: config.players.map((player) => ({
+      id: player.id,
+      label: player.label,
+      profileId: player.profileId,
+      belief: player.belief,
+      fixedHand: player.fixedHand,
+      stack: player.stack,
+      totalCommitted: player.totalCommitted,
+      committedStreet: player.committedStreet,
+      allIn: player.allIn,
+      folded: player.folded,
+    })),
+    board: config.board,
+    deadCards: config.deadCards,
+    currentBet: config.currentBet,
+    profiles: new Map(config.profiles.map((profile) => [profile.id, profile])),
+    candidates: config.candidates,
     trials: config.trials,
     seed: config.seed,
   };

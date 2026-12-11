@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Card } from '../engine/cards';
 import { CardPicker } from './CardPicker';
 import { CardView } from './CardView';
@@ -7,66 +7,80 @@ export function HeroHandPicker({
   hand,
   used,
   onChange,
+  slots = 2,
+  title = 'Your hole cards',
 }: {
-  hand: readonly [Card, Card] | null;
+  hand: readonly Card[] | null;
   used: ReadonlySet<Card>;
-  onChange: (hand: [Card, Card] | null) => void;
+  onChange: (hand: Card[] | null) => void;
+  slots?: 2 | 4 | 5;
+  title?: string;
 }) {
-  const [pending, setPending] = useState<Card | null>(null);
-  const localUsed = pending !== null ? new Set([...used, pending]) : used;
+  const [pending, setPending] = useState<Card[]>([]);
+  useEffect(() => {
+    setPending((current) => current.slice(0, slots));
+  }, [slots]);
 
-  const pick = (slot: 0 | 1, card: Card): void => {
+  const localUsed = new Set([...used, ...pending]);
+  const shown: Array<Card | null> = hand
+    ? Array.from({ length: slots }, (_, index) => hand[index] ?? null)
+    : Array.from({ length: slots }, (_, index) => pending[index] ?? null);
+
+  const pick = (slot: number, card: Card): void => {
     if (hand) {
-      const next: [Card, Card] = [hand[0], hand[1]];
+      const next: Array<Card | undefined> = Array.from(
+        { length: slots },
+        (_, index) => hand[index],
+      );
       next[slot] = card;
-      onChange(next);
-    } else if (pending === null) {
-      setPending(card);
+      onChange(next.filter((entry): entry is Card => entry !== undefined));
+      return;
+    }
+    const next: Array<Card | undefined> = pending.slice();
+    while (next.length < slot) next.push(undefined);
+    next[slot] = card;
+    const compact = next.filter((entry): entry is Card => entry !== undefined);
+    if (compact.length === slots) {
+      onChange(compact);
+      setPending([]);
     } else {
-      onChange([pending, card]);
-      setPending(null);
+      setPending(compact);
     }
   };
 
-  const remove = (slot: 0 | 1): void => {
+  const remove = (slot: number): void => {
     if (hand) {
       onChange(null);
-    } else if (pending !== null && slot === 0) {
-      setPending(null);
+    } else {
+      setPending((current) => current.filter((_, index) => index !== slot));
     }
   };
-
-  const shown: Array<Card | null> = hand
-    ? [hand[0], hand[1]]
-    : pending !== null
-      ? [pending, null]
-      : [null, null];
 
   return (
     <div className="panel">
       <div className="panel-head">
-        <h2>Your hole cards</h2>
+        <h2>{title}</h2>
         <span className="muted small">Lock cards to condition ranges and analyse your hand</span>
       </div>
       <div className="hand-row">
-        {([0, 1] as const).map((slot) =>
+        {Array.from({ length: slots }, (_, slot) =>
           shown[slot] !== null ? (
-            <CardView key={slot} card={shown[slot]} onRemove={() => remove(slot)} />
+            <CardView key={slot} card={shown[slot]!} onRemove={() => remove(slot)} />
           ) : (
             <CardPicker
               key={slot}
               used={localUsed}
               onPick={(picked) => pick(slot, picked)}
-              label={slot === 0 ? 'Pick card 1' : 'Pick card 2'}
+              label={`Pick card ${slot + 1}`}
             />
           ),
         )}
-        {(hand || pending !== null) && (
+        {(hand || pending.length > 0) && (
           <button
             type="button"
             className="button ghost small"
             onClick={() => {
-              setPending(null);
+              setPending([]);
               onChange(null);
             }}
           >

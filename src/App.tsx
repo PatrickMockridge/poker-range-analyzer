@@ -1,16 +1,18 @@
-import { useMemo, useReducer } from 'react';
+import { useMemo, useReducer, type Dispatch } from 'react';
 import { compositionOf } from './engine/belief/conditioning';
 import { BoardFeatureCache } from './engine/belief/features';
 import { defaultProfile } from './engine/belief/policy';
 import type { Card } from './engine/cards';
 import { replayHand } from './engine/hand/replay';
 import { useEquityWorker } from './hooks/useEquityWorker';
+import type { AnalyzerAction, AnalyzerState } from './state/analyzerReducer';
 import { analyzerReducer, createInitialAnalyzerState, toHandState } from './state/analyzerReducer';
 import {
   selectConditioning,
   selectSelectedNode,
   selectSelectedTimeline,
 } from './state/analyzerSelectors';
+import { VariantApp } from './components/analyzer/VariantApp';
 import { ActionEntry, type AddedAction } from './components/analyzer/ActionEntry';
 import { ActionTimeline } from './components/analyzer/ActionTimeline';
 import { AnalyzerSeatStrip } from './components/analyzer/AnalyzerSeatStrip';
@@ -21,6 +23,19 @@ import { HeroHandPicker } from './components/HeroHandPicker';
 
 export default function App() {
   const [state, dispatch] = useReducer(analyzerReducer, undefined, createInitialAnalyzerState);
+  if (state.variant !== 'holdem') {
+    return <VariantApp state={state} dispatch={dispatch} />;
+  }
+  return <HoldemApp state={state} dispatch={dispatch} />;
+}
+
+function HoldemApp({
+  state,
+  dispatch,
+}: {
+  state: AnalyzerState;
+  dispatch: Dispatch<AnalyzerAction>;
+}) {
   const featureCache = useMemo(() => new BoardFeatureCache(), []);
   const equityWorker = useEquityWorker();
   const evWorker = useEquityWorker();
@@ -151,6 +166,11 @@ export default function App() {
         onEditStartingRange={(seatId) => dispatch({ type: 'SELECT_SEAT', seatId })}
         onClearActions={() => dispatch({ type: 'RESET_ACTIONS' })}
         onReset={() => dispatch({ type: 'RESET_HAND' })}
+        onVariant={(variant) => dispatch({ type: 'SET_VARIANT', variant })}
+        onBetting={(betting) => dispatch({ type: 'SET_BETTING_STRUCTURE', betting })}
+        onFixedLimit={(field, value) =>
+          dispatch({ type: 'SET_FIXED_LIMIT', fixedLimit: { [field]: value } })
+        }
       />
 
       <AnalyzerSeatStrip

@@ -1,6 +1,11 @@
 import type { Bucket } from '../engine/belief/buckets';
 import { DEFAULT_PROFILES, normalizeProfile, type PolicyProfile } from '../engine/belief/policy';
 import { COMBO_CLASS, COMBO_COUNT, type Card } from '../engine/cards';
+import { assignPositions } from '../engine/hand/positions';
+import type { Position } from '../engine/hand/types';
+import { parseRange } from '../engine/notation';
+import { presetRange } from '../engine/presets';
+import { cloneRange, setClass } from '../engine/range';
 import type { RangeWeights } from '../engine/range';
 import type {
   ActionKind,
@@ -10,9 +15,14 @@ import type {
   RangeSource,
   Street,
 } from '../engine/hand/types';
-import { parseRange } from '../engine/notation';
-import { presetRange } from '../engine/presets';
-import { cloneRange, setClass } from '../engine/range';
+import { variantPresetAsRange, variantPresetsFor } from '../engine/variant/presets';
+import { variantSpec } from '../engine/variant/registry';
+import type {
+  BettingStructure,
+  FixedLimitConfig,
+  VariantId,
+  VariantRange,
+} from '../engine/variant/types';
 
 export type AnalyzerTab = 'range' | 'composition' | 'policy' | 'equity' | 'ev' | 'pots';
 export type GridMode = 'prior' | 'posterior';
@@ -22,9 +32,12 @@ export interface AnalyzerSeatState {
   id: number;
   label: string;
   stack: number;
+  /** Hold'em 169-class starting range. */
   startingRange: RangeWeights;
+  /** Omaha/draw class/combo starting range. */
+  variantRange: VariantRange | null;
   profileId: string;
-  fixedHand: [Card, Card] | null;
+  fixedHand: Card[] | null;
 }
 
 export interface AnalyzerUiState {
@@ -37,6 +50,9 @@ export interface AnalyzerUiState {
 }
 
 export interface AnalyzerState {
+  variant: VariantId;
+  betting: BettingStructure;
+  fixedLimit: FixedLimitConfig;
   seats: AnalyzerSeatState[];
   buttonSeatId: number;
   smallBlind: number;
@@ -53,10 +69,26 @@ export interface AnalyzerState {
 }
 
 export type AnalyzerAction =
+  | { type: 'SET_VARIANT'; variant: VariantId }
+  | { type: 'SET_BETTING_STRUCTURE'; betting: BettingStructure }
+  | { type: 'SET_FIXED_LIMIT'; fixedLimit: Partial<FixedLimitConfig> }
   | { type: 'ADD_SEAT' }
   | { type: 'REMOVE_SEAT'; seatId: number }
   | { type: 'SET_STACK'; seatId: number; stack: number }
-  | { type: 'SET_HERO_HAND'; hand: [Card, Card] | null }
+  | { type: 'SET_HERO_HAND'; hand: Card[] | null }
+  | { type: 'SET_SEAT_HAND'; seatId: number; hand: Card[] | null }
+  | { type: 'SET_VARIANT_RANGE'; seatId: number; range: VariantRange }
+  | {
+      type: 'SET_VARIANT_CLASS_WEIGHT';
+      seatId: number;
+      classKey: string;
+      weight: number;
+    }
+  | {
+      type: 'SET_ACTION_MANUAL_VARIANT_RANGE';
+      actionId: number;
+      range: VariantRange | undefined;
+    }
   | { type: 'SET_BLIND'; field: 'smallBlind' | 'bigBlind' | 'ante'; value: number }
   | { type: 'SET_BUTTON'; seatId: number }
   | { type: 'SET_BOARD'; board: BoardState }
@@ -73,6 +105,8 @@ export type AnalyzerAction =
       source?: RangeSource;
       presetId?: string;
       manualRange?: Float32Array;
+      manualVariantRange?: VariantRange;
+      draw?: ActionRecord['draw'];
     }
   | { type: 'TRUNCATE_FROM'; actionId: number }
   | { type: 'UNDO_ACTION' }
@@ -82,6 +116,7 @@ export type AnalyzerAction =
       source: RangeSource;
       presetId?: string;
       manualRange?: Float32Array;
+      manualVariantRange?: VariantRange;
     }
   | { type: 'PAINT_MANUAL'; actionId: number; classIds: number[]; weight: number }
   | { type: 'PAINT_STARTING'; seatId: number; classIds: number[]; weight: number }
@@ -118,9 +153,51 @@ function newSeat(id: number): AnalyzerSeatState {
     label: id === 0 ? 'You' : `Opponent ${id}`,
     stack: 1000,
     startingRange: parseRange(DEFAULT_NEW_SEAT_RANGE).weights,
+    variantRange: null,
     profileId: 'balanced',
     fixedHand: null,
   };
+}
+
+function holdemRangeFor(position: Position): RangeWeights {
+  if (position === 'BB') {
+    try {
+      return presetRange('BB_defend_vs_BTN');
+    } catch {
+      return parseRange(DEFAULT_NEW_SEAT_RANGE).weights;
+    }
+  }
+  if (position === 'SB') {
+    try {
+      return presetRange('SB_open');
+    } catch {
+      return parseRange(DEFAULT_NEW_SEAT_RANGE).weights;
+    }
+  }
+  try {
+    return presetRange(`${position}_open`);
+  } catch {
+    return parseRange(DEFAULT_NEW_SEAT_RANGE).weights;
+  }
+}
+
+function variantRangeFor(variant: VariantId, position: Position): VariantRange | null {
+  if (variant === 'holdem') return null;
+  const prefix = variant === 'omaha-hilo' ? 'omaha' : 'draw';
+  const presets = variantPresetsFor(variant);
+  let id: string;
+  if (position === 'BB') id = `${prefix}_BB_defend_vs_BTN`;
+  else if (position === 'SB') id = `${prefix}_SB_open`;
+  else id = `${prefix}_${position}_open`;
+  const preset =
+    presets.find((entry) => entry.id === id) ??
+    presets.find((entry) => entry.action === 'open') ??
+    presets[0];
+  return preset ? variantPresetAsRange(preset) : null;
+}
+
+function defaultFixedLimit(bigBlind: number): FixedLimitConfig {
+  return { smallBet: bigBlind, bigBet: bigBlind * 2, raiseCap: 4 };
 }
 
 function relabel(seats: AnalyzerSeatState[]): AnalyzerSeatState[] {
@@ -133,12 +210,16 @@ function relabel(seats: AnalyzerSeatState[]): AnalyzerSeatState[] {
 
 export function createInitialAnalyzerState(): AnalyzerState {
   return {
+    variant: 'holdem',
+    betting: 'no-limit',
+    fixedLimit: defaultFixedLimit(20),
     seats: relabel([
       {
         id: 0,
         label: 'You',
         stack: 1000,
         startingRange: presetRange('BTN_open'),
+        variantRange: null,
         profileId: 'balanced',
         fixedHand: null,
       },
@@ -147,6 +228,7 @@ export function createInitialAnalyzerState(): AnalyzerState {
         label: 'Opponent 1',
         stack: 1000,
         startingRange: presetRange('BB_defend_vs_BTN'),
+        variantRange: null,
         profileId: 'balanced',
         fixedHand: null,
       },
@@ -174,11 +256,15 @@ export function createInitialAnalyzerState(): AnalyzerState {
 
 export function toHandState(state: AnalyzerState): HandState {
   return {
+    variant: state.variant,
+    betting: state.betting,
+    fixedLimit: state.fixedLimit,
     seats: state.seats.map((seat) => ({
       id: seat.id,
       label: seat.label,
       stack: seat.stack,
       startingRange: seat.startingRange,
+      variantRange: seat.variantRange ?? undefined,
       profileId: seat.profileId,
       fixedHand: seat.fixedHand ?? undefined,
     })),
@@ -196,10 +282,12 @@ function usedCards(state: AnalyzerState): Set<Card> {
   if (state.board.turn !== null) used.add(state.board.turn);
   if (state.board.river !== null) used.add(state.board.river);
   for (const seat of state.seats) {
-    if (seat.fixedHand) {
-      used.add(seat.fixedHand[0]);
-      used.add(seat.fixedHand[1]);
-    }
+    if (seat.fixedHand) for (const card of seat.fixedHand) used.add(card);
+  }
+  for (const action of state.actions) {
+    if (!action.draw) continue;
+    for (const card of action.draw.discards ?? []) used.add(card);
+    for (const card of action.draw.replacements ?? []) used.add(card);
   }
   return used;
 }
@@ -226,9 +314,73 @@ function addBoardCard(
 
 export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): AnalyzerState {
   switch (action.type) {
+    case 'SET_VARIANT': {
+      if (action.variant === state.variant) return state;
+      const spec = variantSpec(action.variant);
+      let positions: Position[] = state.seats.map(() => 'BTN');
+      try {
+        positions = assignPositions(state.seats.length, state.buttonSeatId);
+      } catch {
+        positions = state.seats.map(() => 'BTN');
+      }
+      const seats = state.seats.map((seat, index) => ({
+        ...seat,
+        startingRange:
+          action.variant === 'holdem' ? holdemRangeFor(positions[index]) : seat.startingRange,
+        variantRange: variantRangeFor(action.variant, positions[index]),
+        fixedHand: null,
+      }));
+      return {
+        ...state,
+        variant: action.variant,
+        betting: spec.defaultStructure,
+        fixedLimit: defaultFixedLimit(state.bigBlind),
+        seats,
+        board: { flop: [], turn: null, river: null },
+        actions: [],
+        nextActionId: 1,
+        ui: {
+          ...state.ui,
+          selectedSeatId: 0,
+          selectedActionId: null,
+          tab: 'range',
+          gridMode: 'posterior',
+        },
+        setupOpen: true,
+      };
+    }
+    case 'SET_BETTING_STRUCTURE':
+      return {
+        ...state,
+        betting: action.betting,
+        fixedLimit: defaultFixedLimit(state.bigBlind),
+      };
+    case 'SET_FIXED_LIMIT': {
+      const fixedLimit = { ...state.fixedLimit, ...action.fixedLimit };
+      return {
+        ...state,
+        fixedLimit: {
+          smallBet: Math.max(1, Math.floor(fixedLimit.smallBet) || 1),
+          bigBet: Math.max(1, Math.floor(fixedLimit.bigBet) || 1),
+          raiseCap: Math.max(1, Math.floor(fixedLimit.raiseCap) || 4),
+        },
+      };
+    }
     case 'ADD_SEAT': {
       if (state.seats.length >= 10) return state;
       const seats = relabel([...state.seats, newSeat(state.seats.length)]);
+      if (state.variant !== 'holdem') {
+        try {
+          const positions = assignPositions(seats.length, state.buttonSeatId);
+          const last = seats.length - 1;
+          seats[last] = {
+            ...seats[last],
+            variantRange: variantRangeFor(state.variant, positions[last]),
+          };
+        } catch {
+          // keep the plain seat when positions cannot be assigned
+        }
+      }
       return {
         ...state,
         seats,
@@ -261,13 +413,69 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
     }
     case 'SET_HERO_HAND': {
       const seats = state.seats.slice();
-      seats[0] = { ...seats[0], fixedHand: action.hand };
+      seats[0] = {
+        ...seats[0],
+        fixedHand: action.hand ? action.hand.slice() : null,
+      };
       return { ...state, seats };
+    }
+    case 'SET_SEAT_HAND': {
+      const seats = state.seats.slice();
+      const seat = seats[action.seatId];
+      if (!seat) return state;
+      seats[action.seatId] = {
+        ...seat,
+        fixedHand: action.hand ? action.hand.slice() : null,
+      };
+      return { ...state, seats };
+    }
+    case 'SET_VARIANT_RANGE': {
+      const seats = state.seats.slice();
+      const seat = seats[action.seatId];
+      if (!seat) return state;
+      seats[action.seatId] = {
+        ...seat,
+        variantRange: {
+          variant: action.range.variant,
+          entries: action.range.entries.map((entry) => ({ ...entry })),
+        },
+      };
+      return { ...state, seats };
+    }
+    case 'SET_VARIANT_CLASS_WEIGHT': {
+      if (state.variant === 'holdem') return state;
+      const seats = state.seats.slice();
+      const seat = seats[action.seatId];
+      if (!seat) return state;
+      const weight = Math.max(0, Math.min(100, Math.round(action.weight)));
+      const current = seat.variantRange ?? { variant: state.variant, entries: [] };
+      const entries = current.entries.filter(
+        (entry) => !(entry.kind === 'class' && entry.classKey === action.classKey),
+      );
+      if (weight > 0) entries.push({ kind: 'class', classKey: action.classKey, weight });
+      seats[action.seatId] = {
+        ...seat,
+        variantRange: { variant: current.variant, entries },
+      };
+      return { ...state, seats };
+    }
+    case 'SET_ACTION_MANUAL_VARIANT_RANGE': {
+      const actions = state.actions.slice();
+      const index = actions.findIndex((entry) => entry.id === action.actionId);
+      if (index < 0) return state;
+      actions[index] = {
+        ...actions[index],
+        source: action.range ? 'manual' : 'carry',
+        manualVariantRange: action.range,
+      };
+      return { ...state, actions };
     }
     case 'SET_BLIND': {
       const value = Math.max(0, Math.floor(action.value) || 0);
       if (action.field !== 'ante' && value <= 0) return state;
-      return { ...state, [action.field]: value };
+      const next = { ...state, [action.field]: value };
+      if (action.field === 'bigBlind') next.fixedLimit = defaultFixedLimit(value);
+      return next;
     }
     case 'SET_BUTTON':
       return action.seatId >= 0 && action.seatId < state.seats.length
@@ -300,9 +508,15 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
         kind: action.kind,
         amount: action.amount ?? 0,
         raiseTo: action.raiseTo,
-        source: action.source ?? (action.street === 'preflop' ? 'carry' : 'model'),
+        source:
+          action.source ??
+          (action.street === 'preflop' || action.street === 'predraw' || action.kind === 'draw'
+            ? 'carry'
+            : 'model'),
         presetId: action.presetId,
         manualRange: action.manualRange,
+        manualVariantRange: action.manualVariantRange,
+        draw: action.draw,
       };
       return {
         ...state,
@@ -353,6 +567,10 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
         manualRange:
           action.source === 'manual'
             ? (action.manualRange ?? actions[index].manualRange)
+            : undefined,
+        manualVariantRange:
+          action.source === 'manual'
+            ? (action.manualVariantRange ?? actions[index].manualVariantRange)
             : undefined,
       };
       return { ...state, actions };

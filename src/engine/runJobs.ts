@@ -11,6 +11,16 @@ import {
   type CandidateEvReport,
 } from './ev/candidateEv';
 import {
+  VariantEquityEngine,
+  type VariantEquityConfig,
+  type VariantEquityResult,
+} from './equity/variantEquity';
+import {
+  VariantEvEngine,
+  type VariantEvConfig,
+  type VariantEvReport,
+} from './ev/variantCandidateEv';
+import {
   CancelledError,
   MonteCarloEngine,
   isExactEligible,
@@ -154,6 +164,71 @@ export async function runEvJob(
       hooks.onProgress?.({
         done: engine.accepted,
         total: engine.target,
+        elapsedMs: now - started,
+      });
+    }
+    await yieldToEventLoop();
+  }
+  return engine.result();
+}
+
+/** Sparse variant equity (Omaha hi-lo or 5-card draw). */
+export async function runVariantEquityJob(
+  config: VariantEquityConfig,
+  hooks: JobHooks = {},
+): Promise<VariantEquityResult> {
+  const started = Date.now();
+  const engine = new VariantEquityEngine(config);
+  let chunk = 500;
+  let lastProgress = 0;
+
+  while (!engine.done) {
+    if (hooks.isCancelled?.()) throw new CancelledError();
+    const chunkStart = Date.now();
+    engine.step(chunk);
+    const chunkMs = Date.now() - chunkStart;
+    if (chunkMs < 8) chunk = Math.min(chunk * 2, 20_000);
+    else if (chunkMs > 24) chunk = Math.max(50, chunk >> 1);
+
+    const now = Date.now();
+    if (now - lastProgress >= 100 || engine.done) {
+      lastProgress = now;
+      hooks.onProgress?.({
+        done: engine.attempts,
+        total: config.trials,
+        equities: engine.snapshot().map((player) => player.equity),
+        elapsedMs: now - started,
+      });
+    }
+    await yieldToEventLoop();
+  }
+  return engine.result();
+}
+
+/** Sparse variant candidate EV (Omaha hi-lo or post-draw). */
+export async function runVariantEvJob(
+  config: VariantEvConfig,
+  hooks: JobHooks = {},
+): Promise<VariantEvReport> {
+  const started = Date.now();
+  const engine = new VariantEvEngine(config);
+  let chunk = 200;
+  let lastProgress = 0;
+
+  while (!engine.done) {
+    if (hooks.isCancelled?.()) throw new CancelledError();
+    const chunkStart = Date.now();
+    engine.step(chunk);
+    const chunkMs = Date.now() - chunkStart;
+    if (chunkMs < 8) chunk = Math.min(chunk * 2, 10_000);
+    else if (chunkMs > 24) chunk = Math.max(25, chunk >> 1);
+
+    const now = Date.now();
+    if (now - lastProgress >= 100 || engine.done) {
+      lastProgress = now;
+      hooks.onProgress?.({
+        done: engine.attempts,
+        total: config.trials,
         elapsedMs: now - started,
       });
     }

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { ConditioningResult } from '../../engine/belief/conditioning';
 import type { CandidateEvReport, HeroCandidate } from '../../engine/ev/candidateEv';
+import { bettingRulesOf, betUnitForStreet } from '../../engine/hand/betting';
 import { firstToActOnNewStreet, getLegalActions } from '../../engine/hand/replay';
 import { nextStreet } from '../../engine/hand/positions';
+import { variantSpec } from '../../engine/variant/registry';
 import type { LegalAction, Replay, Street } from '../../engine/hand/types';
 import { randomSeed } from '../../engine/rng';
 import type { WorkerJobState } from '../../hooks/useEquityWorker';
@@ -75,18 +77,31 @@ function buildDecision(
     return { decision: null, hint: `The ${next} action starts with ${label}.` };
   }
   const seat = replay.seats[0];
+  const rules = bettingRulesOf(hand);
+  const spec = variantSpec(state.variant);
+  let legal: LegalAction[] = [];
+  if (seat.stack > 0) {
+    if (rules.structure === 'fixed-limit') {
+      const amount = Math.min(betUnitForStreet(spec, next, rules), seat.stack);
+      legal =
+        amount > 0
+          ? [{ kind: 'check' }, { kind: 'bet', min: amount, max: amount }]
+          : [{ kind: 'check' }];
+    } else {
+      const pot = replay.contributions.reduce((sum, chips) => sum + chips, 0);
+      const max = rules.structure === 'pot-limit' ? Math.min(seat.stack, pot) : seat.stack;
+      legal =
+        max > 0
+          ? [{ kind: 'check' }, { kind: 'bet', min: Math.min(state.bigBlind, max), max }]
+          : [{ kind: 'check' }];
+    }
+  }
   return {
     decision: {
       street: next,
       currentBet: 0,
       committedStreet: replay.seats.map(() => 0),
-      legal:
-        seat.stack > 0
-          ? [
-              { kind: 'check' },
-              { kind: 'bet', min: Math.min(state.bigBlind, seat.stack), max: seat.stack },
-            ]
-          : [],
+      legal,
     },
     hint: '',
   };
