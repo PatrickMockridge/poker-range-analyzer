@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
+            window.path_to_searchindex_js = "../searchindex-f74ed2d3.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-529379b5.js"></script>
@@ -189,10 +189,12 @@ the board, and the hero’s cards. Everything here changes the state the rest of
 <h2 id="do-this"><a class="header" href="#do-this">Do this</a></h2>
 <h3 id="choose-the-game-and-betting-structure"><a class="header" href="#choose-the-game-and-betting-structure">Choose the game and betting structure</a></h3>
 <ol>
-<li>If the setup panel is collapsed, press <span class="ui" data-control="analyzer.setup.toggle">Show</span>
-to expand it.</li>
-<li>Pick the game with <span class="ui" data-control="analyzer.setup.variant">Game</span>: Texas
-Hold’em, Omaha Hi-Lo, or 5-card draw.</li>
+<li>Pick the game with the persistent <span class="ui" data-control="analyzer.setup.variant">Game</span>
+selector: <strong>Hold’em</strong>, <strong>Omaha Hi-Lo</strong>, or <strong>5-card draw</strong>. The selector stays visible even
+when the setup panel is collapsed. Changing it clears the action line, hole cards, and
+ranges, so the app asks first when the hand is not empty.</li>
+<li>Press <span class="ui" data-control="analyzer.setup.toggle">Show setup</span> to expand the
+betting, blind, and seat fields.</li>
 <li>Pick the betting structure with <span class="ui" data-control="analyzer.setup.betting">Betting</span>:
 no-limit, pot-limit, or fixed-limit.</li>
 <li>For fixed-limit games, set the small bet, big bet, and raise cap with
