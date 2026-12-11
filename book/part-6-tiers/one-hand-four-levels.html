@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -182,9 +182,9 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="one-hand-at-four-levels"><a class="header" href="#one-hand-at-four-levels">One hand at four levels</a></h1>
-<p>The same hand can be understood at four different depths. The cards do not change; the
-questions do. This chapter takes one turn decision and looks at it as a beginner, an
-intermediate player, an advanced player, and a pro.</p>
+<p>The same hand can be understood at four depths of mathematics. The cards do not change; the
+questions do. This chapter takes one turn decision and looks at it as a counting problem, an
+expectation problem, a Bayesian problem, and a model-risk problem.</p>
 <h2 id="the-hand"><a class="header" href="#the-hand">The hand</a></h2>
 <p>You are on the button with <span class="card black">A♠</span>
 <span class="card black">5♠</span>. The big blind is a tight player.</p>
@@ -195,13 +195,8 @@ intermediate player, an advanced player, and a pro.</p>
 <li>Turn: <span class="card black">9♣</span>. The big blind checks. You are to act.</li>
 <li>Pot: 280 chips. You have the nut flush draw and an ace overcard.</li>
 </ul>
-<p>The analyzer’s posterior for the big blind is not the preflop range; it is the range that
-called preflop, checked and called the flop, and checked the turn. That range is narrower and
-more value-heavy than the starting range. The hero’s exact hand is fixed.</p>
-<p><a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" href="../../?example=holdem-turn-semi-bluff">Open this hand in the analyzer ↗</a></p>
+<p><a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" data-tab="ev" data-setup="0" href="../../?example=holdem-turn-semi-bluff&amp;tab=ev&amp;setup=0">Open this hand in the analyzer ↗</a></p>
 <h2 id="the-numbers"><a class="header" href="#the-numbers">The numbers</a></h2>
-<p>The generated table below uses a fixed seed and trial count. The browser uses a different random
-seed when you press Run, so the numbers will move slightly within the confidence interval.</p>
 <p><strong>Street:</strong> turn · <strong>Pot:</strong> 280 chips · <strong>Actions:</strong> 6 · <strong>To act:</strong> You (BTN)</p>
 <p><strong>Seed:</strong> 20261212 · <strong>Trials:</strong> 10,000</p>
 <div class="table-wrapper">
@@ -221,7 +216,7 @@ seed when you press Run, so the numbers will move slightly within the confidence
 <tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
-<tr><td>Check</td><td style="text-align: right">105.8</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±2.6</td></tr>
+<tr><td>Check</td><td style="text-align: right">105.8</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±2.6</td></tr>
 <tr><td>Bet 93</td><td style="text-align: right">188.9</td><td style="text-align: right">56.3%</td><td style="text-align: right">70.4</td><td style="text-align: right">—</td><td style="text-align: right">±3.5</td></tr>
 <tr><td>Bet 140</td><td style="text-align: right">184.8</td><td style="text-align: right">56.3%</td><td style="text-align: right">67.3</td><td style="text-align: right">—</td><td style="text-align: right">±4.1</td></tr>
 <tr><td>Bet 210</td><td style="text-align: right">177.7</td><td style="text-align: right">56.3%</td><td style="text-align: right">44.6</td><td style="text-align: right">—</td><td style="text-align: right">±4.9</td></tr>
@@ -230,120 +225,166 @@ seed when you press Run, so the numbers will move slightly within the confidence
 </tbody>
 </table>
 </div>
+<h3 id="same-decision-different-opponent-assumptions"><a class="header" href="#same-decision-different-opponent-assumptions">Same decision, different opponent assumptions</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Villain profile</th><th style="text-align: right">Call EV</th><th style="text-align: right">Check EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
+</thead>
+<tbody>
+<tr><td>balanced</td><td style="text-align: right">—</td><td style="text-align: right">106.1</td><td style="text-align: right">174.9</td><td>Bet 93</td><td style="text-align: right">47.0%</td></tr>
+<tr><td>tight</td><td style="text-align: right">—</td><td style="text-align: right">105.8</td><td style="text-align: right">188.9</td><td>Bet 93</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>lag</td><td style="text-align: right">—</td><td style="text-align: right">108.4</td><td style="text-align: right">171.2</td><td>Bet 93</td><td style="text-align: right">42.5%</td></tr>
+<tr><td>bluffy</td><td style="text-align: right">—</td><td style="text-align: right">104.3</td><td style="text-align: right">168.8</td><td>Bet 93</td><td style="text-align: right">43.5%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Trust</th><th style="text-align: right">Call EV</th><th style="text-align: right">Check EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
+</thead>
+<tbody>
+<tr><td>0%</td><td style="text-align: right">—</td><td style="text-align: right">98.0</td><td style="text-align: right">152.5</td><td>Bet 93</td><td style="text-align: right">43.3%</td></tr>
+<tr><td>25%</td><td style="text-align: right">—</td><td style="text-align: right">100.2</td><td style="text-align: right">162.5</td><td>Bet 93</td><td style="text-align: right">46.9%</td></tr>
+<tr><td>50%</td><td style="text-align: right">—</td><td style="text-align: right">102.5</td><td style="text-align: right">173.4</td><td>Bet 93</td><td style="text-align: right">50.9%</td></tr>
+<tr><td>80%</td><td style="text-align: right">—</td><td style="text-align: right">105.8</td><td style="text-align: right">188.9</td><td>Bet 93</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>100%</td><td style="text-align: right">—</td><td style="text-align: right">104.6</td><td style="text-align: right">191.1</td><td>Bet 93</td><td style="text-align: right">57.0%</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="seed-sweep-noise-versus-the-interval"><a class="header" href="#seed-sweep-noise-versus-the-interval">Seed sweep: noise versus the interval</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Seed</th><th style="text-align: right">Check EV</th><th style="text-align: right">Call EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>20261212</td><td style="text-align: right">105.8</td><td style="text-align: right">—</td><td style="text-align: right">188.9</td><td>Bet 93</td><td style="text-align: right">56.3%</td><td style="text-align: right">±3.5</td></tr>
+<tr><td>20261213</td><td style="text-align: right">103.2</td><td style="text-align: right">—</td><td style="text-align: right">186.2</td><td>Bet 93</td><td style="text-align: right">55.8%</td><td style="text-align: right">±3.5</td></tr>
+<tr><td>20261214</td><td style="text-align: right">105.9</td><td style="text-align: right">—</td><td style="text-align: right">192.4</td><td>Bet 93</td><td style="text-align: right">57.0%</td><td style="text-align: right">±3.5</td></tr>
+<tr><td>20261215</td><td style="text-align: right">107.8</td><td style="text-align: right">—</td><td style="text-align: right">191.7</td><td>Bet 93</td><td style="text-align: right">56.0%</td><td style="text-align: right">±3.5</td></tr>
+<tr><td>20261216</td><td style="text-align: right">105.3</td><td style="text-align: right">—</td><td style="text-align: right">191.9</td><td>Bet 93</td><td style="text-align: right">56.6%</td><td style="text-align: right">±3.5</td></tr>
+</tbody>
+</table>
+</div>
+<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
-<h2 id="fundamentals-lens"><a class="header" href="#fundamentals-lens">Fundamentals lens</a></h2>
-<p>A beginner sees: “I have a flush draw. I have nine outs. Should I call or bet?”</p>
-<p>The beginner questions are the right ones:</p>
-<ul>
-<li><strong>What is my hand?</strong> Ace-high with a flush draw. Not a pair, not a made hand.</li>
-<li><strong>How many outs?</strong> Nine spades make the flush. The ace may also be an out if the opponent has
-a pair of kings and no ace; that is not guaranteed, so do not count it as a full out.</li>
-<li><strong>What is the price?</strong> The opponent has checked; there is no bet to call. Checking is free.</li>
-<li><strong>What can I win?</strong> The pot is 280. A bet can win it now if the opponent folds.</li>
-</ul>
-<p>At this level, the key insight is that a draw is not a made hand. You are not betting because
-you are ahead. You are betting because you might win immediately or improve.</p>
-<p>The beginner should notice the difference between checking and betting:</p>
-<ul>
-<li>Checking keeps the pot small and sees a free river.</li>
-<li>Betting risks chips to win the pot now, and can also win if the draw hits.</li>
-</ul>
-<h2 id="intermediate-lens"><a class="header" href="#intermediate-lens">Intermediate lens</a></h2>
-<p>An intermediate player asks: “What is my fold equity, and what size should I use?”</p>
-<p>The opponent’s range after the flop call is not the same as the preflop range. It contains more
-kings, more pairs, and some draws. The turn check does not remove much; the opponent could be
-checking a medium hand, a draw, or a strong hand planning to check-raise.</p>
-<p>The semi-bluff EV formula:</p>
-<pre><code>EV(bet) = F × P + (1 − F) × [E × (P + 2B) − B]
+<h2 id="level-1--counting"><a class="header" href="#level-1--counting">Level 1 — Counting</a></h2>
+<p>The first question is the smallest: how many cards win the hand, and what is the chance one
+arrives?</p>
+<p>Nine spades remain unseen. On the turn, forty-six cards are unseen:</p>
+<pre><code>P(river is a spade) = 9 / 46 = 19.57%
 </code></pre>
-<p>The analyzer’s EV table shows the fold equity and the called EV for each size. The best size in
-this example is the one that balances the fold branch and the called branch. The exact number
-depends on the profile; the structure is the lesson.</p>
-<p>The intermediate player should also notice:</p>
+<p>The ace adds three outs, but they are not clean: an ace pairs the board’s king only if the
+opponent does not hold a king, and it may make the opponent two pair. Count them as partial
+outs, not full ones. The rule of 2 gives <code>9 × 2 = 18%</code>, about 1.6 points low; the exact
+one-card probability is 19.57%.</p>
+<p>The flush draw is not a made hand. The counting answer is “about one time in five.” That is the
+floor, not the decision.</p>
+<h2 id="level-2--combinatorics-and-expectation"><a class="header" href="#level-2--combinatorics-and-expectation">Level 2 — Combinatorics and expectation</a></h2>
+<p>The second question is the range and the branches. The opponent’s range is not the preflop
+range; it is the range that called the flop and checked the turn. Count the strong combinations
+first:</p>
+<pre><code>AA: C(3,2) = 3   (A♠ dead)
+KK: C(3,2) = 3   (K♠ dead)
+99: C(3,2) = 3   (9♣ dead)
+77: C(3,2) = 3   (7♠ dead)
+</code></pre>
+<p>Those are 12 combinations of sets and overpairs. The range also contains suited aces, kings,
+medium pairs, and draws. The app’s Range tab shows the full posterior mass.</p>
+<p>The turn check is evidence. Under the tight profile, the check likelihood is <code>1 − bet frequency</code> for each bucket: value 20%, medium 65%, draw 80%, air 95%. At trust 0.8 the
+multipliers are 0.36, 0.72, 0.84, and 0.96. A check keeps the medium, draw, and air hands alive
+and discounts the value hands. That is why the posterior is not simply “the strong hands.”</p>
+<p>Now price the bet:</p>
+<pre><code>P = 280, B = 93
+EV(bet) = F × P + (1 − F) × C
+</code></pre>
+<p>The generated table gives <code>F = 56.3%</code> and <code>C = 70.4</code>. Reconstruct:</p>
+<pre><code>0.563 × 280 + 0.437 × 70.4 = 157.6 + 30.8 = 188.4
+</code></pre>
+<p>The table reports 188.9 because the EV uses the sampled all-fold frequency, 56.52%, not the
+displayed expected fold probability. The identity is exact with the sampled frequency. The key
+fact is that <code>C = 70.4</code> is positive: the draw has enough equity when called that the bet does
+not need folds to be profitable. Check is 105.8; Bet 93 is 188.9; the bet is the better action.</p>
+<h2 id="level-3--bayes-and-sensitivity"><a class="header" href="#level-3--bayes-and-sensitivity">Level 3 — Bayes and sensitivity</a></h2>
+<p>The third question is how much the answer depends on the belief. The river hand’s sensitivity
+block is the template; for this turn hand, the grid changes the opponent profile and the trust:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Assumption</th><th style="text-align: right">Best aggressive EV</th><th style="text-align: right">Fold equity</th></tr>
+</thead>
+<tbody>
+<tr><td>balanced</td><td style="text-align: right">174.9</td><td style="text-align: right">47.0%</td></tr>
+<tr><td>tight</td><td style="text-align: right">188.9</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>lag</td><td style="text-align: right">171.2</td><td style="text-align: right">42.5%</td></tr>
+<tr><td>bluffy</td><td style="text-align: right">168.8</td><td style="text-align: right">43.5%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Trust</th><th style="text-align: right">Best aggressive EV</th><th style="text-align: right">Fold equity</th></tr>
+</thead>
+<tbody>
+<tr><td>0%</td><td style="text-align: right">152.5</td><td style="text-align: right">43.3%</td></tr>
+<tr><td>25%</td><td style="text-align: right">162.5</td><td style="text-align: right">46.9%</td></tr>
+<tr><td>50%</td><td style="text-align: right">173.4</td><td style="text-align: right">50.9%</td></tr>
+<tr><td>80%</td><td style="text-align: right">188.9</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>100%</td><td style="text-align: right">191.1</td><td style="text-align: right">57.0%</td></tr>
+</tbody>
+</table>
+</div>
+<p>The best action stays Bet 93 across the grid; the magnitude moves. The seed sweep makes the
+same point: five seeds give 186.2, 188.9, 192.4, 191.7, and 191.9, with intervals around ±3.5
+chips. The decision is stable even though the number is not.</p>
+<p>The Bayesian point is the turn check. If the opponent were more likely to bet value hands, the
+check would be stronger evidence for medium and air; the posterior would be more bluff-heavy
+and the semi-bluff more attractive. If the opponent traps with value, the check is weaker
+evidence and the bet is worse. Trust controls how far that update moves. It is a linear blend
+toward no update, not a temperature, and it is not monotone in the decision.</p>
+<h2 id="level-4--model-risk"><a class="header" href="#level-4--model-risk">Level 4 — Model risk</a></h2>
+<p>The fourth question is what the model leaves out. The one-street EV omits:</p>
 <ul>
-<li>The fold equity is the same for every size in the current model (a documented limitation).
-In reality, a larger bet folds more.</li>
-<li>The called EV is positive for the smaller sizes because the draw has equity.</li>
-<li>The all-in size has a worse EV because it risks too much for the additional fold equity.</li>
+<li><strong>The check-raise.</strong> A strong opponent can raise the turn. The model lets them fold or call,
+so a bet that looks good here can be punished.</li>
+<li><strong>The river.</strong> The turn bet is part of a three-street plan. If the flush hits, the hero can
+bet again; if the board pairs, the plan changes.</li>
+<li><strong>Size-dependent folds.</strong> The model uses the same fold probability for every size. In reality,
+a larger bet folds more, which is why the real size ranking may differ from the model’s.</li>
+<li><strong>Opponent adjustment.</strong> The profile is static. A player who notices the hero’s frequency will
+change their response.</li>
 </ul>
-<h2 id="advanced-lens"><a class="header" href="#advanced-lens">Advanced lens</a></h2>
-<p>An advanced player asks: “What is the composition of the opponent’s range, and what does my bet
-do to it?”</p>
-<p>The Composition tab shows the posterior after the turn check. The range is value-heavy, with
-some draws and air. The hero’s nut flush draw has two important properties:</p>
-<ul>
-<li><strong>Nut potential:</strong> if the flush comes, the hero has the nut flush, which wins the maximum.</li>
-<li><strong>Blocker:</strong> the <span class="card black">A♠</span> blocks the opponent’s nut-flush
-combinations. That makes the hero’s draw stronger and the opponent’s folding range
-slightly different.</li>
-</ul>
-<p>The advanced player also considers the turn card:
-<span class="card black">9♣</span> is a blank for the board texture; it does not complete a
-straight or a flush. It may improve a hand like T9 or 98, but it does not change the range
-dramatically. The hero’s draw is still live, and the opponent’s range is still capped by the
-turn check (though not empty of strong hands).</p>
-<p>The bet is not just a semi-bluff; it is a <strong>range bet</strong> with a strong draw. It puts pressure on
-the opponent’s medium hands and builds a pot for the times the draw hits. The advanced player
-plans the river:</p>
-<ul>
-<li>If the flush hits, bet for value.</li>
-<li>If the board pairs, reassess; the opponent’s full houses are possible.</li>
-<li>If the river is a blank, decide whether to barrel again based on the opponent’s range and
-folding tendency.</li>
-</ul>
-<h2 id="pro-lens"><a class="header" href="#pro-lens">Pro lens</a></h2>
-<p>A pro asks: “What assumptions are doing the work, and what would a strong, adaptable opponent
-do?”</p>
-<p>The one-street EV is a local number. The pro knows:</p>
-<ul>
-<li>The model excludes re-raises. A strong opponent can check-raise the turn, which changes the
-value of the bet.</li>
-<li>The model excludes future streets. The turn bet is part of a three-street plan.</li>
-<li>The profile is an assumption. A tight player who check-raises turns is not well described by
-the tight profile’s turn check.</li>
-<li>The size-independent fold probability is a limitation. A larger bet should fold more in
-reality.</li>
-</ul>
-<p>The pro tests the decision across profiles and trust levels. If the bet is the best action
-against a tight profile but not against a bluffy profile, the decision is exploitative. If it
-is best across a range of assumptions, it is robust.</p>
-<p>The pro also considers <strong>blockers and range coverage</strong>:</p>
-<ul>
-<li>The <span class="card black">A♠</span> blocks the nut flush, which is good for the hero’s
-draw and for the bluff.</li>
-<li>The hero’s hand does not block the opponent’s top pair or sets, so the opponent’s calling
-range is still wide.</li>
-<li>The bet represents a strong hand (a king, a set, or a flush draw). The hero’s actual hand is
-consistent with the story.</li>
-</ul>
-<p>Against a strong player, the pro may choose a size that keeps the opponent’s range wide on the
-river, or may check to realize equity and avoid the check-raise. The right answer depends on the
-opponent’s tendencies, the stack depth, and the hero’s image.</p>
+<p>The protocol is the one from Chapter 8: base case, then profile, trust, precision, and a pinned
+range. If the decision flips inside the plausible grid, it is parameter-dependent. If it
+survives but the omitted branch would change it, it is structurally fragile.</p>
 <h2 id="the-four-levels-in-one-table"><a class="header" href="#the-four-levels-in-one-table">The four levels in one table</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Level</th><th>Question</th><th>Answer in this hand</th></tr>
+<tr><th>Level</th><th>Mathematical question</th><th>Answer in this hand</th></tr>
 </thead>
 <tbody>
-<tr><td><strong>Beginner</strong></td><td>What do I have?</td><td>Ace-high with a flush draw; not a made hand.</td></tr>
-<tr><td><strong>Intermediate</strong></td><td>What is the price and fold equity?</td><td>Check is free; a bet can win now or improve. Compare sizes.</td></tr>
-<tr><td><strong>Advanced</strong></td><td>What is the range composition?</td><td>Value-heavy opponent range; nut draw + blocker; plan the river.</td></tr>
-<tr><td><strong>Pro</strong></td><td>What assumptions and adjustments matter?</td><td>Profile, trust, re-raise risk, multi-street plan, opponent adaptation.</td></tr>
+<tr><td><strong>Counting</strong></td><td>What is the probability the draw arrives?</td><td><code>9/46 = 19.57%</code> for the flush; the ace is a partial out.</td></tr>
+<tr><td><strong>Expectation</strong></td><td>What is the bet worth across its branches?</td><td><code>EV = 0.5652×280 + 0.4348×70.4 = 188.9</code>; check 105.8.</td></tr>
+<tr><td><strong>Bayes</strong></td><td>How does the turn check change the range?</td><td>The check discounts value and keeps medium/draw/air; the posterior is not the preflop range.</td></tr>
+<tr><td><strong>Model risk</strong></td><td>What does the one-street tree omit?</td><td>The check-raise, the river plan, size-dependent folds, and opponent adjustment.</td></tr>
 </tbody>
 </table>
 </div>
 <p>The hand does not get a different answer at each level. It gets a deeper understanding of the
-same decision. That is the progression the book is trying to teach.</p>
+same decision. That is the progression this book is teaching.</p>
 <blockquote>
-<p><strong>Fundamentals lens —</strong> If you can answer the beginner question correctly, you are already ahead
-of most players. The deeper questions build on it.</p>
-<p><strong>Intermediate lens —</strong> Learn the fold-equity structure. It is the bridge between equity and
-EV.</p>
-<p><strong>Advanced lens —</strong> Read composition and plan the river. The turn bet is not the end of the
-hand.</p>
-<p><strong>Pro lens —</strong> Test the assumptions. The best line is the one that survives the opponent’s
-adjustment, not the one that maximizes EV against a single profile.</p>
+<p><strong>Fundamentals lens —</strong> Can you count the outs and name the price? If not, the higher levels
+have no foundation.</p>
+<p><strong>Intermediate lens —</strong> Can you write the branch identity and reconstruct the EV? That is the
+bridge from equity to a decision.</p>
+<p><strong>Advanced lens —</strong> Can you read the posterior and the sensitivity grid? The action is only
+as good as the belief that supports it.</p>
+<p><strong>Pro lens —</strong> Can you name the omitted branch and say which way it moves the answer? The
+model’s blind spot is your edge.</p>
 </blockquote>
 <h2 id="drill-this"><a class="header" href="#drill-this">Drill this</a></h2>
 <ul>

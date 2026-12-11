@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -182,9 +182,10 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="worked-5-card-draw-hands"><a class="header" href="#worked-5-card-draw-hands">Worked 5-card draw hands</a></h1>
-<p>These two hands show the draw game’s central contrast: a made pat hand that wants value, and
-a missed draw that wants fold equity. Both use exact known cards so the arithmetic is
-reproducible.</p>
+<p>These two hands show the draw game’s central contrast: a made pat hand that wants value, and a
+missed draw that wants fold equity. Both use exact known cards, so the arithmetic is
+reproducible. The contrast is the fold branch: the pat hand’s opponent can fold; the missed
+draw’s opponent has two pair and will not.</p>
 <h2 id="example-1-a-pat-flush-against-a-three-card-draw"><a class="header" href="#example-1-a-pat-flush-against-a-three-card-draw">Example 1: a pat flush against a three-card draw</a></h2>
 <h3 id="the-situation"><a class="header" href="#the-situation">The situation</a></h3>
 <p>Heads-up, fixed-limit. You are on the button with an ace-high flush:
@@ -197,7 +198,7 @@ reproducible.</p>
 the aces. The exact replacements are <span class="card black">7♣</span>
 <span class="card red">8♦</span> <span class="card red">T♥</span>, so the opponent ends with
 a pair of aces.</p>
-<p><a class="open-in-analyzer" data-example="draw-pat-flush-value" href="../../?example=draw-pat-flush-value">Open this hand in the analyzer ↗</a></p>
+<p><a class="open-in-analyzer" data-example="draw-pat-flush-value" data-tab="ev" data-setup="0" href="../../?example=draw-pat-flush-value&amp;tab=ev&amp;setup=0">Open this hand in the analyzer ↗</a></p>
 <h3 id="setup"><a class="header" href="#setup">Setup</a></h3>
 <div class="table-wrapper">
 <table>
@@ -229,9 +230,23 @@ a pair of aces.</p>
 </tbody>
 </table>
 </div>
-<h3 id="what-the-ranges-say"><a class="header" href="#what-the-ranges-say">What the ranges say</a></h3>
-<p>Both hands are fixed, so the equity is exact. The generated table shows hero at 100% and the
-opponent at 0%. The EV table shows the postdraw decision.</p>
+<h3 id="1-the-decision"><a class="header" href="#1-the-decision">1. The decision</a></h3>
+<p>Bet or check the fixed limit of 40? Both hands are known. The opponent has a pair of aces; you
+have a flush. The only uncertainty is whether the opponent calls.</p>
+<h3 id="2-the-prior-counted"><a class="header" href="#2-the-prior-counted">2. The prior, counted</a></h3>
+<p>The hand is fixed. The draw arithmetic is still worth counting:</p>
+<pre><code>C(52,5) = 2,598,960 five-card hands
+C(47,3) = 16,215 three-card replacement sets
+</code></pre>
+<p>The opponent’s exact three replacements are known, so there is no sampling: the result is
+deterministic. The 16,215 is the size of the space the draw came from, not a number the app
+samples here.</p>
+<h3 id="3-the-likelihood-of-the-action"><a class="header" href="#3-the-likelihood-of-the-action">3. The likelihood of the action</a></h3>
+<p>Fixed hands; the recorded actions are Carry. There is no posterior update. The fold branch in
+the EV uses the opponent’s profile, which is a separate model from the range update.</p>
+<h3 id="4-the-posterior"><a class="header" href="#4-the-posterior">4. The posterior</a></h3>
+<p>The posterior is each fixed hand. The relevant object is the EV response.</p>
+<h3 id="5-equity"><a class="header" href="#5-equity">5. Equity</a></h3>
 <p><strong>Street:</strong> postdraw · <strong>Pot:</strong> 80 chips · <strong>Actions:</strong> 5 · <strong>To act:</strong> You (BTN)</p>
 <p><strong>Seed:</strong> 20261216 · <strong>Trials:</strong> 10,000</p>
 <div class="table-wrapper">
@@ -251,34 +266,98 @@ opponent at 0%. The EV table shows the postdraw decision.</p>
 <tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
-<tr><td>Check</td><td style="text-align: right">80.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">80.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Check</td><td style="text-align: right">80.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
 <tr><td>Bet 40</td><td style="text-align: right">97.5</td><td style="text-align: right">56.3%</td><td style="text-align: right">120.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.4</td></tr>
 </tbody>
 </table>
 </div>
+<h3 id="same-decision-different-opponent-assumptions"><a class="header" href="#same-decision-different-opponent-assumptions">Same decision, different opponent assumptions</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Villain profile</th><th style="text-align: right">Call EV</th><th style="text-align: right">Check EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
+</thead>
+<tbody>
+<tr><td>balanced</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">105.3</td><td>Bet 40</td><td style="text-align: right">36.8%</td></tr>
+<tr><td>tight</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">97.5</td><td>Bet 40</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>lag</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">108.1</td><td>Bet 40</td><td style="text-align: right">29.8%</td></tr>
+<tr><td>bluffy</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">105.1</td><td>Bet 40</td><td style="text-align: right">37.3%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Trust</th><th style="text-align: right">Call EV</th><th style="text-align: right">Check EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
+</thead>
+<tbody>
+<tr><td>0%</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">97.5</td><td>Bet 40</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>25%</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">97.5</td><td>Bet 40</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>50%</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">97.5</td><td>Bet 40</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>80%</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">97.5</td><td>Bet 40</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>100%</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">97.5</td><td>Bet 40</td><td style="text-align: right">56.3%</td></tr>
+</tbody>
+</table>
+</div>
+<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
-<p>The value bet is profitable. The opponent’s profile is Tight; the analyzer estimates a 56.3%
-fold probability with a pair of aces facing a postdraw bet. That fold equity plus the called
-branch produces an EV of 97.5 chips for a bet of 40, compared with 80 for checking. The exact
-numbers depend on the profile; the structure is what matters.</p>
-<p>Why would a pair of aces fold? The tight profile folds medium hands facing a bet. The opponent
-does not know the hero has a flush; from their perspective, the hero’s pat hand range contains
-flushes, straights, and strong pairs. The fold is a range decision, not a hand decision.</p>
-<h3 id="the-decision"><a class="header" href="#the-decision">The decision</a></h3>
-<p>Bet the fixed size. Checking gives up value against the opponent’s calling range. Betting wins
-the pot immediately some of the time and gets called by worse hands the rest of the time.</p>
-<p>The alternative — checking to induce a bluff — is weaker in fixed-limit because the opponent
-is out of position and has already checked. There is no reason to give a free card.</p>
-<h3 id="tier-lenses"><a class="header" href="#tier-lenses">Tier lenses</a></h3>
+<p>The hero has 100% and the opponent 0%, with a 0.00pp interval. The board is not random — there
+is no board — and both hands are known, so every trial is identical. That is a deterministic
+sample.</p>
+<h3 id="6-the-ev-branches"><a class="header" href="#6-the-ev-branches">6. The EV branches</a></h3>
+<p>The postdraw EV is a one-street bet:</p>
+<pre><code>Pot before the bet: 80
+Bet:                40
+Final pot if called: 160
+</code></pre>
+<p>The opponent’s response bucket for a pair in five-card draw is <strong>Medium</strong> (the variant maps
+two pair and better to Value, a pair to Medium, the rest to Air). The tight profile folds
+Medium hands 55% of the time and calls 42%; the fold probability is <code>55/(55+42) = 56.7%</code>, and
+the sampled all-fold frequency in the table is 56.3%.</p>
+<p>The branch arithmetic:</p>
+<pre><code>Fold branch:   +80 (the pot, with the bet returned)
+Called branch: +120 (hero's 100% share of 160, minus the 40 added)
+EV = 0.563 × 80 + 0.437 × 120
+   = 45.0 + 52.4
+   = 97.5
+</code></pre>
+<p>Checking is worth 80: the hero wins the pot with the flush. The bet adds 17.5 chips by folding
+the opponent’s pair sometimes. The value comes from both branches: the hero wins when called
+and wins more often when the opponent folds.</p>
+<h3 id="7-sensitivity"><a class="header" href="#7-sensitivity">7. Sensitivity</a></h3>
+<p>The generated sensitivity block shows the profile effect:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Profile</th><th style="text-align: right">Best aggressive EV</th><th style="text-align: right">Fold equity</th></tr>
+</thead>
+<tbody>
+<tr><td>balanced</td><td style="text-align: right">105.3</td><td style="text-align: right">36.8%</td></tr>
+<tr><td>tight</td><td style="text-align: right">97.5</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>lag</td><td style="text-align: right">108.1</td><td style="text-align: right">29.8%</td></tr>
+<tr><td>bluffy</td><td style="text-align: right">105.1</td><td style="text-align: right">37.3%</td></tr>
+</tbody>
+</table>
+</div>
+<p>The trust rows are flat because both hands are fixed; trust has nothing to infer. The profile
+still moves the EV because the profile controls the opponent’s fold response. A lag or bluffy
+opponent folds less, but the called branch is so strong that the bet remains profitable.</p>
+<h3 id="8-the-decision"><a class="header" href="#8-the-decision">8. The decision</a></h3>
+<p>Bet 40. Checking gives up value against the opponent’s calling range; betting wins the pot
+immediately some of the time and gets called by worse hands the rest of the time. The
+alternative — checking to induce a bluff — is weaker in fixed-limit because the opponent is out
+of position and has already checked.</p>
+<h3 id="9-four-lenses"><a class="header" href="#9-four-lenses">9. Four lenses</a></h3>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> A pat flush is a strong hand. Bet it for value.</p>
 <p><strong>Intermediate lens —</strong> The opponent’s draw count tells you they likely have a pair or a
 draw. The pat flush is ahead of that range.</p>
-<p><strong>Advanced lens —</strong> The opponent’s fold equity comes from their profile, not from their
-exact hand. A station calls; a tight player folds.</p>
+<p><strong>Advanced lens —</strong> The fold equity comes from the profile, not from the exact hand. A
+station calls; a tight player folds. The draw variant’s response bucket treats a pair as
+medium.</p>
 <p><strong>Pro lens —</strong> In fixed-limit, the value bet is usually automatic with a pat flush. The
-interesting decision is the size of the pot you build before the draw and whether you can
-induce a bluff on the end.</p>
+interesting decision is the pot you build before the draw and whether you can induce a bluff
+on the end.</p>
 </blockquote>
 <h2 id="example-2-the-missed-flush-draw-bluff"><a class="header" href="#example-2-the-missed-flush-draw-bluff">Example 2: the missed flush draw bluff</a></h2>
 <h3 id="the-situation-1"><a class="header" href="#the-situation-1">The situation</a></h3>
@@ -292,7 +371,7 @@ spades, ace-high.</p>
 <span class="card red">A♦</span> <span class="card black">5♣</span>
 <span class="card red">5♦</span> <span class="card red">7♥</span>: two pair, aces and
 fives.</p>
-<p><a class="open-in-analyzer" data-example="draw-missed-flush-bluff" href="../../?example=draw-missed-flush-bluff">Open this hand in the analyzer ↗</a></p>
+<p><a class="open-in-analyzer" data-example="draw-missed-flush-bluff" data-tab="ev" data-setup="0" href="../../?example=draw-missed-flush-bluff&amp;tab=ev&amp;setup=0">Open this hand in the analyzer ↗</a></p>
 <h3 id="setup-1"><a class="header" href="#setup-1">Setup</a></h3>
 <div class="table-wrapper">
 <table>
@@ -324,7 +403,21 @@ fives.</p>
 </tbody>
 </table>
 </div>
-<h3 id="what-the-ranges-say-1"><a class="header" href="#what-the-ranges-say-1">What the ranges say</a></h3>
+<h3 id="1-the-decision-1"><a class="header" href="#1-the-decision-1">1. The decision</a></h3>
+<p>Bet 40 as a bluff or check and give up? The hero has ace-high; the opponent has two pair. The
+bluff needs the opponent to fold.</p>
+<h3 id="2-the-prior-counted-1"><a class="header" href="#2-the-prior-counted-1">2. The prior, counted</a></h3>
+<p>The hand is fixed. The draw arithmetic:</p>
+<pre><code>C(52,5) = 2,598,960 five-card hands
+C(47,1) = 47 one-card replacements
+</code></pre>
+<p>The hero’s exact replacement is known, so the result is deterministic. The 47 is the size of
+the space the draw came from.</p>
+<h3 id="3-the-likelihood-of-the-action-1"><a class="header" href="#3-the-likelihood-of-the-action-1">3. The likelihood of the action</a></h3>
+<p>Fixed hands; recorded actions are Carry. No posterior update.</p>
+<h3 id="4-the-posterior-1"><a class="header" href="#4-the-posterior-1">4. The posterior</a></h3>
+<p>The posterior is each fixed hand. The relevant object is the fold branch.</p>
+<h3 id="5-equity-1"><a class="header" href="#5-equity-1">5. Equity</a></h3>
 <p><strong>Street:</strong> postdraw · <strong>Pot:</strong> 80 chips · <strong>Actions:</strong> 5 · <strong>To act:</strong> You (BTN)</p>
 <p><strong>Seed:</strong> 20261217 · <strong>Trials:</strong> 10,000</p>
 <div class="table-wrapper">
@@ -344,33 +437,73 @@ fives.</p>
 <tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
-<tr><td>Check</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Check</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
 <tr><td>Bet 40</td><td style="text-align: right">-40.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-40.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
 </tbody>
 </table>
 </div>
+<h3 id="same-decision-different-opponent-assumptions-1"><a class="header" href="#same-decision-different-opponent-assumptions-1">Same decision, different opponent assumptions</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Villain profile</th><th style="text-align: right">Call EV</th><th style="text-align: right">Check EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
+</thead>
+<tbody>
+<tr><td>balanced</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
+<tr><td>tight</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
+<tr><td>lag</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
+<tr><td>bluffy</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Trust</th><th style="text-align: right">Call EV</th><th style="text-align: right">Check EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
+</thead>
+<tbody>
+<tr><td>0%</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
+<tr><td>25%</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
+<tr><td>50%</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
+<tr><td>80%</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
+<tr><td>100%</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
+</tbody>
+</table>
+</div>
+<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
-<p>The equity table is brutal: hero 0%, opponent 100%. The opponent has two pair; the hero has
-ace-high. The EV table is equally clear under the tight profile: checking is worth 0; betting
-40 is worth −40 because the opponent never folds. The bluff has no fold equity against this
-profile and this range.</p>
-<p>The result is not a claim that bluffing is always bad. It is a claim that this bluff, against
-this opponent, with this profile, is bad. Change the profile to a tight player who folds too
-much, and the EV can improve. Change it to a calling station, and it gets worse.</p>
-<h3 id="the-decision-1"><a class="header" href="#the-decision-1">The decision</a></h3>
-<p>Check. The opponent’s pat hand is two pair, and the tight profile does not fold it. The hero’s
-story — a missed flush draw — is not credible enough to overcome the opponent’s hand strength.
-The pot is small; the bluff risks the same amount as the value bet in the previous example, but
-without the equity.</p>
-<p>The broader lesson is that a missed draw is not a reason to bluff. The reason to bluff is the
+<p>The equity table is brutal: hero 0%, opponent 100%, interval 0.00pp. The opponent has two pair;
+the hero has ace-high. The result is a deterministic sample.</p>
+<h3 id="6-the-ev-branches-1"><a class="header" href="#6-the-ev-branches-1">6. The EV branches</a></h3>
+<p>The hero has zero equity. A pure bluff of 40 into 80 needs a fold frequency:</p>
+<pre><code>F* = B / (P + B)
+   = 40 / 120
+   = 33.3%
+</code></pre>
+<p>The opponent’s two pair is a <strong>Value</strong> response bucket in the draw variant. The tight profile
+folds Value hands 0% of the time; every profile in the sensitivity block also folds Value 0%.
+The actual fold equity is 0%.</p>
+<pre><code>EV(bet) = 0 × 80 + 1 × (−40) = −40
+EV(check) = 0
+</code></pre>
+<p>The bluff loses the full bet every time. It is not a close decision.</p>
+<h3 id="7-sensitivity-1"><a class="header" href="#7-sensitivity-1">7. Sensitivity</a></h3>
+<p>The generated sensitivity block is flat: every profile and every trust level gives the same
+0% fold equity and the same −40 EV. The opponent’s two pair is in a bucket that none of the
+profiles folds. More trust cannot help; the hands are fixed and the response bucket is Value.</p>
+<h3 id="8-the-decision-1"><a class="header" href="#8-the-decision-1">8. The decision</a></h3>
+<p>Check. The opponent’s pat hand is two pair, and the profile does not fold it. The hero’s story —
+a missed flush draw — does not overcome the opponent’s hand strength. The pot is small; the
+bluff risks the same amount as the value bet in the previous example, without the equity.</p>
+<p>The broader lesson: a missed draw is not a reason to bluff. The reason to bluff is the
 opponent’s folding range. In this hand, the folding range is empty.</p>
-<h3 id="tier-lenses-1"><a class="header" href="#tier-lenses-1">Tier lenses</a></h3>
+<h3 id="9-four-lenses-1"><a class="header" href="#9-four-lenses-1">9. Four lenses</a></h3>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Do not bluff a player who does not fold. Check and move on.</p>
 <p><strong>Intermediate lens —</strong> Compare the bluff’s fold equity with its cost. A bluff that never
 folds is worse than checking.</p>
 <p><strong>Advanced lens —</strong> The opponent’s pat range is strong. A credible bluff would need blockers
-to the opponent’s strong hands and a story that is consistent with the hero’s line.</p>
+to the opponent’s strong hands and a story consistent with the hero’s line.</p>
 <p><strong>Pro lens —</strong> Against a station, the value of a missed draw is zero; against a folder, the
 same hand can be a profitable bluff. The hand does not change; the opponent does.</p>
 </blockquote>
@@ -379,14 +512,14 @@ same hand can be a profitable bluff. The hand does not change; the opponent does
 <li>A pat hand wants value; a missed draw wants fold equity.</li>
 <li>The draw count is public information; use it.</li>
 <li>The postdraw EV is a one-street decision; the opponent’s profile drives the fold branch.</li>
-<li>Against a calling station, a missed draw is not a bluff candidate.</li>
-<li>The analyzer’s exact-draw mode makes the arithmetic reproducible; the hidden-draw mode is
-the realistic version.</li>
+<li>A pure bluff needs <code>B/(P+B)</code> folds; with zero fold equity, it loses the full bet.</li>
+<li>With fixed hands and a complete draw, the result is a deterministic sample. The 0.00pp
+interval is not an exact enumeration.</li>
 </ul>
 <blockquote>
 <p><strong>Try it:</strong> Open the missed-flush example and change the opponent’s profile to Bluffy. Rerun
-EV. Then change it to Calling Station. The equity does not change, but the EV does. That is
-the difference between hand strength and fold equity.</p>
+EV. Then change it to Calling Station. The equity does not change, but the EV does. The
+response bucket, not the hand strength, decides the fold branch.</p>
 </blockquote>
 
                     </main>

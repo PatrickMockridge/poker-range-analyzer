@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -228,26 +228,33 @@ only your equity against the hand you hoped to see?</li>
 measurement cheap.</p>
 <h2 id="how-the-parts-fit"><a class="header" href="#how-the-parts-fit">How the parts fit</a></h2>
 <ul>
-<li><a href="../using-the-app/open-and-load.html">Part II</a> is the app manual. Use it with the analyzer
+<li><a href="../math/overview.html">Part II</a> is the mathematics: counting, probability, expectation,
+Bayes, distributions, sampling, settlement, and model risk. Each leak below has an arithmetic
+section that points into it.</li>
+<li><a href="../using-the-app/open-and-load.html">Part III</a> is the app manual. Use it with the analyzer
 open.</li>
-<li><a href="../part-3-engine/ranges-to-beliefs.html">Part III</a> explains how ranges become beliefs, why
-the profile is an assumption, and what the model does not include.</li>
-<li><a href="../part-4-strategy/preflop.html">Part IV</a> is the strategy core: texture, polarization,
+<li><a href="../part-3-engine/ranges-to-beliefs.html">Part IV</a> explains how the app implements the math:
+how ranges become beliefs, why the profile is an assumption, and what the model does not
+include.</li>
+<li><a href="../part-4-strategy/preflop.html">Part V</a> is the strategy core: texture, polarization,
 semi-bluffs, bluffs, marginal hands, and strong opponents.</li>
-<li><a href="../part-2-games/executive-summary.html">Part V</a> covers what changes in Omaha Hi-Lo and
-5-card draw; <a href="../part-5-format-strategy/omaha-strategy.html">Part VI</a> is format strategy.</li>
-<li><a href="../examples/worked-holdem.html">Part VII</a> has eight worked hands. <a href="../drills/how-to-drill.html">Part VIII</a>
+<li><a href="../part-2-games/executive-summary.html">Part VI</a> covers what changes in Omaha Hi-Lo and
+5-card draw; <a href="../part-5-format-strategy/omaha-strategy.html">Part VII</a> is format strategy.</li>
+<li><a href="../examples/worked-holdem.html">Part VIII</a> has eight worked hands. <a href="../drills/how-to-drill.html">Part IX</a>
 has twelve one-decision drills.</li>
 <li>The <a href="../part-1-foundations/hand-anatomy.html">Refresher</a> is optional. It is there for the
 rules and arithmetic you may want to check, not because this book assumes you need them.</li>
 </ul>
+<p>Before you read the leaks, try the self-test: count the combinations in a range, price a call,
+and state one posterior in words. If any of the three is uncomfortable, Part II is the place to
+start.</p>
 <h2 id="the-four-lenses"><a class="header" href="#the-four-lenses">The four lenses</a></h2>
 <p>Strategy chapters end with four lenses: <strong>Fundamentals</strong>, <strong>Intermediate</strong>, <strong>Advanced</strong>, and
 <strong>Pro</strong>. They are four questions about the same hand, not four reader levels.</p>
 <ul>
 <li><strong>Fundamentals:</strong> what does my hand actually beat?</li>
 <li><strong>Intermediate:</strong> what does the action do to the range?</li>
-<li><strong>Advanced:</strong> which assumption is doing the work, and what would change the decision?</li>
+<li><strong>Advanced:</strong> which assumption changes the decision, and what evidence would change it?</li>
 <li><strong>Pro:</strong> what is the opponent trying to make me believe, and how do I exploit it?</li>
 </ul>
 <p>A strong player still needs the fundamentals question. An improving player can use the pro
@@ -255,7 +262,7 @@ question. Read the lens that answers the question you are avoiding.</p>
 <h2 id="what-the-model-is-not"><a class="header" href="#what-the-model-is-not">What the model is not</a></h2>
 <p>The analyzer is not a solver, and this book is not a chart set. The profiles are assumptions
 about how players behave. The ranges are beliefs. The numbers are Monte Carlo estimates. Used
-honestly, the tool shows you <em>why</em> a hand is difficult, <em>which</em> assumption is doing the work,
+honestly, the tool shows you <em>why</em> a hand is difficult, <em>which</em> assumption changes the decision,
 and <em>what would have to be true</em> for a different line to be better. When the model and the
 player disagree, the player wins.</p>
 <p>That is the standard for the rest of this book: not “what is the answer,” but “what would I

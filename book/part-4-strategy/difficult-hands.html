@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -285,6 +285,16 @@ pair.” It is decided by the price and the composition of the opponent’s bett
 <li>Consider the re-raise risk the model ignores.</li>
 <li>Choose the line that is robust across the plausible assumptions.</li>
 </ol>
+<h2 id="the-math-of-the-marginal-hand"><a class="header" href="#the-math-of-the-marginal-hand">The math of the marginal hand</a></h2>
+<p>A marginal hand is a price comparison with error bars. The river second-pair hand calls 120 into
+360: required equity <code>120/480 = 25%</code>, generated equity 23.6% ±0.83, call EV −9.3 ±4.0. The
+implied equity from the EV is <code>(120 − 9.3)/480 = 23.06%</code>, within the equity interval. The two
+runs agree; they do not decompose exactly.</p>
+<p>The sensitivity grid is part of the decision. The call EV is −23.3 against balanced, −9.3
+against tight, −32.2 against lag, and −42.0 against bluffy. Every cell is negative, so the fold
+is robust to those profiles. The trust path is not monotone: −43.5 at 0%, −26.5 at 50%, −9.3 at
+80%, −44.3 at 100%. Read the grid, not one cell. The derivation is in
+<a href="../math/model-risk-and-decision-stability.html">Model risk and decision stability</a>.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> With a marginal hand, prefer a smaller pot. Check or call more often
 than you raise.</p>

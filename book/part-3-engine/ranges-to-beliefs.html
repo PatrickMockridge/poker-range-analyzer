@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -210,16 +210,22 @@ analyzer flags.</p>
 <p>For a modelled action, the posterior weight is:</p>
 <pre><code>posteriorWeight(hand) = priorWeight(hand) × (1 − trust + trust × P(action | hand))
 </code></pre>
+<p>This is <strong>smoothed Bayes with omitted normalization</strong>. The textbook update is <code>prior × likelihood</code>, divided by the evidence. The app replaces the likelihood with
+<code>(1 − t) + t × likelihood</code>, which pulls the update toward the prior at low trust, and it keeps
+the absolute scale instead of dividing by the evidence. The normalized shares, the composition,
+and the sampling are scale-invariant; the displayed effective combo mass is not. The derivation
+and the comparison with textbook Bayes are in
+<a href="../math/bayes-and-beliefs.html">Bayes, likelihood, and the posterior range</a>.</p>
 <p>The model computes <code>P(action | hand)</code> from the hand’s bucket, the betting context, and the
-profile. The trust slider controls how far the posterior moves from the prior:</p>
+profile. Trust controls how far the posterior moves:</p>
 <ul>
 <li>trust 0%: <code>posterior = prior</code>; the action has no effect.</li>
-<li>trust 100%: <code>posterior = prior × P(action | hand)</code>; the action applies fully.</li>
+<li>trust 100%: <code>posterior = prior × P(action | hand)</code>, unnormalized.</li>
 <li>trust 80%: a blend of the two.</li>
 </ul>
 <p>The update keeps the absolute likelihood scale. An action that is unlikely for most hands
 removes range mass; an action that is likely for many hands preserves it. The Composition tab
-shows the before/after mix, and the Range tab shows the exact class weights.</p>
+shows the before/after mix, and the Range tab shows the class weights.</p>
 <h2 id="features-why-a-hand-takes-an-action"><a class="header" href="#features-why-a-hand-takes-an-action">Features: why a hand takes an action</a></h2>
 <p>The model does not treat every hand in a bucket identically. It computes features from the
 board and the hand:</p>
@@ -227,7 +233,7 @@ board and the hand:</p>
 <li>made-hand category and rank;</li>
 <li>kicker strength;</li>
 <li>draw type and quality (flush draw, open-ended, gutshot, combo draw);</li>
-<li>blockers (which strong hands the hand makes less likely);</li>
+<li>blockers (how much the hand overlaps the other players’ ranges);</li>
 <li>for Omaha, constrained high hand, A–5 low, high/low draw quality, and blockers;</li>
 <li>for draw, made category, pair/trips rank, flush/four-flush, straight-draw shape, and draw
 quality.</li>

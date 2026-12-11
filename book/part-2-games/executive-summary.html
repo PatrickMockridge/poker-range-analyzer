@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -249,6 +249,25 @@ made/draw/air and the draw-count distribution.</li>
 </ul>
 <p>That consistency is deliberate. Once you understand the belief model, the format is a change
 of inputs, not a change of method.</p>
+<h2 id="the-three-sample-spaces"><a class="header" href="#the-three-sample-spaces">The three sample spaces</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Game</th><th style="text-align: right">Hole combinations</th><th style="text-align: right">Five-card subsets per showdown</th><th>Split market</th></tr>
+</thead>
+<tbody>
+<tr><td>Hold’em</td><td style="text-align: right">1,326</td><td style="text-align: right">21 best-five of seven</td><td>No</td></tr>
+<tr><td>Omaha Hi-Lo</td><td style="text-align: right">270,725</td><td style="text-align: right">60 (2 hole + 3 board)</td><td>High and low</td></tr>
+<tr><td>5-card draw</td><td style="text-align: right">2,598,960</td><td style="text-align: right">1 postdraw hand</td><td>No</td></tr>
+</tbody>
+</table>
+</div>
+<p>The numbers are why the games feel different. Hold’em’s 1,326 combinations make exact
+enumeration plausible in simple spots; Omaha’s 60 evaluations per player make each trial
+expensive; draw’s 2,598,960 hands make the draw itself the uncertainty. The belief model is the
+same in all three; the sample space and the settlement are not. The derivations are in
+<a href="../math/counting-the-sample-space.html">Counting the sample space</a> and
+<a href="../math/side-pots-and-settlement.html">Side pots, split pots, and settlement</a>.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Pick one format and learn its rules cold before switching. The same
 words mean different things in different games.</p>

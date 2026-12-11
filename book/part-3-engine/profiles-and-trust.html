@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -233,16 +233,22 @@ adjust for the opponent’s actual folding behavior.</p>
 <p>That is why the analyzer can produce a semi-bluff portion without hand-written rules for
 “bet the nut flush draw.” A strong draw is more likely to bet because the profile says draws
 bet and the draw quality makes the specific hand more likely to be in the betting portion.</p>
-<p>Blockers work the same way for air. A hand that blocks the opponent’s strong hands is more
-likely to be chosen as a bluff. This is a heuristic, not a solver output, but it captures an
-important strategic idea: <strong>not all air is equal</strong>.</p>
+<p>The blocker score is the share of the other live players’ belief mass that shares a card with
+the candidate hand, computed by inclusion–exclusion. Conditioning uses the range-wide
+<code>vsOpponent</code> score. The app also computes a <code>vsValue</code> table, but the conditioning path does not
+use it; the score is a heuristic overlap feature, not a conditional probability given your
+hand. The exact formula is in
+<a href="../math/ranges-as-distributions.html">Ranges as distributions</a>. The strategic idea is still the
+same: not all air is equal.</p>
 <h2 id="trust"><a class="header" href="#trust">Trust</a></h2>
 <p>The trust slider is the most important control in the app. It determines how far the posterior
 moves from the prior:</p>
 <pre><code>posterior = prior × (1 − trust + trust × likelihood)
 </code></pre>
 <p>At 0%, the action does not change the range. At 100%, the profile’s likelihood applies fully.
-The default is 80%.</p>
+The default is 80%. Trust is a linear blend toward no update, not a temperature <code>L^β</code>; it never
+raises a hand above its prior. The derivation and the comparison are in
+<a href="../math/bayes-and-beliefs.html">Bayes, likelihood, and the posterior range</a>.</p>
 <p>Trust is not “how good is the player.” It is “how much do I want this action to move my
 belief?” Two players can require different trust for the same action:</p>
 <ul>

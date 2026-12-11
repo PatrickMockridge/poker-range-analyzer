@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -195,13 +195,16 @@ and three board cards. The low must be A–5, 8-or-better, with five distinct ra
 <p>The evaluators produce a packed score that makes comparisons cheap. The Rust/WASM engine and
 the TypeScript oracle are tested for parity; they produce the same scores for the same cards.</p>
 <h2 id="monte-carlo-and-exact-heads-up"><a class="header" href="#monte-carlo-and-exact-heads-up">Monte Carlo and exact heads-up</a></h2>
-<p>Most equity runs are Monte Carlo. The engine samples hands from each range, samples the
-remaining board, and accumulates win/tie shares. The result includes the number of trials and
-a 95% confidence interval.</p>
-<p>Some heads-up jobs can be enumerated exactly. When the ranges and board allow it, the analyzer
-runs the exact enumeration instead of sampling. Exact results have no sampling error. The UI
-does not always distinguish exact from sampled runs; the trial count and the presence of a
-confidence interval tell you which mode you are in.</p>
+<p>Most equity runs are Monte Carlo. The analyzer’s <strong>Equity tab calls the side-pot equity engine,
+which is always sampling</strong>. It draws a hand from each live player’s current range, samples the
+remaining board, evaluates the showdown, and accumulates win/tie shares. The result includes the
+number of trials and a 95% confidence interval.</p>
+<p>The standalone equity engine also has an exact heads-up path: two players, at least three board
+cards, and an estimated evaluation count at most 2,000,000. Exact results have no sampling
+error. That path is used by the outs tool and the benchmarks; it is not what the Equity tab
+displays. A 0.00pp interval in the tab means every sampled outcome was identical — fixed hands
+on a complete board, for example — not that the sample space was enumerated. The derivation is
+in <a href="../math/monte-carlo-and-uncertainty.html">Monte Carlo, variance, and confidence</a>.</p>
 <h2 id="shares-wins-and-ties"><a class="header" href="#shares-wins-and-ties">Shares, wins, and ties</a></h2>
 <p>For each player, the result includes:</p>
 <ul>
@@ -211,7 +214,8 @@ confidence interval tell you which mode you are in.</p>
 <li><strong>Tie:</strong> the frequency of a split pot.</li>
 <li><strong>±95%:</strong> the confidence interval for the equity estimate.</li>
 </ul>
-<p>Equity sums to approximately 1 across all live players. Chips sum to the total pot. Win and tie
+<p>Equity shares sum to exactly 1 across all live players (up to floating point). Chips sum to
+the total pot. Win and tie
 are not the same as equity: a player can have 40% equity with a 30% win rate and a 10% tie
 rate.</p>
 <h2 id="side-pots"><a class="header" href="#side-pots">Side pots</a></h2>
@@ -227,7 +231,8 @@ layers; the Equity tab shows the chips and by-layer shares.</p>
 <p>The side-pot example in this book is designed to make the point concrete: the short stack wins
 the main pot with a set, while the covering player wins the side pot with aces. The total-pot
 equity shares (69% / 31% / 0%) are not the same as the pot-by-pot results. Always look at the
-chips and the layers, not only the percentages.</p>
+chips and the layers, not only the percentages. The derivation is in
+<a href="../math/side-pots-and-settlement.html">Side pots, split pots, and settlement</a>.</p>
 <h2 id="hilo-settlement"><a class="header" href="#hilo-settlement">Hi/lo settlement</a></h2>
 <p>Omaha Hi-Lo splits each layer into a high half and a low half:</p>
 <ul>
@@ -249,7 +254,8 @@ convention is one valid choice, not a universal law.</p>
 </code></pre>
 <p>More trials narrow the interval. The interval describes sampling noise, not model error. A
 narrow interval around a wrong range is still wrong. The range, the profile, and the trust
-assumption are the larger sources of uncertainty.</p>
+assumption are the larger sources of uncertainty. The derivation of the interval is in
+<a href="../math/monte-carlo-and-uncertainty.html">Monte Carlo, variance, and confidence</a>.</p>
 <h2 id="fixed-hands-and-dead-cards"><a class="header" href="#fixed-hands-and-dead-cards">Fixed hands and dead cards</a></h2>
 <p>If a player’s hand is known, the analyzer fixes it and removes it from every other range. If a
 folded player’s hand is known, its cards are treated as dead. If the draw has exact discards

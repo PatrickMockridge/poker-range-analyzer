@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -276,6 +276,19 @@ it as a decision aid, then adjust for the opponent’s actual tendencies.</p>
 <li>Would a raise fold out worse hands and get called by better hands? If so, do not raise.</li>
 <li>Against a strong player, what is the re-raise risk that the model ignores?</li>
 </ol>
+<h2 id="the-math-of-the-river"><a class="header" href="#the-math-of-the-river">The math of the river</a></h2>
+<p>Two fractions decide most river spots. The <strong>call price</strong> is <code>B/(P+2B)</code>; the <strong>bluff break-even
+frequency</strong> is <code>B/(P+B)</code>; the <strong>minimum defense frequency</strong> is the complement, <code>P/(P+B)</code>. They are
+different numbers, and mixing them up is a common error.</p>
+<p>Worked: the pot before the bet is 240, and the opponent bets 120. The call price is
+<code>120/480 = 25%</code>. The bluff break-even frequency is <code>120/360 = 33.3%</code>; MDF is <code>240/360 = 66.7%</code>.
+If your range continues with less than 66.7% of its combinations, a zero-equity bluff can
+profit. If you call with less than 25% equity, the call loses.</p>
+<p>Blockers change the counts. Holding the <span class="card red">A♥</span> removes some AA and
+AK combinations from the opponent’s value range; holding the
+<span class="card red">T♥</span> removes tens. Those removals are combination arithmetic, not a
+feeling. The derivation is in
+<a href="../math/probability-and-price.html">Probability, price, and the odds of improving</a>.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> On the river, compare the price to your equity. Do not call just because
 your hand looks strong.</p>

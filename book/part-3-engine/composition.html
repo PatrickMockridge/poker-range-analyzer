@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -224,8 +224,10 @@ posterior is more value-heavy than the raw frequency suggests.</p>
 low equity; another can have 25% high and 50% low. The total equity is a weighted share of the
 whole pot, but the strategic meaning is different. The analyzer shows high and low separately
 so you can see the two-way structure.</p>
-<p>The Omaha composition is sampled, like the equity. It is an estimate, not an exact
-enumeration. The trial count and confidence interval matter.</p>
+<p>Composition is computed from the belief weights; it is not sampled. The equity is sampled, and
+the trial count and confidence interval apply to the equity. The composition has no interval
+because no random draws are involved. The derivation is in
+<a href="../math/ranges-as-distributions.html">Ranges as distributions</a>.</p>
 <h2 id="draw-made-draw-air-and-the-draw-count-distribution"><a class="header" href="#draw-made-draw-air-and-the-draw-count-distribution">Draw: made, draw, air, and the draw-count distribution</a></h2>
 <p>For 5-card draw, composition shows:</p>
 <ul>

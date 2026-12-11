@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -303,6 +303,17 @@ hypothesis.</p>
 <li>Would the decision survive a different profile or trust level?</li>
 <li>If not, what read would justify the decision?</li>
 </ol>
+<h2 id="the-math-of-the-adjustment"><a class="header" href="#the-math-of-the-adjustment">The math of the adjustment</a></h2>
+<p>A decision is <strong>robust</strong> over a set of assumptions if the best action does not change anywhere in
+the set. Formalize it as <code>A*(θ) = argmax_a EV(a|θ)</code> over the profile/trust grid. The river
+second-pair hand is robust for the fold: every call EV in the grid is negative. The turn
+semi-bluff is robust for Bet 93, but the size ranking inside the smaller sizes is inside the
+candidate noise. Those are different claims.</p>
+<p>The structural error is separate from the parameter error. The one-street model omits the
+check-raise, the future street, and size-dependent folds. A decision can be robust on the grid
+and still be wrong because of the omitted branch. Against a strong opponent, the adjustment loop
+is the part of the tree the model does not represent; plan it yourself. The derivation is in
+<a href="../math/model-risk-and-decision-stability.html">Model risk and decision stability</a>.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Against strong players, bluff less and value-bet thinner. They notice
 patterns.</p>

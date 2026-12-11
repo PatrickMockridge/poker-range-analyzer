@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -187,8 +187,9 @@ meaning in poker literature.</p>
 <h2 id="hand-and-board-terms"><a class="header" href="#hand-and-board-terms">Hand and board terms</a></h2>
 <p><strong>Air</strong> — A hand with little or no showdown value. Often a missed draw or unpaired low cards.</p>
 <p><strong>Backdoor draw</strong> — A draw that needs two future cards, e.g. a runner-runner flush.</p>
-<p><strong>Blocker</strong> — A card in your hand that reduces the combinations of a strong hand in an
-opponent’s range.</p>
+<p><strong>Blocker</strong> — A card in your hand that reduces the combinations of a hand in an opponent’s
+range. The analyzer’s <strong>blocker score</strong> is a range-wide overlap heuristic, not a probability
+given your exact hand.</p>
 <p><strong>Board</strong> — The community cards. Hold’em and Omaha have five; 5-card draw has none.</p>
 <p><strong>Broadway</strong> — The A-K-Q-J-T straight.</p>
 <p><strong>Bucket</strong> — The analyzer’s four policy groups: value, medium, draw/semi-bluff, air/bluff.</p>
@@ -214,17 +215,21 @@ profitably bluffing with any two cards. <code>MDF = pot / (pot + bet)</code>.</p
 hands.</p>
 <p><strong>Monster</strong> — A very strong hand, usually the nuts or close to it.</p>
 <p><strong>Nuts</strong> — The best possible hand on the current board.</p>
-<p><strong>Nut advantage</strong> — A range that contains more of the strongest hands than the opponent’s range.</p>
+<p><strong>Nut advantage</strong> — A range with more mass in the top tail of the strength distribution than the
+opponent’s range. It is a claim about a high threshold, not about the average.</p>
 <p><strong>Offsuit</strong> — Two cards of different suits.</p>
 <p><strong>Open</strong> — The first raise before the flop (or predraw).</p>
 <p><strong>Out</strong> — A card that improves your hand to a likely winner.</p>
 <p><strong>Overpair</strong> — A pocket pair higher than every board card.</p>
 <p><strong>Pat hand</strong> — A 5-card draw hand that stands pat.</p>
 <p><strong>Polarized range</strong> — A range with many strong hands and many bluffs, and few medium hands.</p>
-<p><strong>Pot odds</strong> — The ratio of the call amount to the pot after the call.</p>
+<p><strong>Pot odds</strong> — The ratio of the call amount to the pot after the call. As a percentage, it is
+the required equity <code>call / (pot before call + call)</code>.</p>
 <p><strong>Preflop</strong> — The betting round before the flop.</p>
 <p><strong>Range</strong> — The weighted set of hands a player can hold.</p>
-<p><strong>Range advantage</strong> — A range with more equity than the opponent’s range on a given board.</p>
+<p><strong>Range advantage</strong> — A range whose strength distribution is shifted toward stronger hands at
+every relevant threshold (first-order stochastic dominance of the CDF). It is stronger than
+“more equity on average.”</p>
 <p><strong>River</strong> — The fifth and final community card.</p>
 <p><strong>Scoop</strong> — Winning both the high and low halves of an Omaha Hi-Lo pot.</p>
 <p><strong>Semi-bluff</strong> — A bet with a hand that is not currently best but has meaningful equity.</p>
@@ -249,9 +254,12 @@ Monte Carlo estimate.</p>
 <p><strong>EV</strong> — Expected value: the average chips a decision wins or loses.</p>
 <p><strong>Fixed-limit</strong> — A betting structure with fixed bet sizes and a raise cap.</p>
 <p><strong>Fold equity</strong> — The part of a bet’s value that comes from opponents folding.</p>
-<p><strong>Fold equity (probability)</strong> — The probability that every opponent folds to a bet.</p>
+<p><strong>Fold equity (probability)</strong> — For Hold’em, the model’s expected all-fold probability (the
+average product of the responders’ bucket fold probabilities). For variants, the sampled
+all-fold frequency. Only bets and raises have this branch.</p>
 <p><strong>Hi/lo</strong> — A split-pot game with a high half and a low half. In this book, Omaha Hi-Lo.</p>
-<p><strong>Likelihood</strong> — The model’s estimate of how likely a hand is to take an action.</p>
+<p><strong>Likelihood</strong> — <code>P(action | hand)</code>: the model’s estimate of how likely a hand is to take the
+observed action. It is not the probability that the hand is dealt.</p>
 <p><strong>Monte Carlo</strong> — A simulation that samples possible outcomes and averages them.</p>
 <p><strong>No-limit</strong> — A betting structure where a player may bet up to their stack.</p>
 <p><strong>Posterior</strong> — The range after an action has been applied.</p>
@@ -263,12 +271,45 @@ Monte Carlo estimate.</p>
 <p><strong>Trust</strong> — The slider that controls how much the profile’s likelihoods move the prior.</p>
 <p><strong>WASM</strong> — WebAssembly. The analyzer’s numeric engine is compiled to WASM, with a TypeScript
 oracle/fallback.</p>
+<h2 id="mathematics-terms"><a class="header" href="#mathematics-terms">Mathematics terms</a></h2>
+<p><strong>Bayes’ theorem</strong> — <code>P(H|A) = P(A|H)P(H) / Σ_h P(A|h)P(h)</code>. The rule for turning a prior and a
+likelihood into a posterior.</p>
+<p><strong>Bernoulli</strong> — A random variable with two outcomes, such as win or lose. Its variance is
+<code>p(1−p)</code>.</p>
+<p><strong>Binomial</strong> — The distribution of the number of successes in <code>n</code> independent Bernoulli trials.</p>
+<p><strong>Combination</strong> — A selection without replacement where order does not matter. <code>C(52,2)=1,326</code>.</p>
+<p><strong>Conditional probability</strong> — <code>P(A|H)</code>, the probability of <code>A</code> given <code>H</code>.</p>
+<p><strong>Decision tree</strong> — A tree of decision nodes, chance nodes, and terminal payoffs. The analyzer’s
+EV tree is one street deep.</p>
+<p><strong>Exact enumeration</strong> — Counting every outcome instead of sampling. The standalone heads-up
+equity path can do this; the Equity tab always samples.</p>
+<p><strong>Expectation</strong> — <code>Σ p_i u_i</code>, the probability-weighted average payoff.</p>
+<p><strong>Game tree</strong> — The full decision tree including all players, future streets, raises, and
+information sets. The analyzer is not a game-tree solver.</p>
+<p><strong>Indifference</strong> — The condition where two actions have equal EV. It produces the thresholds
+such as <code>e*=B/(P+2B)</code> and <code>F*=B/(P+B)</code>.</p>
+<p><strong>Normalization</strong> — Dividing a set of weights by their total so they sum to one. The app omits
+this step; shares, composition, and sampling are scale-invariant.</p>
+<p><strong>Percentile (CDF)</strong> — The share of valid combinations at or below a strength score. The app uses
+<code>1 − rank/(N−1)</code> for the hand’s percentile.</p>
+<p><strong>Pooled CI</strong> — The confidence interval after merging shards, including within- and
+between-shard variance.</p>
+<p><strong>Required equity</strong> — The break-even equity for a call: <code>call/(pot before call + call)</code>.</p>
+<p><strong>Sample space</strong> — The set of all possible outcomes. In Hold’em, 1,326 two-card combinations
+before the board.</p>
+<p><strong>Shard</strong> — One slice of a Monte Carlo job. The app runs 1,000 equity trials or 500 EV trials
+per shard, capped at 32 shards.</p>
+<p><strong>Standard error</strong> — <code>sqrt(Var(X)/n)</code>, the standard deviation of a sample mean.</p>
+<p><strong>Temperature</strong> — A power-law softening of a likelihood, <code>L^β</code>. The app’s trust is a linear
+blend, not a temperature.</p>
+<p><strong>Variance</strong> — The expected squared deviation from the mean. For a Bernoulli variable,
+<code>p(1−p)</code>.</p>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../reference/range-notation.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../reference/formula-sheet.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -282,7 +323,7 @@ oracle/fallback.</p>
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../reference/range-notation.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../reference/formula-sheet.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 

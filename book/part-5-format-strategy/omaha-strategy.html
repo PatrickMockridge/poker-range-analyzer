@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -275,6 +275,16 @@ for half the pot.</li>
 justified by both halves.</li>
 <li><strong>Assuming the board plays.</strong> The 2+3 rule means you always need two hole cards.</li>
 </ul>
+<h2 id="the-math-of-the-split"><a class="header" href="#the-math-of-the-split">The math of the split</a></h2>
+<p>Count the low space before you price the bet. The raw five-card low space is 56 rank sets times
+<code>4^5</code> suit assignments, 57,344 combinations before the board. On a given board, most of those
+are impossible; the ones that remain are the low hands that can be dealt.</p>
+<p>Quartering changes the effective share. If you tie the low with one player and lose the high,
+your share is <code>1/2 × 0 + 1/2 × 1/2 = 1/4</code>, not 1/2. A two-way hand that wins high and ties low
+gets <code>1/2 + 1/4 = 3/4</code>. That is why the high half is the premium: it is the difference between a
+scoop and a quarter. In pot-limit, the commitment threshold should reflect the probability of
+being quartered, not just the strength of the low. The derivation is in
+<a href="../math/side-pots-and-settlement.html">Side pots, split pots, and settlement</a>.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Count your two hole cards and three board cards every time. Look for
 hands that can win both halves.</p>

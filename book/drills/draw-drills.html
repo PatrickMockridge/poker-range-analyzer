@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -225,16 +225,19 @@ Bet or check?</p>
 <tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
-<tr><td>Check</td><td style="text-align: right">66.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">66.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.7</td></tr>
+<tr><td>Check</td><td style="text-align: right">66.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.7</td></tr>
 <tr><td>Bet 40</td><td style="text-align: right">69.5</td><td style="text-align: right">56.1%</td><td style="text-align: right">56.1</td><td style="text-align: right">—</td><td style="text-align: right">±1.2</td></tr>
 </tbody>
 </table>
 </div>
+<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the bet is better than checking, but the margin comes from fold equity.
 When the opponent calls, the bet is worse than checking, because two pair is often beaten by a
 hand that draws two and calls. The fix against a caller is to bet less often, not bigger—the
 fixed-limit size is fixed.</p>
+<p><strong>Paper check:</strong> <code>0.561 × 80 + 0.439 × 56.1 = 44.9 + 24.6 = 69.5</code>, matching the table. Check is
+66.0. The called EV (56.1) is below the check, so the entire margin comes from the fold branch.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Two pair is strong after the draw. Bet for value.</p>
 <p><strong>Intermediate lens —</strong> A two-card draw is often a big pair or a strong draw. The called EV
@@ -286,15 +289,18 @@ draw-count note.</li>
 <tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
-<tr><td>Check</td><td style="text-align: right">49.3</td><td style="text-align: right">0.0%</td><td style="text-align: right">49.3</td><td style="text-align: right">—</td><td style="text-align: right">±0.9</td></tr>
+<tr><td>Check</td><td style="text-align: right">49.3</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.9</td></tr>
 <tr><td>Bet 40</td><td style="text-align: right">53.8</td><td style="text-align: right">46.7%</td><td style="text-align: right">30.7</td><td style="text-align: right">—</td><td style="text-align: right">±1.4</td></tr>
 </tbody>
 </table>
 </div>
+<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the bet is slightly better than checking, again because the opponent folds
 often. The pair is only moderately ahead when called. The three-card draw count is the clue: the
 range contains many unimproved hands.</p>
+<p><strong>Paper check:</strong> <code>0.467 × 80 + 0.533 × 30.7 = 37.4 + 16.4 = 53.8</code>, matching the table. Check is
+49.3. The called EV is 30.7, below the check; the bet wins because the fold branch is worth 37.4.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> A pair is worth a bet after the draw.</p>
 <p><strong>Intermediate lens —</strong> Check the draw count; three cards means more air in the range.</p>
@@ -343,17 +349,22 @@ Call, fold, or raise?</p>
 <tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
-<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
-<tr><td>Call 40</td><td style="text-align: right">-0.3</td><td style="text-align: right">0.0%</td><td style="text-align: right">-0.3</td><td style="text-align: right">25.0%</td><td style="text-align: right">±1.5</td></tr>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 40</td><td style="text-align: right">-0.3</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">25.0%</td><td style="text-align: right">±1.5</td></tr>
 <tr><td>Raise to 80</td><td style="text-align: right">16.0</td><td style="text-align: right">37.4%</td><td style="text-align: right">-46.0</td><td style="text-align: right">—</td><td style="text-align: right">±2.3</td></tr>
 </tbody>
 </table>
 </div>
+<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the call is almost exactly break-even at this seed: the required equity is
 25% and the hand wins about 24.5%. Raising is better here because the opponent folds often. The
 interval on the call is wider than the margin, so the honest summary is “call is a coin flip,
 fold is fine, raise if the opponent can fold.”</p>
+<p><strong>Paper check:</strong> the call price is <code>40 / (120 + 40) = 25%</code>; the table’s equity is 24.5% ±0.94,
+so the call is −0.3 ±1.5: inside the noise. The raise to 80 reconstructs as
+<code>0.374 × 120 + 0.626 × (−46.0) = 44.9 − 28.8 = 16.1</code>, matching the table’s 16.0. The fold
+branch is the reason the raise wins.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> You have a pair. Calling is close; folding is not a blunder.</p>
 <p><strong>Intermediate lens —</strong> Compare equity with required equity; a 0.5-point gap is inside the

@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -265,6 +265,19 @@ big pot postflop.</li>
 <li><strong>Ignoring the open size.</strong> A larger open gives the blinds a worse price and narrows their
 defense.</li>
 </ul>
+<h2 id="the-math-of-the-range"><a class="header" href="#the-math-of-the-range">The math of the range</a></h2>
+<p>A preflop range is a combination count. A pair class is 6 combinations, a suited class is 4, and
+an offsuit class is 12. The difference between an early-position opening range and a button
+opening range is therefore mostly a difference in the <strong>number of suited and offsuit
+combinations</strong>, not in the number of pairs. Count one range class by class and the position
+advantage stops being a slogan: the button can add hands because it realizes more of their
+equity after the flop.</p>
+<p>The three-bet has its own price. A zero-equity bluff of <code>B</code> into a pot of <code>P</code> needs
+<code>F* = B/(P+B)</code> folds; a three-bet with blockers or playable equity needs less. The ratio of
+value combinations to bluff combinations in your three-betting range is the preflop version of
+the river ratio, and it is derived in
+<a href="../math/expectation-and-decision-trees.html">Expectation and the decision tree</a>. If the ratio is
+wrong, the opponent can call profitably with the top of their range and the bluffs lose money.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Play tighter from early position and wider from the button. Use the
 presets until you can explain why a hand is in the range.</p>

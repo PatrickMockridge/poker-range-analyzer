@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -235,11 +235,24 @@ whether it is “strong.”</p>
 <p><a class="open-in-analyzer" data-example="holdem-river-second-pair" data-tab="ev" data-setup="0" href="../../?example=holdem-river-second-pair&amp;tab=ev&amp;setup=0">Open the second-pair river decision on the EV tab ↗</a></p>
 <p>Run EV. Read the required-equity column against the candidate price. Then change the
 opponent’s profile from balanced to tight and run it again. If the best action flips, the
-decision was profile-dependent; if it does not, the price was doing the work.</p>
+decision was profile-dependent; if it does not, the price is deciding.</p>
 <p>The same logic applies preflop, where “I have aces” is a legitimate reason to get money in —
 but even there, the question is what the opponent’s four-bet range contains, not how the aces
 look.</p>
 <p><a class="open-in-analyzer" data-example="holdem-aa-vs-kk" data-tab="range" data-setup="0" href="../../?example=holdem-aa-vs-kk&amp;tab=range&amp;setup=0">Open aces versus kings on the Range tab ↗</a></p>
+<h2 id="the-arithmetic-of-the-leak"><a class="header" href="#the-arithmetic-of-the-leak">The arithmetic of the leak</a></h2>
+<p>A bluff-catcher is a price comparison. If the pot before the opponent’s bet is <code>P</code> and the bet
+is <code>B</code>, the required equity is <code>B / (P + 2B)</code>. Count the combinations that beat you and the
+combinations that bluff; the ratio is the range’s composition. A range that is 70% value and
+30% bluffs is still a call at a 25% price, because 30% is greater than 25%. At a 40% price, the
+same range is a fold. The range did not change; the price did.</p>
+<p>The worked river hand makes the arithmetic concrete. The pot before the bet is 240, the bet is
+120, so the required equity is <code>120/480 = 25%</code>. The generated equity is 23.6% ±0.83 and the
+call EV is −9.3 ±4.0. The sensitivity grid is the same hand under four bluff frequencies:
+balanced −23.3, tight −9.3, lag −32.2, bluffy −42.0. Every cell is negative, so the fold is
+robust to the profile assumptions in the grid. That is a stronger statement than “the tight
+profile says fold.” See <a href="../math/probability-and-price.html">Probability and price</a> and
+<a href="../math/bayes-and-beliefs.html">Bayes and beliefs</a>.</p>
 <h2 id="what-to-practice"><a class="header" href="#what-to-practice">What to practice</a></h2>
 <ul>
 <li><a href="../drills/holdem-drills.html">Thin value with top pair on the river</a> — the other side of the
@@ -257,8 +270,8 @@ write down the result. Compare the three numbers after the session.</p>
 what it loses to.</p>
 <p><strong>Intermediate lens —</strong> The price and the range decide together. A bluff-catcher can be a
 profitable call and still lose most of the time.</p>
-<p><strong>Advanced lens —</strong> Which assumption is doing the work: the opponent’s bluff frequency, the
-blocker, or the price? Change one and see whether the decision survives.</p>
+<p><strong>Advanced lens —</strong> Which assumption changes the decision: the opponent’s bluff frequency,
+the blocker, or the price? Change one and see whether the decision survives.</p>
 <p><strong>Pro lens —</strong> Against a player who over-bluffs, call more and bluff less. Against a player
 who under-bluffs, fold more and bluff more. The adjustment is about the player, not the hand.</p>
 </blockquote>

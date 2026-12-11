@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -213,9 +213,15 @@ hidden replacements are sampled.</li>
 <ul>
 <li>The model update is
 <code>posterior = prior × (1 − trust + trust × P(action | hand))</code>.</li>
-<li>The likelihood is not normalized across the range; the absolute scale is preserved. An
-action that is unlikely for every hand reduces the range mass.</li>
-<li>Trust is a user assumption. It is not a measure of model accuracy.</li>
+<li>This is <strong>smoothed Bayes with omitted normalization</strong>. The likelihood is not divided by the
+evidence. Normalized shares, composition, and sampling are scale-invariant; the displayed
+effective combo mass is not. An action that is unlikely for every hand reduces the range mass.</li>
+<li>Trust is a linear blend toward no update, not a temperature <code>L^β</code>. It is a user assumption,
+not a measure of model accuracy.</li>
+<li>Actions are conditioned sequentially against the other live players’ current beliefs.</li>
+<li>The blocker score is computed for the acting player’s candidate against the other live
+players’ beliefs. Conditioning uses the range-wide <code>vsOpponent</code> table; <code>vsValue</code> is computed
+but unused in conditioning.</li>
 <li>Conditioning is computed synchronously on the main thread. The heavy feature tables and
 samplers run in WASM, but a very slow device may still see a brief hitch on draw-precise
 settings.</li>
@@ -225,8 +231,12 @@ settings.</li>
 <li>Equity is a showdown estimate. It does not include fold equity or future betting.</li>
 <li>Most runs are Monte Carlo. The reported 95% interval describes sampling noise, not model
 error.</li>
-<li>Some heads-up jobs can be enumerated exactly; the trial count and the absence of a
-confidence interval distinguish those runs.</li>
+<li><strong>The analyzer’s Equity tab calls the side-pot equity engine, which is always Monte Carlo.</strong>
+The standalone engine has an exact heads-up path (two players, at least three board cards,
+estimated evaluations at most 2,000,000), used by the outs tool and the benchmarks, but not by
+the tab.</li>
+<li>A 0.00pp interval can mean a deterministic sample: fixed hands on a complete board, or a fixed
+postdraw hand. It does not mean exact enumeration.</li>
 <li>Equity is computed against the current posterior range, not against the starting range.</li>
 <li>Omaha Hi-Lo settles high and low halves separately, including quartering.</li>
 <li>Side pots are settled per layer. A short stack can win the main pot and not the side pot.</li>
@@ -242,6 +252,11 @@ second betting round.</li>
 <li>Future betting, implied odds, and multi-street planning are excluded.</li>
 <li>Fold probability is bucket-based, not size-based. The size comparison changes the pot math
 but not the opponent’s response frequency in this version.</li>
+<li>For Hold’em, the <strong>Fold equity</strong> column is the model’s expected all-fold probability. For
+variants, it is the sampled all-fold frequency. The EV identity uses the sampled all-fold
+probability; reconstructing the table from the displayed expected Fold equity can differ by a
+small amount.</li>
+<li>A call or check has no fold/called branch. The generated table renders those cells as —.</li>
 <li>Required equity for a call is <code>call / (pot before call + call)</code>.</li>
 <li>The EV is in chips from the decision point. It is not tournament equity.</li>
 <li>Omaha EV adds high and low shares; the total EV is a weighted combination.</li>
@@ -283,6 +298,11 @@ with trial-weighted means and pooled confidence intervals.</li>
 <li>The WASM package is fetched on load (about 100 KB gzipped). If instantiation fails, the app
 uses the TypeScript engine.</li>
 <li><code>npm run build</code> does not build the book; <code>npm run build:all</code> or <code>npm run deploy</code> does.</li>
+<li>The book’s generated fragments include a profile/trust sensitivity block for every worked
+example and a five-seed sweep for two of them. The sensitivity block is an assumption grid,
+not a probability distribution over opponents.</li>
+<li>Composition is computed deterministically from belief weights; it has no sampling interval.
+Equity is sampled and does have one.</li>
 </ul>
 <h2 id="using-the-book-responsibly"><a class="header" href="#using-the-book-responsibly">Using the book responsibly</a></h2>
 <p>The book teaches a way of thinking, not a set of guaranteed winning plays. The numbers are

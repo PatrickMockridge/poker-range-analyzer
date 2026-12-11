@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -281,6 +281,19 @@ include that.</li>
 <li><strong>Betting the turn and giving up on the river without a plan.</strong> The barrel is a multi-street
 decision. The flop bet should set up the turn, and the turn bet should set up the river.</li>
 </ul>
+<h2 id="the-math-of-the-semi-bluff"><a class="header" href="#the-math-of-the-semi-bluff">The math of the semi-bluff</a></h2>
+<p>A semi-bluff is a bet tree with two branches:</p>
+<pre><code>EV(bet) = F × P + (1 − F) × C
+C = E_called × (P + 2B) − B
+</code></pre>
+<p>If the called branch loses money, the bet needs <code>F* = |C|/(P + |C|)</code> folds. If the called branch
+makes money, <code>F* = 0</code>: the bet does not need folds to be profitable.</p>
+<p>The turn semi-bluff is the worked case. <code>P = 280</code>, <code>B = 93</code>, the called EV is 70.4, and the
+sampled all-fold frequency is 56.52%. The EV is
+<code>0.5652 × 280 + 0.4348 × 70.4 = 188.9</code>, against 105.8 for checking. The draw is profitable when
+called, so the fold equity is a bonus. Smaller sizes keep the called branch healthier; larger
+sizes buy folds at a worse price. The derivation is in
+<a href="../math/expectation-and-decision-trees.html">Expectation and the decision tree</a>.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> A semi-bluff is a bet with a draw. It wins by folding the opponent or by
 hitting the draw.</p>

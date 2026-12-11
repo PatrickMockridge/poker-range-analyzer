@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -183,7 +183,8 @@
                     <main>
                         <h1 id="refresher-ranges-sizing-and-the-four-buckets"><a class="header" href="#refresher-ranges-sizing-and-the-four-buckets">Refresher: ranges, sizing, and the four buckets</a></h1>
 <p>This is the vocabulary refresher. The rest of the book assumes you already think in ranges;
-skim the bucket table if the terminology is familiar.</p>
+skim the bucket table if the terminology is familiar. The full derivations are in
+<a href="../math/overview.html">Part II</a>; this chapter is the short version.</p>
 <p>A hand is what you hold. A <strong>range</strong> is what a player can hold. The distinction is the
 difference between playing your cards and playing poker.</p>
 <h2 id="why-ranges-not-hands"><a class="header" href="#why-ranges-not-hands">Why ranges, not hands</a></h2>
@@ -241,9 +242,12 @@ only suited combinations: 2.</li>
 <p>Your own cards remove combinations from every opponent’s range. This is <strong>card removal</strong>, and
 the analyzer applies it automatically. It is also the foundation of <strong>blockers</strong>: holding an
 ace reduces the combinations of aces an opponent can have; holding a card of a suit reduces
-flush combinations in that suit.</p>
-<p>Blockers are not magic. They are arithmetic. The question is always: <em>which strong hands does
-my hand make less likely, and does that change the decision?</em></p>
+flush combinations in that suit. The full counting derivation is in
+<a href="../math/counting-the-sample-space.html">Counting the sample space</a>.</p>
+<p>Blockers are not magic. They are arithmetic. The question is always: <em>which combinations does
+my hand make less likely, and does that change the decision?</em> The analyzer’s blocker score is a
+range-wide overlap heuristic, derived in
+<a href="../math/ranges-as-distributions.html">Ranges as distributions</a>.</p>
 <h2 id="the-four-buckets"><a class="header" href="#the-four-buckets">The four buckets</a></h2>
 <p>The analyzer groups every hand into one of four policy buckets:</p>
 <div class="table-wrapper">
@@ -303,18 +307,16 @@ in reality, a larger bet folds more. Treat the size comparison as a starting poi
 for the opponent.</p>
 <h2 id="trust-how-strongly-to-apply-a-belief"><a class="header" href="#trust-how-strongly-to-apply-a-belief">Trust: how strongly to apply a belief</a></h2>
 <p>The analyzer’s <strong>trust</strong> slider controls how much the profile’s likelihoods change the prior
-range.</p>
+range:</p>
 <pre><code>posteriorWeight(hand) = priorWeight(hand) × (1 − trust + trust × P(action | hand))
 </code></pre>
 <p>With trust 0%, the action does not change the range. With trust 100%, the action applies
 fully. With trust 80%, the range moves most of the way toward the profile’s prediction.</p>
-<p>Trust is not a measure of how good the profile is. It is a measure of how much you want the
-model to move your belief. If you have watched a player check-raise every draw for two hours,
-you may want to trust a model that predicts a check-raise. If you have no read, a lower trust
-may be safer.</p>
-<p>The next chapters show how the posterior is built and how to read it. For now, the key point
-is that <strong>a range is always conditional on assumptions</strong>. The trust slider makes one of those
-assumptions explicit.</p>
+<p>Trust is a linear blend toward no update, not a temperature. The full derivation, including the
+normalization the app deliberately omits, is in
+<a href="../math/bayes-and-beliefs.html">Bayes, likelihood, and the posterior range</a>. The key point for
+the refresher is that <strong>a range is always conditional on assumptions</strong>, and the trust slider
+makes one of those assumptions explicit.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Stop asking “what does he have?” Start asking “what hands does he have,
 and how many of each?”</p>

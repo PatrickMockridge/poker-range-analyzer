@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -297,6 +297,21 @@ justified by both halves, not just the one you are looking at.</li>
 the high and low halves are shown separately, along with the two-way percentage. Change the
 villain’s profile or move the trust slider and watch the high/low shares move. The lesson is
 not a fixed chart; it is that <strong>the value of a low hand depends on who else has the low</strong>.</p>
+<h2 id="the-sample-space-and-the-split"><a class="header" href="#the-sample-space-and-the-split">The sample space and the split</a></h2>
+<p>Omaha has <code>C(52,4) = 270,725</code> four-card hole combinations. Each player’s hand is exactly two hole
+cards plus three board cards, so there are <code>C(4,2) × C(5,3) = 6 × 10 = 60</code> five-card
+combinations to evaluate on a complete board. On the turn the board factor is <code>C(4,3)=4</code>; on the
+flop it is 1.</p>
+<p>The low is a separate market. The raw five-card low space uses five distinct ranks from A
+through 8: <code>C(8,5)=56</code> rank sets, each with <code>4^5 = 1,024</code> suit assignments, for 57,344
+five-card combinations before the board constraint. The board then decides which of them are
+available and who holds them.</p>
+<p>Quartering follows from the split: if two players tie the low and one wins the high, the high
+winner gets half and each low winner gets a quarter. A hand that is often quartered has an
+effective share closer to 25% than 50%. Pot-limit raises use the current bet plus the pot before
+the raise plus the amount to call; the exact cap is a rules constraint, not a strategy. The
+derivations are in <a href="../math/counting-the-sample-space.html">Counting the sample space</a> and
+<a href="../math/side-pots-and-settlement.html">Side pots, split pots, and settlement</a>.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Count your two hole cards and three board cards every time. If you
 cannot name the two hole cards you are using, you do not have the hand you think you have.</p>

@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -182,9 +182,12 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="worked-holdem-hands"><a class="header" href="#worked-holdem-hands">Worked Hold’em hands</a></h1>
-<p>This chapter contains two Hold’em hands. The first is a fixed-hand matchup that isolates
-equity and pot odds. The second is a range-based turn decision that combines draw equity and
-fold equity.</p>
+<p>Two hands, two different jobs. The first is a fixed matchup: every card is known, so it isolates
+equity and price. The second is a range decision: the cards are fixed, the opponent’s range is
+not, and the turn bet has to be justified by fold equity and draw equity together.</p>
+<p>Both examples follow the same order. Count the prior, state the likelihood, read the posterior,
+compute the equity, reconcile the EV branches, then test the assumptions. The generated table is
+the engine’s confirmation, not the starting point.</p>
 <h2 id="example-1-aces-versus-kings"><a class="header" href="#example-1-aces-versus-kings">Example 1: aces versus kings</a></h2>
 <h3 id="the-situation"><a class="header" href="#the-situation">The situation</a></h3>
 <p>You are on the button with <span class="card black">A♠</span>
@@ -192,7 +195,7 @@ fold equity.</p>
 <span class="card black">K♠</span> <span class="card red">K♦</span>. Both stacks are 1,000;
 blinds are 10/20. You raise, the big blind three-bets, you four-bet all-in, and the big blind
 calls all-in.</p>
-<p><a class="open-in-analyzer" data-example="holdem-aa-vs-kk" href="../../?example=holdem-aa-vs-kk">Open this hand in the analyzer ↗</a></p>
+<p><a class="open-in-analyzer" data-example="holdem-aa-vs-kk" data-tab="equity" data-setup="0" href="../../?example=holdem-aa-vs-kk&amp;tab=equity&amp;setup=0">Open this hand in the analyzer ↗</a></p>
 <h3 id="setup"><a class="header" href="#setup">Setup</a></h3>
 <div class="table-wrapper">
 <table>
@@ -225,10 +228,28 @@ calls all-in.</p>
 </tbody>
 </table>
 </div>
-<h3 id="what-the-ranges-say"><a class="header" href="#what-the-ranges-say">What the ranges say</a></h3>
-<p>Both hands are fixed, so there is no range uncertainty. The lesson is the shape of the
-matchup: aces dominate kings, but not as much as beginners expect. The generated table gives
-the equity at a fixed seed.</p>
+<h3 id="1-the-decision"><a class="header" href="#1-the-decision">1. The decision</a></h3>
+<p>The hand is already over, so there is no candidate EV. The decision that matters is the
+opponent’s final call: 820 to win a pot that becomes 2,000. The question is whether kings can
+call profitably against the range that four-bets, not whether they are behind aces.</p>
+<h3 id="2-the-prior-counted"><a class="header" href="#2-the-prior-counted">2. The prior, counted</a></h3>
+<p>Before the cards are fixed, <code>AA</code> has six combinations and <code>KK</code> has six. After the two hands are
+known, each is one combination. The board is the only random part: four hole cards are known,
+so the five-card board is drawn from the remaining 48 cards:</p>
+<pre><code>C(48, 5) = 1,712,304 possible boards
+</code></pre>
+<p>That is the exact sample space. The app does not enumerate it on the Equity tab; it samples it.
+The count is the denominator you would use if you did enumerate.</p>
+<h3 id="3-the-likelihood-of-the-action"><a class="header" href="#3-the-likelihood-of-the-action">3. The likelihood of the action</a></h3>
+<p>There is no likelihood update. Both hands are fixed, so every action is recorded as Carry; the
+model has nothing to infer. This is the clean case for seeing equity and price without a
+posterior. The next example adds the update.</p>
+<h3 id="4-the-posterior"><a class="header" href="#4-the-posterior">4. The posterior</a></h3>
+<p>The posterior is the fixed hand, not a range. That is why the generated fragment says all hands
+are fixed and profile/trust cannot move the numbers. There is no composition to read and no
+Bayes update to apply.</p>
+<h3 id="5-equity"><a class="header" href="#5-equity">5. Equity</a></h3>
+<p>The generated table is a 20,000-trial side-pot Monte Carlo sample:</p>
 <p><strong>Street:</strong> preflop · <strong>Pot:</strong> 2000 chips · <strong>Actions:</strong> 4 · <strong>To act:</strong> —</p>
 <p><strong>Seed:</strong> 20261211 · <strong>Trials:</strong> 20,000</p>
 <div class="table-wrapper">
@@ -243,28 +264,46 @@ the equity at a fixed seed.</p>
 </table>
 </div>
 <p>No betting decision is available here (for example, an all-in runout); the equity table is the showdown view.</p>
+<h3 id="same-decision-different-opponent-assumptions"><a class="header" href="#same-decision-different-opponent-assumptions">Same decision, different opponent assumptions</a></h3>
+<p>All hands are fixed; profile and trust cannot move these numbers. The interval reflects the runout sample.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
-<p>The opponent’s call is a pot-odds decision. After the four-bet, the pot is 1,180 and the
-opponent must call 820, making the final pot 2,000. Required equity is
-820 / 2,000 = 41%. Kings have about 17% equity against aces. The call is a losing proposition
-against exactly aces, but the opponent does not know the hand is aces. At the table, the
-question is not “what does he have?” but “what range does he four-bet?” If the range is only
-aces and kings, the call is much closer.</p>
-<h3 id="the-decision"><a class="header" href="#the-decision">The decision</a></h3>
-<p>The four-bet all-in is a value bet. The opponent’s three-bet range contains enough hands that
-are behind aces (kings, queens, ace-king) to make the all-in profitable. The exact range
-depends on the opponent. Against a player who only three-bets aces and kings, the four-bet is
-less attractive; against a player who three-bets wide, it is clearly good.</p>
-<h3 id="tier-lenses"><a class="header" href="#tier-lenses">Tier lenses</a></h3>
+<p>The hero has 82.7% ±0.52; the kings have 17.3% ±0.52. The interval is the board sampling, not
+uncertainty about the hands. An exact enumeration of the 1,712,304 boards would produce a fixed
+number with no interval. The tab does not use that path; it uses the always-sampled side-pot
+engine. The 0.52pp interval is the price of sampling.</p>
+<h3 id="6-the-ev-branches"><a class="header" href="#6-the-ev-branches">6. The EV branches</a></h3>
+<p>The opponent’s call is a call branch:</p>
+<pre><code>P = 1,180 (pot before the call)
+B = 820
+final pot = 2,000
+required equity = 820 / 2,000 = 41%
+</code></pre>
+<p>Against exactly aces, the kings have 17.3%. The call is negative by a wide margin. Against a
+range that includes queens, ace-king, and bluffs, the required equity is the same 41%, but the
+equity against the range is higher. The decision is a range question even when the cards happen
+to be fixed.</p>
+<p>The four-bet itself is a value bet. It is profitable against a three-bet range that contains
+enough worse hands. Against a player who only three-bets aces and kings, the four-bet is much
+less attractive. The fixed example cannot show that range; the next one can.</p>
+<h3 id="7-sensitivity"><a class="header" href="#7-sensitivity">7. Sensitivity</a></h3>
+<p>There is none to run: the hands are fixed. The fragment prints the fixed-hand note instead of a
+profile/trust table. The only remaining uncertainty is the board sample, and the interval
+already reports it.</p>
+<h3 id="8-the-decision"><a class="header" href="#8-the-decision">8. The decision</a></h3>
+<p>The four-bet all-in is correct against a normal three-bet range. The opponent’s call with kings
+is correct only if the four-bet range is wider than exactly aces. The lesson is not “aces always
+win”; it is “compare the price with the equity against the range, and know which range the
+action implies.”</p>
+<h3 id="9-four-lenses"><a class="header" href="#9-four-lenses">9. Four lenses</a></h3>
 <blockquote>
-<p><strong>Fundamentals lens —</strong> Aces are the best starting hand, but they lose about one time in six
-against kings. The pot odds still favor the call when the price is right.</p>
-<p><strong>Intermediate lens —</strong> Compare the required equity with the equity against the opponent’s
-range, not with your absolute hand strength.</p>
-<p><strong>Advanced lens —</strong> The four-bet range is the key. A range that is only aces and kings makes
-the all-in less profitable than a range that includes bluffs.</p>
-<p><strong>Pro lens —</strong> Against a strong player, the four-bet all-in is also a range-protection bet.
-It denies equity to the opponent’s bluffs and builds a pot with the top of your range.</p>
+<p><strong>Fundamentals lens —</strong> Required equity is 820/2,000 = 41%. The kings have 17.3% against
+exactly aces, so the call needs a wider range to be good.</p>
+<p><strong>Intermediate lens —</strong> The fixed hands remove the range uncertainty. That makes the example
+useful for equity and useless for range reading; do not generalize the 82.7% to a range.</p>
+<p><strong>Advanced lens —</strong> The board is still sampled. The 0.52pp interval is the sampling noise, not
+a claim about the players.</p>
+<p><strong>Pro lens —</strong> The four-bet range is the real decision. The fixed matchup is a sanity check on
+the price, not a strategy for the table.</p>
 </blockquote>
 <h2 id="example-2-the-nut-flush-draw-on-the-turn"><a class="header" href="#example-2-the-nut-flush-draw-on-the-turn">Example 2: the nut flush draw on the turn</a></h2>
 <h3 id="the-situation-1"><a class="header" href="#the-situation-1">The situation</a></h3>
@@ -272,7 +311,7 @@ It denies equity to the opponent’s bluffs and builds a pot with the top of you
 <span class="card black">5♠</span>. The big blind is a tight player. You raise preflop, bet the
 flop, and the opponent calls. On the turn, the opponent checks and you have the nut flush
 draw.</p>
-<p><a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" href="../../?example=holdem-turn-semi-bluff">Open this hand in the analyzer ↗</a></p>
+<p><a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" data-tab="ev" data-setup="0" href="../../?example=holdem-turn-semi-bluff&amp;tab=ev&amp;setup=0">Open this hand in the analyzer ↗</a></p>
 <h3 id="setup-1"><a class="header" href="#setup-1">Setup</a></h3>
 <div class="table-wrapper">
 <table>
@@ -308,11 +347,54 @@ draw.</p>
 </tbody>
 </table>
 </div>
-<h3 id="what-the-ranges-say-1"><a class="header" href="#what-the-ranges-say-1">What the ranges say</a></h3>
-<p>The opponent’s range after the flop call is narrower than the preflop range. The turn check
-keeps some strong hands in but also includes medium hands and draws. The hero has the nut
-flush draw and an ace overcard. The generated table shows the equity and the candidate EV at a
-fixed seed.</p>
+<h3 id="1-the-decision-1"><a class="header" href="#1-the-decision-1">1. The decision</a></h3>
+<p>Bet or check the turn? A bet has two ways to win: the opponent folds, or the river completes the
+flush and the hand goes to showdown. A check gives up the fold branch and keeps the draw. The
+comparison is <code>EV(bet)</code> against <code>EV(check)</code>.</p>
+<h3 id="2-the-prior-counted-1"><a class="header" href="#2-the-prior-counted-1">2. The prior, counted</a></h3>
+<p>The hero is fixed. The opponent’s range is a list of classes. Count the hands that dominate on
+this board before reading the app’s total. Four board cards are visible, so the opponent’s
+combinations are reduced by <span class="card black">K♠</span>
+<span class="card black">7♠</span> <span class="card red">2♥</span>
+<span class="card black">9♣</span> and by the hero’s <span class="card black">A♠</span>
+<span class="card black">5♠</span>.</p>
+<p>Three examples from the range:</p>
+<pre><code>AA:  C(3,2) = 3   (A♠ is dead)
+KK:  C(3,2) = 3   (K♠ is dead)
+99:  C(3,2) = 3   (9♣ is dead)
+77:  C(3,2) = 3   (7♠ is dead)
+</code></pre>
+<p>Those four classes alone are 12 combinations of sets and overpairs. The full range also contains
+suited aces, king-high hands, medium pairs, and draws. The app’s Range tab shows the full count
+after removal; the point of the hand count is that the strong combinations are a small part of a
+wide defending range.</p>
+<h3 id="3-the-likelihood-of-the-action-1"><a class="header" href="#3-the-likelihood-of-the-action-1">3. The likelihood of the action</a></h3>
+<p>The last action is the opponent’s turn check. Under the tight profile, the check likelihood is
+<code>1 − bet frequency</code> for the hand’s bucket:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Bucket</th><th style="text-align: right">Bet frequency</th><th style="text-align: right">Check likelihood</th><th>Trust 0.8 multiplier</th></tr>
+</thead>
+<tbody>
+<tr><td>Value</td><td style="text-align: right">80%</td><td style="text-align: right">20%</td><td>0.2 + 0.8×0.20 = 0.36</td></tr>
+<tr><td>Medium</td><td style="text-align: right">35%</td><td style="text-align: right">65%</td><td>0.2 + 0.8×0.65 = 0.72</td></tr>
+<tr><td>Draw</td><td style="text-align: right">20%</td><td style="text-align: right">80%</td><td>0.2 + 0.8×0.80 = 0.84</td></tr>
+<tr><td>Air</td><td style="text-align: right">5%</td><td style="text-align: right">95%</td><td>0.2 + 0.8×0.95 = 0.96</td></tr>
+</tbody>
+</table>
+</div>
+<p>A check is weak evidence against a tight player’s value hands and weak evidence for everything
+else. The multiplier is close to 1 for air and well below 1 for value. The posterior keeps more
+medium, draw, and air hands than the prior. The earlier actions in the line apply their own
+likelihoods; this table is the last step, not the whole update.</p>
+<h3 id="4-the-posterior-1"><a class="header" href="#4-the-posterior-1">4. The posterior</a></h3>
+<p>The app’s Range and Composition tabs show the posterior after the whole line. The generated
+equity table below is computed against that posterior, not against the preflop defending range.
+Read the composition before the equity: the range that calls the flop and checks the turn is
+medium-heavy and draw-heavy, with some strong hands that are trapping. The equity number is a
+consequence of that mix.</p>
+<h3 id="5-equity-1"><a class="header" href="#5-equity-1">5. Equity</a></h3>
 <p><strong>Street:</strong> turn · <strong>Pot:</strong> 280 chips · <strong>Actions:</strong> 6 · <strong>To act:</strong> You (BTN)</p>
 <p><strong>Seed:</strong> 20261212 · <strong>Trials:</strong> 10,000</p>
 <div class="table-wrapper">
@@ -332,7 +414,7 @@ fixed seed.</p>
 <tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
-<tr><td>Check</td><td style="text-align: right">105.8</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±2.6</td></tr>
+<tr><td>Check</td><td style="text-align: right">105.8</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±2.6</td></tr>
 <tr><td>Bet 93</td><td style="text-align: right">188.9</td><td style="text-align: right">56.3%</td><td style="text-align: right">70.4</td><td style="text-align: right">—</td><td style="text-align: right">±3.5</td></tr>
 <tr><td>Bet 140</td><td style="text-align: right">184.8</td><td style="text-align: right">56.3%</td><td style="text-align: right">67.3</td><td style="text-align: right">—</td><td style="text-align: right">±4.1</td></tr>
 <tr><td>Bet 210</td><td style="text-align: right">177.7</td><td style="text-align: right">56.3%</td><td style="text-align: right">44.6</td><td style="text-align: right">—</td><td style="text-align: right">±4.9</td></tr>
@@ -341,47 +423,117 @@ fixed seed.</p>
 </tbody>
 </table>
 </div>
+<h3 id="same-decision-different-opponent-assumptions-1"><a class="header" href="#same-decision-different-opponent-assumptions-1">Same decision, different opponent assumptions</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Villain profile</th><th style="text-align: right">Call EV</th><th style="text-align: right">Check EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
+</thead>
+<tbody>
+<tr><td>balanced</td><td style="text-align: right">—</td><td style="text-align: right">106.1</td><td style="text-align: right">174.9</td><td>Bet 93</td><td style="text-align: right">47.0%</td></tr>
+<tr><td>tight</td><td style="text-align: right">—</td><td style="text-align: right">105.8</td><td style="text-align: right">188.9</td><td>Bet 93</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>lag</td><td style="text-align: right">—</td><td style="text-align: right">108.4</td><td style="text-align: right">171.2</td><td>Bet 93</td><td style="text-align: right">42.5%</td></tr>
+<tr><td>bluffy</td><td style="text-align: right">—</td><td style="text-align: right">104.3</td><td style="text-align: right">168.8</td><td>Bet 93</td><td style="text-align: right">43.5%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Trust</th><th style="text-align: right">Call EV</th><th style="text-align: right">Check EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
+</thead>
+<tbody>
+<tr><td>0%</td><td style="text-align: right">—</td><td style="text-align: right">98.0</td><td style="text-align: right">152.5</td><td>Bet 93</td><td style="text-align: right">43.3%</td></tr>
+<tr><td>25%</td><td style="text-align: right">—</td><td style="text-align: right">100.2</td><td style="text-align: right">162.5</td><td>Bet 93</td><td style="text-align: right">46.9%</td></tr>
+<tr><td>50%</td><td style="text-align: right">—</td><td style="text-align: right">102.5</td><td style="text-align: right">173.4</td><td>Bet 93</td><td style="text-align: right">50.9%</td></tr>
+<tr><td>80%</td><td style="text-align: right">—</td><td style="text-align: right">105.8</td><td style="text-align: right">188.9</td><td>Bet 93</td><td style="text-align: right">56.3%</td></tr>
+<tr><td>100%</td><td style="text-align: right">—</td><td style="text-align: right">104.6</td><td style="text-align: right">191.1</td><td>Bet 93</td><td style="text-align: right">57.0%</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="seed-sweep-noise-versus-the-interval"><a class="header" href="#seed-sweep-noise-versus-the-interval">Seed sweep: noise versus the interval</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Seed</th><th style="text-align: right">Check EV</th><th style="text-align: right">Call EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>20261212</td><td style="text-align: right">105.8</td><td style="text-align: right">—</td><td style="text-align: right">188.9</td><td>Bet 93</td><td style="text-align: right">56.3%</td><td style="text-align: right">±3.5</td></tr>
+<tr><td>20261213</td><td style="text-align: right">103.2</td><td style="text-align: right">—</td><td style="text-align: right">186.2</td><td>Bet 93</td><td style="text-align: right">55.8%</td><td style="text-align: right">±3.5</td></tr>
+<tr><td>20261214</td><td style="text-align: right">105.9</td><td style="text-align: right">—</td><td style="text-align: right">192.4</td><td>Bet 93</td><td style="text-align: right">57.0%</td><td style="text-align: right">±3.5</td></tr>
+<tr><td>20261215</td><td style="text-align: right">107.8</td><td style="text-align: right">—</td><td style="text-align: right">191.7</td><td>Bet 93</td><td style="text-align: right">56.0%</td><td style="text-align: right">±3.5</td></tr>
+<tr><td>20261216</td><td style="text-align: right">105.3</td><td style="text-align: right">—</td><td style="text-align: right">191.9</td><td>Bet 93</td><td style="text-align: right">56.6%</td><td style="text-align: right">±3.5</td></tr>
+</tbody>
+</table>
+</div>
+<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
-<p>The key numbers are the fold equity and the called EV. The hero’s equity against the current
-range is about 38%. The bet has positive fold equity, and the called EV is positive for the
-smaller sizes because the draw has equity. The best size in the generated table is the
-small-to-medium bet; the all-in is worse because it risks too much for the additional fold
-equity.</p>
-<h3 id="the-decision-1"><a class="header" href="#the-decision-1">The decision</a></h3>
-<p>Betting is better than checking in the generated table. The semi-bluff puts pressure on the
-opponent’s medium hands and builds a pot for the times the flush hits. The size should be
-large enough to generate folds but not so large that it commits the stack with a draw.</p>
-<p>The river plan matters:</p>
+<p>The hero has 37.8% ±0.92. That is not just the flush draw. With one card to come, nine spades are
+<code>9/46 = 19.57%</code>; the ace overcard adds three outs, and the opponent’s air can lose unimproved.
+Equity against a range is not outs against a deck. The river is sampled for every opponent hand,
+and the average includes the times the hero wins with ace-high and the times the opponent
+improves.</p>
+<h3 id="6-the-ev-branches-1"><a class="header" href="#6-the-ev-branches-1">6. The EV branches</a></h3>
+<p>The generated table gives:</p>
+<pre><code>Check:      EV 105.8
+Bet 93:     EV 188.9, fold equity 56.3%, called EV 70.4
+Bet 140:    EV 184.8, called EV 67.3
+Bet 210:    EV 177.7, called EV 44.6
+Bet 280:    EV 166.8, called EV 23.3
+All-in 860: EV 97.9,  called EV −138.7
+</code></pre>
+<p>Reconstruct the best bet with the branch identity:</p>
+<pre><code>EV = q × P + (1 − q) × C
+   = q × 280 + (1 − q) × 70.4
+</code></pre>
+<p>Using the displayed fold equity (56.3%) gives 188.4; the table says 188.9. The difference is the
+sampled all-fold frequency versus the model’s expected all-fold probability. Solve for the
+sampled <code>q</code>:</p>
+<pre><code>q = (188.9 − 70.4) / (280 − 70.4) = 118.5 / 209.6 = 56.52%
+</code></pre>
+<p>The identity is exact with <code>q</code>. The bet is profitable even when called: the called EV is 70.4,
+so the draw has enough equity to justify the bet without any folds. The fold equity is a bonus,
+not the reason the bet works. That is what separates a semi-bluff from a pure bluff.</p>
+<p>The size comparison is the second lesson. Bet 93 is best; larger sizes add fold equity but lose
+more when called. The all-in is much worse because the called branch is deeply negative. The
+best size is not the largest.</p>
+<h3 id="7-sensitivity-1"><a class="header" href="#7-sensitivity-1">7. Sensitivity</a></h3>
+<p>The generated sensitivity block changes the opponent profile and the trust:</p>
 <ul>
-<li>If the flush hits, bet for value.</li>
-<li>If the board pairs, reassess; full houses are possible.</li>
-<li>If the river is a blank, decide whether to barrel based on the opponent’s range and folding
-tendency.</li>
+<li>Profiles: balanced EV 174.9, tight 188.9, lag 171.2, bluffy 168.8; fold equity 42.5% to 56.3%.</li>
+<li>Trust 0% to 100%: EV 152.5, 162.5, 173.4, 188.9, 191.1; fold equity 43.3% to 57.0%.</li>
 </ul>
-<h3 id="tier-lenses-1"><a class="header" href="#tier-lenses-1">Tier lenses</a></h3>
+<p>The best action stays Bet 93 across the grid. The size ranking is stable; the magnitude is not.
+The seed sweep shows the same thing: five seeds give best-aggressive EVs from 186.2 to 192.4
+with intervals around ±3.5 chips. The decision survives the sampling noise.</p>
+<h3 id="8-the-decision-1"><a class="header" href="#8-the-decision-1">8. The decision</a></h3>
+<p>Bet 93. The bet wins immediately often enough, and it has positive equity when called. The
+smaller size keeps the called branch healthy; the larger sizes buy fold equity at a worse price.
+The river plan is part of the decision: bet for value when the flush hits, reassess when the
+board pairs, and decide before the bet which blank rivers are still barrels.</p>
+<h3 id="9-four-lenses-1"><a class="header" href="#9-four-lenses-1">9. Four lenses</a></h3>
 <blockquote>
-<p><strong>Fundamentals lens —</strong> You have a draw, not a made hand. Checking is free; betting can win now
-or improve later.</p>
-<p><strong>Intermediate lens —</strong> Compare fold equity and called EV. The best size balances the two.</p>
-<p><strong>Advanced lens —</strong> The <span class="card black">A♠</span> blocks the opponent’s nut flush,
-and the draw has nut potential. The bet is a range bet, not just a bluff.</p>
-<p><strong>Pro lens —</strong> The one-street model ignores the turn check-raise and the river plan. Against
-a strong opponent, the bet must be justified by the multi-street story, not only by the
-local EV.</p>
+<p><strong>Fundamentals lens —</strong> You have a draw, not a made hand. The bet can win now or improve later;
+check is an action, not a surrender.</p>
+<p><strong>Intermediate lens —</strong> The called EV is positive, so the bet does not need folds to be good.
+The fold equity is a bonus.</p>
+<p><strong>Advanced lens —</strong> The size ranking is stable across the profile and trust grid, but the EV
+magnitude moves. Read the sensitivity table before you overfit the size.</p>
+<p><strong>Pro lens —</strong> The one-street model omits the turn check-raise and the river plan. The local
+EV is an input; the multi-street story is the decision.</p>
 </blockquote>
 <h2 id="what-to-take-away"><a class="header" href="#what-to-take-away">What to take away</a></h2>
 <ul>
-<li>Fixed-hand matchups are useful for learning equity and pot odds, but they are not range
-analysis.</li>
-<li>A semi-bluff is a bet with two ways to win: folds and draw equity.</li>
-<li>The best size is not always the largest. The called branch matters.</li>
-<li>The river plan is part of the turn decision.</li>
+<li>Fixed-hand matchups teach equity and price; they do not teach range reading.</li>
+<li>A semi-bluff is a bet with two ways to win, and the called branch must be priced.</li>
+<li>The best size balances fold equity against the called branch; it is not always the largest.</li>
+<li>Reconstruct the EV from its branches. If the numbers do not reconcile, find the sampled
+frequency that does.</li>
 </ul>
 <blockquote>
-<p><strong>Try it:</strong> Open the semi-bluff example, change the opponent’s profile from Tight to Calling
-Station, and rerun EV. The fold equity should collapse. Then change it to Bluffy and rerun.
-The ranking of sizes may change. That is the model doing its job: showing you which
-assumptions matter.</p>
+<p><strong>Try it:</strong> Open the semi-bluff example, change the opponent from Tight to Calling Station,
+and rerun EV. Then change trust from 80% to 30% and rerun. The fold equity moves; the best
+action should not. Compare the five seed-sweep rows with the confidence interval.</p>
 </blockquote>
 
                     </main>

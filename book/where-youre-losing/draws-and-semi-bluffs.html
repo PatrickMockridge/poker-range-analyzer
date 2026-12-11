@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -229,7 +229,7 @@ draws with clean outs. A weak flush draw on a paired board is not the same asset
 draw with the ace.</li>
 <li><strong>Size for the range you are against.</strong> Against a range that calls too much, use a smaller
 size or check. Against a range that folds too much, a larger size can be right. The size is
-a claim about the opponent, not a mood.</li>
+a claim about the opponent’s calling range.</li>
 <li><strong>Plan the next street.</strong> Before you bet, decide which turns and rivers you continue on. If
 the answer is “all of them,” you are not semi-bluffing; you are stacking off.</li>
 </ol>
@@ -239,6 +239,18 @@ together: the bet is not good because the draw is strong; it is good when the fo
 the called equity add up to more than the check.</p>
 <p>Then open the combo-draw drill and predict the answer before you run it.</p>
 <p><a class="open-in-analyzer" data-example="drill-holdem-turn-combo-draw-price" data-tab="ev" data-setup="0" href="../../?example=drill-holdem-turn-combo-draw-price&amp;tab=ev&amp;setup=0">Open the combo-draw price drill on the EV tab ↗</a></p>
+<h2 id="the-arithmetic-of-the-leak"><a class="header" href="#the-arithmetic-of-the-leak">The arithmetic of the leak</a></h2>
+<p>A bet of <code>B</code> into a pot of <code>P</code> needs a fold frequency <code>F* = B/(P + B)</code> if the called branch loses
+the full bet (a pure bluff). With draw equity, the called branch is <code>C = E_called(P + 2B) − B</code>,
+and the requirement is <code>F* = |C|/(P + |C|)</code> when <code>C &lt; 0</code>. The turn semi-bluff is the
+positive-called case: <code>P = 280</code>, <code>B = 93</code>, <code>C = 70.4</code>. The bet already makes money when called,
+so it needs no folds; the table’s 56.3% fold equity is a bonus, and the 188.9 EV reconciles with
+the sampled all-fold frequency (Chapter 3).</p>
+<p>The call side uses a different fraction. The combo-draw drill calls 140 into 420, so the
+required equity is <code>140/560 = 25%</code>. The generated equity is 23.1% ±1.06 and the call EV is
+−8.1 ±6.0. That is close, not a clear fold. The price is the call price <code>B/(P + 2B)</code>, not the
+bluff frequency <code>B/(P + B)</code>. See <a href="../math/probability-and-price.html">Probability and price</a> and
+<a href="../math/expectation-and-decision-trees.html">Expectation and the decision tree</a>.</p>
 <h2 id="what-to-practice"><a class="header" href="#what-to-practice">What to practice</a></h2>
 <ul>
 <li><a href="../drills/holdem-drills.html">Combo draw facing a turn bet</a> — the call side of the same

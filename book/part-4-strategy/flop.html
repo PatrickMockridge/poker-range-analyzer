@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -278,6 +278,18 @@ the threat of a re-raise matters. Use the number as a guide, not a complete plan
 <li>Check the EV tab: does the candidate action beat checking?</li>
 <li>Plan the turn before you bet. The flop decision is not isolated.</li>
 </ol>
+<h2 id="the-math-of-the-c-bet"><a class="header" href="#the-math-of-the-c-bet">The math of the c-bet</a></h2>
+<p>Range advantage is a CDF comparison; nut advantage is a top-tail comparison. On a dry king-high
+board, the preflop raiser’s range has more top pair and overpair mass, so its CDF is below the
+caller’s at the relevant thresholds. On a wet connected board, the caller’s range has more
+straights and two pair, so the CDF can reverse.</p>
+<p>The size is a fold-equity calculation. A bet of <code>B</code> into <code>P</code> needs <code>F* = B/(P+B)</code> folds for a
+zero-equity hand; a hand with equity needs less. The dry-king drill is the worked case: bet 40
+into 120 has 67.2% fold equity, and the all-fold branch alone is <code>0.672 × 120 = 80.6</code> chips,
+already close to the table’s 84.9 EV. Check is 66.8. The small bet wins because the fold branch
+is large and the called branch is small. The derivation is in
+<a href="../math/probability-and-price.html">Probability, price, and the odds of improving</a> and
+<a href="../math/ranges-as-distributions.html">Ranges as distributions</a>.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Bet more on dry boards that favor the preflop raiser, less on wet boards
 that favor the caller.</p>

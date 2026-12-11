@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -205,9 +205,16 @@ analyzer samples a hand from each live player’s posterior range, runs out the 
 the showdown, and repeats. The average share is the equity estimate.</p>
 <h2 id="outs"><a class="header" href="#outs">Outs</a></h2>
 <p>An <strong>out</strong> is a card that improves your hand to a likely winner. If you have four hearts after
-the flop, there are nine hearts left in the deck, so you have nine outs to a flush. On the
-turn, with one card to come, your chance of hitting one of nine outs is about 19.6%. With two
-cards to come, it is about 35%.</p>
+the flop, there are nine hearts left in the deck, so you have nine outs to a flush. Name the
+street and the denominator:</p>
+<pre><code>Flop to turn:  9 / 47 = 19.15%
+Turn to river: 9 / 46 = 19.57%
+Flop to river: 1 − (38/47)(37/46) = 34.97%
+</code></pre>
+<p>The familiar 19.6% is the turn-to-river number. With two cards to come, the exact chance is
+34.97%, not 38.7%; adding the two one-card probabilities double-counts the times you hit both.
+The full derivation is in
+<a href="../math/probability-and-price.html">Probability, price, and the odds of improving</a>.</p>
 <p>The familiar shortcuts:</p>
 <ul>
 <li><strong>Rule of 2:</strong> outs × 2 ≈ percentage chance with one card to come.</li>
@@ -281,7 +288,8 @@ hands, it will be close.</p>
 62.0% with a ±1.2 percentage-point interval means that, under the model, the true value is
 plausibly between 60.8% and 63.2%. More trials shrink the interval. The confidence interval
 does not tell you whether the model is right; it only tells you how much sampling noise is
-left.</p>
+left. The derivation, including the 1.96 and the sample-size arithmetic, is in
+<a href="../math/monte-carlo-and-uncertainty.html">Monte Carlo, variance, and confidence</a>.</p>
 <h2 id="common-arithmetic-mistakes"><a class="header" href="#common-arithmetic-mistakes">Common arithmetic mistakes</a></h2>
 <ul>
 <li><strong>Ignoring the pot before the call.</strong> Use the actual pot, including the opponent’s bet.</li>

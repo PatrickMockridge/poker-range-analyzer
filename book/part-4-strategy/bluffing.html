@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -299,6 +299,21 @@ opponent’s folding range.</li>
 <li><strong>Forgetting the re-raise.</strong> A strong opponent can raise, and the one-street model does not
 include that.</li>
 </ul>
+<h2 id="the-math-of-the-bluff"><a class="header" href="#the-math-of-the-bluff">The math of the bluff</a></h2>
+<p>A zero-equity bluff of <code>B</code> into a pot of <code>P</code> wins <code>P</code> when the opponent folds and loses <code>B</code> when
+they call:</p>
+<pre><code>EV(bluff) = F × P − (1 − F) × B
+set 0: F* = B/(P + B)
+</code></pre>
+<p>A pot-size bluff needs 50% folds; a half-pot bluff needs 33.3%; a three-quarter-pot bluff needs
+42.9%. Multiway, the all-fold probability is the product of the individual fold frequencies. If
+two opponents each fold 50%, the bluff succeeds immediately only 25% of the time, which is below
+the 33.3% a half-pot bluff needs. That is why multiway bluffs need stronger blockers and better
+stories, not more enthusiasm.</p>
+<p>The ratio of bluffs to value bets is the same arithmetic from the other side. If your betting
+range has too few value combos, the opponent can call every bluff; if it has too many, the
+opponent can fold every marginal hand. The derivation is in
+<a href="../math/expectation-and-decision-trees.html">Expectation and the decision tree</a>.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Bluff less than you think. Pick spots where the opponent’s range is
 weak and they can fold.</p>

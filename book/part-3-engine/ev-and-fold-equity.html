@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -200,8 +200,10 @@ The candidates are the same actions the action entry panel would allow.</p>
 <ul>
 <li><strong>EV:</strong> net chips from the decision point.</li>
 <li><strong>95% interval:</strong> the sampling uncertainty.</li>
-<li><strong>Fold equity:</strong> the probability that every opponent folds.</li>
-<li><strong>Called EV:</strong> the average payoff when at least one opponent calls.</li>
+<li><strong>Fold equity:</strong> for Hold’em, the model’s expected all-fold probability; for variants, the
+sampled all-fold frequency. Only bets and raises have this branch.</li>
+<li><strong>Called EV:</strong> the average payoff when at least one opponent calls. Only bets and raises have
+this branch; a call or check row renders these cells as —.</li>
 <li><strong>Required equity:</strong> for a call, the equity needed to break even.</li>
 <li><strong>Breakdown:</strong> the all-fold and called branches, with their probabilities and average
 payoffs.</li>
@@ -218,17 +220,24 @@ before rake and future streets.</p>
 <p>The action entry panel shows the same number live as <strong>call price</strong>. That is not an accident:
 the price of a call is the most important number in poker.</p>
 <h2 id="fold-equity"><a class="header" href="#fold-equity">Fold equity</a></h2>
-<p>Fold equity is the probability that a bet or raise wins without a showdown. The analyzer
-computes it from the opponents’ profiles and their sampled hands. Each opponent’s fold
-probability depends on the bucket of their hand and the profile’s facing-bet frequencies. The
-product across all live opponents gives the all-fold probability.</p>
-<p>A bet’s EV combines the fold branch and the called branch:</p>
-<pre><code>EV(bet) = P(all fold) × pot before bet
-        + P(called) × EV when called
+<p>Fold equity is the part of a bet’s value that comes from folds. The analyzer computes it from
+the opponents’ profiles and their sampled hands. Each opponent’s fold probability depends on the
+bucket of their hand and the profile’s facing-bet frequencies. The product across all live
+opponents gives the all-fold probability.</p>
+<p>There are two related numbers in the table, and they are not identical. The <strong>Fold equity</strong>
+column is the model’s expected all-fold probability: the average, over sampled opponent hands,
+of the product of their per-hand fold probabilities. The variant column is the sampled all-fold
+frequency. The EV itself is computed from the sampled fold decisions. The identity</p>
+<pre><code>EV(bet) = q × pot before bet + (1 − q) × called EV
 </code></pre>
-<p>A semi-bluff is profitable when the fold branch plus the called-branch equity is positive. A
-pure bluff is profitable only when the fold branch dominates, because the called branch has
-low equity.</p>
+<p>holds when <code>q</code> is the sampled all-fold frequency, not the displayed expected Fold equity. That
+is why reconstructing the table from the Fold equity column can be off by a small amount. The
+derivation is in
+<a href="../math/expectation-and-decision-trees.html">Expectation and the decision tree</a>. A semi-bluff is
+profitable when the fold branch plus the called branch is positive. A pure bluff is profitable
+only when the fold branch dominates, because the called branch has low equity. The required
+equity for a call is derived in
+<a href="../math/probability-and-price.html">Probability, price, and the odds of improving</a>.</p>
 <h2 id="one-street-no-re-raises"><a class="header" href="#one-street-no-re-raises">One street, no re-raises</a></h2>
 <p>The EV model is deliberately narrow:</p>
 <ul>
@@ -289,7 +298,7 @@ The breakdown tells you which.</p>
 <li>Look at required equity for the call and fold equity for the bets.</li>
 <li>Read the breakdown: is the EV coming from folds or from showdown?</li>
 <li>Change the profile or trust and rerun. Does the ranking of candidates change?</li>
-<li>Decide. The number is an input, not an answer.</li>
+<li>Decide. The number is one input; the sensitivity grid is the other.</li>
 </ol>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Compare the EV of fold and call. If the call’s required equity is higher

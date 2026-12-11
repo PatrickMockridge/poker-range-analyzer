@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -200,8 +200,8 @@ board and a marginal bluff-catcher on a wet one. The board changes the hand’s 
 prepared to stack off, you should not build a pot that forces you to.</li>
 <li><strong>Ignoring who the board favors.</strong> On 9-8-7, the caller has more straights, more sets, and
 more two pair than the preflop raiser. The raiser’s range is stronger overall, but the
-caller’s range is more concentrated on this board. Range advantage and nut advantage are not
-the same thing.</li>
+caller’s range is more concentrated on this board. They are different claims: range advantage
+is the whole distribution, nut advantage is the top tail.</li>
 </ul>
 <h2 id="why-it-happens"><a class="header" href="#why-it-happens">Why it happens</a></h2>
 <p><strong>You think in hand strength, not board texture.</strong> “I have top pair” is a hand statement. “Top
@@ -239,6 +239,17 @@ actually playing for what.</p>
 <p>For the contrast, open the dry-board continuation-bet drill. The same bet size that is
 reasonable on a dry king-high board is often too large on a wet board that favors the caller.</p>
 <p><a class="open-in-analyzer" data-example="drill-holdem-cbet-dry-king" data-tab="ev" data-setup="0" href="../../?example=drill-holdem-cbet-dry-king&amp;tab=ev&amp;setup=0">Open the dry-board c-bet drill on the EV tab ↗</a></p>
+<h2 id="the-arithmetic-of-the-leak"><a class="header" href="#the-arithmetic-of-the-leak">The arithmetic of the leak</a></h2>
+<p>Range advantage is a statement about the cumulative distribution; nut advantage is a statement
+about the top tail. Count the combinations in each bucket and compare the top of the two
+distributions. On 9-8-7, the caller’s range has more straights, sets, and two pair; the raiser’s
+range has more overpairs and top pair. The board does not favor one range “in general”; it
+favors one range at each strength threshold.</p>
+<p>The side-pot hand is the chip version. Contributions of 500, 300, and 500 produce a 900 main
+pot and a 400 side pot. The hero wins 400 chips (30.8% of 1,300) and the short stack wins 900
+(69.2%). A large pot is not a large edge; the layers show the edge. See
+<a href="../math/ranges-as-distributions.html">Ranges as distributions</a> and
+<a href="../math/side-pots-and-settlement.html">Side pots and settlement</a>.</p>
 <h2 id="what-to-practice"><a class="header" href="#what-to-practice">What to practice</a></h2>
 <ul>
 <li><a href="../drills/holdem-drills.html">Continuation bet on a dry king-high flop</a> — the board where top
@@ -271,7 +282,7 @@ the nuts, keep it small.</p>
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../using-the-app/open-and-load.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../math/overview.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -285,7 +296,7 @@ the nuts, keep it small.</p>
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../using-the-app/open-and-load.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../math/overview.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>

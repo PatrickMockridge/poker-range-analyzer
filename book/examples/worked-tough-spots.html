@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -182,9 +182,9 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="worked-tough-spots"><a class="header" href="#worked-tough-spots">Worked tough spots</a></h1>
-<p>The hands in this chapter are the ones that feel uncomfortable: a marginal made hand facing a
-river bet, and a multiway all-in with a short stack. Both are decided by the range, the price,
-and the pot structure — not by the absolute strength of the hero’s hand.</p>
+<p>Two uncomfortable hands: a marginal made hand facing a river bet, and a multiway all-in with a
+short stack. The first is a price-versus-posterior problem. The second is a settlement problem.
+Neither is decided by the absolute strength of the hero’s hand.</p>
 <h2 id="example-1-second-pair-facing-a-river-bet"><a class="header" href="#example-1-second-pair-facing-a-river-bet">Example 1: second pair facing a river bet</a></h2>
 <h3 id="the-situation"><a class="header" href="#the-situation">The situation</a></h3>
 <p>You are on the button with <span class="card red">A♥</span>
@@ -193,7 +193,7 @@ calls your flop bet, checks the turn, and bets the river on
 <span class="card black">K♠</span> <span class="card red">T♦</span>
 <span class="card black">7♣</span> <span class="card red">3♥</span>
 <span class="card black">2♠</span>. You have second pair with an ace kicker.</p>
-<p><a class="open-in-analyzer" data-example="holdem-river-second-pair" href="../../?example=holdem-river-second-pair">Open this hand in the analyzer ↗</a></p>
+<p><a class="open-in-analyzer" data-example="holdem-river-second-pair" data-tab="ev" data-setup="0" href="../../?example=holdem-river-second-pair&amp;tab=ev&amp;setup=0">Open this hand in the analyzer ↗</a></p>
 <h3 id="setup"><a class="header" href="#setup">Setup</a></h3>
 <div class="table-wrapper">
 <table>
@@ -226,13 +226,78 @@ calls your flop bet, checks the turn, and bets the river on
 </tbody>
 </table>
 </div>
-<h3 id="what-the-ranges-say"><a class="header" href="#what-the-ranges-say">What the ranges say</a></h3>
-<p>The opponent’s range after the river bet is not the preflop defending range. It is the range
-that called the flop, checked the turn, and bet the river. The tight profile narrows that range
-toward value: top pair, sets, two pair, and some strong draws that improved.</p>
-<p>The hero’s hand is a bluff-catcher: it beats the opponent’s bluffs and loses to the value
-range. The generated table shows the equity, the candidate EV, and the profile/trust
-sensitivity.</p>
+<h3 id="1-the-decision"><a class="header" href="#1-the-decision">1. The decision</a></h3>
+<p>Call, fold, or raise? The call price is 120 into a pot that becomes 480. The question is whether
+the posterior range that bets the river contains enough hands the hero beats to clear 25%.</p>
+<h3 id="2-the-prior-counted"><a class="header" href="#2-the-prior-counted">2. The prior, counted</a></h3>
+<p>The opponent’s starting range is:</p>
+<pre><code>TT+,77,33,22,AKs,KQs,KJs,KTs,QTs,JTs,T9s,98s,AKo,KQo
+</code></pre>
+<p>The hero’s <span class="card red">A♥</span> <span class="card red">T♥</span> and the board
+remove specific combinations. Count the classes by hand:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Class</th><th style="text-align: right">Combos</th><th>Why</th></tr>
+</thead>
+<tbody>
+<tr><td>AA</td><td style="text-align: right">3</td><td>A♥ dead</td></tr>
+<tr><td>KK</td><td style="text-align: right">3</td><td>K♠ dead</td></tr>
+<tr><td>QQ</td><td style="text-align: right">6</td><td>—</td></tr>
+<tr><td>JJ</td><td style="text-align: right">6</td><td>—</td></tr>
+<tr><td>TT</td><td style="text-align: right">1</td><td>T♥ and T♦ dead</td></tr>
+<tr><td>77</td><td style="text-align: right">3</td><td>7♣ dead</td></tr>
+<tr><td>33</td><td style="text-align: right">3</td><td>3♥ dead</td></tr>
+<tr><td>22</td><td style="text-align: right">3</td><td>2♠ dead</td></tr>
+<tr><td>AKs</td><td style="text-align: right">2</td><td>A♥ and K♠ dead</td></tr>
+<tr><td>KQs</td><td style="text-align: right">3</td><td>K♠ dead</td></tr>
+<tr><td>KJs</td><td style="text-align: right">3</td><td>K♠ dead</td></tr>
+<tr><td>KTs</td><td style="text-align: right">1</td><td>only K♣T♣ survives</td></tr>
+<tr><td>QTs</td><td style="text-align: right">2</td><td>T♥ and T♦ dead</td></tr>
+<tr><td>JTs</td><td style="text-align: right">2</td><td>T♥ and T♦ dead</td></tr>
+<tr><td>T9s</td><td style="text-align: right">2</td><td>T♥ and T♦ dead</td></tr>
+<tr><td>98s</td><td style="text-align: right">4</td><td>—</td></tr>
+<tr><td>AKo</td><td style="text-align: right">7</td><td>A♥ and K♠ dead; exclude the two suited combos</td></tr>
+<tr><td>KQo</td><td style="text-align: right">9</td><td>K♠ dead; exclude the three suited combos</td></tr>
+</tbody>
+</table>
+</div>
+<p>The support is 63 combinations. If every combination were equally likely, the hero would win
+against only the 10 combinations of QTs, JTs, T9s, and 98s: <code>10/63 = 15.9%</code>. The app reports
+23.6%, because the action line does not treat the combinations equally. That is the point of
+this example: the posterior is not the support.</p>
+<h3 id="3-the-likelihood-of-the-action"><a class="header" href="#3-the-likelihood-of-the-action">3. The likelihood of the action</a></h3>
+<p>The last action is the opponent’s river bet of 120 into 240. That is a half-pot bet, which falls
+in the profile’s small-size bucket. Use the tight profile’s bet frequencies and the size mix:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Bucket</th><th style="text-align: right">Bet frequency</th><th style="text-align: right">Small-size mix</th><th style="text-align: right">Likelihood</th><th>Trust 0.8 multiplier</th></tr>
+</thead>
+<tbody>
+<tr><td>Value</td><td style="text-align: right">80%</td><td style="text-align: right">0.20</td><td style="text-align: right">0.1600</td><td>0.328</td></tr>
+<tr><td>Medium</td><td style="text-align: right">35%</td><td style="text-align: right">0.45</td><td style="text-align: right">0.1575</td><td>0.326</td></tr>
+<tr><td>Draw</td><td style="text-align: right">20%</td><td style="text-align: right">0.35</td><td style="text-align: right">0.0700</td><td>0.256</td></tr>
+<tr><td>Air</td><td style="text-align: right">5%</td><td style="text-align: right">0.20</td><td style="text-align: right">0.0100</td><td>0.208</td></tr>
+</tbody>
+</table>
+</div>
+<p>The air row assumes a blocker score of 0.5; the exact value depends on the combination. The
+earlier turn check is what keeps the medium and air hands alive. Under the tight profile, a
+check is much more likely from medium, draw, and air than from value:</p>
+<pre><code>Value check multiplier:  0.2 + 0.8×(1 − 0.80) = 0.36
+Medium check multiplier: 0.2 + 0.8×(1 − 0.35) = 0.72
+Draw check multiplier:   0.2 + 0.8×(1 − 0.20) = 0.84
+Air check multiplier:    0.2 + 0.8×(1 − 0.05) = 0.96
+</code></pre>
+<p>This is the mathematical reason a river bet can look strong while the posterior still contains
+bluffs: the turn check discounted the value hands first.</p>
+<h3 id="4-the-posterior"><a class="header" href="#4-the-posterior">4. The posterior</a></h3>
+<p>The app’s Range and Composition tabs show the posterior after the whole line. The value share
+rises on the river, but the mass is smaller and the medium/air hands are still present because
+of the turn check. The generated equity is computed against that posterior, not against the raw
+71-combination support.</p>
+<h3 id="5-equity"><a class="header" href="#5-equity">5. Equity</a></h3>
 <p><strong>Street:</strong> river · <strong>Pot:</strong> 360 chips · <strong>Actions:</strong> 8 · <strong>To act:</strong> You (BTN)</p>
 <p><strong>Seed:</strong> 20261213 · <strong>Trials:</strong> 10,000</p>
 <div class="table-wrapper">
@@ -252,8 +317,8 @@ sensitivity.</p>
 <tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
-<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
-<tr><td>Call 120</td><td style="text-align: right">-9.3</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">25.0%</td><td style="text-align: right">±4.0</td></tr>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 120</td><td style="text-align: right">-9.3</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">25.0%</td><td style="text-align: right">±4.0</td></tr>
 <tr><td>Raise to 240</td><td style="text-align: right">-85.9</td><td style="text-align: right">18.6%</td><td style="text-align: right">-186.8</td><td style="text-align: right">—</td><td style="text-align: right">±5.3</td></tr>
 <tr><td>Raise to 300</td><td style="text-align: right">-126.5</td><td style="text-align: right">18.6%</td><td style="text-align: right">-238.9</td><td style="text-align: right">—</td><td style="text-align: right">±6.0</td></tr>
 <tr><td>Raise to 390</td><td style="text-align: right">-189.6</td><td style="text-align: right">18.6%</td><td style="text-align: right">-315.9</td><td style="text-align: right">—</td><td style="text-align: right">±7.0</td></tr>
@@ -262,64 +327,118 @@ sensitivity.</p>
 </tbody>
 </table>
 </div>
-<h3 id="same-river-decision-different-opponent-assumptions"><a class="header" href="#same-river-decision-different-opponent-assumptions">Same river decision, different opponent assumptions</a></h3>
+<h3 id="same-decision-different-opponent-assumptions"><a class="header" href="#same-decision-different-opponent-assumptions">Same decision, different opponent assumptions</a></h3>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Villain profile</th><th style="text-align: right">Call EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
+<tr><th>Villain profile</th><th style="text-align: right">Call EV</th><th style="text-align: right">Check EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
 </thead>
 <tbody>
-<tr><td>balanced</td><td style="text-align: right">-23.3</td><td style="text-align: right">-102.2</td><td>Raise to 240</td><td style="text-align: right">11.9%</td></tr>
-<tr><td>tight</td><td style="text-align: right">-9.3</td><td style="text-align: right">-85.9</td><td>Raise to 240</td><td style="text-align: right">18.6%</td></tr>
-<tr><td>lag</td><td style="text-align: right">-32.2</td><td style="text-align: right">-112.0</td><td>Raise to 240</td><td style="text-align: right">8.2%</td></tr>
-<tr><td>bluffy</td><td style="text-align: right">-42.0</td><td style="text-align: right">-125.3</td><td>Raise to 240</td><td style="text-align: right">8.3%</td></tr>
+<tr><td>balanced</td><td style="text-align: right">-23.3</td><td style="text-align: right">—</td><td style="text-align: right">-102.2</td><td>Raise to 240</td><td style="text-align: right">11.9%</td></tr>
+<tr><td>tight</td><td style="text-align: right">-9.3</td><td style="text-align: right">—</td><td style="text-align: right">-85.9</td><td>Raise to 240</td><td style="text-align: right">18.6%</td></tr>
+<tr><td>lag</td><td style="text-align: right">-32.2</td><td style="text-align: right">—</td><td style="text-align: right">-112.0</td><td>Raise to 240</td><td style="text-align: right">8.2%</td></tr>
+<tr><td>bluffy</td><td style="text-align: right">-42.0</td><td style="text-align: right">—</td><td style="text-align: right">-125.3</td><td>Raise to 240</td><td style="text-align: right">8.3%</td></tr>
 </tbody>
 </table>
 </div>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Trust</th><th style="text-align: right">Call EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
+<tr><th>Trust</th><th style="text-align: right">Call EV</th><th style="text-align: right">Check EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th></tr>
 </thead>
 <tbody>
-<tr><td>0%</td><td style="text-align: right">-43.5</td><td style="text-align: right">-129.6</td><td>Raise to 240</td><td style="text-align: right">12.9%</td></tr>
-<tr><td>25%</td><td style="text-align: right">-36.6</td><td style="text-align: right">-121.2</td><td>Raise to 240</td><td style="text-align: right">14.1%</td></tr>
-<tr><td>50%</td><td style="text-align: right">-26.5</td><td style="text-align: right">-108.6</td><td>Raise to 240</td><td style="text-align: right">15.8%</td></tr>
-<tr><td>80%</td><td style="text-align: right">-9.3</td><td style="text-align: right">-85.9</td><td>Raise to 240</td><td style="text-align: right">18.6%</td></tr>
-<tr><td>100%</td><td style="text-align: right">-44.3</td><td style="text-align: right">-128.6</td><td>Raise to 240</td><td style="text-align: right">10.9%</td></tr>
+<tr><td>0%</td><td style="text-align: right">-43.5</td><td style="text-align: right">—</td><td style="text-align: right">-129.6</td><td>Raise to 240</td><td style="text-align: right">12.9%</td></tr>
+<tr><td>25%</td><td style="text-align: right">-36.6</td><td style="text-align: right">—</td><td style="text-align: right">-121.2</td><td>Raise to 240</td><td style="text-align: right">14.1%</td></tr>
+<tr><td>50%</td><td style="text-align: right">-26.5</td><td style="text-align: right">—</td><td style="text-align: right">-108.6</td><td>Raise to 240</td><td style="text-align: right">15.8%</td></tr>
+<tr><td>80%</td><td style="text-align: right">-9.3</td><td style="text-align: right">—</td><td style="text-align: right">-85.9</td><td>Raise to 240</td><td style="text-align: right">18.6%</td></tr>
+<tr><td>100%</td><td style="text-align: right">-44.3</td><td style="text-align: right">—</td><td style="text-align: right">-128.6</td><td>Raise to 240</td><td style="text-align: right">10.9%</td></tr>
 </tbody>
 </table>
 </div>
+<h3 id="seed-sweep-noise-versus-the-interval"><a class="header" href="#seed-sweep-noise-versus-the-interval">Seed sweep: noise versus the interval</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Seed</th><th style="text-align: right">Check EV</th><th style="text-align: right">Call EV</th><th style="text-align: right">Best aggressive EV</th><th>Aggressive action</th><th style="text-align: right">Fold equity</th><th style="text-align: right">±95% (chips)</th></tr>
+</thead>
+<tbody>
+<tr><td>20261213</td><td style="text-align: right">—</td><td style="text-align: right">-9.3</td><td style="text-align: right">-85.9</td><td>Raise to 240</td><td style="text-align: right">18.6%</td><td style="text-align: right">±5.3</td></tr>
+<tr><td>20261214</td><td style="text-align: right">—</td><td style="text-align: right">-6.0</td><td style="text-align: right">-79.1</td><td>Raise to 240</td><td style="text-align: right">19.1%</td><td style="text-align: right">±5.4</td></tr>
+<tr><td>20261215</td><td style="text-align: right">—</td><td style="text-align: right">-8.6</td><td style="text-align: right">-83.8</td><td>Raise to 240</td><td style="text-align: right">18.6%</td><td style="text-align: right">±5.4</td></tr>
+<tr><td>20261216</td><td style="text-align: right">—</td><td style="text-align: right">-10.2</td><td style="text-align: right">-85.2</td><td>Raise to 240</td><td style="text-align: right">18.5%</td><td style="text-align: right">±5.3</td></tr>
+<tr><td>20261217</td><td style="text-align: right">—</td><td style="text-align: right">-13.2</td><td style="text-align: right">-88.5</td><td>Raise to 240</td><td style="text-align: right">18.1%</td><td style="text-align: right">±5.3</td></tr>
+</tbody>
+</table>
+</div>
+<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
-<p>The call price is 120 into a pot of 360, so the required equity is 120 / 480 = 25%. The
-generated equity is about 23.6%, below the required equity. The call EV is negative under the
-tight profile. The aggressive candidates are worse: raising folds out the bluffs and gets
-called by the value hands.</p>
-<p>The sensitivity tables are the most important part of the example. The call EV changes with the
-profile and with trust. Against this tight profile, the call is a fold. Against a different
-profile or a different trust level, the decision can move. That is the model doing its job: it
-shows you which assumption is doing the work.</p>
-<h3 id="the-decision"><a class="header" href="#the-decision">The decision</a></h3>
-<p>Fold. The price is close, but the range is value-heavy and the hero’s hand does not beat enough
-of the value range. The ace kicker is useful against top pair, but it is not enough against
-sets, two pair, and the strongest kings.</p>
-<p>The hero’s blockers are mixed:</p>
-<ul>
-<li>The <span class="card red">A♥</span> blocks aces and ace-king combinations, which reduces
-some of the opponent’s strong hands.</li>
-<li>The <span class="card red">T♥</span> blocks tens, reducing the combinations of TT and some
-two-pair hands.</li>
-</ul>
-<p>The blockers help, but they do not turn the hand into a call. The range is still too value-heavy.</p>
-<h3 id="tier-lenses"><a class="header" href="#tier-lenses">Tier lenses</a></h3>
+<p>The hero has 23.6% ±0.83. The gap from the raw-support 15.9% is the action weighting: the
+posterior gives more relative weight to the medium and air hands than the raw support does.
+That is why counting combinations is necessary but not sufficient; the likelihoods decide how
+much each combination counts.</p>
+<h3 id="6-the-ev-branches"><a class="header" href="#6-the-ev-branches">6. The EV branches</a></h3>
+<p>The call is a showdown branch, not a fold-equity branch:</p>
+<pre><code>P = 240 before the bet
+B = 120
+pot before the call = 360
+final pot = 480
+required equity = 120/480 = 25%
+</code></pre>
+<p>The call EV is −9.3 ±4.0. The implied equity from that EV is:</p>
+<pre><code>(120 − 9.3) / 480 = 23.06%
+</code></pre>
+<p>The equity table’s 23.6% comes from a separate run; the two agree within the interval. The
+raises are much worse: the best aggressive candidate has an EV of −85.9, with 18.6% fold
+equity. Raising folds out the bluffs and gets called by the value hands. The fold is 0 by
+definition.</p>
+<h3 id="7-sensitivity"><a class="header" href="#7-sensitivity">7. Sensitivity</a></h3>
+<p>The generated sensitivity block is the grid:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Profile</th><th style="text-align: right">Call EV</th></tr>
+</thead>
+<tbody>
+<tr><td>balanced</td><td style="text-align: right">−23.3</td></tr>
+<tr><td>tight</td><td style="text-align: right">−9.3</td></tr>
+<tr><td>lag</td><td style="text-align: right">−32.2</td></tr>
+<tr><td>bluffy</td><td style="text-align: right">−42.0</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Trust</th><th style="text-align: right">Call EV</th></tr>
+</thead>
+<tbody>
+<tr><td>0%</td><td style="text-align: right">−43.5</td></tr>
+<tr><td>25%</td><td style="text-align: right">−36.6</td></tr>
+<tr><td>50%</td><td style="text-align: right">−26.5</td></tr>
+<tr><td>80%</td><td style="text-align: right">−9.3</td></tr>
+<tr><td>100%</td><td style="text-align: right">−44.3</td></tr>
+</tbody>
+</table>
+</div>
+<p>Every cell is negative. The fold is robust to these profile and trust assumptions. The trust
+path is not monotone; the call is least bad at trust 80 and worse at both 0 and 100. More trust
+is not “more certainty that the hero is ahead”; it applies the action model more fully, which
+can make the range more value-heavy.</p>
+<h3 id="8-the-decision"><a class="header" href="#8-the-decision">8. The decision</a></h3>
+<p>Fold. The price is close, but every assumption in the grid leaves the call negative. The
+blockers help — the <span class="card red">A♥</span> reduces aces and ace-king, and the
+<span class="card red">T♥</span> reduces tens — but they do not turn a value-heavy posterior
+into a call. The hand is a bluff-catcher, and the bluff-catching price is not met.</p>
+<h3 id="9-four-lenses"><a class="header" href="#9-four-lenses">9. Four lenses</a></h3>
 <blockquote>
-<p><strong>Fundamentals lens —</strong> A pair is not automatically a call. Compare the price to your equity.</p>
-<p><strong>Intermediate lens —</strong> The opponent’s river betting range is narrower than their preflop
-range. Use the posterior, not the starting range.</p>
-<p><strong>Advanced lens —</strong> The blockers reduce the value combinations, but the range composition
-still favors folding. The sensitivity table shows how fragile the decision is.</p>
-<p><strong>Pro lens —</strong> Against a strong player, the bet size and the player’s adjustment matter. The
-one-street model does not include the re-raise; a fold is robust, a call is not.</p>
+<p><strong>Fundamentals lens —</strong> A pair is not automatically a call. Compare the price (25%) with the
+equity against the posterior (23.6%).</p>
+<p><strong>Intermediate lens —</strong> The raw support gives 15.9%, but the posterior gives 23.6%. The action
+weighting changes the answer.</p>
+<p><strong>Advanced lens —</strong> The sensitivity grid is all negative, so the fold is robust. The trust path
+is non-monotone; do not read trust as confidence.</p>
+<p><strong>Pro lens —</strong> Against a strong player, the river bet size and the turn check are a coordinated
+story. The one-street model prices the story’s range, not the story itself.</p>
 </blockquote>
 <h2 id="example-2-the-short-stack-makes-sevens-full"><a class="header" href="#example-2-the-short-stack-makes-sevens-full">Example 2: the short stack makes sevens full</a></h2>
 <h3 id="the-situation-1"><a class="header" href="#the-situation-1">The situation</a></h3>
@@ -328,7 +447,7 @@ one-street model does not include the re-raise; a fold is robust, a call is not.
 <span class="card black">7♣</span> <span class="card red">7♦</span> and 300 chips. The big
 blind has <span class="card black">K♠</span> <span class="card black">Q♣</span> and 1,000
 chips.</p>
-<p><a class="open-in-analyzer" data-example="holdem-sidepot-river-seven" href="../../?example=holdem-sidepot-river-seven">Open this hand in the analyzer ↗</a></p>
+<p><a class="open-in-analyzer" data-example="holdem-sidepot-river-seven" data-tab="pots" data-setup="0" href="../../?example=holdem-sidepot-river-seven&amp;tab=pots&amp;setup=0">Open this hand in the analyzer ↗</a></p>
 <h3 id="setup-1"><a class="header" href="#setup-1">Setup</a></h3>
 <div class="table-wrapper">
 <table>
@@ -362,9 +481,21 @@ chips.</p>
 </tbody>
 </table>
 </div>
-<h3 id="what-the-ranges-say-1"><a class="header" href="#what-the-ranges-say-1">What the ranges say</a></h3>
-<p>The short stack is all-in for 300. The main pot is 900: 300 from each player. The side pot is
-400: 200 from you and 200 from the big blind. The short stack cannot win the side pot.</p>
+<h3 id="1-the-decision-1"><a class="header" href="#1-the-decision-1">1. The decision</a></h3>
+<p>There is no betting decision left; the hand is a showdown. The lesson is settlement: which
+chips can each player win, and why the short stack’s chips are in a separate layer.</p>
+<h3 id="2-the-prior-counted-1"><a class="header" href="#2-the-prior-counted-1">2. The prior, counted</a></h3>
+<p>All three hands are fixed. No range, no likelihood, no posterior. The only arithmetic is the
+contribution schedule:</p>
+<pre><code>Preflop: each player commits 300 (the short stack's all-in)
+Flop:    you and the big blind add 200 each
+Contributions: you 500, short stack 300, big blind 500
+</code></pre>
+<h3 id="3-the-likelihood-of-the-action-1"><a class="header" href="#3-the-likelihood-of-the-action-1">3. The likelihood of the action</a></h3>
+<p>Not applicable: no modelled action updates a fixed hand. The actions are Carry.</p>
+<h3 id="4-the-posterior-1"><a class="header" href="#4-the-posterior-1">4. The posterior</a></h3>
+<p>The posterior is each fixed hand. The relevant object is not the range; it is the pot structure.</p>
+<h3 id="5-equity-1"><a class="header" href="#5-equity-1">5. Equity</a></h3>
 <p><strong>Street:</strong> river · <strong>Pot:</strong> 1300 chips · <strong>Actions:</strong> 11 · <strong>To act:</strong> —</p>
 <p><strong>Seed:</strong> 20261218 · <strong>Trials:</strong> 10,000</p>
 <div class="table-wrapper">
@@ -381,50 +512,55 @@ chips.</p>
 </div>
 <p>Multi-pot hand: equity is the share of the whole pot; chips show how the layers settle.</p>
 <p>No betting decision is available here (for example, an all-in runout); the equity table is the showdown view.</p>
+<h3 id="same-decision-different-opponent-assumptions-1"><a class="header" href="#same-decision-different-opponent-assumptions-1">Same decision, different opponent assumptions</a></h3>
+<p>All hands are fixed; profile and trust cannot move these numbers. The interval reflects the runout sample.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
-<p>The generated table shows the chip results:</p>
+<p>The chips column is the settlement:</p>
 <ul>
-<li>You: 400 chips, 30.8% of the total pot.</li>
+<li>You: 400 chips, 30.8% of 1,300.</li>
 <li>Short stack: 900 chips, 69.2%.</li>
 <li>Big blind: 0 chips, 0%.</li>
 </ul>
-<p>The percentages look strange because the pot is layered. The hero’s total-pot equity is 400 /
-1,300 = 30.8%, not 100%, even though the hero wins the side pot. The short stack’s set of
-sevens wins the main pot. The big blind’s pair of queens loses both.</p>
-<p>The “win” and “tie” columns are omitted for this example because a multi-pot hand does not have
-a single win/tie outcome. The chips and the layers are the right view. The Pots tab shows the
-main pot and the side pot separately.</p>
-<h3 id="the-decision-1"><a class="header" href="#the-decision-1">The decision</a></h3>
-<p>The hero’s flop bet is a value bet into a protected pot. The short stack is all-in and cannot
-win the side pot, so the hero is betting against the big blind for the side pot. The hero’s
-aces are ahead of the big blind’s queens. The short stack’s set wins the main pot, but that does
-not change the side-pot decision.</p>
-<p>The example is a reminder that <strong>equity is not the same as chips</strong>. The hero has 30.8% of the
-total pot but wins the entire side pot. The short stack has 69.2% of the total pot but cannot
-win the side pot. The big blind has 0% and loses both. The layers explain the difference.</p>
-<h3 id="tier-lenses-1"><a class="header" href="#tier-lenses-1">Tier lenses</a></h3>
+<p>The short stack’s set of sevens wins the main pot. Your aces win the side pot. The big blind’s
+queens lose both. The total-pot equity is not a win rate; it is a share of the whole pot after
+the layers settle.</p>
+<h3 id="6-the-ev-branches-1"><a class="header" href="#6-the-ev-branches-1">6. The EV branches</a></h3>
+<p>No EV: the hand is over. The earlier flop bet was a side-pot decision. The short stack was
+already all-in and could not win the side pot, so your bet was against the big blind for the
+400-chip side pot. Your aces were ahead of the big blind’s queens, and the side-pot bet was a
+value bet in a protected pot.</p>
+<h3 id="7-sensitivity-1"><a class="header" href="#7-sensitivity-1">7. Sensitivity</a></h3>
+<p>None: all hands are fixed, the board is complete, and the generated fragment prints the
+fixed-hand note. The 0.00pp interval is a deterministic sample, not exact enumeration.</p>
+<h3 id="8-the-decision-1"><a class="header" href="#8-the-decision-1">8. The decision</a></h3>
+<p>The flop bet is correct: it charges the big blind for the side pot while the short stack’s main
+pot is already settled. The hand is a reminder that <strong>chips and total-pot equity are different
+views</strong>. The hero has 30.8% of the total pot and wins the entire side pot. The short stack has
+69.2% and cannot win the side pot. The layers explain the difference.</p>
+<h3 id="9-four-lenses-1"><a class="header" href="#9-four-lenses-1">9. Four lenses</a></h3>
 <blockquote>
-<p><strong>Fundamentals lens —</strong> An all-in player can only win the pots they contributed to. The side pot
-is a separate contest.</p>
-<p><strong>Intermediate lens —</strong> Look at the chips and the layers, not only the percentages. A 30%
-total-pot equity can still mean a profitable side pot.</p>
-<p><strong>Advanced lens —</strong> The side-pot structure changes the value of a bet. Betting into a
-protected pot with a short stack all-in is a bet on the side pot, not the main pot.</p>
-<p><strong>Pro lens —</strong> Multiway side-pot decisions require separating the main pot from the side
-pots. The analyzer’s Pots tab makes the layers explicit; use it before you commit chips.</p>
+<p><strong>Fundamentals lens —</strong> An all-in player can only win the layers they contributed to. The side
+pot is a separate contest.</p>
+<p><strong>Intermediate lens —</strong> Read the chips and the layers, not only the percentages. A 30.8%
+total-pot share can still mean a profitable side pot.</p>
+<p><strong>Advanced lens —</strong> A bet into a protected pot is a bet on the side pot. Price it against the
+players who can still win that layer.</p>
+<p><strong>Pro lens —</strong> Multiway side-pot decisions require separating the main pot from the side pots
+before you commit chips. The Pots tab makes the layers explicit.</p>
 </blockquote>
 <h2 id="what-to-take-away"><a class="header" href="#what-to-take-away">What to take away</a></h2>
 <ul>
-<li>A marginal hand is a range decision, not a hand-strength decision.</li>
-<li>The price and the opponent’s betting range decide a river call.</li>
-<li>Blockers help, but they do not override a value-heavy range.</li>
-<li>In a multiway all-in, the main pot and the side pots are separate contests.</li>
-<li>The total-pot equity can understate the chips a player actually wins or loses.</li>
+<li>The posterior is not the support. The action likelihoods decide how much each combination
+counts.</li>
+<li>A river bet can look strong while the turn check has already discounted the value hands.</li>
+<li>A call is priced against the posterior, not against the hand you hope to see.</li>
+<li>In a multiway all-in, the main pot and the side pots are separate contests; chips and
+total-pot equity are different views.</li>
 </ul>
 <blockquote>
-<p><strong>Try it:</strong> Open the river example and move the trust slider from 0% to 100%. The call EV
-changes; the fold is the robust choice under the tight profile. Then open the side-pot
-example and read the Pots tab. The layers are the whole story.</p>
+<p><strong>Try it:</strong> Open the river example and move trust from 80% to 0% and then 100%. The call EV
+moves; the fold stays negative across the grid. Then open the side-pot example and read the
+Pots tab. The layers are the whole story.</p>
 </blockquote>
 
                     </main>

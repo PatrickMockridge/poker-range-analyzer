@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -284,6 +284,17 @@ river still have to be played.</li>
 defending range. Deal a flop and record a check. Compare the Composition tab before and after
 your continuation bet. Then run Equity and EV. The numbers will not tell you the “right”
 answer, but they will show you which assumptions matter.</p>
+<h2 id="the-sample-space"><a class="header" href="#the-sample-space">The sample space</a></h2>
+<p>Hold’em has 1,326 two-card combinations, grouped into 169 classes: 13 pairs with 6 combinations
+each, 78 suited classes with 4, and 78 offsuit classes with 12. The best hand is the best five
+of seven cards, which is <code>C(7,5) = 21</code> five-card combinations to compare conceptually. The
+engine’s evaluator does this comparison directly.</p>
+<p>The board runout is the expensive part. After two players’ hole cards and a flop, 45 cards
+remain, so an exact heads-up enumeration has <code>C(45,2) = 990</code> turn/river pairs. On the turn it is
+44; on the river it is 1. That is why the analyzer samples most multi-street equity jobs. The
+counting derivation is in
+<a href="../math/counting-the-sample-space.html">Counting the sample space</a>; the sampling is in
+<a href="../math/monte-carlo-and-uncertainty.html">Monte Carlo, variance, and confidence</a>.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Learn the 3/1/1 board and the best-five rule. Play fewer hands from
 early position and more from the button.</p>

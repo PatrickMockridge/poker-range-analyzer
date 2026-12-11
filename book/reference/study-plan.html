@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -195,67 +195,80 @@ build a repeatable study loop around the four leaks.</p>
 <p>If you miss a day, continue from where you left off. The plan is organized in weeks, not
 strict days. The <a href="../part-1-foundations/hand-anatomy.html">Refresher</a> is optional; use it only
 when a rule or formula needs checking.</p>
-<h2 id="week-1-diagnosis"><a class="header" href="#week-1-diagnosis">Week 1: diagnosis</a></h2>
-<p><strong>Goal:</strong> name the leaks before adding new material.</p>
+<h2 id="week-1-diagnosis-and-counting"><a class="header" href="#week-1-diagnosis-and-counting">Week 1: diagnosis and counting</a></h2>
+<p><strong>Goal:</strong> name the leaks, then build the counting foundation.</p>
 <ul>
 <li>Days 1–2: read <a href="../where-youre-losing/overview.html">Where you’re losing</a> and take the
 self-test. Pick the two leaks you recognize.</li>
 <li>Day 3: read the two leak chapters that match. Write one sentence on how each shows up in
 your own play.</li>
-<li>Days 4–5: read the app manual chapters you need — open/load, set up, build a range, record
-the action line.</li>
-<li>Day 6: drill one Hold’em decision from <a href="../drills/holdem-drills.html">Part VIII</a>. Predict
-before you open the answer.</li>
+<li>Days 4–5: read <a href="../math/counting-the-sample-space.html">Counting the sample space</a> and
+<a href="../math/probability-and-price.html">Probability, price, and the odds of improving</a>. Do the
+practice questions with the book closed.</li>
+<li>Day 6: read the app manual chapters you need — open/load, set up, build a range, record the
+action line.</li>
 <li>Day 7: review. Write one paragraph on the difference between a hand and a range, and one
 paragraph on which leak cost the most last session.</li>
 </ul>
-<p><strong>Drill:</strong> On every call you make this week, say the required equity out loud. Compare it with
-your estimate of your equity.</p>
-<h2 id="week-2-the-model"><a class="header" href="#week-2-the-model">Week 2: the model</a></h2>
-<p><strong>Goal:</strong> understand what the analyzer is doing and what it is not.</p>
+<p><strong>Math drill:</strong> Count the combinations in one range with card removal. Price one call with
+<code>call / (pot + call)</code>. Do both on paper before opening the app.</p>
+<h2 id="week-2-expectation-bayes-and-the-model"><a class="header" href="#week-2-expectation-bayes-and-the-model">Week 2: expectation, Bayes, and the model</a></h2>
+<p><strong>Goal:</strong> understand what the analyzer computes and what it does not.</p>
 <ul>
-<li>Days 8–9: read <a href="../part-3-engine/ranges-to-beliefs.html">How ranges become beliefs</a> and
-<a href="../part-3-engine/profiles-and-trust.html">Profiles, trust, and the posterior</a>.</li>
-<li>Day 10: read <a href="../part-3-engine/composition.html">Composition and bucket diagnostics</a>. Compare
-the buckets before and after an action.</li>
-<li>Days 11–12: read <a href="../part-3-engine/equity-and-side-pots.html">Equity, side pots, and hi/lo settlement</a>
-and <a href="../part-3-engine/ev-and-fold-equity.html">EV, fold equity, and required equity</a>.</li>
-<li>Day 13: open a worked hand and run equity and EV on the same spot.</li>
+<li>Days 8–9: read <a href="../math/expectation-and-decision-trees.html">Expectation and the decision tree</a>
+and <a href="../math/bayes-and-beliefs.html">Bayes, likelihood, and the posterior range</a>. Reconstruct
+the turn semi-bluff EV and the toy posterior table by hand.</li>
+<li>Day 10: read <a href="../math/ranges-as-distributions.html">Ranges as distributions</a>. Compare the
+composition before and after an action.</li>
+<li>Days 11–12: read <a href="../part-3-engine/ranges-to-beliefs.html">How ranges become beliefs</a>,
+<a href="../part-3-engine/profiles-and-trust.html">Profiles, trust, and the posterior</a>,
+<a href="../part-3-engine/composition.html">Composition and bucket diagnostics</a>, and
+<a href="../part-3-engine/ev-and-fold-equity.html">EV, fold equity, and required equity</a>.</li>
+<li>Day 13: open a worked hand and run equity and EV on the same spot. Compare the model’s answer
+with your paper answer.</li>
 <li>Day 14: review. Write down which assumption changed the decision.</li>
 </ul>
-<p><strong>Drill:</strong> For every postflop action you review, write the range composition before and after.
-If you cannot name the buckets, you do not know the range.</p>
-<h2 id="week-3-strategy-and-leaks"><a class="header" href="#week-3-strategy-and-leaks">Week 3: strategy and leaks</a></h2>
-<p><strong>Goal:</strong> apply the range model to the spots that cost stacks.</p>
+<p><strong>Math drill:</strong> Build a three-hand posterior table with prior weights and likelihoods. Compute
+the unnormalized weights and the normalized shares.</p>
+<h2 id="week-3-sampling-settlement-and-strategy"><a class="header" href="#week-3-sampling-settlement-and-strategy">Week 3: sampling, settlement, and strategy</a></h2>
+<p><strong>Goal:</strong> read the uncertainty and apply the range model to the spots that cost stacks.</p>
 <ul>
-<li>Day 15: read <a href="../part-4-strategy/preflop.html">Preflop ranges by position</a>.</li>
-<li>Day 16: read <a href="../part-4-strategy/flop.html">Flop texture and continuation betting</a>. Compare a
-dry board with a wet one.</li>
-<li>Day 17: read <a href="../part-4-strategy/turn-river.html">Turn and river: polarization and blockers</a>.
-Focus on bluff-catching.</li>
-<li>Days 18–19: read <a href="../part-4-strategy/semi-bluffing.html">Semi-bluffing</a> and
-<a href="../part-4-strategy/bluffing.html">Bluffing</a>. Drill two decisions from each.</li>
-<li>Day 20: read <a href="../part-4-strategy/difficult-hands.html">Difficult hands in tight spots</a>.</li>
+<li>Day 15: read <a href="../math/monte-carlo-and-uncertainty.html">Monte Carlo, variance, and confidence</a>.
+Compute the interval for one table by hand.</li>
+<li>Day 16: read <a href="../math/side-pots-and-settlement.html">Side pots, split pots, and settlement</a>.
+Reconstruct the 900/400 layers.</li>
+<li>Day 17: read <a href="../math/model-risk-and-decision-stability.html">Model risk and decision stability</a>.
+Classify one decision as robust or fragile.</li>
+<li>Days 18–19: read <a href="../part-4-strategy/preflop.html">Preflop ranges by position</a> and
+<a href="../part-4-strategy/flop.html">Flop texture and continuation betting</a>. Count the combos in one
+opening range.</li>
+<li>Day 20: read <a href="../part-4-strategy/turn-river.html">Turn and river: polarization and blockers</a>,
+<a href="../part-4-strategy/semi-bluffing.html">Semi-bluffing</a>, and
+<a href="../part-4-strategy/bluffing.html">Bluffing</a>. Derive MDF and the bluff break-even frequency.</li>
 <li>Day 21: review. Return to the two leaks from Week 1. Has the diagnosis changed?</li>
 </ul>
-<p><strong>Drill:</strong> Take one marginal hand and run the EV under four profiles. Write down which
-decision is robust and which is exploitative.</p>
-<h2 id="week-4-formats-and-integration"><a class="header" href="#week-4-formats-and-integration">Week 4: formats and integration</a></h2>
+<p><strong>Math drill:</strong> Run one decision under four profiles and the trust grid. Write down the sign of
+the best action in every cell and classify the decision.</p>
+<h2 id="week-4-formats-examples-and-integration"><a class="header" href="#week-4-formats-examples-and-integration">Week 4: formats, examples, and integration</a></h2>
 <p><strong>Goal:</strong> carry the same questions into Omaha Hi-Lo and draw, then consolidate.</p>
 <ul>
 <li>Days 22–23: read <a href="../part-2-games/omaha-hi-lo.html">What changes in Omaha Hi-Lo</a> and the
-<a href="../part-5-format-strategy/omaha-strategy.html">Omaha strategy</a> chapter.</li>
+<a href="../part-5-format-strategy/omaha-strategy.html">Omaha strategy</a> chapter. Count the 60
+evaluations and one low-rank set.</li>
 <li>Days 24–25: read <a href="../part-2-games/five-card-draw.html">What changes in 5-card draw</a> and the
-<a href="../part-5-format-strategy/draw-strategy.html">draw strategy</a> chapter.</li>
-<li>Day 26: read <a href="../part-6-tiers/one-hand-four-levels.html">One hand at four levels</a>. Write your
-own four-level analysis of a hand you played.</li>
-<li>Day 27: read <a href="../part-6-tiers/advanced-pro.html">Advanced to pro</a>. List three assumptions you
-have not tested.</li>
-<li>Days 28–29: drill the format decisions that surprised you.</li>
+<a href="../part-5-format-strategy/draw-strategy.html">draw strategy</a> chapter. Derive one replacement
+probability from <code>C(47,k)</code>.</li>
+<li>Day 26: read two worked examples in <a href="../examples/worked-holdem.html">Part VIII</a> and reproduce
+their paper sections before reading the generated tables.</li>
+<li>Day 27: drill two decisions from <a href="../drills/holdem-drills.html">Part IX</a>. Predict before you
+open the answer.</li>
+<li>Days 28–29: read <a href="../part-6-tiers/one-hand-four-levels.html">One hand at four levels</a> and
+<a href="../part-6-tiers/advanced-pro.html">Advanced to pro</a>. List three assumptions you have not
+tested.</li>
 <li>Day 30: review the month. Update your checklist and choose one focus for the next 30 days.</li>
 </ul>
-<p><strong>Drill:</strong> Take one marginal hand and run the EV under four profiles. Write down which
-decision is robust and which is exploitative.</p>
+<p><strong>Math drill:</strong> Take one hand you played and write the full paper analysis: prior count,
+likelihood, posterior, equity, branch EV, sensitivity, decision.</p>
 <h2 id="session-review-template"><a class="header" href="#session-review-template">Session review template</a></h2>
 <p>For each reviewed hand, write:</p>
 <ul>

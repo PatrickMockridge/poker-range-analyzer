@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -237,8 +237,8 @@ pot, 40. Call, fold, or raise?</p>
 <tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
-<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
-<tr><td>Call 40</td><td style="text-align: right">29.1</td><td style="text-align: right">0.0%</td><td style="text-align: right">29.1</td><td style="text-align: right">33.3%</td><td style="text-align: right">±0.8</td></tr>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 40</td><td style="text-align: right">29.1</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">33.3%</td><td style="text-align: right">±0.8</td></tr>
 <tr><td>Raise to 80</td><td style="text-align: right">35.1</td><td style="text-align: right">0.0%</td><td style="text-align: right">35.1</td><td style="text-align: right">—</td><td style="text-align: right">±1.3</td></tr>
 <tr><td>Raise to 160</td><td style="text-align: right">47.2</td><td style="text-align: right">0.0%</td><td style="text-align: right">47.2</td><td style="text-align: right">—</td><td style="text-align: right">±2.4</td></tr>
 </tbody>
@@ -257,10 +257,15 @@ pot, 40. Call, fold, or raise?</p>
 </tbody>
 </table>
 </div>
+<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the hand has a large low share and a small high share. Calling is
 profitable; raising is better because the opponent can fold and because the extra money goes in
 while you hold the nut low draw. The 2+3 rule matters: both hole cards must play, and A2 plays.</p>
+<p><strong>Paper check:</strong> the call price is <code>40 / (80 + 40) = 33.3%</code>; the table’s equity is 57.6%, so the
+call clears it by a wide margin. The call EV is 29.1; the raise to 160 is 47.2. The raise wins
+more because the opponent can fold and because the extra chips go in while the low draw is
+live.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> The nut low draw is worth continuing. Call at least.</p>
 <p><strong>Intermediate lens —</strong> The low is the bigger half of your equity here; the flush draw is a
@@ -325,8 +330,8 @@ high and low shares.</li>
 <tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
-<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
-<tr><td>Call 80</td><td style="text-align: right">-10.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-10.0</td><td style="text-align: right">28.6%</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 80</td><td style="text-align: right">-10.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">28.6%</td><td style="text-align: right">±0.0</td></tr>
 <tr><td>Raise to 160</td><td style="text-align: right">-50.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-50.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
 <tr><td>Raise to 200</td><td style="text-align: right">-70.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-70.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
 <tr><td>Raise to 360</td><td style="text-align: right">-150.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-150.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -347,10 +352,14 @@ high and low shares.</li>
 </tbody>
 </table>
 </div>
+<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the hero wins only a quarter of the pot. The opponent takes the high half
 and ties the low, so the call needs more than the 25% share it actually wins. Every raise loses
 more. This is the quartering trap in its purest form.</p>
+<p><strong>Paper check:</strong> the call price is <code>80 / (200 + 80) = 28.6%</code>; the table’s equity is 25.0%, so
+the call is short by 3.6 points. The call EV is −10.0 and the intervals are 0.00 because the
+hands and the board are fixed. The quarter is real; the price is not met.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> The nut low is not the whole pot. If the high is lost and the low is
 shared, you win a quarter.</p>
@@ -415,8 +424,8 @@ quartered column.</li>
 <tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
-<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
-<tr><td>Call 100</td><td style="text-align: right">-20.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-20.0</td><td style="text-align: right">31.3%</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
+<tr><td>Call 100</td><td style="text-align: right">-20.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">31.3%</td><td style="text-align: right">±0.0</td></tr>
 <tr><td>Raise to 200</td><td style="text-align: right">-70.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-70.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
 <tr><td>Raise to 220</td><td style="text-align: right">-80.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-80.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
 <tr><td>Raise to 420</td><td style="text-align: right">-180.0</td><td style="text-align: right">0.0%</td><td style="text-align: right">-180.0</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -437,10 +446,14 @@ quartered column.</li>
 </tbody>
 </table>
 </div>
+<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> both players hold the nut low. The opponent’s ace-high or pair wins the
 high half, and the low is split. The hero’s quarter is worth 25% of the pot, but the call price
 requires more than that. Folding is correct.</p>
+<p><strong>Paper check:</strong> the call price is <code>100 / (220 + 100) = 31.3%</code>; the hero’s share is 25.0%, so
+the call loses 6.3 points of equity. The call EV is −20.0. The 0.00 interval is a deterministic
+sample: both hands and the board are fixed.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> A quarter is not half. Count the high half too.</p>
 <p><strong>Intermediate lens —</strong> Required equity is compared with the share you actually win, not with

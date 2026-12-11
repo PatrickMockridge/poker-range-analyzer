@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-f721724c.js";
+            window.path_to_searchindex_js = "../searchindex-a5ed71c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-65570c3b.js"></script>
+        <script src="../toc-529379b5.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -307,6 +307,19 @@ analyzer surfaces it; do not assume a replacement is always available.</li>
 hands are known. Then open the EV tab and compare the candidate bets. The opponent’s fold
 frequency comes from the selected profile, not from the exact hand. That is the model’s
 assumption. Change the profile to a calling station and watch the value of betting change.</p>
+<h2 id="the-replacement-arithmetic"><a class="header" href="#the-replacement-arithmetic">The replacement arithmetic</a></h2>
+<p>A five-card draw hand is one of <code>C(52,5) = 2,598,960</code> combinations. After the discard, the
+replacement is a choice from the remaining 47 cards:</p>
+<pre><code>C(47,1) = 47
+C(47,2) = 1,081
+C(47,3) = 16,215
+</code></pre>
+<p>A one-card four-flush draw hits on <code>9/47 = 19.15%</code>. A three-flush hand that draws two and needs
+both replacements to be hearts hits on <code>C(9,2)/C(47,2) = 36/1,081 = 3.33%</code>. An open-ended
+straight draw with eight outs hits on <code>8/47 = 17.02%</code>; two pair drawing to a full house has four
+outs, <code>4/47 = 8.51%</code>. These are card probabilities, not equity against the opponent’s range. The
+app samples the actual replacement and then evaluates the final hands. The derivation is in
+<a href="../math/probability-and-price.html">Probability, price, and the odds of improving</a>.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Learn the draw counts and what they usually mean. Do not chase without
 the right price.</p>
