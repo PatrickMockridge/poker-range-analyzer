@@ -62,5 +62,7 @@ and Sankey flow conservation.
 - Multiway equity uses equal contributions, not side pots.
 - The six profiles are behavioural assumptions, not GTO and not measured players.
 
-Every notebook has a "Model and limits" box. The book index is
+Every notebook has a model-limits section (`What this does not show`, or the equivalent
+realization-limits section in notebook 05). The reader-facing entry is
+`book/src/where-youre-losing/notebook-lab.md`; the full shelf is
 `book/src/notebooks/index.md`; the deployment-facing authoring notes are in `docs/notebooks.md`.

@@ -129,6 +129,67 @@ const REQUIRED_CONTROLS = CONTROLS.filter(
   (control) => control.kind !== 'output' && control.kind !== 'display',
 ).map((control) => control.id);
 
+const NOTEBOOK_IDS = [
+  '01-combinations',
+  '02-range-edge',
+  '03-significance',
+  '04-ev-trees',
+  '05-range-advantage',
+  '06-bayes',
+  '07-fold-equity',
+  '08-variance',
+];
+
+const PART_I_LABS = [
+  'book/src/where-youre-losing/overpairs-and-bluff-catching.md',
+  'book/src/where-youre-losing/draws-and-semi-bluffs.md',
+  'book/src/where-youre-losing/wet-boards-and-big-pots.md',
+];
+
+const REFRESHER_LABS = [
+  'book/src/part-1-foundations/equity-pot-odds-ev.md',
+  'book/src/part-1-foundations/ranges-and-buckets.md',
+];
+
+describe('notebook lab thread', () => {
+  it('connects the Part I gateway to every notebook chapter', () => {
+    const gateway = BOOK['/book/src/where-youre-losing/notebook-lab.md'];
+    expect(gateway).toBeDefined();
+    for (const id of NOTEBOOK_IDS) {
+      expect(gateway, `gateway does not link ${id}`).toContain(`(../notebooks/${id}.md)`);
+    }
+  });
+
+  it('puts a notebook lab in every Part I leak and Refresher lab chapter', () => {
+    for (const file of [...PART_I_LABS, ...REFRESHER_LABS]) {
+      const content = BOOK[`/${file}`];
+      expect(content, `${file} is missing`).toBeDefined();
+      expect(content, `${file} lacks a Notebook lab section`).toContain('## Notebook lab');
+      expect(content, `${file} lacks a notebook link`).toMatch(
+        /\]\(\.\.\/notebooks\/[^)]+\.md(?:#[^)]+)?\)/,
+      );
+    }
+  });
+
+  it('resolves every notebook link from Part I and the Refresher', () => {
+    const failures: string[] = [];
+    for (const [key, content] of Object.entries(BOOK)) {
+      const file = normalize(key);
+      if (
+        !file.startsWith('book/src/where-youre-losing/') &&
+        !file.startsWith('book/src/part-1-foundations/')
+      ) {
+        continue;
+      }
+      for (const match of content.matchAll(/\]\((\.\.\/notebooks\/[^)#]+)(#[^)]+)?\)/g)) {
+        const target = resolveFrom(file, match[1]!);
+        if (!BOOK_FILES.has(target)) failures.push(`${file}: broken lab link ${match[1]}`);
+      }
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+});
+
 describe('manual control citations', () => {
   it('uses known control ids with the ui class and documents every interactive family', () => {
     const cited = new Set<string>();

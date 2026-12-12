@@ -86,6 +86,10 @@ enough to pay for the second.
   <figcaption>Call EV is linear in equity; each bet crosses zero at its own break-even price. Notebook model at the recorded seed and trial count; not an analyzer run.</figcaption>
 </figure>
 
+Each line crosses zero at its own `B/(P+2B)`. The notebook's call table lets you move the bet and
+watch every crossing; the bet list in the plot can be moved with it. [Notebook lab:
+04](../notebooks/04-ev-trees.md#lab-prompts).
+
 ### Required fold equity
 
 Set the bet EV to zero and solve for `F`:

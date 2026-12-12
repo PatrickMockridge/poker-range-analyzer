@@ -84,6 +84,28 @@ pot and a 400 side pot. The hero wins 400 chips (30.8% of 1,300) and the short s
 [Ranges as distributions](../math/ranges-as-distributions.md) and
 [Side pots and settlement](../math/side-pots-and-settlement.md).
 
+## Notebook lab
+
+"Whose range does this board favor?" is a statement about a distribution. Notebook 02 measures
+action edge by board and range construction; notebook 05 draws the CDF.
+
+<figure class="screenshot">
+  <img src="../images/notebooks/range-cdf.png" alt="Cumulative distribution curves for tight and loose ranges on the same river board" />
+  <figcaption>A lower CDF means more mass at stronger percentiles. Exact enumeration on the complete board; no Monte Carlo interval. The uncertainty is in the range and board assumptions, not the count. Notebook model; not an analyzer run. Full treatment in [05 Range advantage and equity realization](../notebooks/05-range-advantage.md).</figcaption>
+</figure>
+
+> **Notebook lab — board, range, and pot size.**
+> In [02 Where range edge lives](../notebooks/02-range-edge.md#lab-prompts), restrict the frame to
+> one board before plotting: `frame = frame[frame["board"] == "connected-low"]`. In
+> [05 Range advantage and equity realization](../notebooks/05-range-advantage.md#lab-prompts),
+> change the CDF entry from `beliefs["cdfs"][0]` to `[1]`.
+>
+> **Observe:** the board that favors one construction for small bets may not favor it for large
+> ones. Range advantage is the whole CDF; nut advantage is the top tail. The quadrant lines are
+> medians of this grid, not universal thresholds.
+>
+> **Reading order:** [the Part I notebook lab](notebook-lab.md).
+
 ## What to practice
 
 - [Continuation bet on a dry king-high flop](../drills/holdem-drills.md) — the board where top

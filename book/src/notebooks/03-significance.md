@@ -2,6 +2,11 @@
 
 An EV difference is an estimate. This notebook asks when it is distinguishable from sampling noise, why paired trials are more precise than independent samples, and how many trials a smaller edge would need. The answer is a statement about the simulation, not about a live opponent.
 
+> **Book home.** This lab is the significance check behind
+> [the ceiling in Where you're losing](../where-youre-losing/overview.md#the-ceiling) and the
+> [overpairs notebook lab](../where-youre-losing/overpairs-and-bluff-catching.md#notebook-lab).
+> The reading order is [the Part I lab map](../where-youre-losing/notebook-lab.md).
+
 > **Notebook model · not an analyzer run.** Pure-Python teaching model; river spots; one street; fold/call responses only. Paired intervals share the same deals. Power curves use the normal approximation. The confidence interval covers sampling error only; it says nothing about a wrong range, profile, or omitted branch.
 
 <figure class="screenshot">
@@ -26,6 +31,20 @@ The standard error is `sd / sqrt(n)` and the 95% half-width is `1.96 × SE`. The
 ## What this does not show
 
 The interval is sampling noise only. Looking at many spots and picking the smallest p-value is not a family-wise guarantee. The normal approximation is weakest at extreme probabilities. And none of this is evidence about a real player's win rate.
+
+## Lab prompts
+
+1. **Plan a smaller edge.** Change `effects = [2.0, 5.0, 10.0]` to `[1.0, 3.0, 7.0]`. Observe
+   how the required sample sizes move.
+2. **Change the exemplar.** Change the selector from
+   `startswith("dry-ace-high-balanced")` to `startswith("connected-low-balanced")`; observe the
+   new paired SD and power curve.
+3. **Use less data.** Truncate `paired` to its first 200 values. Watch the running band widen; the
+   interval is a function of the sample, not a property of the decision.
+
+Local experiments only. Prompts that edit `notebooks/pipelines/build_data.py` or
+`notebooks/lib/beliefs.py` change committed data when rebuilt; restore the data before
+committing. `npm run notebooks:check` fails on a stale data/artifact diff.
 
 ## Read and run
 

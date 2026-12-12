@@ -105,6 +105,14 @@ adjustment.
   <figcaption>Bootstrapped 1,000-hand paths from one spot's payoff distribution. The fan is resampling variability under the model, not a forecast; hand independence and the one-spot strategy are assumptions. Notebook model; not an analyzer run.</figcaption>
 </figure>
 
+This is one spot's bootstrap, not a forecast. Independence and the one-spot strategy are
+assumptions; a real session changes tables, opponents, and stack depths. Notebook 08 changes the
+path count, the hand count, and the spot.
+
+> **Notebook lab.** [08 Variance, bankroll, and win-rate significance](../notebooks/08-variance.md#lab-prompts)
+> lets you widen the fan and compare the win-rate arithmetic. The
+> [Part I lab map](../where-youre-losing/notebook-lab.md) connects it to the leak diagnosis.
+
 ## The study loop
 
 A pro-level study loop:

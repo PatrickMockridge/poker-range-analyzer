@@ -88,6 +88,28 @@ robust to the profile assumptions in the grid. That is a stronger statement than
 profile says fold." See [Probability and price](../math/probability-and-price.md) and
 [Bayes and beliefs](../math/bayes-and-beliefs.md).
 
+## Notebook lab
+
+The call tree above is the same identity notebook 04 draws. The figure shows every call threshold
+at once, not a new estimate of this hand.
+
+<figure class="screenshot">
+  <img src="../images/notebooks/call-ev-curve.png" alt="Call EV lines for three bet sizes, crossing zero at their break-even equities" />
+  <figcaption>Call EV is linear in equity; each bet crosses zero at its own break-even price. Notebook model; not an analyzer run. Full treatment in [04 Pot odds and EV trees](../notebooks/04-ev-trees.md).</figcaption>
+</figure>
+
+> **Notebook lab — price and posterior.**
+> In [04 Pot odds and EV trees](../notebooks/04-ev-trees.md#lab-prompts), change the call table
+> from `[50, 93, 140, 210]` to `[33, 75, 125]`. In
+> [06 Bayesian range updating](../notebooks/06-bayes.md#lab-prompts), move the trust step from
+> `0.8` to `0.0`, then `1.0`.
+>
+> **Observe:** the break-even equity `B/(P+2B)` rises with the bet. Trust changes the posterior's
+> shape and the mass it retains; it does not turn a weak hand into a strong one. The model has no
+> re-raise or future street, so treat both as arithmetic, not a verdict.
+>
+> **Reading order:** [the Part I notebook lab](notebook-lab.md).
+
 ## What to practice
 
 - [Thin value with top pair on the river](../drills/holdem-drills.md) — the other side of the

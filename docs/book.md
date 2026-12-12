@@ -40,7 +40,9 @@ not listed does not appear in the sidebar/search.
   and figures.
 - Part I is the diagnosis: four leak chapters (overpairs, draw overplay, semi-bluff
   frequency/sizing, wet-board big pots) with a leak → chapter/drill map and a short
-  "arithmetic of the leak" section.
+  "arithmetic of the leak" section. The reader-facing
+  `book/src/where-youre-losing/notebook-lab.md` follows the overview, and each leak chapter
+  carries one `Notebook lab` box with an existing notebook figure and a backlink.
 - Part II is the mathematics spine: counting, probability and price, expectation and decision
   trees, Bayes, ranges as distributions, Monte Carlo, settlement, and model risk. Each chapter
   opens with a poker decision, derives its formulas, works one numeric example, and ends with
@@ -136,9 +138,10 @@ numbers that are not in the tables; label estimates as Monte Carlo.
 
 ## Statistical notebooks
 
-Part XI is generated from eight clean Jupyter sources in `notebooks/`. The pure-Python teaching
-model, parity fixtures, seeded datasets, and pipeline are documented in
-[Statistical notebooks](notebooks.md).
+Part XI is the reference shelf, generated from eight clean Jupyter sources in `notebooks/`. The
+reader-facing entry is `book/src/where-youre-losing/notebook-lab.md`; the shelf is
+`book/src/notebooks/index.md`. The pure-Python teaching model, parity fixtures, seeded datasets,
+and pipeline are documented in [Statistical notebooks](notebooks.md).
 
 - Source notebooks: `notebooks/*.ipynb` (clean; no committed outputs).
 - Data: `notebooks/data/*.json`, built by `npm run notebooks:data`.
@@ -148,11 +151,12 @@ model, parity fixtures, seeded datasets, and pipeline are documented in
 - Downloadable clean sources: `book/src/notebooks/files/*.ipynb`.
 - Manifest: `notebooks/manifest.json`, written by `npm run notebooks:build`.
 - Authored chapters: `book/src/notebooks/index.md` and one page per notebook, listed in
-  `SUMMARY.md`. Each page carries the notebook-model provenance line, embeds its figures with
-  alt text, includes its generated findings, and links the executed HTML and source.
+  `SUMMARY.md`. Each page carries the notebook-model provenance line, a `Book home` block, a
+  `## Lab prompts` section, figures with alt text, the generated findings, and links to the
+  executed HTML and source.
 - Checker: `scripts/check-notebooks.mjs` runs in `book:check`. It is Node-only; CI does not run
-  Python. Rebuild notebook artifacts locally with `npm run notebooks:build` or
-  `npm run notebooks:check`.
+  Python. It also requires each shelf chapter's `Book home` and `Lab prompts` blocks. Rebuild
+  notebook artifacts locally with `npm run notebooks:build` or `npm run notebooks:check`.
 
 Generated findings fragments contain tables and text only: no images and no app deep links,
 because `bookLinks` resolves images relative to the fragment file while mdBook resolves included

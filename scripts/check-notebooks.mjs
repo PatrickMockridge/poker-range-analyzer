@@ -75,6 +75,15 @@ for (const entry of registry.notebooks) {
     if (!chapter.includes(`generated/${entry.id}.md`)) {
       problems.push(`${entry.id}: chapter does not include generated/${entry.id}.md`);
     }
+    if (!chapter.includes('Book home')) {
+      problems.push(`${entry.id}: chapter lacks a Book home block`);
+    }
+    if (!/^## Lab prompts\s*$/m.test(chapter)) {
+      problems.push(`${entry.id}: chapter lacks a Lab prompts section`);
+    }
+    if (!chapter.includes('../where-youre-losing/notebook-lab.md')) {
+      problems.push(`${entry.id}: chapter lacks a Book home link to the Part I lab map`);
+    }
   }
   if (!summary.includes(`(${entry.chapter.replace('book/src/', '')})`)) {
     problems.push(`${entry.id}: chapter is not listed in SUMMARY.md`);

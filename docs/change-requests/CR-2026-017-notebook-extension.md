@@ -57,6 +57,51 @@ Independent verifier must reproduce the tests, inspect the rendered Part XI in c
 themes, audit the model/limits boxes and captions, and confirm no notebook number is presented as
 an analyzer result.
 
+## Revision 2 — Part I lab thread
+
+### Problem
+
+The first implementation put the notebooks in a Part XI appendix and borrowed eight figures into
+math/engine/tier chapters. Part I and the Refresher had no notebook route, the figures were mostly
+caption-only, and the shelf chapters did not declare where they belonged in the book. Readers
+could not see how the notebooks extend the diagnosis.
+
+### Change
+
+- Added `book/src/where-youre-losing/notebook-lab.md`, a reader-facing gateway after the Part I
+  overview. It carries the broad edge/variance map, the two tracks, the leak-to-lab table, the
+  Refresher labs, and how to run a lab.
+- Added one `## Notebook lab` section with one existing figure to each Part I leak chapter.
+- Added Refresher labs to `equity-pot-odds-ev.md` and `ranges-and-buckets.md`, and boundary notes
+  to `hand-anatomy.md` and `positions-and-order.md`.
+- Added `Book home` and `## Lab prompts` to all eight shelf chapters.
+- Reframed Part XI as the reference shelf and added walkthroughs/backlinks to the existing figure
+  embeds.
+- Extended `scripts/check-notebooks.mjs` and `src/examples/bookLinks.test.ts` to enforce the lab
+  thread.
+
+### Surfaces
+
+`book/src/where-youre-losing/notebook-lab.md`, `book/src/SUMMARY.md`, the Part I and Refresher
+chapters, the eight `book/src/notebooks/*.md` chapters, the eight figure-bearing chapters,
+`scripts/check-notebooks.mjs`, `src/examples/bookLinks.test.ts`, book and repository docs,
+`README.md`, and `CHANGELOG.md`. No notebook source, data, figure, findings, HTML, manifest, app,
+engine, schema, control, or spec changes.
+
+### Acceptance
+
+- The gateway is in SUMMARY and links all eight shelf chapters.
+- Each Part I leak chapter and the two Refresher lab chapters contain a `## Notebook lab` section
+  and a resolving notebook link.
+- Each shelf chapter contains `Book home`, `## Lab prompts`, and a Part I lab-map backlink.
+- No new figure or manifest artifact is added; the existing images are reused.
+- `npm run verify` passes on a Node-only checkout; the negative checks fail when a lab link or
+  required section is removed.
+
+### Status
+
+Implemented locally; independent verification still pending.
+
 ## Rollback
 
 Revert the CR commit. The app and engine are untouched; removing `book/src/notebooks/`,

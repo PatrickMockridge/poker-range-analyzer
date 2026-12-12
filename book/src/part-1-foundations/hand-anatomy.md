@@ -140,6 +140,10 @@ It does not tell you which hands to play. That depends on position, stack depth,
 and the betting. It also does not tell you how often a hand wins. That is **equity**, and it
 is the next piece of the foundation.
 
+> **Notebook lab.** If you want to see the 1,326 combinations and 169 classes behind the
+> rankings, start with [the Part I notebook lab](../where-youre-losing/notebook-lab.md). The
+> notebooks do not model the rules; they count the space the rules act on.
+
 > **Fundamentals lens —** Learn the rankings cold, including the wheel and the full-house
 > tiebreaker. Count your best five every time until it is automatic.
 >

@@ -30,6 +30,16 @@ second. The assumptions list is the tool for the third.
   <figcaption>Action edge versus outcome variance across 54 simulated river spots. The upper-right quadrant is high edge and high variance; point size is model sensitivity. Quadrant lines are medians of this grid, not universal thresholds. Notebook simulation; not an analyzer run.</figcaption>
 </figure>
 
+The horizontal axis is the best action's edge over checking; the vertical axis is the per-hand
+outcome SD. A point can move quadrants when the profile changes, and that movement is parameter
+error, not sampling noise. The point size is the spread of the best-action EV across the profile
+assumptions.
+
+> **Notebook lab.** [02 Where range edge lives](../notebooks/02-range-edge.md#lab-prompts) lets you
+> filter the grid to one board, move the quadrant threshold, and change the bet sizes. The
+> [Part I lab map](../where-youre-losing/notebook-lab.md) shows where this figure sits in the
+> leak diagnosis.
+
 ## The decision region
 
 Let `θ` be the assumptions: the profile, the trust, the range, the precision. For a candidate

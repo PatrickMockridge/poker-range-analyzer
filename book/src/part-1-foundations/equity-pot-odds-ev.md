@@ -140,6 +140,27 @@ be good even when called EV is negative, if the fold equity is large enough. It 
 bad even when called EV is positive, if the bet folds out hands you beat and gets called by
 hands that beat you. The comparison is what matters.
 
+## Notebook lab: the EV tree
+
+The formulas above are one identity with two branches. Notebook 04 derives them; notebook 07
+varies the size.
+
+<figure class="screenshot">
+  <img src="../images/notebooks/bet-branch-bars.png" alt="Bar chart showing the fold-branch contribution, called-branch contribution, and total EV of a bet" />
+  <figcaption>Fold-branch contribution, called-branch contribution, and total EV for one bet. The total is the identity, not a second estimate. Notebook model; not an analyzer run. See [04 Pot odds and EV trees](../notebooks/04-ev-trees.md) and [07 Fold equity and sizing](../notebooks/07-fold-equity.md).</figcaption>
+</figure>
+
+> **Notebook lab — which branch is doing the work?**
+> In [04 Pot odds and EV trees](../notebooks/04-ev-trees.md#lab-prompts), change the spot id. In
+> [07 Fold equity and sizing](../notebooks/07-fold-equity.md#lab-prompts), change the profile
+> loop or the spot id.
+>
+> **Observe:** `EV(bet) = F P + (1 - F) C`. A size ranking can reverse when the called branch
+> changes. Because the model holds `F` constant across sizes, a size result is pot math, not
+> evidence that bigger bets fold more.
+>
+> **Reading order:** [the Part I notebook lab](../where-youre-losing/notebook-lab.md).
+
 ## Variance and confidence intervals
 
 Equity and EV are long-run averages. A single hand is one sample. If you have 60% equity, you

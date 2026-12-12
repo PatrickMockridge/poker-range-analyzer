@@ -62,12 +62,20 @@ measurement cheap.
   5-card draw; [Part VII](../part-5-format-strategy/omaha-strategy.md) is format strategy.
 - [Part VIII](../examples/worked-holdem.md) has eight worked hands. [Part IX](../drills/how-to-drill.md)
   has twelve one-decision drills.
+- [Part X](../part-6-tiers/beginner-intermediate.md) is progression: the intermediate plateau,
+  the advanced game, and one hand analyzed at four levels.
+- [Part XI](../notebooks/index.md) is the statistical notebook reference shelf. The
+  [notebook lab](notebook-lab.md) is the Part I reading order: each leak maps to a notebook, a
+  figure, and one parameter to change.
 - The [Refresher](../part-1-foundations/hand-anatomy.md) is optional. It is there for the
   rules and arithmetic you may want to check, not because this book assumes you need them.
 
 Before you read the leaks, try the self-test: count the combinations in a range, price a call,
 and state one posterior in words. If any of the three is uncomfortable, Part II is the place to
 start.
+
+If you want the evidence behind a leak before the fix, start with the
+[notebook lab](notebook-lab.md).
 
 ## The four lenses
 

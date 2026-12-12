@@ -77,6 +77,11 @@ equity for a call is derived in
   <figcaption>EV by size under three response profiles in one river spot. Fold probability is held constant across sizes, so the ranking is a pot-math and called-branch result, not a fold-frequency result. Notebook model; not an analyzer run.</figcaption>
 </figure>
 
+The curves hold fold probability constant across sizes, which is why the ranking can look flat or
+reverse without the opponent's response changing. Notebook 07 moves the spot and adds a profile;
+the size result is a pot-math result, not evidence that larger bets earn more folds. [Notebook
+lab: 07](../notebooks/07-fold-equity.md#lab-prompts).
+
 ## One street, no re-raises
 
 The EV model is deliberately narrow:

@@ -97,6 +97,18 @@ the best action in every cell and classify the decision.
 **Math drill:** Take one hand you played and write the full paper analysis: prior count,
 likelihood, posterior, equity, branch EV, sensitivity, decision.
 
+## Optional notebook lab strand
+
+Use the [notebook lab](../where-youre-losing/notebook-lab.md) when you want a computation behind
+the week's reading. The labs are optional; the 30 days above do not depend on them.
+
+| Week | Lab                                                                                                                 | Why                                                        |
+| ---- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 1    | [01](../notebooks/01-combinations.md)                                                                               | Count the space before sampling; see the 6/4/12 asymmetry. |
+| 2    | [04](../notebooks/04-ev-trees.md), [06](../notebooks/06-bayes.md)                                                   | Trace the EV tree and the posterior.                       |
+| 3    | [03](../notebooks/03-significance.md), [08](../notebooks/08-variance.md)                                            | Separate sampling noise from bankroll noise.               |
+| 4    | [02](../notebooks/02-range-edge.md), [05](../notebooks/05-range-advantage.md), [07](../notebooks/07-fold-equity.md) | Map edge, board shape, and sizing.                         |
+
 ## Session review template
 
 For each reviewed hand, write:

@@ -16,7 +16,8 @@ are in [Improvement plan — poker-player review (December 2026)](improvement-pl
 ## Post-plan change requests
 
 - [CR-2026-017 — Statistical notebook extension](change-requests/CR-2026-017-notebook-extension.md)
-  (Normal; Part XI notebooks, Python teaching model, Node-only manifest check).
+  (Normal; Part XI notebooks, Python teaching model, Node-only manifest check; Revision 2 adds
+  the Part I lab gateway and inline lab thread).
 
 ## Gates
 

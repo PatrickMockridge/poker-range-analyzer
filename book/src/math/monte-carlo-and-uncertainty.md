@@ -50,6 +50,11 @@ and it is the one the app uses for equity, EV, and the pooled shard intervals.
   <figcaption>A running paired estimate and its narrowing Wald band. One path is not a guarantee; the band is the normal approximation at each prefix, not a model-risk interval. Notebook simulation at the recorded seed and trial count; not an analyzer run.</figcaption>
 </figure>
 
+The band narrows as `1/sqrt(n)`; one path is not a guarantee. Notebook 03 changes the sample and
+the exemplar, and notebook 08 shows the bankroll version of the same arithmetic. [Notebook lab:
+03](../notebooks/03-significance.md#lab-prompts) · [bankroll
+lab](../notebooks/08-variance.md#lab-prompts).
+
 ## The sample-size arithmetic
 
 Suppose you want a half-width of 1 percentage point at `p = 0.5`, the worst case:

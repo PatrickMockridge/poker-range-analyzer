@@ -2,6 +2,11 @@
 
 The sample space is not a metaphor. Hold'em has 1,326 concrete two-card combinations and 169 editable classes. This notebook counts the space, shows which classes carry how many combinations, and maps how much each class's equity moves when the opponent-range assumption changes.
 
+> **Book home.** This lab is the full treatment behind the
+> [overpairs notebook lab](../where-youre-losing/overpairs-and-bluff-catching.md#notebook-lab) and
+> the [Refresher ranges lab](../part-1-foundations/ranges-and-buckets.md#notebook-lab-combinations-sensitivity-and-trust).
+> The reading order is [the Part I lab map](../where-youre-losing/notebook-lab.md).
+
 > **Notebook model · not an analyzer run.** Monte Carlo equity at the recorded seed and trial count, using the notebook's pure-Python model. It is parity-checked against the analyzer engine at the evaluator, combination-count, and exact-equity boundaries. Equity is not EV: betting, position, fold equity, and future streets are absent. The opponent ranges are assumptions.
 
 <figure class="screenshot">
@@ -21,6 +26,21 @@ A half-weight offsuit class moves six times as many combinations as a half-weigh
 ## What this does not show
 
 Equity is not EV. The ranges are four assumptions, not a distribution over players, and the grid does not solve a strategy. A one-point difference between classes can sit inside the Monte Carlo interval. The notebook is a map of where range reading can matter, not a chart of what to play.
+
+## Lab prompts
+
+1. **Remove two cards.** Change `dead = parse_cards("As Kd")` to
+   `parse_cards("Ah Kh")` in the card-removal cell. Recount `AA`, `KK`, and `AKs`. Observe which
+   combinations your own cards delete.
+2. **Narrow the intervals.** In `notebooks/pipelines/build_data.py`, change
+   `CLASS_TRIALS = 2_000` to `10_000`; rebuild the data. Observe which sensitivity cells survive
+   the narrower intervals and which were only sampling noise.
+3. **Change the opponent.** In `build_data.py`, change the tight range from `TT+,AQs+,AKo` to
+   `QQ+,AKs`; rebuild. Observe which classes gain spread when the opponent's range is narrower.
+
+Local experiments only. Prompts that edit `build_data.py` or `notebooks/lib/beliefs.py` change
+committed data when rebuilt; restore the data before committing. `npm run notebooks:check` fails
+on a stale data/artifact diff.
 
 ## Read and run
 

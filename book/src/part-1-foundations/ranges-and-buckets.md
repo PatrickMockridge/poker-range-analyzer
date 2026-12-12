@@ -163,6 +163,27 @@ normalization the app deliberately omits, is in
 the refresher is that **a range is always conditional on assumptions**, and the trust slider
 makes one of those assumptions explicit.
 
+## Notebook lab: combinations, sensitivity, and trust
+
+A class weight is a fraction of its combinations, and some classes depend much more on the
+opponent's range than others. Notebook 01 maps that sensitivity; notebook 06 draws the trust
+update.
+
+<figure class="screenshot">
+  <img src="../images/notebooks/equity-sensitivity.png" alt="13 by 13 heatmap of equity spread across tight, balanced, loose, and any-two opponent ranges" />
+  <figcaption>Equity spread for every class across four opponent ranges. Large values mark classes whose equity is a claim about the opponent's range, not a property of the class. Notebook model; not an analyzer run. See [01 Combinations and the shape of equity](../notebooks/01-combinations.md).</figcaption>
+</figure>
+
+> **Notebook lab — count, then update.**
+> In [01 Combinations and the shape of equity](../notebooks/01-combinations.md#lab-prompts),
+> change the dead cards from `As Kd` to `Ah Kh` in the card-removal cell. In
+> [06 Bayesian range updating](../notebooks/06-bayes.md#lab-prompts), move the trust step.
+>
+> **Observe:** offsuit classes carry 12 combinations, so a half weight moves six times the mass
+> of a suited class. Trust changes posterior shares and retained mass; it is not confidence.
+>
+> **Reading order:** [the Part I notebook lab](../where-youre-losing/notebook-lab.md).
+
 > **Fundamentals lens —** Stop asking "what does he have?" Start asking "what hands does he have,
 > and how many of each?"
 >

@@ -136,7 +136,9 @@ artifacts are.
   figures, findings, HTML, and source copies; SUMMARY coverage; generated includes and figure
   references; alt text; no external scripts/stylesheets; artifact sizes; and the built
   `public/book` copies when present. It fails if a notebook source or data file changed without a
-  rebuild.
+  rebuild, and it requires each shelf chapter's `Book home` block, `Lab prompts` section, and
+  Part I lab-map backlink. `src/examples/bookLinks.test.ts` checks that the Part I gateway links
+  all eight notebooks and that Part I/Refresher notebook links resolve.
 - `npm run notebooks:check` is the local pre-release gate: rebuild data and notebooks, run the
   Python tests, then require no diff in the committed artifacts. Run it on the pinned Python
   stack from `notebooks/requirements.txt` before committing notebook changes.

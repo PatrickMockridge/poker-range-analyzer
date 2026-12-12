@@ -5,6 +5,7 @@
 # Part I — Where you're losing
 
 - [Where you're losing](where-youre-losing/overview.md)
+- [The notebook lab: from leak to evidence](where-youre-losing/notebook-lab.md)
 - [Overpairs and the bluffing problem](where-youre-losing/overpairs-and-bluff-catching.md)
 - [Draws and semi-bluffs you overplay](where-youre-losing/draws-and-semi-bluffs.md)
 - [Wet boards and the big-pot trap](where-youre-losing/wet-boards-and-big-pots.md)
@@ -87,7 +88,7 @@
 
 # Part XI — Statistical notebooks
 
-- [Statistical notebooks: how to use them](notebooks/index.md)
+- [Statistical notebooks: the reference shelf](notebooks/index.md)
 - [Combinations and the shape of equity](notebooks/01-combinations.md)
 - [Where range edge lives](notebooks/02-range-edge.md)
 - [Noise, significance, and power](notebooks/03-significance.md)

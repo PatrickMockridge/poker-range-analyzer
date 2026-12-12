@@ -2,6 +2,11 @@
 
 A positive EV does not guarantee a smooth bankroll. This notebook looks at the per-hand payoff distribution of one river spot, bootstraps bankroll paths from it, and calculates how many hands are needed before a win rate is distinguishable from zero.
 
+> **Book home.** This lab is the variance treatment behind
+> [the ceiling in Where you're losing](../where-youre-losing/overview.md#the-ceiling) and
+> [Model risk in Advanced to pro](../part-6-tiers/advanced-pro.md#model-risk). The reading order
+> is [the Part I lab map](../where-youre-losing/notebook-lab.md).
+
 > **Notebook model · not an analyzer run.** The samples come from one river spot in the pure-Python teaching model. Bootstrapping them describes that spot's variability, not a full strategy or a real player. Hand-to-hand independence is assumed. Win-rate arithmetic uses a normal approximation and a known SD.
 
 <figure class="screenshot">
@@ -24,6 +29,21 @@ A positive EV does not guarantee a smooth bankroll. This notebook looks at the p
 ## What this does not show
 
 The distribution is conditional on one spot and its ranges. Real sessions have correlated opponents, changing tables, and changing stack depths. The bootstrap is not a forecast, the normal approximation is approximate, and bankroll policy needs more than an EV and an SD.
+
+## Lab prompts
+
+1. **Extend the fan.** Change `paths=300, hands=1_000` to `paths=1_000, hands=10_000`. Observe
+   the fan and the percentile labels. The width is a property of the spot and the sample size,
+   not a forecast.
+2. **Change the spot.** Change the exemplar selector from
+   `startswith("dry-ace-high-balanced")` to `startswith("connected-low-balanced")`. Observe the
+   per-hand SD and the hands-to-power table.
+3. **Change the unit.** Change `bb = 2.0` to `1.0`. Observe how the win-rate curves and required
+   hands rescale. The arithmetic is in big blinds per 100, so the unit is part of the answer.
+
+Local experiments only. Prompts that edit `notebooks/pipelines/build_data.py` or
+`notebooks/lib/beliefs.py` change committed data when rebuilt; restore the data before
+committing. `npm run notebooks:check` fails on a stale data/artifact diff.
 
 ## Read and run
 

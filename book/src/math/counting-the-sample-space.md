@@ -56,6 +56,11 @@ of one hand."
   <figcaption>The class grid with its concrete combination count. Pairs carry 6, suited non-pairs 4, offsuit non-pairs 12. Exact combinatorics from the statistical notebook; not an analyzer run.</figcaption>
 </figure>
 
+The asymmetry is the point: a half-weight offsuit class moves six times as many combinations as a
+half-weight suited class. Notebook 01 counts the same grid and then varies the opponent's range;
+its lab prompt changes the dead cards and recounts `AA`, `KK`, and `AKs`. [Notebook lab:
+01](../notebooks/01-combinations.md#lab-prompts).
+
 ## Card removal
 
 Every card you can see is unavailable to the opponent. Remove it before counting.

@@ -83,7 +83,8 @@ and the model.
 ## A 30-day plan
 
 - **Days 1–5:** read [Part I](../where-youre-losing/overview.md). Pick the two leaks you
-  recognize. Drill those before adding anything new.
+  recognize. Drill those before adding anything new. If you want the measurement behind a leak,
+  use the [notebook lab](../where-youre-losing/notebook-lab.md) for the one you picked.
 - **Days 6–10:** read [Part II](../math/overview.md) for the arithmetic behind the leaks, then
   use [Part III](../using-the-app/open-and-load.md) to build the two ranges that expose them:
   a tight early-position range and a wide button range.

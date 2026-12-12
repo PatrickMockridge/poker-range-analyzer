@@ -47,7 +47,8 @@ The four leaks that cap most intermediate win rates:
 
 [Part I](where-youre-losing/overview.md) names each leak, explains why it survives after the
 basics, and maps it to the chapters and drills that fix it. Read it first. It is the reason the
-rest of the book exists.
+rest of the book exists. A short [notebook lab map](where-youre-losing/notebook-lab.md) follows
+the diagnosis and maps each leak to the notebook that measures it.
 
 Every strategy, math, and example chapter ends with four lenses: **Fundamentals**,
 **Intermediate**, **Advanced**, and **Pro**. The lenses are not difficulty labels for the
@@ -71,6 +72,7 @@ derives it. The table is the map from question to chapter to app surface.
 | How much can I trust a sampled number?    | [Monte Carlo](math/monte-carlo-and-uncertainty.md)      | Equity tab, precision and seed sweep           |
 | Who wins which chips?                     | [Settlement](math/side-pots-and-settlement.md)          | Pots and Equity, side pot and Omaha quartering |
 | Is the decision robust to my assumptions? | [Model risk](math/model-risk-and-decision-stability.md) | EV tab, generated sensitivity table            |
+| How do I measure a leak?                  | [Notebook lab](where-youre-losing/notebook-lab.md)      | Notebooks 01–08, executed HTML                 |
 
 The math part is not a prerequisite you endure before the poker. It is where the poker is
 decided. Every later chapter points back to it.
@@ -150,12 +152,14 @@ format-specific strategy.
 hand arithmetic, and engine-generated numbers. [Part IX](drills/how-to-drill.md) contains
 twelve one-decision drills. [Part X](part-6-tiers/beginner-intermediate.md) is progression:
 the intermediate plateau, the advanced game, and one hand analyzed at four levels.
-[Part XI](notebooks/index.md) is the statistical notebook extension: eight runnable notebooks
-that count combinations, map range edge and variance, and draw the EV, confidence, and Bayesian
-flows that the math chapters derive. The notebooks use a separate, parity-checked Python model;
-they are labelled as notebook simulations, not analyzer runs. The
-[Refresher](part-1-foundations/hand-anatomy.md) and [Reference](reference/range-notation.md)
-collect the rules, notation, formulas, glossary, model assumptions, and a 30-day study plan.
+[Part XI](notebooks/index.md) is the statistical notebook reference shelf: eight runnable
+notebooks that count combinations, map range edge and variance, and draw the EV, confidence, and
+Bayesian flows that the math chapters derive. Start from the
+[Part I notebook lab map](where-youre-losing/notebook-lab.md); the shelf is the full treatment.
+The notebooks use a separate, parity-checked Python model; they are labelled as notebook
+simulations, not analyzer runs. The [Refresher](part-1-foundations/hand-anatomy.md) and
+[Reference](reference/range-notation.md) collect the rules, notation, formulas, glossary, model
+assumptions, and a 30-day study plan.
 
 There are two reading paths. **Math first** (recommended) reads Part II before the manual; you
 will recognize each control as the instrument for a derivation you have already seen. **App

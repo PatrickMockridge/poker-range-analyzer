@@ -2,6 +2,11 @@
 
 A range has a shape, not just a size. This notebook draws the cumulative distribution of board strength for two ranges, compares composition and the top tail, and shows how hero equity falls as the field grows. It also states the limit clearly: the notebook cannot turn equity into realized EV.
 
+> **Book home.** This lab is the full treatment behind the
+> [wet-board notebook lab](../where-youre-losing/wet-boards-and-big-pots.md#notebook-lab) and the
+> [Refresher ranges lab](../part-1-foundations/ranges-and-buckets.md#notebook-lab-combinations-sensitivity-and-trust).
+> The reading order is [the Part I lab map](../where-youre-losing/notebook-lab.md).
+
 > **Notebook model · not an analyzer run.** CDFs and composition are exact on the complete board. Multiway equity is Monte Carlo with equal contributions and tie splitting; side pots are out of scope. No future streets, position, or fold equity, so realization is not modeled.
 
 <figure class="screenshot">
@@ -21,6 +26,19 @@ A range has a shape, not just a size. This notebook draws the cumulative distrib
 ## Why realization is not modeled
 
 Equity assumes the hand reaches showdown with no more betting. Realization is the share of that equity a hand actually converts, given position, future streets, fold equity, and the opponent's strategy. The app's one-street model does not simulate future streets, and neither does this notebook. A high-equity hand out of position may realize less; a low-equity hand with fold equity may realize more through folds.
+
+## Lab prompts
+
+1. **Change the board.** Change `entry = beliefs["cdfs"][0]` to `beliefs["cdfs"][1]`. Observe
+   whether the tight/loose CDF ordering changes and whether the nut-advantage tail moves.
+2. **Change the field.** Reorder the multiway `villains` list so `"any-two"` comes first. Observe
+   the steeper equity drop as the field widens.
+3. **Narrow the interval.** Change `trials=3_000` to `trials=20_000` in the multiway loop. Watch
+   the intervals narrow; the exact CDF on the complete board does not get an interval at all.
+
+Local experiments only. Prompts that edit `notebooks/pipelines/build_data.py` or
+`notebooks/lib/beliefs.py` change committed data when rebuilt; restore the data before
+committing. `npm run notebooks:check` fails on a stale data/artifact diff.
 
 ## Read and run
 

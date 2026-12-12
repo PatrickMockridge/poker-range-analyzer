@@ -85,6 +85,26 @@ required equity is `140/560 = 25%`. The generated equity is 23.1% ±1.06 and the
 bluff frequency `B/(P + B)`. See [Probability and price](../math/probability-and-price.md) and
 [Expectation and the decision tree](../math/expectation-and-decision-trees.md).
 
+## Notebook lab
+
+A semi-bluff is a fold branch plus a called branch. Notebook 07 draws that split.
+
+<figure class="screenshot">
+  <img src="../images/notebooks/fold-equity-sankey.png" alt="Sankey diagram splitting a bet's probability into fold and called branches, then into their endpoints" />
+  <figcaption>Probability mass splits into the fold and called branches; the labels carry the chip contributions. Notebook model; not an analyzer run. Full treatment in [07 Fold equity and sizing](../notebooks/07-fold-equity.md).</figcaption>
+</figure>
+
+> **Notebook lab — two ways to win.**
+> In [07 Fold equity and sizing](../notebooks/07-fold-equity.md#lab-prompts), change the spot id
+> from `dry-ace-high-polarized-balanced` to `connected-low-balanced-loose`. In
+> [04 Pot odds and EV trees](../notebooks/04-ev-trees.md#lab-prompts), change the bet list.
+>
+> **Observe:** when the called branch is positive, `F* = 0`; folds are a bonus. When it is
+> negative, `F* = |C|/(P+|C|)`. The Sankey widths are probabilities, not chips. The model holds
+> fold probability constant across sizes, so a size ranking is pot math.
+>
+> **Reading order:** [the Part I notebook lab](notebook-lab.md).
+
 ## What to practice
 
 - [Combo draw facing a turn bet](../drills/holdem-drills.md) — the call side of the same

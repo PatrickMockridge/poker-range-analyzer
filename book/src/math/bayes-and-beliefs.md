@@ -120,6 +120,10 @@ expect the same curves.
   <figcaption>Prior to posterior at trust 0.8 for the toy river hands. Widths are unnormalized mass: prior times the trust-smoothed likelihood. The total shrinks from 22 effective combinations to 6.724 on purpose. Notebook model; not an analyzer run.</figcaption>
 </figure>
 
+Ribbon width is unnormalized mass; the shares that downstream sampling uses are normalized within
+each step. Notebook 06 moves the trust and changes the prior and profile. [Notebook lab:
+06](../notebooks/06-bayes.md#lab-prompts).
+
 ## Where the likelihood comes from
 
 The profile supplies `L(h)`. For a bet, the model multiplies two pieces:

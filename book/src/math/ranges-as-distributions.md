@@ -82,6 +82,10 @@ threshold. Those two numbers are how the next section makes "range advantage" pr
   <figcaption>Range CDFs on one complete board, with the top-tail mass annotated. Exact board enumeration; no sampling interval. The uncertainty is in the ranges and the board, not the count. Notebook model; not an analyzer run.</figcaption>
 </figure>
 
+The whole curve is range advantage; the vertical gap at the high threshold is nut advantage.
+Notebook 05 draws the same comparison and its lab prompt changes the board and the CDF entry.
+[Notebook lab: 05](../notebooks/05-range-advantage.md#lab-prompts).
+
 ## Range advantage and nut advantage
 
 **Range advantage** is not "my range is stronger on average" in the loose sense. It is a

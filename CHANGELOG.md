@@ -25,6 +25,10 @@
 
 - Added eight statistical notebooks as Part XI of the book, with a pure-Python teaching model,
   seeded datasets, dark EV/confidence/Sankey figures, executed HTML, and downloadable sources.
+- Added a reader-facing Part I notebook lab map and one notebook lab in each leak chapter and
+  the two relevant Refresher chapters.
+- Added `Book home` and `Lab prompts` sections to all eight shelf chapters, plus walkthroughs and
+  backlinks for the existing figure embeds.
 - Added a Node-only notebook manifest check to `book:check`; Python/Jupyter remain local
   pre-release tools and are not required by CI.
 

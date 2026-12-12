@@ -36,6 +36,28 @@ checks, like screenshots; Python is deliberately not required by CI. The Node-on
 inside `book:check`, so CI detects stale or hand-edited notebook artifacts without a Python
 toolchain.
 
+## Book integration
+
+The notebooks are a thread through the book, not only a Part XI appendix:
+
+- `book/src/where-youre-losing/notebook-lab.md` is the reader-facing gateway. It explains the
+  broad map, the two tracks, the leak-to-lab table, and how to run a lab.
+- Each Part I leak chapter (`overpairs-and-bluff-catching.md`, `draws-and-semi-bluffs.md`,
+  `wet-boards-and-big-pots.md`) has one `## Notebook lab` section with one existing figure and a
+  link to the relevant shelf chapter.
+- `book/src/part-1-foundations/equity-pot-odds-ev.md` and `ranges-and-buckets.md` have Refresher
+  labs; `hand-anatomy.md` and `positions-and-order.md` carry boundary notes where the notebook
+  model does not apply.
+- Every `book/src/notebooks/*.md` shelf chapter carries a `Book home` block linking back to the
+  Part I lab map and a `## Lab prompts` section with local parameter changes.
+- `scripts/check-notebooks.mjs` enforces the `Book home` and `Lab prompts` blocks and the Part I
+  backlink. `src/examples/bookLinks.test.ts` checks that the gateway links all eight notebooks and
+  that Part I/Refresher notebook links resolve.
+
+A figure may be referenced from more than one authored chapter; the manifest hashes the image
+once. Book-integration edits do not change notebook sources, data, figures, findings, HTML, or the
+manifest, so `notebooks:build`/`check` is not required for them.
+
 ## Model boundaries
 
 The Python model is a teaching implementation with a deliberately narrow scope:

@@ -127,6 +127,10 @@ first postdraw. Acting last after the draw means you see who drew how many cards
 decide whether to bet, check, or fold. That information is the draw game's equivalent of
 seeing the flop action before acting.
 
+> **Notebook boundary.** The notebook model holds position fixed and does not model realization
+> or future streets. [Notebook 05](../notebooks/05-range-advantage.md) states that limit
+> directly; use the analyzer when position and realization are the question.
+
 > **Fundamentals lens —** Before every decision, ask: how many players are left to act behind me?
 > If the answer is "many," tighten up. If the answer is "none," you can widen.
 >

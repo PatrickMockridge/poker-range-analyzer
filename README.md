@@ -13,9 +13,11 @@ The same app includes a **hand simulator** (`?mode=sim` or the header switch): p
 auto-play against engine-driven opponents with four difficulty levels and six styles, then
 load any completed hand into the range checker hidden (default) or with opponents revealed.
 
-The companion book has a statistical-notebook extension in Part XI: eight runnable Jupyter
-notebooks with a pure-Python teaching model, EV and confidence charts, and Sankey diagrams for
-Bayesian and EV flows. They are labelled as notebook simulations, not app runs. See
+The companion book has a statistical-notebook extension: eight runnable Jupyter notebooks with a
+pure-Python teaching model, EV and confidence charts, and Sankey diagrams for Bayesian and EV
+flows. [Part I's notebook lab](book/src/where-youre-losing/notebook-lab.md) is the reader-facing
+map from each leak to a notebook, figure, and parameter to change; Part XI is the full shelf.
+They are labelled as notebook simulations, not app runs. See
 [docs/notebooks.md](docs/notebooks.md).
 
 The companion book is built with mdBook for players with table time, not for absolute
