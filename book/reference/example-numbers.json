@@ -169,6 +169,28 @@
           "ci95": 3.7698359040030187
         },
         {
+          "label": "passive",
+          "callEv": null,
+          "checkEv": 97.272,
+          "aggressiveEv": 134.4975,
+          "aggressiveLabel": "Bet 93",
+          "foldEquity": 0.3539208378087845,
+          "equity": null,
+          "chips": null,
+          "ci95": 3.9960295801946963
+        },
+        {
+          "label": "station",
+          "callEv": null,
+          "checkEv": 101.57,
+          "aggressiveEv": 112.7718,
+          "aggressiveLabel": "Bet 93",
+          "foldEquity": 0.19143227712139824,
+          "equity": null,
+          "chips": null,
+          "ci95": 4.197396004681926
+        },
+        {
           "label": "bluffy",
           "callEv": null,
           "checkEv": 104.272,
@@ -424,6 +446,28 @@
           "equity": null,
           "chips": null,
           "ci95": 5.181325447942231
+        },
+        {
+          "label": "passive",
+          "callEv": -36.432,
+          "checkEv": null,
+          "aggressiveEv": -119.652,
+          "aggressiveLabel": "Raise to 240",
+          "foldEquity": 0.10987755102041054,
+          "equity": null,
+          "chips": null,
+          "ci95": 4.9576966566226455
+        },
+        {
+          "label": "station",
+          "callEv": -33.072,
+          "checkEv": null,
+          "aggressiveEv": -114.336,
+          "aggressiveLabel": "Raise to 240",
+          "foldEquity": 0.05934693877551035,
+          "equity": null,
+          "chips": null,
+          "ci95": 5.193380126102137
         },
         {
           "label": "bluffy",
@@ -1610,6 +1654,28 @@
           "ci95": 0.3587238584770185
         },
         {
+          "label": "passive",
+          "callEv": null,
+          "checkEv": 80,
+          "aggressiveEv": 103.76,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0.406,
+          "equity": null,
+          "chips": null,
+          "ci95": 0.3850102590633129
+        },
+        {
+          "label": "station",
+          "callEv": null,
+          "checkEv": 80,
+          "aggressiveEv": 113.896,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0.1526,
+          "equity": null,
+          "chips": null,
+          "ci95": 0.28192757730566215
+        },
+        {
           "label": "bluffy",
           "callEv": null,
           "checkEv": 80,
@@ -1768,6 +1834,28 @@
         },
         {
           "label": "lag",
+          "callEv": null,
+          "checkEv": 0,
+          "aggressiveEv": -40,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0,
+          "equity": null,
+          "chips": null,
+          "ci95": 0
+        },
+        {
+          "label": "passive",
+          "callEv": null,
+          "checkEv": 0,
+          "aggressiveEv": -40,
+          "aggressiveLabel": "Bet 40",
+          "foldEquity": 0,
+          "equity": null,
+          "chips": null,
+          "ci95": 0
+        },
+        {
+          "label": "station",
           "callEv": null,
           "checkEv": 0,
           "aggressiveEv": -40,
@@ -2048,7 +2136,7 @@
   },
   "holdem-sidepot-river-seven": {
     "scenarioId": "holdem-sidepot-river-seven",
-    "title": "The short stack makes sevens full",
+    "title": "The short stack makes a set of sevens",
     "variant": "holdem",
     "street": "river",
     "toActLabel": null,

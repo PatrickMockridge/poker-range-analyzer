@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-cc48a168.js";
+            window.path_to_searchindex_js = "../searchindex-4b4f73a2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-529379b5.js"></script>
@@ -213,8 +213,9 @@ range.</li>
 <li><strong>Bluff-catching:</strong> choose hands that block the opponent’s value range.</li>
 <li><strong>Value betting:</strong> choose hands that unblock the opponent’s calling range.</li>
 </ul>
-<p>The analyzer’s feature tables compute blockers, and the EV tab shows the consequences. The
-strategic question is which blockers matter in the specific spot:</p>
+<p>The analyzer computes blockers internally, and the EV tab shows the consequences; it does not
+expose a feature or blocker table. The strategic question is which blockers matter in the
+specific spot:</p>
 <ul>
 <li>On a flush board, the ace of the suit is a powerful blocker.</li>
 <li>On an ace-high board, an ace blocks top pair and two pair.</li>
@@ -231,7 +232,7 @@ specific weakness. The pro’s skill is knowing which mode to use:</p>
 <li><strong>Against strong players:</strong> balance more, but still exploit specific frequencies.</li>
 <li><strong>Against unknown players:</strong> start balanced, observe, adjust.</li>
 </ul>
-<p>The analyzer’s sensitivity table is a balance-versus-exploit experiment. If the decision
+<p>The generated sensitivity table is a balance-versus-exploit experiment. If the decision
 changes when the profile changes, the decision is exploitative. If it survives, it is robust.
 Both can be correct; the key is knowing which one you are making.</p>
 <h2 id="trust-calibration"><a class="header" href="#trust-calibration">Trust calibration</a></h2>

@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-cc48a168.js";
+            window.path_to_searchindex_js = "../searchindex-4b4f73a2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-529379b5.js"></script>
@@ -233,7 +233,11 @@ confidence; a draw in position can take a free card or bluff with more informati
 </ul>
 <p>The fixed-limit structure makes the draw count and the pot odds central. A draw with the right
 price is worth chasing; a draw without the price is not. The analyzer’s EV tab compares the
-fixed-size bet with checking and calling.</p>
+fixed-size bet with checking and calling <strong>after the draw</strong>. It does not price the predraw call
+or draw decision: that would require simulating the draw and the second betting round, which is
+outside the current model. Use the pot-odds arithmetic above for the predraw price and the
+postdraw EV tab for the betting decision; the app does not produce a predraw equity or EV
+number.</p>
 <h2 id="breaking-a-pat-hand"><a class="header" href="#breaking-a-pat-hand">Breaking a pat hand</a></h2>
 <p>Breaking a pat hand is usually a mistake, but there are exceptions:</p>
 <ul>

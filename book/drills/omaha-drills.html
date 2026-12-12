@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-cc48a168.js";
+            window.path_to_searchindex_js = "../searchindex-4b4f73a2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-529379b5.js"></script>
@@ -234,7 +234,7 @@ pot, 40. Call, fold, or raise?</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Sampled all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -260,12 +260,13 @@ pot, 40. Call, fold, or raise?</p>
 <p>Omaha Hi-Lo fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the hand has a large low share and a small high share. Calling is
-profitable; raising is better because the opponent can fold and because the extra money goes in
-while you hold the nut low draw. The 2+3 rule matters: both hole cards must play, and A2 plays.</p>
+profitable; raising is better because the extra money goes in while you hold the nut low draw.
+The table reports 0.0% fold equity, so the raise’s edge is entirely the called branch, not
+folds. The 2+3 rule matters: both hole cards must play, and A2 plays.</p>
 <p><strong>Paper check:</strong> the call price is <code>40 / (80 + 40) = 33.3%</code>; the table’s equity is 57.6%, so the
 call clears it by a wide margin. The call EV is 29.1; the raise to 160 is 47.2. The raise wins
-more because the opponent can fold and because the extra chips go in while the low draw is
-live.</p>
+more because the extra chips go in while the low draw is live and the opponent’s range is
+value-heavy; with 0.0% fold equity, do not attribute the edge to folds.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> The nut low draw is worth continuing. Call at least.</p>
 <p><strong>Intermediate lens —</strong> The low is the bigger half of your equity here; the flush draw is a
@@ -327,7 +328,7 @@ high and low shares.</li>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Sampled all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -421,7 +422,7 @@ quartered column.</li>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Sampled all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>

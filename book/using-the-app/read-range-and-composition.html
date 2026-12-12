@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-cc48a168.js";
+            window.path_to_searchindex_js = "../searchindex-4b4f73a2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-529379b5.js"></script>
@@ -214,6 +214,10 @@ changes the buckets. Painting the grid changes the prior, and the next action’
 computed from it.</p>
 <p>For Omaha the four buckets split high and low. For draw the draw tab also shows the public
 draw-count distribution, so you can compare the hands that drew zero, one, two, or three cards.</p>
+<p>The four bucket shares are <strong>not</strong> a CDF. Range advantage is a first-order stochastic dominance
+statement and nut advantage is mass in the top tail; both are defined in
+<a href="../math/ranges-as-distributions.html">Ranges as distributions</a>. The app shows bucket shares as a
+coarse proxy and does not display a CDF or a threshold selector.</p>
 <h2 id="try-it"><a class="header" href="#try-it">Try it</a></h2>
 <ol>
 <li>Open the example on Composition and note which bucket dominates.</li>
@@ -229,6 +233,8 @@ model.</li>
 profile and trust, with sampling error in the equity that follows.</li>
 <li><strong>Comparing buckets across variants.</strong> Omaha high and low are separate shares; do not add them
 into one percentage without reading the labels.</li>
+<li><strong>Treating bucket shares as a CDF.</strong> Value/medium/draw/air shares are a coarse proxy for the
+distribution, not a first-order stochastic dominance comparison.</li>
 <li><strong>Forgetting the selected node.</strong> The tabs describe the selected action, not always the end
 of the hand.</li>
 </ul>

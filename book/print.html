@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-cc48a168.js";
+            window.path_to_searchindex_js = "searchindex-4b4f73a2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-529379b5.js"></script>
@@ -241,7 +241,7 @@ derives it. The table is the map from question to chapter to app surface.</p>
 <tr><td>What is the shape of this range?</td><td><a href="#ranges-as-distributions">Distributions</a></td><td>Composition tab, river second pair</td></tr>
 <tr><td>How much can I trust a sampled number?</td><td><a href="#monte-carlo-variance-and-confidence">Monte Carlo</a></td><td>Equity tab, precision and seed sweep</td></tr>
 <tr><td>Who wins which chips?</td><td><a href="#side-pots-split-pots-and-settlement">Settlement</a></td><td>Pots and Equity, side pot and Omaha quartering</td></tr>
-<tr><td>Is the decision robust to my assumptions?</td><td><a href="#model-risk-and-decision-stability">Model risk</a></td><td>EV tab, sensitivity table</td></tr>
+<tr><td>Is the decision robust to my assumptions?</td><td><a href="#model-risk-and-decision-stability">Model risk</a></td><td>EV tab, generated sensitivity table</td></tr>
 </tbody>
 </table>
 </div>
@@ -827,8 +827,10 @@ assumptions explicit, watching a machine compute their consequences, and then as
 assumption the decision depends on.</p>
 <p>The book keeps three promises:</p>
 <ol>
-<li><strong>Every formula is derived.</strong> If the book uses a result, it shows where the result comes
-from.</li>
+<li><strong>Every formula is derived or its parameters are named.</strong> If the book uses a result, it shows
+where the result comes from. When a value is a model parameter — a blocker score, a
+draw-quality weight, a percentile threshold — the book labels it as a choice, not a
+derivation.</li>
 <li><strong>Every engine number is labeled.</strong> Numbers from the generated tables are quoted, with
 seed and trials. Numbers you can count on paper are labeled exact. Approximations are
 labeled approximate.</li>
@@ -2119,10 +2121,13 @@ missing street yourself.</li>
 </ol>
 <p>The classification is the output. A single EV number is an input to it.</p>
 <h2 id="in-the-analyzer-7"><a class="header" href="#in-the-analyzer-7">In the analyzer</a></h2>
-<p>Open the river hand on the EV tab and read the sensitivity block:</p>
+<p>Open the river hand on the EV tab. The sensitivity grid below is a generated <strong>book</strong> table, not
+an analyzer panel; it is reproduced by changing the profile and trust in the Profile tab and
+rerunning the EV job:</p>
 <p><a class="open-in-analyzer" data-example="holdem-river-second-pair" data-tab="ev" data-setup="0" href="../?example=holdem-river-second-pair&amp;tab=ev&amp;setup=0">Open the river hand on the EV tab ↗</a></p>
 <p>The profile and trust tables are the grid. Change the profile and trust in the Profile tab and
-rerun; the table should reproduce the same values. Then open the turn semi-bluff:</p>
+rerun; the table should reproduce the same values. The app has no sweep control, so each cell is
+a manual rerun. Then open the turn semi-bluff:</p>
 <p><a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" data-tab="ev" data-setup="0" href="../?example=holdem-turn-semi-bluff&amp;tab=ev&amp;setup=0">Open the turn semi-bluff on the EV tab ↗</a></p>
 <p>Here the decision is robust but the size ranking is not: Bet 93 is best under the base case, but
 the differences among the smaller sizes are inside the interval. The seed sweep shows the same
@@ -2269,12 +2274,14 @@ and choose who has the button with <span class="ui" data-control="analyzer.setup
 </ol>
 <h3 id="build-the-seats"><a class="header" href="#build-the-seats">Build the seats</a></h3>
 <ol>
-<li>Rename a player with <span class="ui" data-control="analyzer.setup.edit-seat">Player</span>.</li>
+<li>Select a player with <span class="ui" data-control="analyzer.setup.edit-seat">Player</span>;
+the Range tab opens that seat’s starting range. There is no rename control.</li>
 <li>Change a stack with <span class="ui" data-control="analyzer.setup.stack">Stack</span>.</li>
 <li>Choose an opponent model with <span class="ui" data-control="analyzer.setup.profile">Profile</span>.
 The profiles are descriptions, not solvers: balanced, tight, lag, passive, station, and
 bluffy.</li>
-<li>Jump to a seat’s range with <span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>.</li>
+<li>Open the same starting-range editor directly with
+<span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>.</li>
 <li>Remove a seat with <span class="ui" data-control="analyzer.setup.remove-seat">Remove</span>, or
 add one with <span class="ui" data-control="analyzer.setup.add-seat">+ Add player</span>.</li>
 <li>In the seat strip above the table, select the acting or focused seat with
@@ -2287,6 +2294,10 @@ add one with <span class="ui" data-control="analyzer.setup.add-seat">+ Add playe
 <li>Start over with <span class="ui" data-control="analyzer.setup.clear-actions">Clear action line</span>
 (keep the table) or <span class="ui" data-control="analyzer.setup.reset">Reset</span> (return
 to the default hand).</li>
+<li>Save or reopen a complete spot with
+<span class="ui" data-control="analyzer.spot.export">Export spot</span> and
+<span class="ui" data-control="analyzer.spot.import">Import spot</span>. The file is versioned
+JSON; import validates the spot before replacing the table.</li>
 </ol>
 <h3 id="set-the-heros-cards-and-the-board"><a class="header" href="#set-the-heros-cards-and-the-board">Set the hero’s cards and the board</a></h3>
 <ol>
@@ -2578,6 +2589,10 @@ changes the buckets. Painting the grid changes the prior, and the next action’
 computed from it.</p>
 <p>For Omaha the four buckets split high and low. For draw the draw tab also shows the public
 draw-count distribution, so you can compare the hands that drew zero, one, two, or three cards.</p>
+<p>The four bucket shares are <strong>not</strong> a CDF. Range advantage is a first-order stochastic dominance
+statement and nut advantage is mass in the top tail; both are defined in
+<a href="#ranges-as-distributions">Ranges as distributions</a>. The app shows bucket shares as a
+coarse proxy and does not display a CDF or a threshold selector.</p>
 <h2 id="try-it-4"><a class="header" href="#try-it-4">Try it</a></h2>
 <ol>
 <li>Open the example on Composition and note which bucket dominates.</li>
@@ -2593,6 +2608,8 @@ model.</li>
 profile and trust, with sampling error in the equity that follows.</li>
 <li><strong>Comparing buckets across variants.</strong> Omaha high and low are separate shares; do not add them
 into one percentage without reading the labels.</li>
+<li><strong>Treating bucket shares as a CDF.</strong> Value/medium/draw/air shares are a coarse proxy for the
+distribution, not a first-order stochastic dominance comparison.</li>
 <li><strong>Forgetting the selected node.</strong> The tabs describe the selected action, not always the end
 of the hand.</li>
 </ul>
@@ -2737,7 +2754,11 @@ interval. Compare the best size with check or call.</li>
 model assumptions.</li>
 <li>The variant analyzers use <span class="ui" data-control="variant.ev.run">Run EV</span> and
 <span class="ui" data-control="variant.ev.cancel">Cancel</span>. Omaha adds high and low
-shares; draw reports postdraw EV only.</li>
+shares; draw reports postdraw EV only. Predraw draw pricing is out of scope: it requires
+simulating the draw and the second betting round. Use the draw strategy chapter’s pot-odds
+arithmetic for the predraw price.</li>
+<li>Set an optional seed with <span class="ui" data-control="app.seed">Seed</span> before running;
+leave it blank for a fresh random seed. The result footer shows the seed used.</li>
 </ol>
 <figure class="screenshot">
   <img src="images/app/07-ev-tab.png" alt="EV candidates for a turn semi-bluff, showing fold equity, called EV, and required equity." />
@@ -5264,7 +5285,11 @@ confidence; a draw in position can take a free card or bluff with more informati
 </ul>
 <p>The fixed-limit structure makes the draw count and the pot odds central. A draw with the right
 price is worth chasing; a draw without the price is not. The analyzer’s EV tab compares the
-fixed-size bet with checking and calling.</p>
+fixed-size bet with checking and calling <strong>after the draw</strong>. It does not price the predraw call
+or draw decision: that would require simulating the draw and the second betting round, which is
+outside the current model. Use the pot-odds arithmetic above for the predraw price and the
+postdraw EV tab for the betting decision; the app does not produce a predraw equity or EV
+number.</p>
 <h2 id="breaking-a-pat-hand"><a class="header" href="#breaking-a-pat-hand">Breaking a pat hand</a></h2>
 <p>Breaking a pat hand is usually a mistake, but there are exceptions:</p>
 <ul>
@@ -5570,7 +5595,7 @@ consequence of that mix.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Expected all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Check</td><td style="text-align: right">105.8</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±2.6</td></tr>
@@ -5592,6 +5617,8 @@ consequence of that mix.</p>
 <tr><td>balanced</td><td style="text-align: right">—</td><td style="text-align: right">106.1</td><td style="text-align: right">174.9</td><td>Bet 93</td><td style="text-align: right">47.0%</td></tr>
 <tr><td>tight</td><td style="text-align: right">—</td><td style="text-align: right">105.8</td><td style="text-align: right">188.9</td><td>Bet 93</td><td style="text-align: right">56.3%</td></tr>
 <tr><td>lag</td><td style="text-align: right">—</td><td style="text-align: right">108.4</td><td style="text-align: right">171.2</td><td>Bet 93</td><td style="text-align: right">42.5%</td></tr>
+<tr><td>passive</td><td style="text-align: right">—</td><td style="text-align: right">97.3</td><td style="text-align: right">134.5</td><td>Bet 93</td><td style="text-align: right">35.4%</td></tr>
+<tr><td>station</td><td style="text-align: right">—</td><td style="text-align: right">101.6</td><td style="text-align: right">112.8</td><td>Bet 93</td><td style="text-align: right">19.1%</td></tr>
 <tr><td>bluffy</td><td style="text-align: right">—</td><td style="text-align: right">104.3</td><td style="text-align: right">168.8</td><td>Bet 93</td><td style="text-align: right">43.5%</td></tr>
 </tbody>
 </table>
@@ -6057,7 +6084,7 @@ the EV uses the opponent’s profile, which is a separate model from the range u
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Sampled all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Check</td><td style="text-align: right">80.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -6075,6 +6102,8 @@ the EV uses the opponent’s profile, which is a separate model from the range u
 <tr><td>balanced</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">105.3</td><td>Bet 40</td><td style="text-align: right">36.8%</td></tr>
 <tr><td>tight</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">97.5</td><td>Bet 40</td><td style="text-align: right">56.3%</td></tr>
 <tr><td>lag</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">108.1</td><td>Bet 40</td><td style="text-align: right">29.8%</td></tr>
+<tr><td>passive</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">103.8</td><td>Bet 40</td><td style="text-align: right">40.6%</td></tr>
+<tr><td>station</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">113.9</td><td>Bet 40</td><td style="text-align: right">15.3%</td></tr>
 <tr><td>bluffy</td><td style="text-align: right">—</td><td style="text-align: right">80.0</td><td style="text-align: right">105.1</td><td>Bet 40</td><td style="text-align: right">37.3%</td></tr>
 </tbody>
 </table>
@@ -6254,7 +6283,7 @@ the space the draw came from.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Sampled all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Check</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -6272,6 +6301,8 @@ the space the draw came from.</p>
 <tr><td>balanced</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
 <tr><td>tight</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
 <tr><td>lag</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
+<tr><td>passive</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
+<tr><td>station</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
 <tr><td>bluffy</td><td style="text-align: right">—</td><td style="text-align: right">0.0</td><td style="text-align: right">-40.0</td><td>Bet 40</td><td style="text-align: right">0.0%</td></tr>
 </tbody>
 </table>
@@ -6457,7 +6488,7 @@ bluffs: the turn check discounted the value hands first.</p>
 <p>The app’s Range and Composition tabs show the posterior after the whole line. The value share
 rises on the river, but the mass is smaller and the medium/air hands are still present because
 of the turn check. The generated equity is computed against that posterior, not against the raw
-71-combination support.</p>
+63-combination support.</p>
 <h3 id="5-equity-4"><a class="header" href="#5-equity-4">5. Equity</a></h3>
 <p><strong>Street:</strong> river · <strong>Pot:</strong> 360 chips · <strong>Actions:</strong> 8 · <strong>To act:</strong> You (BTN)</p>
 <p><strong>Seed:</strong> 20261213 · <strong>Trials:</strong> 10,000</p>
@@ -6475,7 +6506,7 @@ of the turn check. The generated equity is computed against that posterior, not 
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Expected all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -6498,6 +6529,8 @@ of the turn check. The generated equity is computed against that posterior, not 
 <tr><td>balanced</td><td style="text-align: right">-23.3</td><td style="text-align: right">—</td><td style="text-align: right">-102.2</td><td>Raise to 240</td><td style="text-align: right">11.9%</td></tr>
 <tr><td>tight</td><td style="text-align: right">-9.3</td><td style="text-align: right">—</td><td style="text-align: right">-85.9</td><td>Raise to 240</td><td style="text-align: right">18.6%</td></tr>
 <tr><td>lag</td><td style="text-align: right">-32.2</td><td style="text-align: right">—</td><td style="text-align: right">-112.0</td><td>Raise to 240</td><td style="text-align: right">8.2%</td></tr>
+<tr><td>passive</td><td style="text-align: right">-36.4</td><td style="text-align: right">—</td><td style="text-align: right">-119.7</td><td>Raise to 240</td><td style="text-align: right">11.0%</td></tr>
+<tr><td>station</td><td style="text-align: right">-33.1</td><td style="text-align: right">—</td><td style="text-align: right">-114.3</td><td>Raise to 240</td><td style="text-align: right">5.9%</td></tr>
 <tr><td>bluffy</td><td style="text-align: right">-42.0</td><td style="text-align: right">—</td><td style="text-align: right">-125.3</td><td>Raise to 240</td><td style="text-align: right">8.3%</td></tr>
 </tbody>
 </table>
@@ -6601,7 +6634,7 @@ is non-monotone; do not read trust as confidence.</p>
 <p><strong>Pro lens —</strong> Against a strong player, the river bet size and the turn check are a coordinated
 story. The one-street model prices the story’s range, not the story itself.</p>
 </blockquote>
-<h2 id="example-2-the-short-stack-makes-sevens-full"><a class="header" href="#example-2-the-short-stack-makes-sevens-full">Example 2: the short stack makes sevens full</a></h2>
+<h2 id="example-2-the-short-stack-makes-a-set-of-sevens"><a class="header" href="#example-2-the-short-stack-makes-a-set-of-sevens">Example 2: the short stack makes a set of sevens</a></h2>
 <h3 id="the-situation-1-3"><a class="header" href="#the-situation-1-3">The situation</a></h3>
 <p>Three players, no-limit. You have <span class="card red">A♥</span>
 <span class="card red">A♦</span> on the button. The small blind is short with
@@ -6828,7 +6861,7 @@ your answer.</li>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Expected all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -6845,7 +6878,8 @@ your answer.</li>
 <p><strong>Read it this way:</strong> ace-king has about 42% equity and needs only 33% to call, so calling is
 profitable. The four-bet candidates are close to zero or negative because the hands that fold
 are the ones you already beat, while the hands that continue dominate you. Calling keeps the
-worse hands in.</p>
+worse hands in. The preflop range is a chart; the fold/call response still comes from the
+profile’s bucket frequencies, not a solved preflop tree.</p>
 <p><strong>Paper check:</strong> <code>call / (pot + call) = 120 / (240 + 120) = 33.3%</code>; the table’s equity is 42.1%,
 so the call clears the price. The call EV is 30.0 chips. The raise candidates have no fold
 equity (0.0%), so their EV is the called branch alone.</p>
@@ -6895,7 +6929,7 @@ that over-folds, the ranking can change; make the profile do the work.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Expected all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -6911,7 +6945,9 @@ that over-folds, the ranking can change; make the profile do the work.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the call needs 33% and gets about 39%, so it clears the price. The
 three-bet has a little fold equity but loses more when called. Position is the reason the button
-can open wide; the big blind’s defence is a price decision, not a range-equity contest.</p>
+can open wide; the big blind’s defence is a price decision, not a range-equity contest. The
+preflop range is a chart; the fold/call response uses the profile’s bucket frequencies, so treat
+the fold-equity number as model output, not a preflop solver result.</p>
 <p><strong>Paper check:</strong> <code>40 / (80 + 40) = 33.3%</code> required; equity 38.9%; call EV 7.1. The three-bet
 has 8.5% fold equity, and its called EV is negative (−1.3 for the smallest raise), so the fold
 branch does not pay for the raise.</p>
@@ -6961,7 +6997,7 @@ the defence coherent so the button cannot profitably open any two.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Expected all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Check</td><td style="text-align: right">66.8</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±1.4</td></tr>
@@ -6978,9 +7014,11 @@ the defence coherent so the button cannot profitably open any two.</p>
 <p><strong>Read it this way:</strong> the small bet is best. Fold equity is high, but called EV falls as the
 size grows, so the extra chips buy little. The dry board is the reason: few draws connect, and
 the preflop raiser’s range is stronger.</p>
-<p><strong>Paper check:</strong> bet 40 has 67.2% fold equity. The all-fold branch alone is <code>0.672 × 120 = 80.6</code>
-chips, already close to the table’s 84.9; the called branch adds the rest. Check is 66.8, so the
-small bet wins by about 18 chips.</p>
+<p><strong>Paper check:</strong> bet 40 has 67.2% expected fold equity. The all-fold branch alone is
+<code>0.672 × 120 = 80.6</code> chips, close to the table’s 84.9; the called branch adds the rest. The EV
+table uses the sampled all-fold frequency (67.85%) for the row, while the fold-equity column is
+the model’s expected value, so a few tenths of a chip of difference is expected. Check is 66.8,
+so the small bet wins by about 18 chips.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Bet small on a dry board. You win often and risk little.</p>
 <p><strong>Intermediate lens —</strong> The bet is a range bet, not a value bet with ace-high.</p>
@@ -7028,7 +7066,7 @@ Call, fold, or raise?</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Expected all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -7099,7 +7137,7 @@ one with the most outs.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Expected all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Check</td><td style="text-align: right">27.7</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±1.3</td></tr>
@@ -7168,7 +7206,7 @@ hands most likely to call or raise.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Expected all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Check</td><td style="text-align: right">225.2</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±1.4</td></tr>
@@ -7182,18 +7220,25 @@ hands most likely to call or raise.</p>
 </div>
 <p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
-<p><strong>Read it this way:</strong> top pair is far ahead of the capped range, and the larger sizes keep
-adding value. This is the opposite of the bluff: when the opponent calls often enough, size up.</p>
-<p><strong>Paper check:</strong> with 75.0% fold equity and a called EV of 298.9, the pot-size bet of 240
-reconstructs as <code>0.75 × 240 + 0.25 × 298.9 = 254.7</code>, matching the table’s 254.5. Check is 225.2.
-The larger sizes keep the same fold equity and raise the called branch, which is why they keep
-adding value.</p>
+<p><strong>Read it this way:</strong> top pair is far ahead of the capped range, so betting is clearly better
+than checking. The table’s “best” size is an artefact of the model’s fixed response: every size
+shows the same 75.0% fold equity, so a larger bet risks more to win the same pot when the
+opponent folds and gets no extra folds in return. Do not read “Bet 880” as a sizing
+recommendation. Change the opponent profile — for example, a station that calls more — and
+rerun; the ranking moves because the response, not the size, is doing the work.</p>
+<p><strong>Paper check:</strong> with 75.0% expected fold equity and a called EV of 298.9, the pot-size bet of
+240 reconstructs as <code>0.75 × 240 + 0.25 × 298.9 = 254.7</code>, matching the table’s 254.5. The EV row
+uses the sampled 75.4% all-fold frequency, which explains the small difference. Check is 225.2.
+The larger sizes keep the same fold equity and raise the called branch; that is exactly why the
+ranking is a fixed-response comparison under equal fold probability, not evidence that an
+all-in is the best size.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Top pair on a safe river is a bet.</p>
 <p><strong>Intermediate lens —</strong> Thin value means worse hands still call. Check the called EV, not just
 the equity.</p>
-<p><strong>Advanced lens —</strong> The opponent’s line—check-call, check, check—caps the range. That is why
-the bigger sizes win.</p>
+<p><strong>Advanced lens —</strong> The opponent’s line — check-call, check, check — caps the range, so the
+called branch pays. The size ranking assumes the same fold probability at every size; treat it
+as pot-math sensitivity.</p>
 <p><strong>Pro lens —</strong> Against a player who folds everything but two pair, the small size may be
 better despite the lower EV at this seed; rerun with that profile.</p>
 </blockquote>
@@ -7252,7 +7297,7 @@ pot, 40. Call, fold, or raise?</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Sampled all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -7278,12 +7323,13 @@ pot, 40. Call, fold, or raise?</p>
 <p>Omaha Hi-Lo fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the hand has a large low share and a small high share. Calling is
-profitable; raising is better because the opponent can fold and because the extra money goes in
-while you hold the nut low draw. The 2+3 rule matters: both hole cards must play, and A2 plays.</p>
+profitable; raising is better because the extra money goes in while you hold the nut low draw.
+The table reports 0.0% fold equity, so the raise’s edge is entirely the called branch, not
+folds. The 2+3 rule matters: both hole cards must play, and A2 plays.</p>
 <p><strong>Paper check:</strong> the call price is <code>40 / (80 + 40) = 33.3%</code>; the table’s equity is 57.6%, so the
 call clears it by a wide margin. The call EV is 29.1; the raise to 160 is 47.2. The raise wins
-more because the opponent can fold and because the extra chips go in while the low draw is
-live.</p>
+more because the extra chips go in while the low draw is live and the opponent’s range is
+value-heavy; with 0.0% fold equity, do not attribute the edge to folds.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> The nut low draw is worth continuing. Call at least.</p>
 <p><strong>Intermediate lens —</strong> The low is the bigger half of your equity here; the flush draw is a
@@ -7345,7 +7391,7 @@ high and low shares.</li>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Sampled all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -7439,7 +7485,7 @@ quartered column.</li>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Sampled all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -7534,7 +7580,7 @@ Bet or check?</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Sampled all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Check</td><td style="text-align: right">66.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.7</td></tr>
@@ -7609,7 +7655,7 @@ draw-count note.</li>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Sampled all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Check</td><td style="text-align: right">49.3</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.9</td></tr>
@@ -7680,7 +7726,7 @@ Call, fold, or raise?</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Sampled all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Fold</td><td style="text-align: right">0.0</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±0.0</td></tr>
@@ -7850,8 +7896,9 @@ range.</li>
 <li><strong>Bluff-catching:</strong> choose hands that block the opponent’s value range.</li>
 <li><strong>Value betting:</strong> choose hands that unblock the opponent’s calling range.</li>
 </ul>
-<p>The analyzer’s feature tables compute blockers, and the EV tab shows the consequences. The
-strategic question is which blockers matter in the specific spot:</p>
+<p>The analyzer computes blockers internally, and the EV tab shows the consequences; it does not
+expose a feature or blocker table. The strategic question is which blockers matter in the
+specific spot:</p>
 <ul>
 <li>On a flush board, the ace of the suit is a powerful blocker.</li>
 <li>On an ace-high board, an ace blocks top pair and two pair.</li>
@@ -7868,7 +7915,7 @@ specific weakness. The pro’s skill is knowing which mode to use:</p>
 <li><strong>Against strong players:</strong> balance more, but still exploit specific frequencies.</li>
 <li><strong>Against unknown players:</strong> start balanced, observe, adjust.</li>
 </ul>
-<p>The analyzer’s sensitivity table is a balance-versus-exploit experiment. If the decision
+<p>The generated sensitivity table is a balance-versus-exploit experiment. If the decision
 changes when the profile changes, the decision is exploitative. If it survives, it is robust.
 Both can be correct; the key is knowing which one you are making.</p>
 <h2 id="trust-calibration"><a class="header" href="#trust-calibration">Trust calibration</a></h2>
@@ -7971,7 +8018,7 @@ expectation problem, a Bayesian problem, and a model-risk problem.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
+<tr><th>Action</th><th style="text-align: right">EV</th><th style="text-align: right">Expected all-fold</th><th style="text-align: right">Called EV</th><th style="text-align: right">Required</th><th style="text-align: right">±95% (chips)</th></tr>
 </thead>
 <tbody>
 <tr><td>Check</td><td style="text-align: right">105.8</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">±2.6</td></tr>
@@ -7993,6 +8040,8 @@ expectation problem, a Bayesian problem, and a model-risk problem.</p>
 <tr><td>balanced</td><td style="text-align: right">—</td><td style="text-align: right">106.1</td><td style="text-align: right">174.9</td><td>Bet 93</td><td style="text-align: right">47.0%</td></tr>
 <tr><td>tight</td><td style="text-align: right">—</td><td style="text-align: right">105.8</td><td style="text-align: right">188.9</td><td>Bet 93</td><td style="text-align: right">56.3%</td></tr>
 <tr><td>lag</td><td style="text-align: right">—</td><td style="text-align: right">108.4</td><td style="text-align: right">171.2</td><td>Bet 93</td><td style="text-align: right">42.5%</td></tr>
+<tr><td>passive</td><td style="text-align: right">—</td><td style="text-align: right">97.3</td><td style="text-align: right">134.5</td><td>Bet 93</td><td style="text-align: right">35.4%</td></tr>
+<tr><td>station</td><td style="text-align: right">—</td><td style="text-align: right">101.6</td><td style="text-align: right">112.8</td><td>Bet 93</td><td style="text-align: right">19.1%</td></tr>
 <tr><td>bluffy</td><td style="text-align: right">—</td><td style="text-align: right">104.3</td><td style="text-align: right">168.8</td><td>Bet 93</td><td style="text-align: right">43.5%</td></tr>
 </tbody>
 </table>

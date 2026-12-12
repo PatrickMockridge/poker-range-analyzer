@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-cc48a168.js";
+            window.path_to_searchindex_js = "../searchindex-4b4f73a2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-529379b5.js"></script>
@@ -285,10 +285,13 @@ missing street yourself.</li>
 </ol>
 <p>The classification is the output. A single EV number is an input to it.</p>
 <h2 id="in-the-analyzer"><a class="header" href="#in-the-analyzer">In the analyzer</a></h2>
-<p>Open the river hand on the EV tab and read the sensitivity block:</p>
+<p>Open the river hand on the EV tab. The sensitivity grid below is a generated <strong>book</strong> table, not
+an analyzer panel; it is reproduced by changing the profile and trust in the Profile tab and
+rerunning the EV job:</p>
 <p><a class="open-in-analyzer" data-example="holdem-river-second-pair" data-tab="ev" data-setup="0" href="../../?example=holdem-river-second-pair&amp;tab=ev&amp;setup=0">Open the river hand on the EV tab ↗</a></p>
 <p>The profile and trust tables are the grid. Change the profile and trust in the Profile tab and
-rerun; the table should reproduce the same values. Then open the turn semi-bluff:</p>
+rerun; the table should reproduce the same values. The app has no sweep control, so each cell is
+a manual rerun. Then open the turn semi-bluff:</p>
 <p><a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" data-tab="ev" data-setup="0" href="../../?example=holdem-turn-semi-bluff&amp;tab=ev&amp;setup=0">Open the turn semi-bluff on the EV tab ↗</a></p>
 <p>Here the decision is robust but the size ranking is not: Bet 93 is best under the base case, but
 the differences among the smaller sizes are inside the interval. The seed sweep shows the same

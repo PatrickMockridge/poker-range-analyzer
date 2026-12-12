@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-cc48a168.js";
+            window.path_to_searchindex_js = "../searchindex-4b4f73a2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-529379b5.js"></script>
@@ -204,12 +204,14 @@ and choose who has the button with <span class="ui" data-control="analyzer.setup
 </ol>
 <h3 id="build-the-seats"><a class="header" href="#build-the-seats">Build the seats</a></h3>
 <ol>
-<li>Rename a player with <span class="ui" data-control="analyzer.setup.edit-seat">Player</span>.</li>
+<li>Select a player with <span class="ui" data-control="analyzer.setup.edit-seat">Player</span>;
+the Range tab opens that seat’s starting range. There is no rename control.</li>
 <li>Change a stack with <span class="ui" data-control="analyzer.setup.stack">Stack</span>.</li>
 <li>Choose an opponent model with <span class="ui" data-control="analyzer.setup.profile">Profile</span>.
 The profiles are descriptions, not solvers: balanced, tight, lag, passive, station, and
 bluffy.</li>
-<li>Jump to a seat’s range with <span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>.</li>
+<li>Open the same starting-range editor directly with
+<span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>.</li>
 <li>Remove a seat with <span class="ui" data-control="analyzer.setup.remove-seat">Remove</span>, or
 add one with <span class="ui" data-control="analyzer.setup.add-seat">+ Add player</span>.</li>
 <li>In the seat strip above the table, select the acting or focused seat with
@@ -222,6 +224,10 @@ add one with <span class="ui" data-control="analyzer.setup.add-seat">+ Add playe
 <li>Start over with <span class="ui" data-control="analyzer.setup.clear-actions">Clear action line</span>
 (keep the table) or <span class="ui" data-control="analyzer.setup.reset">Reset</span> (return
 to the default hand).</li>
+<li>Save or reopen a complete spot with
+<span class="ui" data-control="analyzer.spot.export">Export spot</span> and
+<span class="ui" data-control="analyzer.spot.import">Import spot</span>. The file is versioned
+JSON; import validates the spot before replacing the table.</li>
 </ol>
 <h3 id="set-the-heros-cards-and-the-board"><a class="header" href="#set-the-heros-cards-and-the-board">Set the hero’s cards and the board</a></h3>
 <ol>
