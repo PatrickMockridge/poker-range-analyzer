@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { parseCard, parseCards } from '../cards';
 import { emptyRange } from '../range';
-import { getLegalActions, replayHand } from './replay';
+import { variantSpec } from '../variant/registry';
+import { getLegalActions, nextActorContext, replayHand } from './replay';
 import type { ActionKind, ActionRecord, HandState, Seat, Street } from './types';
 
 const seat = (id: number, stack: number, fixedHand?: number[]): Seat => ({
@@ -276,6 +277,29 @@ describe('5-card draw replay', () => {
       kind: 'draw',
       min: 0,
       max: 5,
+    });
+  });
+
+  it('names the all-in seat as the first drawer when predraw closes', () => {
+    const hand = makeHand(
+      [seat(0, 1000, parseCards('As Ks Qs Js 9s')), seat(1, 40, parseCards('Ah Kh Qh Jh 9h'))],
+      {
+        variant: 'five-card-draw',
+        betting: 'fixed-limit',
+        fixedLimit: { smallBet: 20, bigBet: 40, raiseCap: 4 },
+        actions: [
+          act('predraw', 0, 'call', { amount: 10 }),
+          act('predraw', 1, 'bet', { amount: 20 }),
+          act('predraw', 0, 'call', { amount: 20 }),
+        ],
+      },
+    );
+    const { replay, errors } = replayHand(hand);
+    expect(errors).toEqual([]);
+    expect(replay.roundClosed).toBe(true);
+    expect(nextActorContext(variantSpec('five-card-draw'), replay, 0)).toEqual({
+      street: 'draw',
+      seatId: 1,
     });
   });
 

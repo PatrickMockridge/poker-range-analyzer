@@ -1,0 +1,33 @@
+Post-fix verification (build after 3307e26; 12 December 2026)
+
+1. Variant dead cards
+   Route: ?example=omaha-quartering&tab=equity&setup=1
+   Cleared actions, removed turn/river, folded BTN with known As 5d 6c 7c, SB call, BB check,
+   flop checks. Captured worker config:
+   {"deadCards":[51,13,16,20],"playerIds":[1,2],"folded":[false,false],"board":[0,5,10]}
+   The folded cards are now dead and seat 0 is absent from the live player list.
+
+2. All-in draw actor
+   Route: ?example=draw-pat-flush-value&setup=1; opponent stack 40; hero raise 40; opponent
+   call 20 all-in. The draw round records:
+     Opponent (BB): Draw 3
+     You (BTN): Stand pat
+   No OUT_OF_TURN error; the final next action is You (BTN) · postdraw.
+
+3. EV sizing headline
+   Route: ?example=drill-holdem-thin-value-river&tab=ev; Run EV.
+   Headline: "Highest EV under a fixed response: Bet 880 · EV 342.5 · 86.7 chips ahead ·
+   size ranking assumes equal fold probability."
+   Table header: "Expected all-fold".
+
+4. Preset label
+   Route: ?tab=range&setup=0.
+   Selector value: BTN_open, label "BTN open" (not Custom).
+
+5. Seed
+   Route: ?example=holdem-aa-vs-kk&tab=equity; seed 123; run twice.
+   Both runs: "20,000 trials ... seed 123 ...".
+
+6. Gate
+   npm run verify passed: typecheck, 970 tests, spec audit, formatting, build, book, and
+   book/docs checks. Book: 20 generated tables and 8 refreshed screenshots.

@@ -12,7 +12,7 @@
 | You (BTN) | 11.4% | 46.2% | 22.9% | 0.0% |
 | Opponent (BB) | 38.6% | 3.9% | 7.7% | 0.0% |
 
-| Action | EV | Fold equity | Called EV | Required | ±95% (chips) |
+| Action | EV | Sampled all-fold | Called EV | Required | ±95% (chips) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Fold | 0.0 | — | — | — | ±0.0 |
 | Call 40 | 29.1 | — | — | 33.3% | ±0.8 |

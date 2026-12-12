@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Precision } from '../state/analyzerReducer';
 import { SCENARIOS, isDrillScenario } from '../examples';
 import { bookHrefFor } from '../examples/bookChapters';
@@ -10,6 +11,8 @@ export interface AppHeaderProps {
   badges: string[];
   precision: Precision;
   onPrecision: (precision: Precision) => void;
+  seed?: number | null;
+  onSeed?: (seed: number | null) => void;
   mode?: AppMode;
   onMode?: (mode: AppMode) => void;
   showExamples?: boolean;
@@ -27,14 +30,16 @@ export interface AppHeaderProps {
  * selectors dispatch analyzer actions through their callbacks.
  *
  * @spec U-CONTROL, U-DISPATCH, U-LOCAL
- * @control app.mode, app.example-select, app.example-book, app.precision, app.book-link,
- * app.badges, app.example-error, app.example-error.dismiss
+ * @control app.mode, app.example-select, app.example-book, app.precision, app.seed,
+ * app.seed-error, app.book-link, app.badges, app.example-error, app.example-error.dismiss
  */
 export function AppHeader({
   subtitle,
   badges,
   precision,
   onPrecision,
+  seed = null,
+  onSeed,
   mode = 'analyzer',
   onMode,
   showExamples = true,
@@ -43,6 +48,7 @@ export function AppHeader({
   exampleError,
   onDismissExampleError,
 }: AppHeaderProps) {
+  const [seedError, setSeedError] = useState<string | null>(null);
   const knownExample = SCENARIOS.some((scenario) => scenario.id === loadedExample);
   const worked = SCENARIOS.filter((scenario) => !isDrillScenario(scenario.id));
   const drills = SCENARIOS.filter((scenario) => isDrillScenario(scenario.id));
@@ -132,6 +138,43 @@ export function AppHeader({
             <option value="standard">Standard</option>
             <option value="precise">Precise</option>
           </select>
+          {onSeed && (
+            <label className="field header-seed">
+              <span className="field-label">Seed</span>
+              <input
+                className="input compact-input"
+                type="number"
+                min={0}
+                max={0xffffffff}
+                step={1}
+                aria-label="Random seed"
+                data-control-id="app.seed"
+                placeholder="random"
+                title="0–4,294,967,295; blank for a random seed"
+                value={seed ?? ''}
+                onChange={(event) => {
+                  const raw = event.target.value;
+                  if (raw === '') {
+                    setSeedError(null);
+                    onSeed(null);
+                    return;
+                  }
+                  const parsed = Number(raw);
+                  if (Number.isInteger(parsed) && parsed >= 0 && parsed <= 0xffffffff) {
+                    setSeedError(null);
+                    onSeed(parsed);
+                  } else {
+                    setSeedError('Seed must be a whole number from 0 to 4,294,967,295.');
+                  }
+                }}
+              />
+              {seedError && (
+                <span className="field-error" role="alert" data-output-id="app.seed-error">
+                  {seedError}
+                </span>
+              )}
+            </label>
+          )}
           <ThemeMenu />
           <a
             className="header-link"

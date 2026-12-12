@@ -13,7 +13,7 @@
 | --- | ---: | --- | --- |
 | You (BTN) | 1 | 2c | 3d |
 
-| Action | EV | Fold equity | Called EV | Required | ±95% (chips) |
+| Action | EV | Sampled all-fold | Called EV | Required | ±95% (chips) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Check | 0.0 | — | — | — | ±0.0 |
 | Bet 40 | -40.0 | 0.0% | -40.0 | — | ±0.0 |
@@ -25,6 +25,8 @@
 | balanced | — | 0.0 | -40.0 | Bet 40 | 0.0% |
 | tight | — | 0.0 | -40.0 | Bet 40 | 0.0% |
 | lag | — | 0.0 | -40.0 | Bet 40 | 0.0% |
+| passive | — | 0.0 | -40.0 | Bet 40 | 0.0% |
+| station | — | 0.0 | -40.0 | Bet 40 | 0.0% |
 | bluffy | — | 0.0 | -40.0 | Bet 40 | 0.0% |
 
 | Trust | Call EV | Check EV | Best aggressive EV | Aggressive action | Fold equity |

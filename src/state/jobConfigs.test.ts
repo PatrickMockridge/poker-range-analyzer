@@ -8,6 +8,7 @@ import { OmahaFeatureCache } from '../engine/belief/omahaFeatures';
 import { replayHand } from '../engine/hand/replay';
 import { compileScenario } from '../examples/scenario';
 import { SCENARIOS_BY_ID } from '../examples';
+import { derived, flopState } from '../test/fixtures/analyzer';
 import { toHandState } from './analyzerReducer';
 import {
   buildDecision,
@@ -64,6 +65,7 @@ describe('shared job config builders', () => {
 
     const { decision } = buildDecision(state, replay);
     expect(decision?.street).toBe('river');
+    expect(decision?.heroId).toBe(0);
     const ev = buildHoldemEvConfig(state, replay, conditioning, decision!, {
       trials: 400,
       seed: 9,
@@ -72,6 +74,50 @@ describe('shared job config builders', () => {
     expect(ev.candidates.map((candidate) => candidate.label)).toContain('Call 120');
     expect(ev.profiles).toHaveLength(6);
     expect(ev.trials).toBe(400);
+  });
+
+  it("builds Hold'em EV for the opponent when they are next to act", () => {
+    const state = flopState();
+    const { replay, conditioning } = derived(state);
+    const { decision } = buildDecision(state, replay);
+    expect(decision).toMatchObject({ heroId: 1, street: 'flop' });
+    const ev = buildHoldemEvConfig(state, replay, conditioning, decision!, {
+      trials: 100,
+      seed: 23,
+    });
+    expect(ev.heroId).toBe(1);
+    expect(ev.candidates.map((candidate) => candidate.label)).toContain('Check');
+  });
+
+  it('treats known folded fixed hands as dead cards in variant configs', () => {
+    const omaha = scenario('omaha-quartering');
+    const omahaConditioning = conditionVariantHand({
+      hand: omaha.hand,
+      replay: omaha.replay,
+      profiles: new Map(Object.entries(omaha.state.profiles)),
+      featureCache: new OmahaFeatureCache(),
+      trust: omaha.state.trust,
+    });
+    const beliefs = omahaConditioning.seats.map((timeline) => timeline.current);
+    const folded = omaha.state.seats[0]!.fixedHand!;
+    omaha.replay.seats[0]!.folded = true;
+
+    const equity = buildVariantEquityConfig(omaha.state, omaha.replay, beliefs, {
+      trials: 100,
+      seed: 17,
+    });
+    expect(equity.deadCards.slice().sort()).toEqual(folded.slice().sort());
+    expect(equity.players.map((player) => player.id)).not.toContain(0);
+
+    const ev = buildVariantEvConfig(
+      omaha.state,
+      omaha.replay,
+      beliefs,
+      1,
+      [{ id: 'check', label: 'Check', kind: 'check', amount: 0 }],
+      { trials: 100, seed: 19 },
+    );
+    expect(ev.deadCards.slice().sort()).toEqual(folded.slice().sort());
   });
 
   it('builds variant equity/EV configs and candidate sizes', () => {

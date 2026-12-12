@@ -126,7 +126,7 @@ describe('book arithmetic invariants', () => {
         expect(block.trust, id).toHaveLength(0);
         expect(block.note, id).toBeTruthy();
       } else {
-        expect(block.profiles, id).toHaveLength(4);
+        expect(block.profiles, id).toHaveLength(6);
         expect(block.trust, id).toHaveLength(5);
       }
     }
@@ -160,6 +160,8 @@ describe('book arithmetic invariants', () => {
       'balanced',
       'tight',
       'lag',
+      'passive',
+      'station',
       'bluffy',
     ]);
     const trustCall = river.sensitivity!.trust.map((row) => row.callEv!);

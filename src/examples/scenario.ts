@@ -319,6 +319,7 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
       tab: focus?.tab ?? 'range',
       gridMode: focus?.gridMode ?? 'posterior',
       precision: def.precision ?? 'standard',
+      seed: null,
     },
     nextActionId: actions.length + 1,
     brush: 100,

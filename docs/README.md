@@ -21,13 +21,16 @@ in the companion book:
 | Run, test, or debug locally                         | [Development](development.md)               |
 | Understand the test and verification suite          | [Testing](testing.md)                       |
 | Publish the app and book                            | [Deployment](deployment.md)                 |
+| Manage a change, approval, or rollback              | [Change control](change-control.md)         |
 | Edit the book                                       | [Book authoring](book.md)                   |
 | Check model assumptions                             | [Limitations](limitations.md)               |
 
 ## Reviews and improvement plans
 
 - [Five-card draw UI review — December 2026](reviews/2026-12-five-card-draw-ui-review.md)
-- [Improvement plan — December 2026](improvement-plan.md)
+- [Poker-player adversarial review — December 2026](reviews/2026-12-poker-player-adversarial-review.md)
+- [Improvement plan — five-card draw (December 2026)](improvement-plan.md)
+- [Improvement plan — poker-player review (December 2026)](improvement-plan-2026-12-poker-player.md)
 
 ## Poker background
 

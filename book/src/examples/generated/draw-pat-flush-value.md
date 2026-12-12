@@ -13,7 +13,7 @@
 | --- | ---: | --- | --- |
 | Opponent (BB) | 3 | 2c 3d 4h | 7c 8d Th |
 
-| Action | EV | Fold equity | Called EV | Required | ±95% (chips) |
+| Action | EV | Sampled all-fold | Called EV | Required | ±95% (chips) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Check | 80.0 | — | — | — | ±0.0 |
 | Bet 40 | 97.5 | 56.3% | 120.0 | — | ±0.4 |
@@ -25,6 +25,8 @@
 | balanced | — | 80.0 | 105.3 | Bet 40 | 36.8% |
 | tight | — | 80.0 | 97.5 | Bet 40 | 56.3% |
 | lag | — | 80.0 | 108.1 | Bet 40 | 29.8% |
+| passive | — | 80.0 | 103.8 | Bet 40 | 40.6% |
+| station | — | 80.0 | 113.9 | Bet 40 | 15.3% |
 | bluffy | — | 80.0 | 105.1 | Bet 40 | 37.3% |
 
 | Trust | Call EV | Check EV | Best aggressive EV | Aggressive action | Fold equity |

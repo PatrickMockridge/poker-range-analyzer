@@ -4,7 +4,7 @@ export const MIXED_SCENARIOS: readonly ScenarioDefinition[] = [
   {
     version: 1,
     id: 'holdem-sidepot-river-seven',
-    title: 'The short stack makes sevens full',
+    title: 'The short stack makes a set of sevens',
     blurb:
       'A three-way hand with a short all-in: the main pot and the side pot go to different players.',
     variant: 'holdem',

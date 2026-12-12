@@ -54,13 +54,34 @@ function renderAction(overrides: Partial<ActionRecord> = {}) {
 }
 
 describe('control: analyzer.range.preset', () => {
-  it('dispatches the chosen starting preset for the seat', () => {
+  it('projects the loaded preset and dispatches the chosen starting preset', () => {
     const props = renderStarting();
     const select = control('analyzer.range.preset') as HTMLSelectElement;
-    expect(select.value).toBe('');
+    expect(select.value).toBe('BTN_open');
     fireEvent.change(select, { target: { value: PRESETS[0]!.id } });
-    expect(select.value).toBe(PRESETS[0]!.id);
     expect(props.onApplyStartingPreset).toHaveBeenCalledWith(props.seat.id, PRESETS[0]!.id);
+  });
+
+  it('shows Custom only when the starting range does not match a preset', () => {
+    const state = analyzerState();
+    state.seats[0]!.startingRange = new Uint8Array(169);
+    const props = {
+      seat: state.seats[0]!,
+      action: null,
+      node: null,
+      timeline: null,
+      gridMode: 'posterior' as const,
+      brush: 50,
+      onBrush: vi.fn(),
+      onGridMode: vi.fn(),
+      onPaintStarting: vi.fn(),
+      onImportStarting: vi.fn(),
+      onApplyStartingPreset: vi.fn(),
+      onSetSource: vi.fn(),
+      onPaintManual: vi.fn(),
+    };
+    render(<RangeInspector {...props} />);
+    expect((control('analyzer.range.preset') as HTMLSelectElement).value).toBe('');
   });
 });
 

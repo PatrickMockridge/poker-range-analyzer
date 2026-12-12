@@ -63,7 +63,7 @@ export function EquityPanel({
     onRun(
       buildHoldemEquityConfig(state, replay, conditioning, {
         trials: trialsForHoldemEquity(state.ui.precision),
-        seed: randomSeed(),
+        seed: state.ui.seed ?? randomSeed(),
       }),
     );
   };

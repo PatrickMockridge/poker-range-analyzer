@@ -7,7 +7,7 @@
 | You (BTN) | 37.8% | 105.8 | 35.1% | 5.4% | 0.92pp |
 | Opponent (BB) | 62.2% | 174.2 | 59.5% | 5.4% | 0.92pp |
 
-| Action | EV | Fold equity | Called EV | Required | ±95% (chips) |
+| Action | EV | Expected all-fold | Called EV | Required | ±95% (chips) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Check | 105.8 | — | — | — | ±2.6 |
 | Bet 93 | 188.9 | 56.3% | 70.4 | — | ±3.5 |
@@ -23,6 +23,8 @@
 | balanced | — | 106.1 | 174.9 | Bet 93 | 47.0% |
 | tight | — | 105.8 | 188.9 | Bet 93 | 56.3% |
 | lag | — | 108.4 | 171.2 | Bet 93 | 42.5% |
+| passive | — | 97.3 | 134.5 | Bet 93 | 35.4% |
+| station | — | 101.6 | 112.8 | Bet 93 | 19.1% |
 | bluffy | — | 104.3 | 168.8 | Bet 93 | 43.5% |
 
 | Trust | Call EV | Check EV | Best aggressive EV | Aggressive action | Fold equity |

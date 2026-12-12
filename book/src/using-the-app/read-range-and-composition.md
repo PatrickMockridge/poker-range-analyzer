@@ -39,6 +39,11 @@ computed from it.
 For Omaha the four buckets split high and low. For draw the draw tab also shows the public
 draw-count distribution, so you can compare the hands that drew zero, one, two, or three cards.
 
+The four bucket shares are **not** a CDF. Range advantage is a first-order stochastic dominance
+statement and nut advantage is mass in the top tail; both are defined in
+[Ranges as distributions](../math/ranges-as-distributions.md). The app shows bucket shares as a
+coarse proxy and does not display a CDF or a threshold selector.
+
 ## Try it
 
 1. Open the example on Composition and note which bucket dominates.
@@ -54,6 +59,8 @@ draw-count distribution, so you can compare the hands that drew zero, one, two, 
   profile and trust, with sampling error in the equity that follows.
 - **Comparing buckets across variants.** Omaha high and low are separate shares; do not add them
   into one percentage without reading the labels.
+- **Treating bucket shares as a CDF.** Value/medium/draw/air shares are a coarse proxy for the
+  distribution, not a first-order stochastic dominance comparison.
 - **Forgetting the selected node.** The tabs describe the selected action, not always the end
   of the hand.
 

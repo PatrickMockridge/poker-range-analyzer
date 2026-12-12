@@ -1,0 +1,21 @@
+Omaha experiment (build 3307e26)
+- Route: ?example=omaha-quartering&tab=equity&setup=1
+- Cleared the action line, removed the turn and river, folded You (BTN) with the known
+  hand As 5d 6c 7c, then recorded SB call, BB check, flop check/check.
+- Ran equity and captured the worker job by patching Worker.prototype.postMessage.
+
+Captured config:
+  {"deadCards":[],"playerIds":[1,2],"folded":[false,false],"board":[0,5,10]}
+
+Interpretation:
+- Seat 0 is folded and its four cards are known on screen, but it is absent from the job's
+  players and deadCards. The board is the three flop cards; the turn and river will be sampled
+  without removing As 5d 6c 7c.
+
+Code:
+- src/state/jobConfigs.ts:457-482  buildVariantEquityConfig: live seats only, deadCards: [].
+- src/state/jobConfigs.ts:493-522  buildVariantEvConfig: deadCards: [], no fixedHand field.
+- src/engine/equity/variantEquity.ts:327-335  used set = deadCards + board + live fixed hands.
+- Contrast: src/state/jobConfigs.ts:296-303  Hold'em equity adds folded fixed hands to dead.
+
+Screenshot: omaha-folded-dead.png (seat 0 folded, known hand visible, equity table for seats 1-2).

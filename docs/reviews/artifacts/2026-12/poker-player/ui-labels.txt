@@ -1,0 +1,24 @@
+First run (route "/")
+- Default table: You (BTN) vs Opponent 1 (BB), 1,000 stacks, blinds 10/20.
+- Seat strip: "2 of 10 players"; hero range 642 combos, opponent 550 combos.
+- Range tab preset selector: "Custom / choose a 10-handed baseline…"
+  while the loaded ranges are the BTN open and BB defend vs BTN presets
+  (preset options include "BTN open", "BB defend vs BTN").
+- Source: RangeInspector.tsx:68 (useState('')), :134 (Custom option);
+  analyzerReducer.ts:187-207 (initial BTN_open / BB_defend_vs_BTN ranges).
+
+Player control (route "/", setup open, click the first Player link)
+- Book says: "Rename a player with Player" (using-the-app/set-up-the-table.md:29).
+- Clicked "You": the Range tab opens at "You · starting range"; the seat name is unchanged.
+- HandSetupPanel.tsx:246-253: the Player button calls onEditStartingRange(seat.id).
+- No rename action exists in analyzerReducer.ts.
+
+Draw seat cap (route "?example=draw-pat-flush-value&tab=range&setup=1", clear actions)
+- After three + Add player clicks: seats 5, count "5 of 5 players".
+- Add button disabled: false.
+- One more click: seats still 5, count still "5 of 5 players".
+- HandSetupPanel.tsx:330 disables only at state.seats.length >= 10; the reducer clamps at
+  variant maxPlayers (5 for draw).
+- Screenshot: draw-allin-draw.png is unrelated; no screenshot needed for this check.
+
+Screenshot: first-run.png.

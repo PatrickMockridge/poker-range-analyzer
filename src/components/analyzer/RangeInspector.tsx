@@ -1,14 +1,33 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { classAverageWeight } from '../../engine/belief/comboRange';
 import type { BeliefNode, SeatBeliefTimeline } from '../../engine/belief/conditioning';
 import type { ActionRecord, RangeSource } from '../../engine/hand/types';
-import { PRESETS } from '../../engine/presets';
+import { PRESETS, presetRange } from '../../engine/presets';
 import { weightedComboCount, type RangeWeights } from '../../engine/range';
 import type { AnalyzerSeatState, GridMode } from '../../state/analyzerReducer';
 import { HandNotationInput } from '../HandNotationInput';
 import { RangeGrid } from '../RangeGrid';
 
 const BRUSHES = [0, 25, 50, 75, 100];
+const PRESET_WEIGHTS = PRESETS.map((preset) => ({
+  id: preset.id,
+  weights: presetRange(preset.id),
+}));
+
+function matchingPreset(range: RangeWeights): string {
+  for (const preset of PRESET_WEIGHTS) {
+    if (preset.weights.length !== range.length) continue;
+    let matches = true;
+    for (let index = 0; index < preset.weights.length; index++) {
+      if (preset.weights[index] !== range[index]) {
+        matches = false;
+        break;
+      }
+    }
+    if (matches) return preset.id;
+  }
+  return '';
+}
 
 const SOURCE_LABELS: Record<string, string> = {
   carry: 'Carried',
@@ -65,10 +84,6 @@ export function RangeInspector({
   onPaintManual: (actionId: number, classIds: number[], weight: number) => void;
 }) {
   const starting = action === null;
-  const [presetChoice, setPresetChoice] = useState('');
-  useEffect(() => {
-    setPresetChoice('');
-  }, [seat.id, starting]);
 
   const displayWeights = useMemo<ArrayLike<number>>(() => {
     if (starting) return seat.startingRange;
@@ -87,7 +102,6 @@ export function RangeInspector({
   const editable = starting || source === 'manual';
   const paint = (classIds: number[], weight: number): void => {
     if (starting) {
-      setPresetChoice('');
       onPaintStarting(seat.id, classIds, weight);
     } else if (action) {
       onPaintManual(action.id, classIds, weight);
@@ -124,10 +138,9 @@ export function RangeInspector({
             <select
               className="select"
               data-control-id="analyzer.range.preset"
-              value={presetChoice}
+              value={matchingPreset(seat.startingRange)}
               onChange={(event) => {
                 const presetId = event.target.value;
-                setPresetChoice(presetId);
                 if (presetId) onApplyStartingPreset(seat.id, presetId);
               }}
             >
@@ -263,7 +276,6 @@ export function RangeInspector({
           key={`starting-${seat.id}`}
           weights={seat.startingRange}
           onImport={(weights) => {
-            setPresetChoice('');
             onImportStarting(seat.id, weights);
           }}
         />

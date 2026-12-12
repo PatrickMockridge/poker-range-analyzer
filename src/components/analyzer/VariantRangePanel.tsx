@@ -213,11 +213,17 @@ export function VariantRangePanel({
       const count = expandPattern(builderPattern, builderShape || undefined).length;
       if (count === 0) return { count, error: 'No hands match this pattern and suit shape.' };
       if (count > MAX_ACTIVE_COMBOS) {
+        const fullSpace = holeSize === 4 ? 270_725 : 2_598_960;
+        const game = holeSize === 4 ? 'Omaha' : 'draw';
         return {
           count,
-          error: `This pattern has ${formatCount(count)} combos; the limit is ${formatCount(
+          error: `This pattern has ${formatCount(
+            count,
+          )} combos; the active-combination limit is ${formatCount(
             MAX_ACTIVE_COMBOS,
-          )}.`,
+          )}. Narrow the ranks or suit shape. A full ${game} range is ${formatCount(
+            fullSpace,
+          )} hands, above the cap.`,
         };
       }
       return { count, error: '' };

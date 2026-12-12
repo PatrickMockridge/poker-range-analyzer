@@ -49,6 +49,8 @@ export interface AnalyzerUiState {
   tab: AnalyzerTab;
   gridMode: GridMode;
   precision: Precision;
+  /** null = draw a fresh random seed for each run. */
+  seed: number | null;
 }
 
 export interface AnalyzerState {
@@ -136,11 +138,13 @@ export type AnalyzerAction =
   | { type: 'SET_TAB'; tab: AnalyzerTab }
   | { type: 'SET_GRID_MODE'; mode: GridMode }
   | { type: 'SET_PRECISION'; precision: Precision }
+  | { type: 'SET_SEED'; seed: number | null }
   | { type: 'SET_BRUSH'; brush: number }
   | { type: 'SET_SETUP_OPEN'; open: boolean }
   | { type: 'RESET_ACTIONS' }
   | { type: 'RESET_HAND' }
-  | { type: 'LOAD_SCENARIO'; scenarioId: string; state: AnalyzerState };
+  | { type: 'LOAD_SCENARIO'; scenarioId: string; state: AnalyzerState }
+  | { type: 'LOAD_SPOT'; state: AnalyzerState };
 
 function defaultProfiles(): Record<string, PolicyProfile> {
   return Object.fromEntries(DEFAULT_PROFILES) as Record<string, PolicyProfile>;
@@ -220,6 +224,7 @@ export function createInitialAnalyzerState(): AnalyzerState {
       tab: 'range',
       gridMode: 'posterior',
       precision: 'standard',
+      seed: null,
     },
     nextActionId: 1,
     brush: 100,
@@ -328,13 +333,15 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
     case 'SET_VARIANT': {
       if (action.variant === state.variant) return state;
       const spec = variantSpec(action.variant);
-      let positions: Position[] = state.seats.map(() => 'BTN');
+      const seatsForVariant = state.seats.slice(0, spec.maxPlayers);
+      const buttonSeatId = Math.min(state.buttonSeatId, seatsForVariant.length - 1);
+      let positions: Position[] = seatsForVariant.map(() => 'BTN');
       try {
-        positions = assignPositions(state.seats.length, state.buttonSeatId);
+        positions = assignPositions(seatsForVariant.length, buttonSeatId);
       } catch {
-        positions = state.seats.map(() => 'BTN');
+        positions = seatsForVariant.map(() => 'BTN');
       }
-      const seats = state.seats.map((seat, index) => ({
+      const seats = seatsForVariant.map((seat, index) => ({
         ...seat,
         startingRange:
           action.variant === 'holdem' ? holdemRangeFor(positions[index]) : seat.startingRange,
@@ -348,6 +355,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
         betting: spec.defaultStructure,
         fixedLimit: defaultFixedLimit(state.bigBlind),
         seats,
+        buttonSeatId,
         board: { flop: [], turn: null, river: null },
         actions: [],
         nextActionId: 1,
@@ -675,6 +683,13 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
       return { ...state, ui: { ...state.ui, gridMode: action.mode } };
     case 'SET_PRECISION':
       return { ...state, ui: { ...state.ui, precision: action.precision } };
+    case 'SET_SEED': {
+      const seed =
+        action.seed === null || !Number.isFinite(action.seed)
+          ? null
+          : Math.max(0, Math.min(0xffffffff, Math.trunc(action.seed)));
+      return { ...state, ui: { ...state.ui, seed } };
+    }
     case 'SET_BRUSH':
       return { ...state, brush: Math.max(0, Math.min(100, Math.round(action.brush))) };
     case 'SET_SETUP_OPEN':
@@ -694,6 +709,12 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
       return {
         ...action.state,
         loadedExample: action.scenarioId,
+        scenarioNonce: state.scenarioNonce + 1,
+      };
+    case 'LOAD_SPOT':
+      return {
+        ...action.state,
+        loadedExample: null,
         scenarioNonce: state.scenarioNonce + 1,
       };
     default:
@@ -742,11 +763,13 @@ export const ANALYZER_ACTION_TYPES = [
   'SET_TAB',
   'SET_GRID_MODE',
   'SET_PRECISION',
+  'SET_SEED',
   'SET_BRUSH',
   'SET_SETUP_OPEN',
   'RESET_ACTIONS',
   'RESET_HAND',
   'LOAD_SCENARIO',
+  'LOAD_SPOT',
 ] as const satisfies readonly AnalyzerAction['type'][];
 
 type MissingAnalyzerAction = Exclude<

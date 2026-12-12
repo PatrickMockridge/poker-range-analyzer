@@ -49,6 +49,8 @@ export function EvPanel({
   onCancel: () => void;
 }) {
   const { decision, hint } = buildDecision(state, replay);
+  const heroLabel =
+    decision !== null ? (state.seats[decision.heroId]?.label ?? `Seat ${decision.heroId}`) : null;
   const running = jobState.status === 'running';
   const result = isEvReport(jobState.result) ? jobState.result : null;
   const liveSeats = replay.seats.filter((seat) => !seat.folded);
@@ -59,7 +61,7 @@ export function EvPanel({
     onRun(
       buildHoldemEvConfig(state, replay, conditioning, decision, {
         trials: trialsForHoldemEv(state.ui.precision, liveCount),
-        seed: randomSeed(),
+        seed: state.ui.seed ?? randomSeed(),
       }),
     );
   };
@@ -74,7 +76,9 @@ export function EvPanel({
     <div className="ev-panel">
       <div className="inspector-subhead">
         <div>
-          <h3>Your EV and fold equity</h3>
+          <h3>
+            {decision && decision.heroId !== 0 ? `EV for ${heroLabel}` : 'Your EV and fold equity'}
+          </h3>
           <p className="muted small">
             One-street showdown model: opponents may only fold or call. Future betting and re-raises
             are excluded.
@@ -159,9 +163,20 @@ export function EvPanel({
               `${best.candidate.kind} ${best.candidate.amount ?? ''}`.trim();
             const margin = second ? best.ev - second.ev : null;
             const close = margin !== null && margin <= Math.hypot(best.ci95, second!.ci95);
+            const aggressive = result.candidates.filter(
+              (candidate) =>
+                candidate.candidate.kind === 'bet' || candidate.candidate.kind === 'raise',
+            );
+            const bestIsAggressive =
+              best.candidate.kind === 'bet' || best.candidate.kind === 'raise';
+            const fixedResponse =
+              bestIsAggressive &&
+              aggressive.length > 1 &&
+              new Set(aggressive.map((candidate) => candidate.foldEquity)).size === 1;
             return (
               <p className="decision-headline" data-output-id="analyzer.ev.headline">
-                Best: <strong>{label}</strong> · EV {best.ev.toFixed(1)}
+                {fixedResponse ? <>Highest EV under a fixed response: </> : <>Best: </>}
+                <strong>{label}</strong> · EV {best.ev.toFixed(1)}
                 {margin !== null && (
                   <>
                     {' '}
@@ -175,6 +190,7 @@ export function EvPanel({
                 {best.requiredEquity !== undefined && (
                   <> · required {pct(best.requiredEquity, 1)}</>
                 )}
+                {fixedResponse && <> · size ranking assumes equal fold probability</>}
               </p>
             );
           })()}
@@ -183,7 +199,7 @@ export function EvPanel({
               <tr>
                 <th>Action</th>
                 <th>EV</th>
-                <th>Fold equity</th>
+                <th>Expected all-fold</th>
                 <th>Called EV</th>
                 <th>Required</th>
                 <th>±95% chips</th>

@@ -881,8 +881,18 @@ export function nextActorContext(
   if (!replay.roundClosed || replay.street === lastStreet) {
     return { street: replay.street, seatId: replay.toAct };
   }
+  const street = nextStreetFor(spec, replay.street);
+  if (street === 'draw') {
+    // The draw round includes all-in seats; `firstToActOnNewStreet` skips them. Use the same
+    // drawer rule as replay, starting left of the button at the predraw-to-draw transition.
+    const drawn = new Set<number>();
+    for (const context of replay.actionContexts) {
+      if (context.street === 'draw') drawn.add(context.seatId);
+    }
+    return { street, seatId: findNextDrawer(replay.seats, buttonSeatId, drawn) };
+  }
   return {
-    street: nextStreetFor(spec, replay.street),
+    street,
     seatId: firstToActOnNewStreet(replay, buttonSeatId),
   };
 }

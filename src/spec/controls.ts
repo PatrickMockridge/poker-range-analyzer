@@ -69,6 +69,7 @@ const HEADER = 'src/components/AppHeader.tsx';
 const THEME = 'src/components/ThemeMenu.tsx';
 const BANNER = 'src/components/sim/SimReviewBanner.tsx';
 const SETUP = 'src/components/analyzer/HandSetupPanel.tsx';
+const SPOT = 'src/components/analyzer/SpotControls.tsx';
 const SEATS = 'src/components/analyzer/AnalyzerSeatStrip.tsx';
 const VSEATS = 'src/components/analyzer/VariantSeatStrip.tsx';
 const HERO = 'src/components/HeroHandPicker.tsx';
@@ -141,6 +142,16 @@ export const CONTROLS: readonly ControlSpec[] = [
     ['SET_PRECISION'],
     ['U-CONTROL', 'U-DISPATCH', 'L-UI'],
   ),
+  ctrl(
+    'shared',
+    'app.seed',
+    'number',
+    HEADER,
+    'ui.seed',
+    ['SET_SEED'],
+    ['U-CONTROL', 'U-DISPATCH', 'L-UI'],
+  ),
+  out('shared', 'app.seed-error', HEADER, 'seedError', ['U-OUTPUT', 'L-UI']),
   ctrl('shared', 'app.book-link', 'link', HEADER, 'none', [], ['U-CONTROL'], {}),
   ctrl('shared', 'app.example-book', 'link', HEADER, 'loadedExample', [], ['U-CONTROL'], {}),
   ctrl('shared', 'app.theme', 'button', THEME, 'ThemeMenu.open', [], ['U-CONTROL', 'U-LOCAL'], {
@@ -240,6 +251,25 @@ export const CONTROLS: readonly ControlSpec[] = [
     ['RESET_HAND'],
     ['U-CONTROL', 'U-DISPATCH', 'L-NONCE'],
   ),
+  ctrl(
+    'analyzer',
+    'analyzer.spot.export',
+    'button',
+    SPOT,
+    'whole state',
+    [],
+    ['U-CONTROL', 'U-OUTPUT'],
+  ),
+  ctrl(
+    'analyzer',
+    'analyzer.spot.import',
+    'text',
+    SPOT,
+    'none',
+    ['LOAD_SPOT'],
+    ['U-CONTROL', 'U-DISPATCH', 'L-LOAD'],
+  ),
+  out('analyzer', 'analyzer.spot.error', SPOT, 'SpotControls.error', ['U-OUTPUT', 'L-LOAD']),
   ctrl(
     'analyzer',
     'analyzer.setup.variant',
@@ -1334,6 +1364,7 @@ export const CONTROLS: readonly ControlSpec[] = [
   out('variant', 'variant.ev.progress', VEV, 'jobState.progress', ['P-REIFY']),
   out('variant', 'variant.ev.error', VEV, 'jobState.error', ['P-TERM']),
   out('variant', 'variant.ev.table', VEV, 'jobState.result.candidates', ['P-REIFY']),
+  out('variant', 'variant.ev.bucket-note', VEV, 'draw response bucket scale note'),
   out('variant', 'variant.ev.result-notes', VEV, 'jobState.result.notes'),
 
   // Simulator setup.

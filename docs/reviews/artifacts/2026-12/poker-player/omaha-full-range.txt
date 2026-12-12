@@ -1,0 +1,11 @@
+Fresh Omaha table, range notation "****" (route "/", switch game to Omaha, Range tab):
+- App reports: ≈ 89,086.0 effective combos · 32.91% of 270,725 hands.
+- No error; the pattern covers part of the space, not the full 270,725 Omaha hands.
+- The documented active-combo cap is 250,000 (src/engine/variant/types.ts:56);
+  the book states the cap in reference/range-notation.md:111 and
+  reference/assumptions-and-limits.md:16. Full draw is 2,598,960.
+- The range editor does not provide an "all suit shapes" token in the notation box;
+  the pattern builder can add rows, but the cap is below a full Omaha range.
+
+Book: math/counting-the-sample-space.md and part-2-games/omaha-hi-lo.md give
+270,725 Omaha hands and 2,598,960 draw hands.

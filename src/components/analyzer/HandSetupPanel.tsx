@@ -1,6 +1,7 @@
 import type { Replay } from '../../engine/hand/types';
 import type { BettingStructure, VariantId } from '../../engine/variant/types';
-import { VARIANT_LIST } from '../../engine/variant/registry';
+import { VARIANT_LIST, variantSpec } from '../../engine/variant/registry';
+import { SpotControls } from './SpotControls';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 
 const GAME_LABELS: Record<VariantId, string> = {
@@ -36,6 +37,7 @@ export function HandSetupPanel({
   onEditStartingRange,
   onClearActions,
   onReset,
+  onLoadSpot,
   onVariant,
   onBetting,
   onFixedLimit,
@@ -52,6 +54,7 @@ export function HandSetupPanel({
   onEditStartingRange: (seatId: number) => void;
   onClearActions: () => void;
   onReset: () => void;
+  onLoadSpot?: (state: AnalyzerState) => void;
   onVariant: (variant: VariantId) => void;
   onBetting: (betting: BettingStructure) => void;
   onFixedLimit: (field: 'smallBet' | 'bigBet' | 'raiseCap', value: number) => void;
@@ -60,12 +63,16 @@ export function HandSetupPanel({
     if (variant === state.variant) return;
     const hasContent =
       state.actions.length > 0 || state.seats.some((seat) => seat.fixedHand !== null);
-    if (
-      !hasContent ||
-      window.confirm('Changing the game clears the action line, hole cards, and ranges. Continue?')
-    ) {
+    const maxPlayers = variantSpec(variant).maxPlayers;
+    const trims = state.seats.length > maxPlayers;
+    const message = `Changing the game clears the action line, hole cards, and ranges${
+      trims ? `, and trims the table to ${maxPlayers} seats` : ''
+    }. Continue?`;
+    if (!hasContent && !trims) {
       onVariant(variant);
+      return;
     }
+    if (window.confirm(message)) onVariant(variant);
   };
 
   return (
@@ -101,6 +108,7 @@ export function HandSetupPanel({
           >
             Reset
           </button>
+          {onLoadSpot && <SpotControls state={state} onLoad={onLoadSpot} />}
         </div>
       </div>
 
@@ -327,7 +335,10 @@ export function HandSetupPanel({
             className="button ghost small"
             data-control-id="analyzer.setup.add-seat"
             onClick={onAddSeat}
-            disabled={state.seats.length >= 10 || state.actions.length > 0}
+            disabled={
+              state.seats.length >= variantSpec(state.variant).maxPlayers ||
+              state.actions.length > 0
+            }
             title={
               state.actions.length > 0
                 ? 'Clear the action line before adding players'

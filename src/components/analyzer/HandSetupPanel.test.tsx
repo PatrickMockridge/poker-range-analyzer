@@ -250,6 +250,17 @@ describe('control: analyzer.setup.add-seat', () => {
     expect(props.onAddSeat).toHaveBeenCalledTimes(1);
   });
 
+  it('is disabled at the five-seat draw cap', () => {
+    let state = apply(analyzerState({ setupOpen: true }), {
+      type: 'SET_VARIANT',
+      variant: 'five-card-draw',
+    });
+    for (let index = 0; index < 3; index++) state = apply(state, { type: 'ADD_SEAT' });
+    expect(state.seats).toHaveLength(5);
+    renderPanel(state);
+    expect(control('analyzer.setup.add-seat')).toBeDisabled();
+  });
+
   it('is disabled while an action line exists', () => {
     const state = apply(analyzerState({ setupOpen: true }), {
       type: 'ADD_ACTION',

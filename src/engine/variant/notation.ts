@@ -252,7 +252,7 @@ export function parseVariantRange(
       if (comboBudget + tokenCombos + size > maxCombos) {
         errors.push({
           token: rawToken,
-          message: `Token expands past the ${maxCombos}-combo limit; narrow it`,
+          message: `Token expands past the ${maxCombos}-combo limit; narrow it. The cap is below a full Omaha (270,725) or draw (2,598,960) range.`,
         });
         aborted = true;
         break;

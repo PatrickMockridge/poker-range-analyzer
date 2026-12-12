@@ -23,7 +23,11 @@ sizes—including fold equity and the called portion.
    model assumptions.
 7. The variant analyzers use <span class="ui" data-control="variant.ev.run">Run EV</span> and
    <span class="ui" data-control="variant.ev.cancel">Cancel</span>. Omaha adds high and low
-   shares; draw reports postdraw EV only.
+   shares; draw reports postdraw EV only. Predraw draw pricing is out of scope: it requires
+   simulating the draw and the second betting round. Use the draw strategy chapter's pot-odds
+   arithmetic for the predraw price.
+8. Set an optional seed with <span class="ui" data-control="app.seed">Seed</span> before running;
+   leave it blank for a fresh random seed. The result footer shows the seed used.
 
 <figure class="screenshot">
   <img src="../images/app/07-ev-tab.png" alt="EV candidates for a turn semi-bluff, showing fold equity, called EV, and required equity." />

@@ -81,7 +81,7 @@ describe('generated book numbers', () => {
         expect(block.trust, scenario.id).toHaveLength(0);
         expect(markdown).toContain('All hands are fixed');
       } else {
-        expect(block.profiles, scenario.id).toHaveLength(4);
+        expect(block.profiles, scenario.id).toHaveLength(6);
         expect(block.trust, scenario.id).toHaveLength(5);
       }
     }

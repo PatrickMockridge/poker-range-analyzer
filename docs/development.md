@@ -12,29 +12,30 @@
 
 ## Scripts
 
-| Command                           | What it does                                                |
-| --------------------------------- | ----------------------------------------------------------- |
-| `npm run dev`                     | Vite dev server at http://localhost:5173                    |
-| `npm run dev:book`                | Build the book, then start the dev server (serves `/book/`) |
-| `npm run book`                    | Build mdBook into `public/book`                             |
-| `npm run book:serve`              | mdBook live preview on port 3001                            |
-| `npm run book:numbers`            | Regenerate the example number tables and JSON manifest      |
-| `npm run book:check`              | Run example/book checks plus `scripts/check-book.mjs`       |
-| `npm run screenshots`             | Capture the eight app screenshots                           |
-| `npm run sim:smoke`               | Headless Hold'em + draw simulator smoke (needs `build`)     |
-| `npm run build`                   | Typecheck and build the app into `dist` (no mdBook)         |
-| `npm run build:all`               | Build the book, then the app                                |
-| `npm run preview`                 | Serve `dist`                                                |
-| `npm run deploy`                  | `build:all` plus `gh-pages`                                 |
-| `npm test`                        | Vitest node + jsdom projects                                |
-| `npm run test:ui`                 | Component tests in jsdom                                    |
-| `npm run test:laws`               | State/simulator/worker law and π-model tests                |
-| `npm run test:spec`               | λ/π clause, docstring, control, and action audits           |
-| `npm run test:coverage`           | Vitest coverage with glob thresholds                        |
-| `npm run typecheck`               | `tsc -b`                                                    |
-| `npm run format` / `format:check` | Prettier                                                    |
-| `npm run wasm`                    | Rebuild the committed wasm-pack package                     |
-| `npm run bench`                   | TypeScript vs WASM benchmarks                               |
+| Command                           | What it does                                                 |
+| --------------------------------- | ------------------------------------------------------------ |
+| `npm run dev`                     | Vite dev server at http://localhost:5173                     |
+| `npm run dev:book`                | Build the book, then start the dev server (serves `/book/`)  |
+| `npm run book`                    | Build mdBook into `public/book`                              |
+| `npm run book:serve`              | mdBook live preview on port 3001                             |
+| `npm run book:numbers`            | Regenerate the example number tables and JSON manifest       |
+| `npm run book:check`              | Run example/book checks plus `scripts/check-book.mjs`        |
+| `npm run screenshots`             | Capture the eight app screenshots                            |
+| `npm run sim:smoke`               | Headless Hold'em + draw simulator smoke (needs `build`)      |
+| `npm run build`                   | Typecheck and build the app into `dist` (no mdBook)          |
+| `npm run build:all`               | Build the book, then the app                                 |
+| `npm run verify`                  | Typecheck, tests, spec, format, build, book, and book checks |
+| `npm run preview`                 | Serve `dist`                                                 |
+| `npm run deploy`                  | `build:all` plus `gh-pages`                                  |
+| `npm test`                        | Vitest node + jsdom projects                                 |
+| `npm run test:ui`                 | Component tests in jsdom                                     |
+| `npm run test:laws`               | State/simulator/worker law and π-model tests                 |
+| `npm run test:spec`               | λ/π clause, docstring, control, and action audits            |
+| `npm run test:coverage`           | Vitest coverage with glob thresholds                         |
+| `npm run typecheck`               | `tsc -b`                                                     |
+| `npm run format` / `format:check` | Prettier                                                     |
+| `npm run wasm`                    | Rebuild the committed wasm-pack package                      |
+| `npm run bench`                   | TypeScript vs WASM benchmarks                                |
 
 ## Book workflow
 

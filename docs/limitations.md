@@ -26,6 +26,9 @@
 - Omaha variant profiles map the richer high/low/two-way taxonomy onto the same four policy
   buckets; this is an approximation.
 - Omaha bucket percentiles and draw post-draw beliefs are sampled.
+- Variant ranges are capped at 250,000 active combinations. A full Omaha range is 270,725 and a
+  full draw range is 2,598,960, so neither fits under the cap; the pattern editor's suit-shape
+  rows may also cover only part of the space.
 - Fixed-limit raise-cap and odd-chip rules are one documented convention; room variations and
   heads-up exceptions are simplified.
 

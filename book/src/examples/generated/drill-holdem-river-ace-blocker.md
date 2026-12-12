@@ -7,7 +7,7 @@
 | You (BTN) | 23.7% | 28.4 | 22.2% | 3.0% | 1.05pp |
 | Opponent (BB) | 76.3% | 91.6 | 74.8% | 3.0% | 1.05pp |
 
-| Action | EV | Fold equity | Called EV | Required | ±95% (chips) |
+| Action | EV | Expected all-fold | Called EV | Required | ±95% (chips) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Check | 27.7 | — | — | — | ±1.3 |
 | Bet 40 | 84.6 | 76.1% | -25.6 | — | ±1.7 |

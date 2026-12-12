@@ -112,7 +112,7 @@ bluffs: the turn check discounted the value hands first.
 The app's Range and Composition tabs show the posterior after the whole line. The value share
 rises on the river, but the mass is smaller and the medium/air hands are still present because
 of the turn check. The generated equity is computed against that posterior, not against the raw
-71-combination support.
+63-combination support.
 
 ### 5. Equity
 
@@ -191,7 +191,7 @@ into a call. The hand is a bluff-catcher, and the bluff-catching price is not me
 > **Pro lens —** Against a strong player, the river bet size and the turn check are a coordinated
 > story. The one-street model prices the story's range, not the story itself.
 
-## Example 2: the short stack makes sevens full
+## Example 2: the short stack makes a set of sevens
 
 ### The situation
 

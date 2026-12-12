@@ -149,6 +149,21 @@ describe('control: analyzer.ev.headline', () => {
     expect(headline).toHaveTextContent('required 25.0%');
   });
 
+  it('qualifies a size ranking when aggressive candidates share fold probability', () => {
+    const larger = {
+      ...evResult.candidates[0]!,
+      candidate: { kind: 'bet' as const, amount: 20 },
+      ev: 11.5,
+      ci95: 1.2,
+      foldEquity: 0.4,
+    };
+    const result = { ...evResult, candidates: [...evResult.candidates, larger] };
+    renderPanel({ jobState: { ...doneJob, result } });
+    const headline = output('analyzer.ev.headline');
+    expect(headline).toHaveTextContent('Highest EV under a fixed response');
+    expect(headline).toHaveTextContent('size ranking assumes equal fold probability');
+  });
+
   it('states the margin over the runner-up', () => {
     const runnerUp = {
       ...evResult.candidates[0]!,

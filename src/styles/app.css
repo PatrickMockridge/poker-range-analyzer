@@ -414,6 +414,26 @@ h3 {
   gap: 6px;
 }
 
+.spot-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.spot-import {
+  position: relative;
+  cursor: pointer;
+}
+
+.spot-import input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .seat-dot {
   display: inline-block;
   width: 9px;

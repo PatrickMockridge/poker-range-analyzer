@@ -13,7 +13,7 @@
 | --- | ---: | --- | --- |
 | Opponent (BB) | 2 | sampled | sampled |
 
-| Action | EV | Fold equity | Called EV | Required | ±95% (chips) |
+| Action | EV | Sampled all-fold | Called EV | Required | ±95% (chips) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Fold | 0.0 | — | — | — | ±0.0 |
 | Call 40 | -0.3 | — | — | 25.0% | ±1.5 |

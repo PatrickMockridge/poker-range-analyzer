@@ -42,7 +42,7 @@ export function expandVariantRange(range: VariantRange, holeSize: number): Spars
         }
         if (weights.size > MAX_ACTIVE_COMBOS) {
           throw new RangeExpansionError(
-            `Range expands past ${MAX_ACTIVE_COMBOS} combos; narrow the classes or notation`,
+            `Range expands past ${MAX_ACTIVE_COMBOS} combos; narrow the classes or notation. The cap is below a full Omaha (270,725) or draw (2,598,960) range.`,
           );
         }
       }
@@ -60,7 +60,7 @@ export function expandVariantRange(range: VariantRange, holeSize: number): Spars
         if (weight > previous) weights.set(id, weight);
         if (weights.size > MAX_ACTIVE_COMBOS) {
           throw new RangeExpansionError(
-            `Range expands past ${MAX_ACTIVE_COMBOS} combos; narrow the patterns or notation`,
+            `Range expands past ${MAX_ACTIVE_COMBOS} combos; narrow the patterns or notation. The cap is below a full Omaha (270,725) or draw (2,598,960) range.`,
           );
         }
       }
@@ -203,7 +203,9 @@ export function paintSparseClass(
     else map.set(id, value);
   }
   if (map.size > MAX_ACTIVE_COMBOS) {
-    throw new RangeExpansionError(`Painting past ${MAX_ACTIVE_COMBOS} combos is not supported`);
+    throw new RangeExpansionError(
+      `Painting past ${MAX_ACTIVE_COMBOS} combos is not supported. The cap is below a full Omaha (270,725) or draw (2,598,960) range.`,
+    );
   }
   return fromWeightMap(belief.holeSize, map);
 }

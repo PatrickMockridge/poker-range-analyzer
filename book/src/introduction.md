@@ -70,7 +70,7 @@ derives it. The table is the map from question to chapter to app surface.
 | What is the shape of this range?          | [Distributions](math/ranges-as-distributions.md)        | Composition tab, river second pair             |
 | How much can I trust a sampled number?    | [Monte Carlo](math/monte-carlo-and-uncertainty.md)      | Equity tab, precision and seed sweep           |
 | Who wins which chips?                     | [Settlement](math/side-pots-and-settlement.md)          | Pots and Equity, side pot and Omaha quartering |
-| Is the decision robust to my assumptions? | [Model risk](math/model-risk-and-decision-stability.md) | EV tab, sensitivity table                      |
+| Is the decision robust to my assumptions? | [Model risk](math/model-risk-and-decision-stability.md) | EV tab, generated sensitivity table            |
 
 The math part is not a prerequisite you endure before the poker. It is where the poker is
 decided. Every later chapter points back to it.

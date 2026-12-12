@@ -26,12 +26,14 @@ the board, and the hero's cards. Everything here changes the state the rest of t
 
 ### Build the seats
 
-1. Rename a player with <span class="ui" data-control="analyzer.setup.edit-seat">Player</span>.
+1. Select a player with <span class="ui" data-control="analyzer.setup.edit-seat">Player</span>;
+   the Range tab opens that seat's starting range. There is no rename control.
 2. Change a stack with <span class="ui" data-control="analyzer.setup.stack">Stack</span>.
 3. Choose an opponent model with <span class="ui" data-control="analyzer.setup.profile">Profile</span>.
    The profiles are descriptions, not solvers: balanced, tight, lag, passive, station, and
    bluffy.
-4. Jump to a seat's range with <span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>.
+4. Open the same starting-range editor directly with
+   <span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>.
 5. Remove a seat with <span class="ui" data-control="analyzer.setup.remove-seat">Remove</span>, or
    add one with <span class="ui" data-control="analyzer.setup.add-seat">+ Add player</span>.
 6. In the seat strip above the table, select the acting or focused seat with
@@ -44,6 +46,10 @@ the board, and the hero's cards. Everything here changes the state the rest of t
 7. Start over with <span class="ui" data-control="analyzer.setup.clear-actions">Clear action line</span>
    (keep the table) or <span class="ui" data-control="analyzer.setup.reset">Reset</span> (return
    to the default hand).
+8. Save or reopen a complete spot with
+   <span class="ui" data-control="analyzer.spot.export">Export spot</span> and
+   <span class="ui" data-control="analyzer.spot.import">Import spot</span>. The file is versioned
+   JSON; import validates the spot before replacing the table.
 
 ### Set the hero's cards and the board
 

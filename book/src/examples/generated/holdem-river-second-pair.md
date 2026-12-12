@@ -7,7 +7,7 @@
 | You (BTN) | 23.6% | 85.0 | 23.6% | 0.0% | 0.83pp |
 | Opponent (BB) | 76.4% | 275.0 | 76.4% | 0.0% | 0.83pp |
 
-| Action | EV | Fold equity | Called EV | Required | ±95% (chips) |
+| Action | EV | Expected all-fold | Called EV | Required | ±95% (chips) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Fold | 0.0 | — | — | — | ±0.0 |
 | Call 120 | -9.3 | — | — | 25.0% | ±4.0 |
@@ -24,6 +24,8 @@
 | balanced | -23.3 | — | -102.2 | Raise to 240 | 11.9% |
 | tight | -9.3 | — | -85.9 | Raise to 240 | 18.6% |
 | lag | -32.2 | — | -112.0 | Raise to 240 | 8.2% |
+| passive | -36.4 | — | -119.7 | Raise to 240 | 11.0% |
+| station | -33.1 | — | -114.3 | Raise to 240 | 5.9% |
 | bluffy | -42.0 | — | -125.3 | Raise to 240 | 8.3% |
 
 | Trust | Call EV | Check EV | Best aggressive EV | Aggressive action | Fold equity |

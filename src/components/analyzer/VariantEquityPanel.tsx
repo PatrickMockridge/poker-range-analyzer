@@ -73,7 +73,7 @@ export function VariantEquityPanel({
     onRun(
       buildVariantEquityConfig(state, replay, beliefs, {
         trials: trialsForVariantEquity(state.variant, state.ui.precision),
-        seed: randomSeed(),
+        seed: state.ui.seed ?? randomSeed(),
       }),
     );
   };

@@ -364,7 +364,7 @@ export function measureScenario(
   };
 }
 
-const SENSITIVITY_PROFILES = ['balanced', 'tight', 'lag', 'bluffy'] as const;
+const SENSITIVITY_PROFILES = ['balanced', 'tight', 'lag', 'passive', 'station', 'bluffy'] as const;
 const SENSITIVITY_TRUST = [0, 0.25, 0.5, 0.8, 1] as const;
 const INSPECTED_SEAT = 1;
 
@@ -621,7 +621,8 @@ export function renderScenarioNumbers(numbers: ScenarioNumbers): string {
 
   if (numbers.ev && numbers.ev.length > 0) {
     lines.push('');
-    lines.push('| Action | EV | Fold equity | Called EV | Required | ±95% (chips) |');
+    const foldHeader = numbers.variant === 'holdem' ? 'Expected all-fold' : 'Sampled all-fold';
+    lines.push(`| Action | EV | ${foldHeader} | Called EV | Required | ±95% (chips) |`);
     lines.push('| --- | ---: | ---: | ---: | ---: | ---: |');
     for (const row of numbers.ev) {
       const aggressive = row.kind === 'bet' || row.kind === 'raise';

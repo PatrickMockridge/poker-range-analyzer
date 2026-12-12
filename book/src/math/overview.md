@@ -120,8 +120,10 @@ assumption the decision depends on.
 
 The book keeps three promises:
 
-1. **Every formula is derived.** If the book uses a result, it shows where the result comes
-   from.
+1. **Every formula is derived or its parameters are named.** If the book uses a result, it shows
+   where the result comes from. When a value is a model parameter — a blocker score, a
+   draw-quality weight, a percentile threshold — the book labels it as a choice, not a
+   derivation.
 2. **Every engine number is labeled.** Numbers from the generated tables are quoted, with
    seed and trials. Numbers you can count on paper are labeled exact. Approximations are
    labeled approximate.

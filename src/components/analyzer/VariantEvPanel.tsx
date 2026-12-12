@@ -79,7 +79,7 @@ export function VariantEvPanel({
     onRun(
       buildVariantEvConfig(state, replay, beliefs, heroId, candidates, {
         trials: trialsForVariantEv(state.variant, state.ui.precision),
-        seed: randomSeed(),
+        seed: state.ui.seed ?? randomSeed(),
       }),
     );
   };
@@ -178,7 +178,7 @@ export function VariantEvPanel({
                 <th>Candidate</th>
                 <th>EV</th>
                 <th>±95%</th>
-                <th>Fold eq.</th>
+                <th>Sampled all-fold</th>
                 <th>Called EV</th>
                 <th>Req. eq.</th>
                 {result.hiLo && <th>High/Low</th>}
@@ -212,6 +212,13 @@ export function VariantEvPanel({
             ))}
           </ul>
         </>
+      )}
+
+      {state.variant === 'five-card-draw' && (
+        <p className="muted small" data-output-id="variant.ev.bucket-note">
+          Draw response buckets: any pair is Medium here; Composition treats queens or better as
+          Value. The two scales are documented in the worked-draw chapter.
+        </p>
       )}
     </div>
   );

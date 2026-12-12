@@ -60,7 +60,11 @@ In fixed-limit draw:
 
 The fixed-limit structure makes the draw count and the pot odds central. A draw with the right
 price is worth chasing; a draw without the price is not. The analyzer's EV tab compares the
-fixed-size bet with checking and calling.
+fixed-size bet with checking and calling **after the draw**. It does not price the predraw call
+or draw decision: that would require simulating the draw and the second betting round, which is
+outside the current model. Use the pot-odds arithmetic above for the predraw price and the
+postdraw EV tab for the betting decision; the app does not produce a predraw equity or EV
+number.
 
 ## Breaking a pat hand
 

@@ -1,0 +1,37 @@
+Thin-value drill, Standard, live app (route ?example=drill-holdem-thin-value-river&tab=ev):
+  Best: Bet 880 · EV 344.2 · 85.0 chips ahead
+  Check      226.6   0.0%   0.0
+  Bet 80     237.4  75.5%  229.5
+  Bet 120    243.1  75.5%  252.6
+  Bet 180    250.9  75.5%  284.4
+  Bet 240    259.2  75.5%  317.6
+  Bet 880    344.2  75.5%  665.3
+  Note: "Bet size changes the pot math, but opponent fold probability is bucket-based in this version"
+  Book drill: "the larger sizes keep adding value... size up" and "The larger sizes keep the
+  same fold equity and raise the called branch" (drills/holdem-drills.md:286-292).
+  Book generated table: Bet 880 is best with 75.0% fold equity at every size
+  (examples/generated/drill-holdem-thin-value-river.md:13-17).
+  Engine: pFold = facing.fold / (facing.fold + facing.call), independent of size
+  (engine/ev/candidateEv.ts:524-529).
+
+AK facing three-bet, Standard, live app (route ?example=drill-holdem-ak-facing-threebet&tab=ev):
+  Best: Call 120 · EV 30.8 · 19.5 chips ahead · required 33.3%
+  Fold       0.0   0.0%
+  Call 120  30.8   0.0%
+  Raise 300 11.4   0.0%
+  Raise 360  1.6   0.0%
+  Raise 420 -8.1   0.0%
+  Raise 1000 -102.1 0.0%
+  Breakdown: all-fold 0.0%, called 100.0%.
+  Book: "the hands that fold are the ones you already beat" (holdem-drills.md:37-44).
+  The table says no hands fold at all; the prose narrative is not the model's result.
+
+Omaha nut-low drill, Standard, live app (route ?example=drill-omaha-nut-low-turn-price&tab=ev):
+  Fold       0.00  0.0%
+  Call 40   28.76  0.0%
+  Raise 80  34.60  0.0%
+  Raise 160 46.28  0.0%
+  Book: "raising is better because the opponent can fold" and "the raise wins more because
+  the opponent can fold" (drills/omaha-drills.md:36-43).
+  Generated table: every raise has foldEquity 0, allFoldProbability 0
+  (examples/generated/drill-omaha-nut-low-turn-price.md:19-20).

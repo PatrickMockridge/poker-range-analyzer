@@ -135,6 +135,18 @@ describe('control: variant.ev.run', () => {
   });
 });
 
+describe('control: variant.ev.bucket-note', () => {
+  it('explains the draw response scale at the point of use', () => {
+    const state = drawPendingState();
+    renderPanel(
+      state,
+      state.seats.map(() => belief(5)),
+    );
+    expect(output('variant.ev.bucket-note')).toHaveTextContent('any pair is Medium');
+    expect(output('variant.ev.bucket-note')).toHaveTextContent('queens or better');
+  });
+});
+
 describe('control: variant.ev.cancel', () => {
   it('cancels a running job', () => {
     const state = omahaState();

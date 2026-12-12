@@ -1,0 +1,18 @@
+Range notation (route ?tab=range&setup=0)
+- Imported "AA,KK,AKs:50" on the hero's starting range.
+- App reports 14.0 combos. Expected: 6 AA + 6 KK + 4 AKs × 50% = 14. Correct.
+- Status: "Imported"; Export / copy present; Merge present.
+
+Precision and reproducibility (route ?example=holdem-aa-vs-kk&tab=equity)
+- Fast: 5,000 trials, ±1.05pp, seed 1323748164.
+- Precise: 100,000 trials, ±0.23pp, seed 589523798.
+- The seed is displayed in the result meta. There is no seed input or rerun-with-seed control;
+  each Run calls randomSeed().
+- Book claim: "The same seed and trials produce the same table" (math/monte-carlo-and-uncertainty.md:124-130);
+  the engine satisfies this, but the analyzer UI cannot reuse a displayed seed.
+
+Reload / share (route ?example=drill-holdem-thin-value-river&tab=ev)
+- Truncated the action line; location.href remained the bundled example URL.
+- Reloading restored the full bundled action line.
+- Only bundled ?example ids are serialized (docs/limitations.md:60-62); range clipboard export
+  is the only export.

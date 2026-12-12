@@ -36,8 +36,9 @@ Blockers are a precise tool:
 - **Bluff-catching:** choose hands that block the opponent's value range.
 - **Value betting:** choose hands that unblock the opponent's calling range.
 
-The analyzer's feature tables compute blockers, and the EV tab shows the consequences. The
-strategic question is which blockers matter in the specific spot:
+The analyzer computes blockers internally, and the EV tab shows the consequences; it does not
+expose a feature or blocker table. The strategic question is which blockers matter in the
+specific spot:
 
 - On a flush board, the ace of the suit is a powerful blocker.
 - On an ace-high board, an ace blocks top pair and two pair.
@@ -56,7 +57,7 @@ specific weakness. The pro's skill is knowing which mode to use:
 - **Against strong players:** balance more, but still exploit specific frequencies.
 - **Against unknown players:** start balanced, observe, adjust.
 
-The analyzer's sensitivity table is a balance-versus-exploit experiment. If the decision
+The generated sensitivity table is a balance-versus-exploit experiment. If the decision
 changes when the profile changes, the decision is exploitative. If it survives, it is robust.
 Both can be correct; the key is knowing which one you are making.
 

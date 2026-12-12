@@ -50,6 +50,13 @@ mdBook-only preview on port 3001.
 ## Pre-deploy checks
 
 ```bash
+npm run verify
+```
+
+`verify` runs typecheck, the full test suite, the spec audit, formatting, the production build,
+the book build, and the book/docs checks. The individual commands remain available:
+
+```bash
 npm run typecheck
 npm test
 npm run format:check
@@ -84,6 +91,37 @@ gh api repos/PatrickMockridge/poker-range-analyzer/pages/builds/latest --jq '.st
 
 Wait for `built`, then smoke the live app, `/book/`, a chapter, and an `Open in analyzer`
 link. If Pages serves a stale asset, add a cache-busting query or wait for the CDN.
+
+## Rollback
+
+Before every deploy, record the release commit, the proposed tag, and the current `gh-pages`
+SHA:
+
+```bash
+git rev-parse HEAD
+git rev-parse origin/gh-pages
+```
+
+**Preferred: redeploy the previous tag.**
+
+```bash
+git checkout <previous-tag>
+npm ci
+npm run build:all
+npm run deploy
+```
+
+**Fast path: restore the saved artifact.** Only when the saved `gh-pages` SHA is known good:
+
+```bash
+git push --force origin <known-good-gh-pages-sha>:refs/heads/gh-pages
+```
+
+Then poll the Pages build and smoke the live app, `/book/`, a chapter, and an example link.
+Never roll back the app and book separately; the deploy replaces the whole `gh-pages` branch.
+Open an incident CR, record the failed release, and run a post-implementation review before
+reattempting. Target restore time is under 15 minutes for the fast path; no server-side user
+data is involved.
 
 ## Requirements
 

@@ -37,7 +37,8 @@ the committed scenario, so it matches what the app shows at the same seed.
 **Read it this way:** ace-king has about 42% equity and needs only 33% to call, so calling is
 profitable. The four-bet candidates are close to zero or negative because the hands that fold
 are the ones you already beat, while the hands that continue dominate you. Calling keeps the
-worse hands in.
+worse hands in. The preflop range is a chart; the fold/call response still comes from the
+profile's bucket frequencies, not a solved preflop tree.
 
 **Paper check:** `call / (pot + call) = 120 / (240 + 120) = 33.3%`; the table's equity is 42.1%,
 so the call clears the price. The call EV is 30.0 chips. The raise candidates have no fold
@@ -85,7 +86,9 @@ equity (0.0%), so their EV is the called branch alone.
 
 **Read it this way:** the call needs 33% and gets about 39%, so it clears the price. The
 three-bet has a little fold equity but loses more when called. Position is the reason the button
-can open wide; the big blind's defence is a price decision, not a range-equity contest.
+can open wide; the big blind's defence is a price decision, not a range-equity contest. The
+preflop range is a chart; the fold/call response uses the profile's bucket frequencies, so treat
+the fold-equity number as model output, not a preflop solver result.
 
 **Paper check:** `40 / (80 + 40) = 33.3%` required; equity 38.9%; call EV 7.1. The three-bet
 has 8.5% fold equity, and its called EV is negative (−1.3 for the smallest raise), so the fold
@@ -135,9 +138,11 @@ branch does not pay for the raise.
 size grows, so the extra chips buy little. The dry board is the reason: few draws connect, and
 the preflop raiser's range is stronger.
 
-**Paper check:** bet 40 has 67.2% fold equity. The all-fold branch alone is `0.672 × 120 = 80.6`
-chips, already close to the table's 84.9; the called branch adds the rest. Check is 66.8, so the
-small bet wins by about 18 chips.
+**Paper check:** bet 40 has 67.2% expected fold equity. The all-fold branch alone is
+`0.672 × 120 = 80.6` chips, close to the table's 84.9; the called branch adds the rest. The EV
+table uses the sampled all-fold frequency (67.85%) for the row, while the fold-equity column is
+the model's expected value, so a few tenths of a chip of difference is expected. Check is 66.8,
+so the small bet wins by about 18 chips.
 
 > **Fundamentals lens —** Bet small on a dry board. You win often and risk little.
 >
@@ -283,21 +288,28 @@ smallest bet is best.
 
 {{#include ../examples/generated/drill-holdem-thin-value-river.md}}
 
-**Read it this way:** top pair is far ahead of the capped range, and the larger sizes keep
-adding value. This is the opposite of the bluff: when the opponent calls often enough, size up.
+**Read it this way:** top pair is far ahead of the capped range, so betting is clearly better
+than checking. The table's “best” size is an artefact of the model's fixed response: every size
+shows the same 75.0% fold equity, so a larger bet risks more to win the same pot when the
+opponent folds and gets no extra folds in return. Do not read “Bet 880” as a sizing
+recommendation. Change the opponent profile — for example, a station that calls more — and
+rerun; the ranking moves because the response, not the size, is doing the work.
 
-**Paper check:** with 75.0% fold equity and a called EV of 298.9, the pot-size bet of 240
-reconstructs as `0.75 × 240 + 0.25 × 298.9 = 254.7`, matching the table's 254.5. Check is 225.2.
-The larger sizes keep the same fold equity and raise the called branch, which is why they keep
-adding value.
+**Paper check:** with 75.0% expected fold equity and a called EV of 298.9, the pot-size bet of
+240 reconstructs as `0.75 × 240 + 0.25 × 298.9 = 254.7`, matching the table's 254.5. The EV row
+uses the sampled 75.4% all-fold frequency, which explains the small difference. Check is 225.2.
+The larger sizes keep the same fold equity and raise the called branch; that is exactly why the
+ranking is a fixed-response comparison under equal fold probability, not evidence that an
+all-in is the best size.
 
 > **Fundamentals lens —** Top pair on a safe river is a bet.
 >
 > **Intermediate lens —** Thin value means worse hands still call. Check the called EV, not just
 > the equity.
 >
-> **Advanced lens —** The opponent's line—check-call, check, check—caps the range. That is why
-> the bigger sizes win.
+> **Advanced lens —** The opponent's line — check-call, check, check — caps the range, so the
+> called branch pays. The size ranking assumes the same fold probability at every size; treat it
+> as pot-math sensitivity.
 >
 > **Pro lens —** Against a player who folds everything but two pair, the small size may be
 > better despite the lower EV at this seed; rerun with that profile.

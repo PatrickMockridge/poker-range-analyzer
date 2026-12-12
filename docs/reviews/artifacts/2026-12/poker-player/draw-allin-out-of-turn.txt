@@ -1,0 +1,22 @@
+Five-card draw, heads-up, route ?example=draw-pat-flush-value&setup=1
+- Opponent (BB) stack set to 40. Action line cleared.
+- Hero (BTN) raised to 40; Opponent called 20 and went all-in.
+- Draw street: header says "You (BTN) to act". The entry offered Stand pat and Draw 1-5.
+  The all-in Opponent (BB) had not drawn.
+- Clicked Draw 3 for the hero.
+- Live region: "You (BTN): Draw 3 recorded on draw."
+- Header then says "Opponent (BB) to act", but the entry shows:
+  "It is not You (BTN)'s turn to act"
+  Replay validation: OUT_OF_TURN — It is not You (BTN)'s turn to act.
+  No draw controls were available for the all-in opponent.
+
+Rule sources:
+- src/engine/hand/replay.ts:68-82  findNextDrawer includes all-in seats; only folded skip.
+- src/engine/hand/replay.ts:285-288  a new draw street starts with findNextDrawer(button).
+- src/engine/hand/replay.ts:831-837  firstToActOnNewStreet skips all-in seats.
+- src/engine/hand/replay.ts:874-888  nextActorContext uses firstToActOnNewStreet when roundClosed.
+- src/components/analyzer/VariantActionEntry.tsx:90-92,189  the draw entry is built from
+  nextActorContext.
+- docs/games.md / book reference: all-in players still draw; folded seats are skipped.
+
+Screenshot: draw-allin-draw.png (draw street, all-in opponent, hero shown to act).

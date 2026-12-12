@@ -1,0 +1,66 @@
+Book audit excerpts (build 3307e26)
+
+1. "Sevens full" — wrong hand name.
+- src/examples/definitions/mixed.ts:7: title "The short stack makes sevens full".
+- book/src/examples/worked-tough-spots.md:194: heading "Example 2: the short stack makes sevens full".
+- Board is Qh 8s 3d 2c 7s; short stack holds 7c 7d. There is no pair on the board, so the hand
+  is a set of sevens. The same chapter's body at :263 correctly says "the short stack's set of
+  sevens wins the main pot."
+- The app's example selector repeats the title.
+
+2. Combination support — 63 vs 71.
+- book/src/examples/worked-tough-spots.md:79: "The support is 63 combinations."
+- :115: "the raw 71-combination support."
+- The table above :79 sums to 63.
+
+3. Thin-value drill — a size-up lesson from a size-independent response model.
+- book/src/drills/holdem-drills.md:286-292: "the larger sizes keep adding value...
+  size up"; "The larger sizes keep the same fold equity and raise the called branch".
+- book/src/examples/generated/drill-holdem-thin-value-river.md:13-17: every size has 75.0%
+  fold equity; Bet 880 is best.
+- docs/limitations.md:10-12 and reference/assumptions-and-limits.md:72-77 disclose that fold
+  probability is bucket-based, not size-based.
+- The drill body does not restate that the sizing conclusion is an artefact of the response
+  model; the "Pro lens" only suggests rerunning with another profile.
+
+4. Omaha nut-low drill — fold-equity claim contradicted by its table.
+- book/src/drills/omaha-drills.md:36-43: "raising is better because the opponent can fold" and
+  "the raise wins more because the opponent can fold".
+- book/src/examples/generated/drill-omaha-nut-low-turn-price.md:19-20: Raise 80 and Raise 160
+  both have foldEquity 0.0%, allFoldProbability 0.
+
+5. Six profiles, four in the grids.
+- book/src/part-3-engine/profiles-and-trust.md defines Balanced, Tight, LAG, Passive, Calling
+  Station, Bluffy.
+- src/examples/checks.ts:367 SENSITIVITY_PROFILES = balanced, tight, lag, bluffy. No generated
+  sensitivity row uses passive or station.
+
+6. Sensitivity table — book surface vs app.
+- book/src/math/model-risk-and-decision-stability.md:117-124: "In the analyzer ... read the
+  sensitivity block" then "Change the profile and trust in the Profile tab and rerun; the table
+  should reproduce the same values."
+- The app's EV tab has Profile and Trust controls but no sensitivity block or sweep control;
+  river-ev-no-sensitivity.png is the EV tab for that example.
+
+7. Range/nut advantage — precise definition, no app readout.
+- book/src/math/ranges-as-distributions.md:80-106 defines range advantage as CDF/FOSD and nut
+  advantage as mass above a threshold.
+- The app's Composition tab shows value/medium/draw/air shares, not a CDF or a threshold; no
+  app-manual chapter bridges the definition to the buckets.
+
+8. "Every formula is derived."
+- book/src/math/overview.md:121-124 promises "Every formula is derived."
+- The blocker score, draw-quality weights, and percentile bucket thresholds are model
+  parameters, labelled as choices elsewhere (math/ranges-as-distributions.md:53-63,110-148),
+  but not derived.
+
+9. "Feature tables compute blockers."
+- book/src/part-6-tiers/advanced-pro.md:39: "The analyzer's feature tables compute blockers,
+  and the EV tab shows the consequences."
+- The app exposes no feature or blocker table; blocker scores are internal to the belief and
+  policy code (engine/belief/features.ts).
+
+10. Paper-check rounding.
+- book/src/drills/holdem-drills.md:138-140 reconstructs the c-bet with 67.2% (expected fold
+  equity) while the table's EV uses the sampled 67.85%; :289-292 uses 75.0% against 75.4%.
+  The book explains expected vs sampled elsewhere, but not at the drill's paper check.

@@ -302,6 +302,17 @@ describe('variant state', () => {
     expect(toHandState(state).variant).toBe('omaha-hilo');
   });
 
+  it("trims an over-cap Hold'em table and clamps the button when switching to draw", () => {
+    let state = initial();
+    for (let i = 0; i < 8; i++) state = analyzerReducer(state, { type: 'ADD_SEAT' });
+    state = analyzerReducer(state, { type: 'SET_BUTTON', seatId: 9 });
+    expect(state.seats).toHaveLength(10);
+    state = analyzerReducer(state, { type: 'SET_VARIANT', variant: 'five-card-draw' });
+    expect(state.seats).toHaveLength(5);
+    expect(state.buttonSeatId).toBeLessThan(5);
+    expect(state.seats.map((seat) => seat.id)).toEqual([0, 1, 2, 3, 4]);
+  });
+
   it('stores variant patterns, ranges, and exact five-card hands', () => {
     let state = initial();
     state = analyzerReducer(state, { type: 'SET_VARIANT', variant: 'five-card-draw' });

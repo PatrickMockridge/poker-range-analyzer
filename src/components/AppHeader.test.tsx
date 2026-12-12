@@ -11,6 +11,8 @@ function renderHeader(overrides: Partial<Parameters<typeof AppHeader>[0]> = {}) 
     badges: ['badge one', 'badge two'],
     precision: 'standard' as const,
     onPrecision: vi.fn(),
+    seed: null,
+    onSeed: vi.fn(),
     mode: 'analyzer' as const,
     onMode: vi.fn(),
     showExamples: true,
@@ -81,6 +83,27 @@ describe('control: app.precision', () => {
     expect(select.value).toBe('fast');
     fireEvent.change(select, { target: { value: 'precise' } });
     expect(props.onPrecision).toHaveBeenCalledWith('precise');
+  });
+});
+
+describe('control: app.seed', () => {
+  it('projects the seed and dispatches a whole number or null', () => {
+    const props = renderHeader({ seed: 123 });
+    const input = control('app.seed') as HTMLInputElement;
+    expect(input.value).toBe('123');
+    fireEvent.change(input, { target: { value: '456' } });
+    expect(props.onSeed).toHaveBeenCalledWith(456);
+    fireEvent.change(input, { target: { value: '' } });
+    expect(props.onSeed).toHaveBeenCalledWith(null);
+  });
+});
+
+describe('control: app.seed-error', () => {
+  it('rejects an invalid seed without dispatching it', () => {
+    const props = renderHeader({ seed: null });
+    fireEvent.change(control('app.seed'), { target: { value: '-1' } });
+    expect(output('app.seed-error')).toHaveTextContent('whole number');
+    expect(props.onSeed).not.toHaveBeenCalled();
   });
 });
 

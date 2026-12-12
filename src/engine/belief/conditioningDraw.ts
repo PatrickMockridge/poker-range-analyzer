@@ -441,7 +441,9 @@ export function conditionDrawHand(options: DrawConditioningOptions): DrawConditi
     }
   }
 
-  // All-in seats skip the draw and stand pat; convert them if a draw round ran.
+  // Incomplete action lines: a non-folded seat with no draw record is treated as standing pat
+  // for conditioning. The draw round itself includes all-in seats; this fallback should only
+  // cover a line that stops before the seat's recorded draw.
   const hadDraw = hand.actions.some((action) => action.kind === 'draw');
   if (hadDraw) {
     for (let seatId = 0; seatId < hand.seats.length; seatId++) {

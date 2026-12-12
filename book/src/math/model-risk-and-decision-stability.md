@@ -116,12 +116,15 @@ The classification is the output. A single EV number is an input to it.
 
 ## In the analyzer
 
-Open the river hand on the EV tab and read the sensitivity block:
+Open the river hand on the EV tab. The sensitivity grid below is a generated **book** table, not
+an analyzer panel; it is reproduced by changing the profile and trust in the Profile tab and
+rerunning the EV job:
 
 <a class="open-in-analyzer" data-example="holdem-river-second-pair" data-tab="ev" data-setup="0" href="../../?example=holdem-river-second-pair&amp;tab=ev&amp;setup=0">Open the river hand on the EV tab ↗</a>
 
 The profile and trust tables are the grid. Change the profile and trust in the Profile tab and
-rerun; the table should reproduce the same values. Then open the turn semi-bluff:
+rerun; the table should reproduce the same values. The app has no sweep control, so each cell is
+a manual rerun. Then open the turn semi-bluff:
 
 <a class="open-in-analyzer" data-example="holdem-turn-semi-bluff" data-tab="ev" data-setup="0" href="../../?example=holdem-turn-semi-bluff&amp;tab=ev&amp;setup=0">Open the turn semi-bluff on the EV tab ↗</a>
 

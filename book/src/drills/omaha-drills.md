@@ -34,13 +34,14 @@ pot, 40. Call, fold, or raise?
 {{#include ../examples/generated/drill-omaha-nut-low-turn-price.md}}
 
 **Read it this way:** the hand has a large low share and a small high share. Calling is
-profitable; raising is better because the opponent can fold and because the extra money goes in
-while you hold the nut low draw. The 2+3 rule matters: both hole cards must play, and A2 plays.
+profitable; raising is better because the extra money goes in while you hold the nut low draw.
+The table reports 0.0% fold equity, so the raise's edge is entirely the called branch, not
+folds. The 2+3 rule matters: both hole cards must play, and A2 plays.
 
 **Paper check:** the call price is `40 / (80 + 40) = 33.3%`; the table's equity is 57.6%, so the
 call clears it by a wide margin. The call EV is 29.1; the raise to 160 is 47.2. The raise wins
-more because the opponent can fold and because the extra chips go in while the low draw is
-live.
+more because the extra chips go in while the low draw is live and the opponent's range is
+value-heavy; with 0.0% fold equity, do not attribute the edge to folds.
 
 > **Fundamentals lens —** The nut low draw is worth continuing. Call at least.
 >

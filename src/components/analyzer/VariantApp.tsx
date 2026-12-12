@@ -314,6 +314,8 @@ export function VariantApp({
         ]}
         precision={state.ui.precision}
         onPrecision={(precision) => dispatch({ type: 'SET_PRECISION', precision })}
+        seed={state.ui.seed}
+        onSeed={(seed) => dispatch({ type: 'SET_SEED', seed })}
         mode={mode}
         onMode={onMode}
         loadedExample={state.loadedExample}
@@ -343,6 +345,7 @@ export function VariantApp({
         onEditStartingRange={(seatId) => dispatch({ type: 'SELECT_SEAT', seatId })}
         onClearActions={() => dispatch({ type: 'RESET_ACTIONS' })}
         onReset={() => dispatch({ type: 'RESET_HAND' })}
+        onLoadSpot={(spot) => dispatch({ type: 'LOAD_SPOT', state: spot })}
         onVariant={(variant) => dispatch({ type: 'SET_VARIANT', variant })}
         onBetting={(betting) => dispatch({ type: 'SET_BETTING_STRUCTURE', betting })}
         onFixedLimit={(field, value) =>

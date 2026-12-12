@@ -1,0 +1,19 @@
+Five-card draw, route ?example=draw-missed-flush-bluff, truncated to predraw.
+
+EV tab:
+  variant.ev.notes: "Post-draw EV only. Pre-draw EV needs the draw and a second betting round."
+  Run EV remains disabled at predraw (next actor: You (BTN) · predraw).
+
+Equity tab:
+  variant.equity.draw-note: "Run equity after the draw round. Pre-draw equity requires
+  simulating the draw and the second betting round."
+  Run equity remains disabled at predraw.
+
+Book:
+- part-5-format-strategy/draw-strategy.md:61-63 teaches drawing with the right price and says
+  the analyzer's EV tab compares the fixed-size bet with checking and calling.
+- reference/assumptions-and-limits.md and docs/limitations.md state draw equity/EV are
+  postdraw-only.
+- The app manual does not tell the reader that the predraw decision cannot be analysed.
+
+Screenshots: draw-predraw-ev.png, draw-predraw-equity.png.
