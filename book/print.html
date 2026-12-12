@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-40661822.js"></script>
+        <script src="toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -218,7 +218,8 @@ should play.</li>
 </ol>
 <p><a href="#where-youre-losing">Part I</a> names each leak, explains why it survives after the
 basics, and maps it to the chapters and drills that fix it. Read it first. It is the reason the
-rest of the book exists.</p>
+rest of the book exists. A short <a href="#the-notebook-lab-from-leak-to-evidence">notebook lab map</a> follows
+the diagnosis and maps each leak to the notebook that measures it.</p>
 <p>Every strategy, math, and example chapter ends with four lenses: <strong>Fundamentals</strong>,
 <strong>Intermediate</strong>, <strong>Advanced</strong>, and <strong>Pro</strong>. The lenses are not difficulty labels for the
 reader. They are four different questions about the same hand. A strong player still needs the
@@ -242,6 +243,7 @@ derives it. The table is the map from question to chapter to app surface.</p>
 <tr><td>How much can I trust a sampled number?</td><td><a href="#monte-carlo-variance-and-confidence">Monte Carlo</a></td><td>Equity tab, precision and seed sweep</td></tr>
 <tr><td>Who wins which chips?</td><td><a href="#side-pots-split-pots-and-settlement">Settlement</a></td><td>Pots and Equity, side pot and Omaha quartering</td></tr>
 <tr><td>Is the decision robust to my assumptions?</td><td><a href="#model-risk-and-decision-stability">Model risk</a></td><td>EV tab, generated sensitivity table</td></tr>
+<tr><td>How do I measure a leak?</td><td><a href="#the-notebook-lab-from-leak-to-evidence">Notebook lab</a></td><td>Notebooks 01–08, executed HTML</td></tr>
 </tbody>
 </table>
 </div>
@@ -320,12 +322,14 @@ format-specific strategy.</p>
 hand arithmetic, and engine-generated numbers. <a href="#how-to-use-the-drills">Part IX</a> contains
 twelve one-decision drills. <a href="#the-intermediate-plateau-habits-and-a-practice-plan">Part X</a> is progression:
 the intermediate plateau, the advanced game, and one hand analyzed at four levels.
-<a href="#statistical-notebooks-how-to-use-them">Part XI</a> is the statistical notebook extension: eight runnable notebooks
-that count combinations, map range edge and variance, and draw the EV, confidence, and Bayesian
-flows that the math chapters derive. The notebooks use a separate, parity-checked Python model;
-they are labelled as notebook simulations, not analyzer runs. The
-<a href="#refresher-a-poker-hand-from-deal-to-showdown">Refresher</a> and <a href="#range-notation-reference">Reference</a>
-collect the rules, notation, formulas, glossary, model assumptions, and a 30-day study plan.</p>
+<a href="#statistical-notebooks-the-reference-shelf">Part XI</a> is the statistical notebook reference shelf: eight runnable
+notebooks that count combinations, map range edge and variance, and draw the EV, confidence, and
+Bayesian flows that the math chapters derive. Start from the
+<a href="#the-notebook-lab-from-leak-to-evidence">Part I notebook lab map</a>; the shelf is the full treatment.
+The notebooks use a separate, parity-checked Python model; they are labelled as notebook
+simulations, not analyzer runs. The <a href="#refresher-a-poker-hand-from-deal-to-showdown">Refresher</a> and
+<a href="#range-notation-reference">Reference</a> collect the rules, notation, formulas, glossary, model
+assumptions, and a 30-day study plan.</p>
 <p>There are two reading paths. <strong>Math first</strong> (recommended) reads Part II before the manual; you
 will recognize each control as the instrument for a derivation you have already seen. <strong>App
 first</strong> reads Part III, then Part II; you will have buttons in mind when the notation arrives.
@@ -403,12 +407,19 @@ semi-bluffs, bluffs, marginal hands, and strong opponents.</li>
 5-card draw; <a href="#omaha-hi-lo-strategy-scoop-quarter-counterfeit">Part VII</a> is format strategy.</li>
 <li><a href="#worked-holdem-hands">Part VIII</a> has eight worked hands. <a href="#how-to-use-the-drills">Part IX</a>
 has twelve one-decision drills.</li>
+<li><a href="#the-intermediate-plateau-habits-and-a-practice-plan">Part X</a> is progression: the intermediate plateau,
+the advanced game, and one hand analyzed at four levels.</li>
+<li><a href="#statistical-notebooks-the-reference-shelf">Part XI</a> is the statistical notebook reference shelf. The
+<a href="#the-notebook-lab-from-leak-to-evidence">notebook lab</a> is the Part I reading order: each leak maps to a notebook, a
+figure, and one parameter to change.</li>
 <li>The <a href="#refresher-a-poker-hand-from-deal-to-showdown">Refresher</a> is optional. It is there for the
 rules and arithmetic you may want to check, not because this book assumes you need them.</li>
 </ul>
 <p>Before you read the leaks, try the self-test: count the combinations in a range, price a call,
 and state one posterior in words. If any of the three is uncomfortable, Part II is the place to
 start.</p>
+<p>If you want the evidence behind a leak before the fix, start with the
+<a href="#the-notebook-lab-from-leak-to-evidence">notebook lab</a>.</p>
 <h2 id="the-four-lenses"><a class="header" href="#the-four-lenses">The four lenses</a></h2>
 <p>Strategy chapters end with four lenses: <strong>Fundamentals</strong>, <strong>Intermediate</strong>, <strong>Advanced</strong>, and
 <strong>Pro</strong>. They are four questions about the same hand, not four reader levels.</p>
@@ -440,6 +451,139 @@ you need.</p>
 under a tighter and a looser opponent.</p>
 <p><strong>Pro lens —</strong> The most profitable adjustment is usually not a different hand; it is a better
 assumption about the player across the table.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="the-notebook-lab-from-leak-to-evidence"><a class="header" href="#the-notebook-lab-from-leak-to-evidence">The notebook lab: from leak to evidence</a></h1>
+<p>Part I names four leaks. Each one is a decision made without a number: the price, the
+combinations, the fold frequency, or the range that continues. The notebooks are the bench where
+you can make those numbers yourself.</p>
+<p>This chapter is the reading order. Each leak points to the notebook that measures it, the figure
+to read first, and one parameter to change. The full reference shelf is
+<a href="#statistical-notebooks-the-reference-shelf">Part XI</a>; the Refresher labs are at the back of the book.</p>
+<h2 id="the-broad-map"><a class="header" href="#the-broad-map">The broad map</a></h2>
+<p>The first job is to see where a range decision is worth making. The notebooks build a designed
+grid of 54 river spots: six boards, three hero range constructions, three villain ranges, and
+three bet sizes, with paired trials at each spot. Notebook 01 counts the combination space;
+<a href="#where-range-edge-lives">02 Where range edge lives</a> measures the grid;
+<a href="#noise-significance-and-power">03 Noise, significance, and power</a> separates an edge from the
+noise around it.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/edge-by-board.png" alt="Heatmap of mean action edge by river board and hero construction versus villain range" />
+  <figcaption>Mean action edge by river board and hero construction in a designed 54-spot grid. Cells are simulations, not population estimates. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<p>The rows are boards; the columns are hero construction and villain range; the colour is the mean
+edge of the best action over checking. Notebook 02 also plots each spot’s edge against its
+outcome SD: the upper-right of that scatter is high edge and high variance, where the decision is
+real but one session cannot confirm it. A spot with a large outcome swing and no edge is a trap,
+not an opportunity.</p>
+<p>The map is a way to ask better questions. It is not a chart of what to play, and it is not a
+sample of real opponents.</p>
+<h2 id="two-tracks"><a class="header" href="#two-tracks">Two tracks</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Track</th><th>Notebooks</th><th>Use it when</th></tr>
+</thead>
+<tbody>
+<tr><td>Broad analysis</td><td>01–03</td><td>You want to know where range play creates edge, how large the outcome variance is, and whether a result is distinguishable from noise.</td></tr>
+<tr><td>Teaching</td><td>04–08</td><td>You want the chart behind a formula: EV trees, range shape, Bayes, fold equity, and variance.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The broad notebooks are the map. The teaching notebooks are the derivations behind the map’s
+axes. You do not have to read them in number order.</p>
+<h2 id="leak-to-lab-map"><a class="header" href="#leak-to-lab-map">Leak-to-lab map</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Leak</th><th>Broad analysis</th><th>Teaching lab</th><th>Figure to read first</th></tr>
+</thead>
+<tbody>
+<tr><td>All four: why results are noisy</td><td>01, 02, 03</td><td>—</td><td><code>edge-variance-map</code></td></tr>
+<tr><td>Overpairs and bluff-catching</td><td>03</td><td>04, 06</td><td><code>call-ev-curve</code></td></tr>
+<tr><td>Draw overplay</td><td>02</td><td>04, 07</td><td><code>fold-equity-sankey</code></td></tr>
+<tr><td>Semi-bluff frequency and sizing</td><td>02</td><td>07, 04</td><td><code>ev-size-curve</code></td></tr>
+<tr><td>Wet-board big pots</td><td>02</td><td>05</td><td><code>edge-by-board</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The two draw leaks share <a href="#draws-and-semi-bluffs-you-overplay">Draws and semi-bluffs you overplay</a>; its lab
+covers both the call price and the bet size.</p>
+<p>The leak chapters carry the short version of each lab. The notebook chapters carry the full
+figures, the generated findings, and the lab prompts. A prompt that changes a notebook parameter
+is a local experiment, not a new book result; rebuild and review the artifacts before treating it
+as one.</p>
+<h2 id="refresher-labs"><a class="header" href="#refresher-labs">Refresher labs</a></h2>
+<p>The optional Refresher has two labs of its own. They are for checking the arithmetic, not for
+learning the subject for the first time.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Refresher chapter</th><th>Notebooks</th><th>Figure to read first</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#refresher-equity-pot-odds-and-expected-value">Equity, pot odds, and EV</a></td><td>04, 07</td><td><code>bet-branch-bars</code></td></tr>
+<tr><td><a href="#refresher-ranges-sizing-and-the-four-buckets">Ranges, sizing, and the four buckets</a></td><td>01, 06</td><td><code>equity-sensitivity</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The rules and position refreshers do not have a lab. The notebook model is Hold’em-only and holds
+position fixed; it does not model realization or future streets. Notebook 05 states that limit
+directly.</p>
+<h2 id="how-to-run-a-lab"><a class="header" href="#how-to-run-a-lab">How to run a lab</a></h2>
+<ol>
+<li><strong>Read the book section.</strong> The lab box in the leak chapter names the question and the figure.</li>
+<li><strong>Open the executed notebook.</strong> Each notebook chapter links to its <code>html/</code> export. It is the
+full run, with no Python installation.</li>
+<li><strong>Download the source when you want to change something.</strong> Each chapter links to a clean
+<code>.ipynb</code>. The broad notebooks load the committed datasets; the teaching notebooks compute
+their small examples live.</li>
+<li><strong>Change one thing at a time.</strong> Move the price, the trust, the range, or the board. Write down
+what you expect before you rerun. The change is the lesson.</li>
+</ol>
+<p>The executed HTML is a static export. A local experiment is not a book result until the artifact
+is rebuilt and reviewed. The full local workflow is in
+<a href="#statistical-notebooks-the-reference-shelf">Part XI</a>.</p>
+<h2 id="the-model-is-not-the-app"><a class="header" href="#the-model-is-not-the-app">The model is not the app</a></h2>
+<p>The notebooks use a pure-Python Hold’em teaching model. They share the analyzer’s card and class
+encoding, river bucket rule, and profile tables, and are parity-checked against the analyzer
+engine at the evaluator, combination-count, range, feature, and exact-equity boundaries. They are
+still a separate model:</p>
+<ul>
+<li>one street; opponents fold or call;</li>
+<li>no re-raises, future streets, implied odds, ICM, or equilibrium;</li>
+<li>fold probability is bucket-based and size-independent;</li>
+<li>Monte Carlo equity, with exact enumeration only on complete boards and small matchups;</li>
+<li>profiles are behavioural assumptions, not GTO and not measurements of real players.</li>
+</ul>
+<p>Every notebook figure and generated table is labelled <strong>notebook model · not an analyzer run</strong>.
+The app’s own limits are in <a href="#assumptions-and-limits">Assumptions and limits</a>.</p>
+<h2 id="start-here-1"><a class="header" href="#start-here-1">Start here</a></h2>
+<ul>
+<li><strong>You fold or call too often with one pair.</strong> Start with
+<a href="#pot-odds-and-ev-trees">04 Pot odds and EV trees</a>, then
+<a href="#bayesian-range-updating">06 Bayesian range updating</a>.</li>
+<li><strong>You overplay draws.</strong> Start with
+<a href="#fold-equity-and-sizing">07 Fold equity and sizing</a>, then
+<a href="#pot-odds-and-ev-trees">04 Pot odds and EV trees</a>.</li>
+<li><strong>You lose big pots on wet boards.</strong> Start with
+<a href="#range-advantage-and-equity-realization">05 Range advantage and equity realization</a>, then
+<a href="#where-range-edge-lives">02 Where range edge lives</a>.</li>
+<li><strong>You want to know whether the result is real.</strong> Start with
+<a href="#noise-significance-and-power">03 Noise, significance, and power</a>, then
+<a href="#variance-bankroll-and-win-rate-significance">08 Variance, bankroll, and win-rate significance</a>.</li>
+<li><strong>You are not sure which leak is yours.</strong> Read the first figure above, then open
+<a href="#combinations-and-the-shape-of-equity">01 Combinations and the shape of equity</a> and start counting.</li>
+</ul>
+<blockquote>
+<p><strong>Fundamentals lens —</strong> Count the combinations before reading the chart. A range is a count of
+hands, not a feeling.</p>
+<p><strong>Intermediate lens —</strong> Separate the price from the range. The same hand can be a call at one
+size and a fold at another.</p>
+<p><strong>Advanced lens —</strong> Change one assumption at a time, and name whether the movement was sampling
+noise, model sensitivity, or a different branch.</p>
+<p><strong>Pro lens —</strong> A notebook result is evidence about a model, not a verdict about a player. The
+value is in knowing which assumption the answer depends on.</p>
 </blockquote>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="overpairs-and-the-bluffing-problem"><a class="header" href="#overpairs-and-the-bluffing-problem">Overpairs and the bluffing problem</a></h1>
@@ -514,6 +658,24 @@ balanced −23.3, tight −9.3, lag −32.2, bluffy −42.0. Every cell is negat
 robust to the profile assumptions in the grid. That is a stronger statement than “the tight
 profile says fold.” See <a href="#probability-price-and-the-odds-of-improving">Probability and price</a> and
 <a href="#bayes-likelihood-and-the-posterior-range">Bayes and beliefs</a>.</p>
+<h2 id="notebook-lab"><a class="header" href="#notebook-lab">Notebook lab</a></h2>
+<p>The call tree above is the same identity notebook 04 draws. The figure shows every call threshold
+at once, not a new estimate of this hand.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/call-ev-curve.png" alt="Call EV lines for three bet sizes, crossing zero at their break-even equities" />
+  <figcaption>Call EV is linear in equity; each bet crosses zero at its own break-even price. Notebook model; not an analyzer run. Full treatment in [04 Pot odds and EV trees](../notebooks/04-ev-trees.md).</figcaption>
+</figure>
+<blockquote>
+<p><strong>Notebook lab — price and posterior.</strong>
+In <a href="#lab-prompts-3">04 Pot odds and EV trees</a>, change the call table
+from <code>[50, 93, 140, 210]</code> to <code>[33, 75, 125]</code>. In
+<a href="#lab-prompts-5">06 Bayesian range updating</a>, move the trust step from
+<code>0.8</code> to <code>0.0</code>, then <code>1.0</code>.</p>
+<p><strong>Observe:</strong> the break-even equity <code>B/(P+2B)</code> rises with the bet. Trust changes the posterior’s
+shape and the mass it retains; it does not turn a weak hand into a strong one. The model has no
+re-raise or future street, so treat both as arithmetic, not a verdict.</p>
+<p><strong>Reading order:</strong> <a href="#the-notebook-lab-from-leak-to-evidence">the Part I notebook lab</a>.</p>
+</blockquote>
 <h2 id="what-to-practice"><a class="header" href="#what-to-practice">What to practice</a></h2>
 <ul>
 <li><a href="#holdem-drills">Thin value with top pair on the river</a> — the other side of the
@@ -607,6 +769,22 @@ required equity is <code>140/560 = 25%</code>. The generated equity is 23.1% ±1
 −8.1 ±6.0. That is close, not a clear fold. The price is the call price <code>B/(P + 2B)</code>, not the
 bluff frequency <code>B/(P + B)</code>. See <a href="#probability-price-and-the-odds-of-improving">Probability and price</a> and
 <a href="#expectation-and-the-decision-tree">Expectation and the decision tree</a>.</p>
+<h2 id="notebook-lab-1"><a class="header" href="#notebook-lab-1">Notebook lab</a></h2>
+<p>A semi-bluff is a fold branch plus a called branch. Notebook 07 draws that split.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/fold-equity-sankey.png" alt="Sankey diagram splitting a bet&#39;s probability into fold and called branches, then into their endpoints" />
+  <figcaption>Probability mass splits into the fold and called branches; the labels carry the chip contributions. Notebook model; not an analyzer run. Full treatment in [07 Fold equity and sizing](../notebooks/07-fold-equity.md).</figcaption>
+</figure>
+<blockquote>
+<p><strong>Notebook lab — two ways to win.</strong>
+In <a href="#lab-prompts-6">07 Fold equity and sizing</a>, change the spot id
+from <code>dry-ace-high-polarized-balanced</code> to <code>connected-low-balanced-loose</code>. In
+<a href="#lab-prompts-3">04 Pot odds and EV trees</a>, change the bet list.</p>
+<p><strong>Observe:</strong> when the called branch is positive, <code>F* = 0</code>; folds are a bonus. When it is
+negative, <code>F* = |C|/(P+|C|)</code>. The Sankey widths are probabilities, not chips. The model holds
+fold probability constant across sizes, so a size ranking is pot math.</p>
+<p><strong>Reading order:</strong> <a href="#the-notebook-lab-from-leak-to-evidence">the Part I notebook lab</a>.</p>
+</blockquote>
 <h2 id="what-to-practice-1"><a class="header" href="#what-to-practice-1">What to practice</a></h2>
 <ul>
 <li><a href="#holdem-drills">Combo draw facing a turn bet</a> — the call side of the same
@@ -700,6 +878,24 @@ pot and a 400 side pot. The hero wins 400 chips (30.8% of 1,300) and the short s
 (69.2%). A large pot is not a large edge; the layers show the edge. See
 <a href="#ranges-as-distributions">Ranges as distributions</a> and
 <a href="#side-pots-split-pots-and-settlement">Side pots and settlement</a>.</p>
+<h2 id="notebook-lab-2"><a class="header" href="#notebook-lab-2">Notebook lab</a></h2>
+<p>“Whose range does this board favor?” is a statement about a distribution. Notebook 02 measures
+action edge by board and range construction; notebook 05 draws the CDF.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/range-cdf.png" alt="Cumulative distribution curves for tight and loose ranges on the same river board" />
+  <figcaption>A lower CDF means more mass at stronger percentiles. Exact enumeration on the complete board; no Monte Carlo interval. The uncertainty is in the range and board assumptions, not the count. Notebook model; not an analyzer run. Full treatment in [05 Range advantage and equity realization](../notebooks/05-range-advantage.md).</figcaption>
+</figure>
+<blockquote>
+<p><strong>Notebook lab — board, range, and pot size.</strong>
+In <a href="#lab-prompts-1">02 Where range edge lives</a>, restrict the frame to
+one board before plotting: <code>frame = frame[frame["board"] == "connected-low"]</code>. In
+<a href="#lab-prompts-4">05 Range advantage and equity realization</a>,
+change the CDF entry from <code>beliefs["cdfs"][0]</code> to <code>[1]</code>.</p>
+<p><strong>Observe:</strong> the board that favors one construction for small bets may not favor it for large
+ones. Range advantage is the whole CDF; nut advantage is the top tail. The quadrant lines are
+medians of this grid, not universal thresholds.</p>
+<p><strong>Reading order:</strong> <a href="#the-notebook-lab-from-leak-to-evidence">the Part I notebook lab</a>.</p>
+</blockquote>
 <h2 id="what-to-practice-2"><a class="header" href="#what-to-practice-2">What to practice</a></h2>
 <ul>
 <li><a href="#holdem-drills">Continuation bet on a dry king-high flop</a> — the board where top
@@ -850,9 +1046,11 @@ You will recognize each control as the instrument for a derivation you have alre
 notation arrives. The risk is that the app’s vocabulary arrives before the reasons; the math
 part is still the place where the reasons live.</p>
 <p>Either way, keep the analyzer open in a second tab. Each chapter ends with a hand to load and
-one thing to change. If you want to change the sample space itself, the
-<a href="#statistical-notebooks-how-to-use-them">statistical notebooks</a> extend these derivations with runnable Python,
-plots, and Sankey flows; their numbers are labelled notebook simulations, not analyzer runs.</p>
+one thing to change. If you want to change the sample space itself, start with the
+<a href="#the-notebook-lab-from-leak-to-evidence">Part I notebook lab map</a>; the
+<a href="#statistical-notebooks-the-reference-shelf">statistical notebook shelf</a> extends these derivations with runnable
+Python, plots, and Sankey flows. Their numbers are labelled notebook simulations, not analyzer
+runs.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> A decision is a price and a belief. If you cannot state both, you are
 guessing.</p>
@@ -904,6 +1102,10 @@ of one hand.”</p>
   <img src="images/notebooks/class-combo-counts.png" alt="13 by 13 grid of hand classes annotated with 6, 4, or 12 combinations" />
   <figcaption>The class grid with its concrete combination count. Pairs carry 6, suited non-pairs 4, offsuit non-pairs 12. Exact combinatorics from the statistical notebook; not an analyzer run.</figcaption>
 </figure>
+<p>The asymmetry is the point: a half-weight offsuit class moves six times as many combinations as a
+half-weight suited class. Notebook 01 counts the same grid and then varies the opponent’s range;
+its lab prompt changes the dead cards and recounts <code>AA</code>, <code>KK</code>, and <code>AKs</code>. <a href="#lab-prompts">Notebook lab:
+01</a>.</p>
 <h2 id="card-removal"><a class="header" href="#card-removal">Card removal</a></h2>
 <p>Every card you can see is unavailable to the opponent. Remove it before counting.</p>
 <p>Suppose you hold <span class="card black">A♠</span> <span class="card red">K♦</span>. Consider
@@ -1208,6 +1410,9 @@ enough to pay for the second.</p>
   <img src="images/notebooks/call-ev-curve.png" alt="Call EV lines for three bet sizes, crossing zero at their break-even equities" />
   <figcaption>Call EV is linear in equity; each bet crosses zero at its own break-even price. Notebook model at the recorded seed and trial count; not an analyzer run.</figcaption>
 </figure>
+<p>Each line crosses zero at its own <code>B/(P+2B)</code>. The notebook’s call table lets you move the bet and
+watch every crossing; the bet list in the plot can be moved with it. <a href="#lab-prompts-3">Notebook lab:
+04</a>.</p>
 <h3 id="required-fold-equity"><a class="header" href="#required-fold-equity">Required fold equity</a></h3>
 <p>Set the bet EV to zero and solve for <code>F</code>:</p>
 <pre><code>F × P + (1 − F) × C = 0
@@ -1424,6 +1629,9 @@ expect the same curves.</p>
   <img src="images/notebooks/bayes-sankey.png" alt="Sankey diagram of prior hand weights flowing to posterior weights, with the total mass shrinking" />
   <figcaption>Prior to posterior at trust 0.8 for the toy river hands. Widths are unnormalized mass: prior times the trust-smoothed likelihood. The total shrinks from 22 effective combinations to 6.724 on purpose. Notebook model; not an analyzer run.</figcaption>
 </figure>
+<p>Ribbon width is unnormalized mass; the shares that downstream sampling uses are normalized within
+each step. Notebook 06 moves the trust and changes the prior and profile. <a href="#lab-prompts-5">Notebook lab:
+06</a>.</p>
 <h2 id="where-the-likelihood-comes-from"><a class="header" href="#where-the-likelihood-comes-from">Where the likelihood comes from</a></h2>
 <p>The profile supplies <code>L(h)</code>. For a bet, the model multiplies two pieces:</p>
 <pre><code>L(h) = effectiveBetFrequency(profile, bucket(h)) × betSizeMix[bucket(h)][size]
@@ -1614,6 +1822,9 @@ threshold. Those two numbers are how the next section makes “range advantage�
   <img src="images/notebooks/range-cdf.png" alt="Cumulative distribution curves for tight and loose ranges on the same river board" />
   <figcaption>Range CDFs on one complete board, with the top-tail mass annotated. Exact board enumeration; no sampling interval. The uncertainty is in the ranges and the board, not the count. Notebook model; not an analyzer run.</figcaption>
 </figure>
+<p>The whole curve is range advantage; the vertical gap at the high threshold is nut advantage.
+Notebook 05 draws the same comparison and its lab prompt changes the board and the CDF entry.
+<a href="#lab-prompts-4">Notebook lab: 05</a>.</p>
 <h2 id="range-advantage-and-nut-advantage"><a class="header" href="#range-advantage-and-nut-advantage">Range advantage and nut advantage</a></h2>
 <p><strong>Range advantage</strong> is not “my range is stronger on average” in the loose sense. It is a
 statement about the whole distribution. Range A has a range advantage over B if A’s CDF is at or
@@ -1772,6 +1983,10 @@ and it is the one the app uses for equity, EV, and the pooled shard intervals.</
   <img src="images/notebooks/ci-convergence.png" alt="Running mean of the paired bet-minus-check difference with a narrowing 95 percent confidence band" />
   <figcaption>A running paired estimate and its narrowing Wald band. One path is not a guarantee; the band is the normal approximation at each prefix, not a model-risk interval. Notebook simulation at the recorded seed and trial count; not an analyzer run.</figcaption>
 </figure>
+<p>The band narrows as <code>1/sqrt(n)</code>; one path is not a guarantee. Notebook 03 changes the sample and
+the exemplar, and notebook 08 shows the bankroll version of the same arithmetic. <a href="#lab-prompts-2">Notebook lab:
+03</a> · <a href="#lab-prompts-7">bankroll
+lab</a>.</p>
 <h2 id="the-sample-size-arithmetic"><a class="header" href="#the-sample-size-arithmetic">The sample-size arithmetic</a></h2>
 <p>Suppose you want a half-width of 1 percentage point at <code>p = 0.5</code>, the worst case:</p>
 <pre><code>1.96 × sqrt(0.25 / n) = 0.01
@@ -2066,6 +2281,16 @@ second. The assumptions list is the tool for the third.</p>
   <img src="images/notebooks/edge-variance-map.png" alt="Scatter of action edge against outcome standard deviation, colored by board family, with median quadrant lines" />
   <figcaption>Action edge versus outcome variance across 54 simulated river spots. The upper-right quadrant is high edge and high variance; point size is model sensitivity. Quadrant lines are medians of this grid, not universal thresholds. Notebook simulation; not an analyzer run.</figcaption>
 </figure>
+<p>The horizontal axis is the best action’s edge over checking; the vertical axis is the per-hand
+outcome SD. A point can move quadrants when the profile changes, and that movement is parameter
+error, not sampling noise. The point size is the spread of the best-action EV across the profile
+assumptions.</p>
+<blockquote>
+<p><strong>Notebook lab.</strong> <a href="#lab-prompts-1">02 Where range edge lives</a> lets you
+filter the grid to one board, move the quadrant threshold, and change the bet sizes. The
+<a href="#the-notebook-lab-from-leak-to-evidence">Part I lab map</a> shows where this figure sits in the
+leak diagnosis.</p>
+</blockquote>
 <h2 id="the-decision-region"><a class="header" href="#the-decision-region">The decision region</a></h2>
 <p>Let <code>θ</code> be the assumptions: the profile, the trust, the range, the precision. For a candidate
 set <code>A</code>, the model’s choice is:</p>
@@ -3646,6 +3871,10 @@ equity for a call is derived in
   <img src="images/notebooks/ev-size-curve.png" alt="Three EV-versus-bet-size curves for tight, balanced, and lag profiles, with a check baseline" />
   <figcaption>EV by size under three response profiles in one river spot. Fold probability is held constant across sizes, so the ranking is a pot-math and called-branch result, not a fold-frequency result. Notebook model; not an analyzer run.</figcaption>
 </figure>
+<p>The curves hold fold probability constant across sizes, which is why the ranking can look flat or
+reverse without the opponent’s response changing. Notebook 07 moves the spot and adds a profile;
+the size result is a pot-math result, not evidence that larger bets earn more folds. <a href="#lab-prompts-6">Notebook
+lab: 07</a>.</p>
 <h2 id="one-street-no-re-raises"><a class="header" href="#one-street-no-re-raises">One street, no re-raises</a></h2>
 <p>The EV model is deliberately narrow:</p>
 <ul>
@@ -7865,7 +8094,8 @@ and the model.</p>
 <h2 id="a-30-day-plan"><a class="header" href="#a-30-day-plan">A 30-day plan</a></h2>
 <ul>
 <li><strong>Days 1–5:</strong> read <a href="#where-youre-losing">Part I</a>. Pick the two leaks you
-recognize. Drill those before adding anything new.</li>
+recognize. Drill those before adding anything new. If you want the measurement behind a leak,
+use the <a href="#the-notebook-lab-from-leak-to-evidence">notebook lab</a> for the one you picked.</li>
 <li><strong>Days 6–10:</strong> read <a href="#the-mathematics-of-a-decision">Part II</a> for the arithmetic behind the leaks, then
 use <a href="#open-the-analyzer-and-load-a-hand">Part III</a> to build the two ranges that expose them:
 a tight early-position range and a wide button range.</li>
@@ -7992,6 +8222,14 @@ adjustment.</p>
   <img src="images/notebooks/bankroll-fan.png" alt="Fan chart of bootstrapped bankroll paths with a median line and 5th to 95th percentile band" />
   <figcaption>Bootstrapped 1,000-hand paths from one spot's payoff distribution. The fan is resampling variability under the model, not a forecast; hand independence and the one-spot strategy are assumptions. Notebook model; not an analyzer run.</figcaption>
 </figure>
+<p>This is one spot’s bootstrap, not a forecast. Independence and the one-spot strategy are
+assumptions; a real session changes tables, opponents, and stack depths. Notebook 08 changes the
+path count, the hand count, and the spot.</p>
+<blockquote>
+<p><strong>Notebook lab.</strong> <a href="#lab-prompts-7">08 Variance, bankroll, and win-rate significance</a>
+lets you widen the fan and compare the win-rate arithmetic. The
+<a href="#the-notebook-lab-from-leak-to-evidence">Part I lab map</a> connects it to the leak diagnosis.</p>
+</blockquote>
 <h2 id="the-study-loop"><a class="header" href="#the-study-loop">The study loop</a></h2>
 <p>A pro-level study loop:</p>
 <ol>
@@ -8237,14 +8475,51 @@ model’s blind spot is your edge.</p>
 <li><a href="#holdem-drills">Combo draw facing a turn bet</a></li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="statistical-notebooks-how-to-use-them"><a class="header" href="#statistical-notebooks-how-to-use-them">Statistical notebooks: how to use them</a></h1>
+<h1 id="statistical-notebooks-the-reference-shelf"><a class="header" href="#statistical-notebooks-the-reference-shelf">Statistical notebooks: the reference shelf</a></h1>
+<blockquote>
+<p><strong>Start in Part I.</strong> The reader-facing reading order is
+<a href="#the-notebook-lab-from-leak-to-evidence">the notebook lab map</a>. This page is the full shelf:
+every notebook, its Part I and Refresher home, and how to run it.</p>
+</blockquote>
 <p>These eight notebooks are a computational extension of the book. They do not add new strategy rules. They let you manipulate the sample space, watch intervals converge, trace probability through a Bayes update, and see where a range edge is large enough to matter — and where it is only noise.</p>
-<p>There are two tracks:</p>
+<h2 id="two-tracks-1"><a class="header" href="#two-tracks-1">Two tracks</a></h2>
 <ol>
 <li><strong>Broad analysis</strong> — notebooks 01–03 count the space, map range edge across 54 river spots, and separate action edge from outcome, sampling, and model variance.</li>
 <li><strong>Teaching</strong> — notebooks 04–08 derive pot odds and EV trees, range advantage and realization limits, Bayesian updating, fold equity and sizing, and variance/bankroll arithmetic.</li>
 </ol>
-<h2 id="the-model-is-not-the-app"><a class="header" href="#the-model-is-not-the-app">The model is not the app</a></h2>
+<h2 id="where-the-labs-live"><a class="header" href="#where-the-labs-live">Where the labs live</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Notebook</th><th>Part I / Refresher home</th><th>Math, engine, or tier home</th><th>First figure</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#combinations-and-the-shape-of-equity">01 Combinations and the shape of equity</a></td><td><a href="#notebook-lab">Overpairs</a>; <a href="#notebook-lab-combinations-sensitivity-and-trust">Ranges refresher</a></td><td>Counting; Ranges</td><td><code>class-combo-counts</code></td></tr>
+<tr><td><a href="#where-range-edge-lives">02 Where range edge lives</a></td><td><a href="#notebook-lab-2">Wet boards</a>; <a href="#the-notebook-lab-from-leak-to-evidence">Part I map</a></td><td>Model risk; Turn and river</td><td><code>edge-variance-map</code></td></tr>
+<tr><td><a href="#noise-significance-and-power">03 Noise, significance, and power</a></td><td><a href="#the-ceiling">The ceiling</a>; <a href="#notebook-lab">Overpairs</a></td><td>Monte Carlo</td><td><code>ci-convergence</code></td></tr>
+<tr><td><a href="#pot-odds-and-ev-trees">04 Pot odds and EV trees</a></td><td><a href="#notebook-lab">Overpairs</a>; <a href="#notebook-lab-1">Draws</a>; <a href="#notebook-lab-the-ev-tree">EV refresher</a></td><td>Expectation</td><td><code>call-ev-curve</code></td></tr>
+<tr><td><a href="#range-advantage-and-equity-realization">05 Range advantage and equity realization</a></td><td><a href="#notebook-lab-2">Wet boards</a>; <a href="#notebook-lab-combinations-sensitivity-and-trust">Ranges refresher</a></td><td>Ranges</td><td><code>range-cdf</code></td></tr>
+<tr><td><a href="#bayesian-range-updating">06 Bayesian range updating</a></td><td><a href="#notebook-lab">Overpairs</a>; <a href="#notebook-lab-combinations-sensitivity-and-trust">Ranges refresher</a></td><td>Bayes</td><td><code>bayes-sankey</code></td></tr>
+<tr><td><a href="#fold-equity-and-sizing">07 Fold equity and sizing</a></td><td><a href="#notebook-lab-1">Draws</a>; <a href="#notebook-lab-the-ev-tree">EV refresher</a></td><td>EV and fold equity; Expectation</td><td><code>ev-size-curve</code></td></tr>
+<tr><td><a href="#variance-bankroll-and-win-rate-significance">08 Variance, bankroll, and win-rate significance</a></td><td><a href="#the-ceiling">The ceiling</a>; <a href="#model-risk">Advanced to pro</a></td><td>Monte Carlo</td><td><code>bankroll-fan</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="how-to-read-a-shelf-chapter"><a class="header" href="#how-to-read-a-shelf-chapter">How to read a shelf chapter</a></h2>
+<p>Each notebook chapter follows the same shape:</p>
+<ol>
+<li>the question, the provenance line, and a <strong>Book home</strong> pointing back to the Part I or Refresher
+lab that uses it;</li>
+<li>the figures, with captions that state what each one shows;</li>
+<li>the generated findings table;</li>
+<li><strong>What this does not show</strong> (or the equivalent realization-limits section in notebook 05) —
+the model’s limits;</li>
+<li><strong>Lab prompts</strong> — two or three parameter changes you can make locally;</li>
+<li><strong>Read and run</strong> — the executed HTML, the downloadable source, an analyzer example, and the
+book chapter it extends;</li>
+<li>the four lenses.</li>
+</ol>
+<h2 id="the-model-is-not-the-app-1"><a class="header" href="#the-model-is-not-the-app-1">The model is not the app</a></h2>
 <p>The notebooks compute Hold’em equity and EV in <strong>pure Python</strong>. They share the analyzer’s card/class encoding, river bucket rule, and six profile tables, and they are parity-checked against the analyzer engine at the evaluator, combination-count, range, feature, exact-equity, and profile boundaries.</p>
 <p>They are still a <strong>separate teaching model</strong>:</p>
 <ul>
@@ -8263,34 +8538,22 @@ notebooks/.venv/bin/pip install -r notebooks/requirements.txt
 notebooks/.venv/bin/python notebooks/pipelines/build_data.py
 notebooks/.venv/bin/jupyter lab notebooks/
 </code></pre>
-<p><code>build_data.py</code> writes the seeded datasets in <code>notebooks/data/</code>. The notebooks load those datasets for the broad sweeps; the teaching notebooks compute their small examples live. The build is deterministic for the pinned environment.</p>
+<p><code>build_data.py</code> writes the seeded datasets in <code>notebooks/data/</code>. The notebooks load those datasets for the broad sweeps; the teaching notebooks compute their small examples live. The build is deterministic for the pinned environment. A local lab prompt is an experiment, not a book result until the artifacts are rebuilt and reviewed.</p>
 <p>To rebuild the book artifacts after editing a notebook:</p>
 <pre><code class="language-bash">notebooks/.venv/bin/python notebooks/pipelines/build.py
 npm run verify
 </code></pre>
 <p><code>build.py</code> executes clean copies of the notebooks, writes the dark figures and executed HTML into the book tree, and updates <code>notebooks/manifest.json</code>. The Node-only checker in <code>book:check</code> verifies the committed hashes, so CI catches a stale or hand-edited artifact without installing Python.</p>
-<h2 id="notebook-map"><a class="header" href="#notebook-map">Notebook map</a></h2>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Notebook</th><th>Question</th><th>Book chapter</th></tr>
-</thead>
-<tbody>
-<tr><td><a href="#combinations-and-the-shape-of-equity">01 Combinations and the shape of equity</a></td><td>Which classes swing most when the opponent range changes?</td><td>Counting the sample space; Ranges as distributions</td></tr>
-<tr><td><a href="#where-range-edge-lives">02 Where range edge lives</a></td><td>Where are action edge, outcome variance, and model sensitivity large?</td><td>Turn and river; Model risk</td></tr>
-<tr><td><a href="#noise-significance-and-power">03 Noise, significance, and power</a></td><td>When is an EV difference distinguishable from sampling noise?</td><td>Monte Carlo and uncertainty</td></tr>
-<tr><td><a href="#pot-odds-and-ev-trees">04 Pot odds and EV trees</a></td><td>How do the call and bet trees produce the thresholds?</td><td>Expectation and decision trees</td></tr>
-<tr><td><a href="#range-advantage-and-equity-realization">05 Range advantage and equity realization</a></td><td>What do CDFs and nut advantage say, and why is realization absent?</td><td>Ranges as distributions</td></tr>
-<tr><td><a href="#bayesian-range-updating">06 Bayesian range updating</a></td><td>How do prior, likelihood, and trust change shape and mass?</td><td>Bayes and beliefs</td></tr>
-<tr><td><a href="#fold-equity-and-sizing">07 Fold equity and sizing</a></td><td>Why does EV(bet) depend on both branches, and when is a size ranking meaningful?</td><td>EV and fold equity</td></tr>
-<tr><td><a href="#variance-bankroll-and-win-rate-significance">08 Variance, bankroll, and win-rate significance</a></td><td>How wide are bankroll paths, and how many hands prove a win rate?</td><td>Advanced to pro; Model risk</td></tr>
-</tbody>
-</table>
-</div>
-<p>The figures also appear in the relevant mathematics chapters. The full executed notebooks are linked from each chapter; the downloadable <code>.ipynb</code> files are the clean sources.</p>
+<p>The figures also appear in Part I, the Refresher, the mathematics spine, the engine, and the tier chapters. Every caption carries the notebook-model label; a second placement is a second reading, not a second model.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="combinations-and-the-shape-of-equity"><a class="header" href="#combinations-and-the-shape-of-equity">Combinations and the shape of equity</a></h1>
 <p>The sample space is not a metaphor. Hold’em has 1,326 concrete two-card combinations and 169 editable classes. This notebook counts the space, shows which classes carry how many combinations, and maps how much each class’s equity moves when the opponent-range assumption changes.</p>
+<blockquote>
+<p><strong>Book home.</strong> This lab is the full treatment behind the
+<a href="#notebook-lab">overpairs notebook lab</a> and
+the <a href="#notebook-lab-combinations-sensitivity-and-trust">Refresher ranges lab</a>.
+The reading order is <a href="#the-notebook-lab-from-leak-to-evidence">the Part I lab map</a>.</p>
+</blockquote>
 <blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> Monte Carlo equity at the recorded seed and trial count, using the notebook’s pure-Python model. It is parity-checked against the analyzer engine at the evaluator, combination-count, and exact-equity boundaries. Equity is not EV: betting, position, fold equity, and future streets are absent. The opponent ranges are assumptions.</p>
 </blockquote>
@@ -8325,6 +8588,20 @@ npm run verify
 <p><em>Notebook model · seed 20261217 · 2,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show"><a class="header" href="#what-this-does-not-show">What this does not show</a></h2>
 <p>Equity is not EV. The ranges are four assumptions, not a distribution over players, and the grid does not solve a strategy. A one-point difference between classes can sit inside the Monte Carlo interval. The notebook is a map of where range reading can matter, not a chart of what to play.</p>
+<h2 id="lab-prompts"><a class="header" href="#lab-prompts">Lab prompts</a></h2>
+<ol>
+<li><strong>Remove two cards.</strong> Change <code>dead = parse_cards("As Kd")</code> to
+<code>parse_cards("Ah Kh")</code> in the card-removal cell. Recount <code>AA</code>, <code>KK</code>, and <code>AKs</code>. Observe which
+combinations your own cards delete.</li>
+<li><strong>Narrow the intervals.</strong> In <code>notebooks/pipelines/build_data.py</code>, change
+<code>CLASS_TRIALS = 2_000</code> to <code>10_000</code>; rebuild the data. Observe which sensitivity cells survive
+the narrower intervals and which were only sampling noise.</li>
+<li><strong>Change the opponent.</strong> In <code>build_data.py</code>, change the tight range from <code>TT+,AQs+,AKo</code> to
+<code>QQ+,AKs</code>; rebuild. Observe which classes gain spread when the opponent’s range is narrower.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>build_data.py</code> or <code>notebooks/lib/beliefs.py</code> change
+committed data when rebuilt; restore the data before committing. <code>npm run notebooks:check</code> fails
+on a stale data/artifact diff.</p>
 <h2 id="read-and-run"><a class="header" href="#read-and-run">Read and run</a></h2>
 <ul>
 <li><a href="notebooks/html/01-combinations.html">Open the executed notebook</a> for the code and full table.</li>
@@ -8341,6 +8618,13 @@ npm run verify
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="where-range-edge-lives"><a class="header" href="#where-range-edge-lives">Where range edge lives</a></h1>
 <p>A large action edge and a swingy result are different things. This notebook measures 54 river spots — six boards, three hero range constructions, and three villain ranges — with paired trials at three bet sizes. It separates four things the word “variance” can mean and maps where range play creates a decision edge worth having.</p>
+<blockquote>
+<p><strong>Book home.</strong> This lab is the measurement behind the
+<a href="#notebook-lab-2">wet-board notebook lab</a> and the
+broad map in <a href="#the-notebook-lab-from-leak-to-evidence">the Part I notebook lab</a>. Pair it with
+<a href="#noise-significance-and-power">03 Noise, significance, and power</a> when you want to know whether an edge
+survives its interval.</p>
+</blockquote>
 <blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> Pure-Python teaching model: river only, one street, opponents fold or call. Fold probability is bucket-based and size-independent. The profiles are assumptions, not GTO. The grid is a designed simulation, not a sample of real players.</p>
 </blockquote>
@@ -8379,6 +8663,20 @@ npm run verify
 <p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show-1"><a class="header" href="#what-this-does-not-show-1">What this does not show</a></h2>
 <p>No future streets, no re-raises, no side pots, no ICM, and no real players. The quadrant lines are medians of 54 designed spots. Use the map to ask better questions, not to memorise “bet the upper-right.”</p>
+<h2 id="lab-prompts-1"><a class="header" href="#lab-prompts-1">Lab prompts</a></h2>
+<ol>
+<li><strong>Read one board.</strong> Filter the frame before the scatter:
+<code>frame = frame[frame["board"] == "connected-low"]</code>. Observe how the medians and quadrant lines
+move when the grid is no longer balanced across boards.</li>
+<li><strong>Change the sizes.</strong> In <code>notebooks/pipelines/build_data.py</code>, change
+<code>SIZES = (33.0, 75.0, 125.0)</code> to <code>(50.0, 100.0, 200.0)</code>; rebuild the data. Compare the board
+heatmap before and after.</li>
+<li><strong>Move the quadrant line.</strong> Change <code>high_edge = frame["edge"].quantile(0.75)</code> to <code>0.5</code> and
+count the high-edge/high-variance quadrant. A quadrant line is a choice, not a law.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>build_data.py</code> or <code>notebooks/lib/beliefs.py</code> change
+committed data when rebuilt; restore the data before committing. <code>npm run notebooks:check</code> fails
+on a stale data/artifact diff.</p>
 <h2 id="read-and-run-1"><a class="header" href="#read-and-run-1">Read and run</a></h2>
 <ul>
 <li><a href="notebooks/html/02-range-edge.html">Open the executed notebook</a> for the full grid and code.</li>
@@ -8395,6 +8693,12 @@ npm run verify
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="noise-significance-and-power"><a class="header" href="#noise-significance-and-power">Noise, significance, and power</a></h1>
 <p>An EV difference is an estimate. This notebook asks when it is distinguishable from sampling noise, why paired trials are more precise than independent samples, and how many trials a smaller edge would need. The answer is a statement about the simulation, not about a live opponent.</p>
+<blockquote>
+<p><strong>Book home.</strong> This lab is the significance check behind
+<a href="#the-ceiling">the ceiling in Where you’re losing</a> and the
+<a href="#notebook-lab">overpairs notebook lab</a>.
+The reading order is <a href="#the-notebook-lab-from-leak-to-evidence">the Part I lab map</a>.</p>
+</blockquote>
 <blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> Pure-Python teaching model; river spots; one street; fold/call responses only. Paired intervals share the same deals. Power curves use the normal approximation. The confidence interval covers sampling error only; it says nothing about a wrong range, profile, or omitted branch.</p>
 </blockquote>
@@ -8431,6 +8735,19 @@ npm run verify
 <p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show-2"><a class="header" href="#what-this-does-not-show-2">What this does not show</a></h2>
 <p>The interval is sampling noise only. Looking at many spots and picking the smallest p-value is not a family-wise guarantee. The normal approximation is weakest at extreme probabilities. And none of this is evidence about a real player’s win rate.</p>
+<h2 id="lab-prompts-2"><a class="header" href="#lab-prompts-2">Lab prompts</a></h2>
+<ol>
+<li><strong>Plan a smaller edge.</strong> Change <code>effects = [2.0, 5.0, 10.0]</code> to <code>[1.0, 3.0, 7.0]</code>. Observe
+how the required sample sizes move.</li>
+<li><strong>Change the exemplar.</strong> Change the selector from
+<code>startswith("dry-ace-high-balanced")</code> to <code>startswith("connected-low-balanced")</code>; observe the
+new paired SD and power curve.</li>
+<li><strong>Use less data.</strong> Truncate <code>paired</code> to its first 200 values. Watch the running band widen; the
+interval is a function of the sample, not a property of the decision.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>notebooks/pipelines/build_data.py</code> or
+<code>notebooks/lib/beliefs.py</code> change committed data when rebuilt; restore the data before
+committing. <code>npm run notebooks:check</code> fails on a stale data/artifact diff.</p>
 <h2 id="read-and-run-2"><a class="header" href="#read-and-run-2">Read and run</a></h2>
 <ul>
 <li><a href="notebooks/html/03-significance.html">Open the executed notebook</a> for the running interval and power code.</li>
@@ -8447,6 +8764,13 @@ npm run verify
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="pot-odds-and-ev-trees"><a class="header" href="#pot-odds-and-ev-trees">Pot odds and EV trees</a></h1>
 <p>A bet is not one number. It is a fold branch and a called branch, each with its own probability and payoff. This notebook derives the call and bet trees, computes the two indifference thresholds, and shows how an illustrative river spot reconciles its expected fold equity with the sampled all-fold frequency.</p>
+<blockquote>
+<p><strong>Book home.</strong> This lab is the full treatment behind the
+<a href="#notebook-lab">overpairs notebook lab</a>, the
+<a href="#notebook-lab-1">draws notebook lab</a>, and the
+<a href="#notebook-lab-the-ev-tree">Refresher EV lab</a>. The
+reading order is <a href="#the-notebook-lab-from-leak-to-evidence">the Part I lab map</a>.</p>
+</blockquote>
 <blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> The arithmetic is exact; the worked inputs come from the notebook’s own Python grid. The EV tree is one street, opponents fold or call, and profile probabilities are assumptions. The model is parity-checked against the analyzer engine at the evaluator, range, feature, and exact-equity boundaries, but its Monte Carlo numbers are its own.</p>
 </blockquote>
@@ -8481,6 +8805,19 @@ npm run verify
 <p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show-3"><a class="header" href="#what-this-does-not-show-3">What this does not show</a></h2>
 <p>The tree has no re-raise, no future street, and no size-dependent fold probability. A larger bet changes the pot math, not the opponent’s response probability. That is why a size ranking can look precise while resting on an assumption the model does not vary. The profile is an assumption, not a measured frequency.</p>
+<h2 id="lab-prompts-3"><a class="header" href="#lab-prompts-3">Lab prompts</a></h2>
+<ol>
+<li><strong>Move the price.</strong> Change <code>call_table(pot, [50, 93, 140, 210])</code> to <code>[33, 75, 125]</code> and
+observe that every break-even crossing moves to its own <code>B/(P+2B)</code>.</li>
+<li><strong>Move the spot.</strong> Change the spot id from <code>dry-ace-high-polarized-balanced</code> to
+<code>connected-low-balanced-loose</code>. Observe whether the fold branch or the called branch supplies
+more EV.</li>
+<li><strong>Match the plot.</strong> Change <code>enumerate([50, 93, 140])</code> to <code>[33, 75, 125]</code> so the curves match
+the table. A figure that disagrees with its table is a reading error waiting to happen.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>notebooks/pipelines/build_data.py</code> or
+<code>notebooks/lib/beliefs.py</code> change committed data when rebuilt; restore the data before
+committing. <code>npm run notebooks:check</code> fails on a stale data/artifact diff.</p>
 <h2 id="read-and-run-3"><a class="header" href="#read-and-run-3">Read and run</a></h2>
 <ul>
 <li><a href="notebooks/html/04-ev-trees.html">Open the executed notebook</a> for the full derivations and code.</li>
@@ -8497,6 +8834,12 @@ npm run verify
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="range-advantage-and-equity-realization"><a class="header" href="#range-advantage-and-equity-realization">Range advantage and equity realization</a></h1>
 <p>A range has a shape, not just a size. This notebook draws the cumulative distribution of board strength for two ranges, compares composition and the top tail, and shows how hero equity falls as the field grows. It also states the limit clearly: the notebook cannot turn equity into realized EV.</p>
+<blockquote>
+<p><strong>Book home.</strong> This lab is the full treatment behind the
+<a href="#notebook-lab-2">wet-board notebook lab</a> and the
+<a href="#notebook-lab-combinations-sensitivity-and-trust">Refresher ranges lab</a>.
+The reading order is <a href="#the-notebook-lab-from-leak-to-evidence">the Part I lab map</a>.</p>
+</blockquote>
 <blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> CDFs and composition are exact on the complete board. Multiway equity is Monte Carlo with equal contributions and tie splitting; side pots are out of scope. No future streets, position, or fold equity, so realization is not modeled.</p>
 </blockquote>
@@ -8525,6 +8868,18 @@ npm run verify
 <p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="why-realization-is-not-modeled"><a class="header" href="#why-realization-is-not-modeled">Why realization is not modeled</a></h2>
 <p>Equity assumes the hand reaches showdown with no more betting. Realization is the share of that equity a hand actually converts, given position, future streets, fold equity, and the opponent’s strategy. The app’s one-street model does not simulate future streets, and neither does this notebook. A high-equity hand out of position may realize less; a low-equity hand with fold equity may realize more through folds.</p>
+<h2 id="lab-prompts-4"><a class="header" href="#lab-prompts-4">Lab prompts</a></h2>
+<ol>
+<li><strong>Change the board.</strong> Change <code>entry = beliefs["cdfs"][0]</code> to <code>beliefs["cdfs"][1]</code>. Observe
+whether the tight/loose CDF ordering changes and whether the nut-advantage tail moves.</li>
+<li><strong>Change the field.</strong> Reorder the multiway <code>villains</code> list so <code>"any-two"</code> comes first. Observe
+the steeper equity drop as the field widens.</li>
+<li><strong>Narrow the interval.</strong> Change <code>trials=3_000</code> to <code>trials=20_000</code> in the multiway loop. Watch
+the intervals narrow; the exact CDF on the complete board does not get an interval at all.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>notebooks/pipelines/build_data.py</code> or
+<code>notebooks/lib/beliefs.py</code> change committed data when rebuilt; restore the data before
+committing. <code>npm run notebooks:check</code> fails on a stale data/artifact diff.</p>
 <h2 id="read-and-run-4"><a class="header" href="#read-and-run-4">Read and run</a></h2>
 <ul>
 <li><a href="notebooks/html/05-range-advantage.html">Open the executed notebook</a> for the CDF and multiway code.</li>
@@ -8541,6 +8896,12 @@ npm run verify
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="bayesian-range-updating"><a class="header" href="#bayesian-range-updating">Bayesian range updating</a></h1>
 <p>The opponent bets the river. Before the bet their range was wide; after it, narrower and stronger. How much narrower, and by what rule? This notebook derives Bayes, applies the app’s trust blend, and draws the prior-to-posterior flow at bucket level.</p>
+<blockquote>
+<p><strong>Book home.</strong> This lab is the full treatment behind the
+<a href="#notebook-lab">overpairs notebook lab</a> and
+the <a href="#notebook-lab-combinations-sensitivity-and-trust">Refresher ranges lab</a>.
+The reading order is <a href="#the-notebook-lab-from-leak-to-evidence">the Part I lab map</a>.</p>
+</blockquote>
 <blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> The app’s likelihood is <code>(1 − t) + tL</code> and the posterior is deliberately not normalized. The shape is Bayes; the total mass is evidence, not a probability. Under the default policy context the likelihood is constant within a bucket, so the bucket flow is exact for the app model. The profile is an assumption, not a measured population.</p>
 </blockquote>
@@ -8571,6 +8932,21 @@ npm run verify
 <p><em>Notebook model · seed 20261217 · 0 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show-4"><a class="header" href="#what-this-does-not-show-4">What this does not show</a></h2>
 <p>The profile is not calibrated, the app does not solve a joint posterior over a full strategy, and the missing normalization is deliberate. Manual pins override the model. Trust is not confidence.</p>
+<h2 id="lab-prompts-5"><a class="header" href="#lab-prompts-5">Lab prompts</a></h2>
+<ol>
+<li><strong>Move the trust.</strong> Change <code>abs(item["trust"] - 0.8) &lt; 1e-9</code> to <code>0.0</code>, then <code>1.0</code>. Compare
+the Sankey widths and the total mass. Trust changes the shape and the mass; it does not mean
+“more certain the hero is ahead.”</li>
+<li><strong>Change the prior.</strong> In <code>notebooks/lib/beliefs.py</code>, change
+<code>prior = [6.0, 6.0, 6.0, 4.0]</code> to <code>[3.0, 3.0, 6.0, 10.0]</code>; rebuild the data. Observe the
+shares before and after the action.</li>
+<li><strong>Change the player.</strong> In <code>notebooks/lib/beliefs.py</code>, change <code>profile_by_id("tight")</code> to
+<code>profile_by_id("bluffy")</code>; rebuild. Observe how the likelihoods change the update. The profile
+is an assumption about the player, not a measurement.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>notebooks/pipelines/build_data.py</code> or
+<code>notebooks/lib/beliefs.py</code> change committed data when rebuilt; restore the data before
+committing. <code>npm run notebooks:check</code> fails on a stale data/artifact diff.</p>
 <h2 id="read-and-run-5"><a class="header" href="#read-and-run-5">Read and run</a></h2>
 <ul>
 <li><a href="notebooks/html/06-bayes.html">Open the executed notebook</a> for the Sankey and sequential update.</li>
@@ -8587,6 +8963,12 @@ npm run verify
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="fold-equity-and-sizing"><a class="header" href="#fold-equity-and-sizing">Fold equity and sizing</a></h1>
 <p>A bet is a fold branch plus a called branch. This notebook takes one river spot, varies the bet size, and separates the part of EV that comes from folds from the part that comes from the called branch. Because the model holds fold probability constant across sizes, the size ranking is a pot-math result, not evidence that larger bets earn more folds.</p>
+<blockquote>
+<p><strong>Book home.</strong> This lab is the full treatment behind the
+<a href="#notebook-lab-1">draws notebook lab</a> and the
+<a href="#notebook-lab-the-ev-tree">Refresher EV lab</a>. The
+reading order is <a href="#the-notebook-lab-from-leak-to-evidence">the Part I lab map</a>.</p>
+</blockquote>
 <blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> Pure-Python teaching model: one street, opponents fold or call; fold probability is bucket-based and size-independent. Profile tables are assumptions, not GTO. No re-raises, future streets, implied odds, or ICM.</p>
 </blockquote>
@@ -8616,6 +8998,20 @@ npm run verify
 <p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show-5"><a class="header" href="#what-this-does-not-show-5">What this does not show</a></h2>
 <p>No size-dependent folds, no re-raise, no future street. The called branch is an average, not one hand. A significant paired interval is not a strategy; it says the difference is distinguishable under this model.</p>
+<h2 id="lab-prompts-6"><a class="header" href="#lab-prompts-6">Lab prompts</a></h2>
+<ol>
+<li><strong>Move the spot.</strong> Change the spot id from <code>dry-ace-high-polarized-balanced</code> to
+<code>connected-low-balanced-loose</code>. Observe the size ranking and the sign of the called branch.</li>
+<li><strong>Add a profile.</strong> Add <code>"bluffy"</code> to <code>PROFILE_IDS</code> in
+<code>notebooks/pipelines/build_data.py</code>, rebuild the data, and add it to the notebook’s profile
+loop. Observe how the third curve moves when the opponent bluffs more.</li>
+<li><strong>Add a size.</strong> Add <code>200.0</code> to <code>SIZES</code> in <code>build_data.py</code>, rebuild, and compare the ranking.
+The model holds fold probability constant across sizes, so a new size changes the pot math,
+not the response rate.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>notebooks/pipelines/build_data.py</code> or
+<code>notebooks/lib/beliefs.py</code> change committed data when rebuilt; restore the data before
+committing. <code>npm run notebooks:check</code> fails on a stale data/artifact diff.</p>
 <h2 id="read-and-run-6"><a class="header" href="#read-and-run-6">Read and run</a></h2>
 <ul>
 <li><a href="notebooks/html/07-fold-equity.html">Open the executed notebook</a> for the EV curves and threshold table.</li>
@@ -8632,6 +9028,12 @@ npm run verify
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="variance-bankroll-and-win-rate-significance"><a class="header" href="#variance-bankroll-and-win-rate-significance">Variance, bankroll, and win-rate significance</a></h1>
 <p>A positive EV does not guarantee a smooth bankroll. This notebook looks at the per-hand payoff distribution of one river spot, bootstraps bankroll paths from it, and calculates how many hands are needed before a win rate is distinguishable from zero.</p>
+<blockquote>
+<p><strong>Book home.</strong> This lab is the variance treatment behind
+<a href="#the-ceiling">the ceiling in Where you’re losing</a> and
+<a href="#model-risk">Model risk in Advanced to pro</a>. The reading order
+is <a href="#the-notebook-lab-from-leak-to-evidence">the Part I lab map</a>.</p>
+</blockquote>
 <blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> The samples come from one river spot in the pure-Python teaching model. Bootstrapping them describes that spot’s variability, not a full strategy or a real player. Hand-to-hand independence is assumed. Win-rate arithmetic uses a normal approximation and a known SD.</p>
 </blockquote>
@@ -8668,6 +9070,20 @@ npm run verify
 <p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show-6"><a class="header" href="#what-this-does-not-show-6">What this does not show</a></h2>
 <p>The distribution is conditional on one spot and its ranges. Real sessions have correlated opponents, changing tables, and changing stack depths. The bootstrap is not a forecast, the normal approximation is approximate, and bankroll policy needs more than an EV and an SD.</p>
+<h2 id="lab-prompts-7"><a class="header" href="#lab-prompts-7">Lab prompts</a></h2>
+<ol>
+<li><strong>Extend the fan.</strong> Change <code>paths=300, hands=1_000</code> to <code>paths=1_000, hands=10_000</code>. Observe
+the fan and the percentile labels. The width is a property of the spot and the sample size,
+not a forecast.</li>
+<li><strong>Change the spot.</strong> Change the exemplar selector from
+<code>startswith("dry-ace-high-balanced")</code> to <code>startswith("connected-low-balanced")</code>. Observe the
+per-hand SD and the hands-to-power table.</li>
+<li><strong>Change the unit.</strong> Change <code>bb = 2.0</code> to <code>1.0</code>. Observe how the win-rate curves and required
+hands rescale. The arithmetic is in big blinds per 100, so the unit is part of the answer.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>notebooks/pipelines/build_data.py</code> or
+<code>notebooks/lib/beliefs.py</code> change committed data when rebuilt; restore the data before
+committing. <code>npm run notebooks:check</code> fails on a stale data/artifact diff.</p>
 <h2 id="read-and-run-7"><a class="header" href="#read-and-run-7">Read and run</a></h2>
 <ul>
 <li><a href="notebooks/html/08-variance.html">Open the executed notebook</a> for the bootstrap and power code.</li>
@@ -8807,6 +9223,11 @@ of the most expensive mistakes in the game.</p>
 and the betting. It also does not tell you how often a hand wins. That is <strong>equity</strong>, and it
 is the next piece of the foundation.</p>
 <blockquote>
+<p><strong>Notebook lab.</strong> If you want to see the 1,326 combinations and 169 classes behind the
+rankings, start with <a href="#the-notebook-lab-from-leak-to-evidence">the Part I notebook lab</a>. The
+notebooks do not model the rules; they count the space the rules act on.</p>
+</blockquote>
+<blockquote>
 <p><strong>Fundamentals lens —</strong> Learn the rankings cold, including the wheel and the full-house
 tiebreaker. Count your best five every time until it is automatic.</p>
 <p><strong>Intermediate lens —</strong> Start noticing how often your fifth card is a kicker that loses to
@@ -8925,6 +9346,11 @@ first postdraw. Acting last after the draw means you see who drew how many cards
 decide whether to bet, check, or fold. That information is the draw game’s equivalent of
 seeing the flop action before acting.</p>
 <blockquote>
+<p><strong>Notebook boundary.</strong> The notebook model holds position fixed and does not model realization
+or future streets. <a href="#range-advantage-and-equity-realization">Notebook 05</a> states that limit
+directly; use the analyzer when position and realization are the question.</p>
+</blockquote>
+<blockquote>
 <p><strong>Fundamentals lens —</strong> Before every decision, ask: how many players are left to act behind me?
 If the answer is “many,” tighten up. If the answer is “none,” you can widen.</p>
 <p><strong>Intermediate lens —</strong> Compare your hand’s value in position versus out of position. The
@@ -9034,6 +9460,23 @@ happened.</li>
 be good even when called EV is negative, if the fold equity is large enough. It can also be
 bad even when called EV is positive, if the bet folds out hands you beat and gets called by
 hands that beat you. The comparison is what matters.</p>
+<h2 id="notebook-lab-the-ev-tree"><a class="header" href="#notebook-lab-the-ev-tree">Notebook lab: the EV tree</a></h2>
+<p>The formulas above are one identity with two branches. Notebook 04 derives them; notebook 07
+varies the size.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/bet-branch-bars.png" alt="Bar chart showing the fold-branch contribution, called-branch contribution, and total EV of a bet" />
+  <figcaption>Fold-branch contribution, called-branch contribution, and total EV for one bet. The total is the identity, not a second estimate. Notebook model; not an analyzer run. See [04 Pot odds and EV trees](../notebooks/04-ev-trees.md) and [07 Fold equity and sizing](../notebooks/07-fold-equity.md).</figcaption>
+</figure>
+<blockquote>
+<p><strong>Notebook lab — which branch is doing the work?</strong>
+In <a href="#lab-prompts-3">04 Pot odds and EV trees</a>, change the spot id. In
+<a href="#lab-prompts-6">07 Fold equity and sizing</a>, change the profile
+loop or the spot id.</p>
+<p><strong>Observe:</strong> <code>EV(bet) = F P + (1 - F) C</code>. A size ranking can reverse when the called branch
+changes. Because the model holds <code>F</code> constant across sizes, a size result is pot math, not
+evidence that bigger bets fold more.</p>
+<p><strong>Reading order:</strong> <a href="#the-notebook-lab-from-leak-to-evidence">the Part I notebook lab</a>.</p>
+</blockquote>
 <h2 id="variance-and-confidence-intervals"><a class="header" href="#variance-and-confidence-intervals">Variance and confidence intervals</a></h2>
 <p>Equity and EV are long-run averages. A single hand is one sample. If you have 60% equity, you
 still lose 40% of the time. Over 100 hands, the result can be far from 60%; over 100,000
@@ -9204,6 +9647,23 @@ normalization the app deliberately omits, is in
 <a href="#bayes-likelihood-and-the-posterior-range">Bayes, likelihood, and the posterior range</a>. The key point for
 the refresher is that <strong>a range is always conditional on assumptions</strong>, and the trust slider
 makes one of those assumptions explicit.</p>
+<h2 id="notebook-lab-combinations-sensitivity-and-trust"><a class="header" href="#notebook-lab-combinations-sensitivity-and-trust">Notebook lab: combinations, sensitivity, and trust</a></h2>
+<p>A class weight is a fraction of its combinations, and some classes depend much more on the
+opponent’s range than others. Notebook 01 maps that sensitivity; notebook 06 draws the trust
+update.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/equity-sensitivity.png" alt="13 by 13 heatmap of equity spread across tight, balanced, loose, and any-two opponent ranges" />
+  <figcaption>Equity spread for every class across four opponent ranges. Large values mark classes whose equity is a claim about the opponent's range, not a property of the class. Notebook model; not an analyzer run. See [01 Combinations and the shape of equity](../notebooks/01-combinations.md).</figcaption>
+</figure>
+<blockquote>
+<p><strong>Notebook lab — count, then update.</strong>
+In <a href="#lab-prompts">01 Combinations and the shape of equity</a>,
+change the dead cards from <code>As Kd</code> to <code>Ah Kh</code> in the card-removal cell. In
+<a href="#lab-prompts-5">06 Bayesian range updating</a>, move the trust step.</p>
+<p><strong>Observe:</strong> offsuit classes carry 12 combinations, so a half weight moves six times the mass
+of a suited class. Trust changes posterior shares and retained mass; it is not confidence.</p>
+<p><strong>Reading order:</strong> <a href="#the-notebook-lab-from-leak-to-evidence">the Part I notebook lab</a>.</p>
+</blockquote>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Stop asking “what does he have?” Start asking “what hands does he have,
 and how many of each?”</p>
@@ -9816,6 +10276,22 @@ tested.</li>
 </ul>
 <p><strong>Math drill:</strong> Take one hand you played and write the full paper analysis: prior count,
 likelihood, posterior, equity, branch EV, sensitivity, decision.</p>
+<h2 id="optional-notebook-lab-strand"><a class="header" href="#optional-notebook-lab-strand">Optional notebook lab strand</a></h2>
+<p>Use the <a href="#the-notebook-lab-from-leak-to-evidence">notebook lab</a> when you want a computation behind
+the week’s reading. The labs are optional; the 30 days above do not depend on them.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Week</th><th>Lab</th><th>Why</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td><a href="#combinations-and-the-shape-of-equity">01</a></td><td>Count the space before sampling; see the 6/4/12 asymmetry.</td></tr>
+<tr><td>2</td><td><a href="#pot-odds-and-ev-trees">04</a>, <a href="#bayesian-range-updating">06</a></td><td>Trace the EV tree and the posterior.</td></tr>
+<tr><td>3</td><td><a href="#noise-significance-and-power">03</a>, <a href="#variance-bankroll-and-win-rate-significance">08</a></td><td>Separate sampling noise from bankroll noise.</td></tr>
+<tr><td>4</td><td><a href="#where-range-edge-lives">02</a>, <a href="#range-advantage-and-equity-realization">05</a>, <a href="#fold-equity-and-sizing">07</a></td><td>Map edge, board shape, and sizing.</td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="session-review-template"><a class="header" href="#session-review-template">Session review template</a></h2>
 <p>For each reviewed hand, write:</p>
 <ul>

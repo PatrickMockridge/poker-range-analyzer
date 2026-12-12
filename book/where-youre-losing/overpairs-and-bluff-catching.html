@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -253,6 +253,24 @@ balanced −23.3, tight −9.3, lag −32.2, bluffy −42.0. Every cell is negat
 robust to the profile assumptions in the grid. That is a stronger statement than “the tight
 profile says fold.” See <a href="../math/probability-and-price.html">Probability and price</a> and
 <a href="../math/bayes-and-beliefs.html">Bayes and beliefs</a>.</p>
+<h2 id="notebook-lab"><a class="header" href="#notebook-lab">Notebook lab</a></h2>
+<p>The call tree above is the same identity notebook 04 draws. The figure shows every call threshold
+at once, not a new estimate of this hand.</p>
+<figure class="screenshot">
+  <img src="../images/notebooks/call-ev-curve.png" alt="Call EV lines for three bet sizes, crossing zero at their break-even equities" />
+  <figcaption>Call EV is linear in equity; each bet crosses zero at its own break-even price. Notebook model; not an analyzer run. Full treatment in [04 Pot odds and EV trees](../notebooks/04-ev-trees.md).</figcaption>
+</figure>
+<blockquote>
+<p><strong>Notebook lab — price and posterior.</strong>
+In <a href="../notebooks/04-ev-trees.html#lab-prompts">04 Pot odds and EV trees</a>, change the call table
+from <code>[50, 93, 140, 210]</code> to <code>[33, 75, 125]</code>. In
+<a href="../notebooks/06-bayes.html#lab-prompts">06 Bayesian range updating</a>, move the trust step from
+<code>0.8</code> to <code>0.0</code>, then <code>1.0</code>.</p>
+<p><strong>Observe:</strong> the break-even equity <code>B/(P+2B)</code> rises with the bet. Trust changes the posterior’s
+shape and the mass it retains; it does not turn a weak hand into a strong one. The model has no
+re-raise or future street, so treat both as arithmetic, not a verdict.</p>
+<p><strong>Reading order:</strong> <a href="notebook-lab.html">the Part I notebook lab</a>.</p>
+</blockquote>
 <h2 id="what-to-practice"><a class="header" href="#what-to-practice">What to practice</a></h2>
 <ul>
 <li><a href="../drills/holdem-drills.html">Thin value with top pair on the river</a> — the other side of the
@@ -280,7 +298,7 @@ who under-bluffs, fold more and bluff more. The adjustment is about the player, 
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../where-youre-losing/overview.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../where-youre-losing/notebook-lab.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -294,7 +312,7 @@ who under-bluffs, fold more and bluff more. The adjustment is about the player, 
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../where-youre-losing/overview.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../where-youre-losing/notebook-lab.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 

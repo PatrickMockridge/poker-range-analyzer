@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -263,6 +263,9 @@ expect the same curves.</p>
   <img src="../images/notebooks/bayes-sankey.png" alt="Sankey diagram of prior hand weights flowing to posterior weights, with the total mass shrinking" />
   <figcaption>Prior to posterior at trust 0.8 for the toy river hands. Widths are unnormalized mass: prior times the trust-smoothed likelihood. The total shrinks from 22 effective combinations to 6.724 on purpose. Notebook model; not an analyzer run.</figcaption>
 </figure>
+<p>Ribbon width is unnormalized mass; the shares that downstream sampling uses are normalized within
+each step. Notebook 06 moves the trust and changes the prior and profile. <a href="../notebooks/06-bayes.html#lab-prompts">Notebook lab:
+06</a>.</p>
 <h2 id="where-the-likelihood-comes-from"><a class="header" href="#where-the-likelihood-comes-from">Where the likelihood comes from</a></h2>
 <p>The profile supplies <code>L(h)</code>. For a bet, the model multiplies two pieces:</p>
 <pre><code>L(h) = effectiveBetFrequency(profile, bucket(h)) × betSizeMix[bucket(h)][size]

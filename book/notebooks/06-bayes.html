@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,6 +184,12 @@
                         <h1 id="bayesian-range-updating"><a class="header" href="#bayesian-range-updating">Bayesian range updating</a></h1>
 <p>The opponent bets the river. Before the bet their range was wide; after it, narrower and stronger. How much narrower, and by what rule? This notebook derives Bayes, applies the app’s trust blend, and draws the prior-to-posterior flow at bucket level.</p>
 <blockquote>
+<p><strong>Book home.</strong> This lab is the full treatment behind the
+<a href="../where-youre-losing/overpairs-and-bluff-catching.html#notebook-lab">overpairs notebook lab</a> and
+the <a href="../part-1-foundations/ranges-and-buckets.html#notebook-lab-combinations-sensitivity-and-trust">Refresher ranges lab</a>.
+The reading order is <a href="../where-youre-losing/notebook-lab.html">the Part I lab map</a>.</p>
+</blockquote>
+<blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> The app’s likelihood is <code>(1 − t) + tL</code> and the posterior is deliberately not normalized. The shape is Bayes; the total mass is evidence, not a probability. Under the default policy context the likelihood is constant within a bucket, so the bucket flow is exact for the app model. The profile is an assumption, not a measured population.</p>
 </blockquote>
 <figure class="screenshot">
@@ -213,6 +219,21 @@
 <p><em>Notebook model · seed 20261217 · 0 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show"><a class="header" href="#what-this-does-not-show">What this does not show</a></h2>
 <p>The profile is not calibrated, the app does not solve a joint posterior over a full strategy, and the missing normalization is deliberate. Manual pins override the model. Trust is not confidence.</p>
+<h2 id="lab-prompts"><a class="header" href="#lab-prompts">Lab prompts</a></h2>
+<ol>
+<li><strong>Move the trust.</strong> Change <code>abs(item["trust"] - 0.8) &lt; 1e-9</code> to <code>0.0</code>, then <code>1.0</code>. Compare
+the Sankey widths and the total mass. Trust changes the shape and the mass; it does not mean
+“more certain the hero is ahead.”</li>
+<li><strong>Change the prior.</strong> In <code>notebooks/lib/beliefs.py</code>, change
+<code>prior = [6.0, 6.0, 6.0, 4.0]</code> to <code>[3.0, 3.0, 6.0, 10.0]</code>; rebuild the data. Observe the
+shares before and after the action.</li>
+<li><strong>Change the player.</strong> In <code>notebooks/lib/beliefs.py</code>, change <code>profile_by_id("tight")</code> to
+<code>profile_by_id("bluffy")</code>; rebuild. Observe how the likelihoods change the update. The profile
+is an assumption about the player, not a measurement.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>notebooks/pipelines/build_data.py</code> or
+<code>notebooks/lib/beliefs.py</code> change committed data when rebuilt; restore the data before
+committing. <code>npm run notebooks:check</code> fails on a stale data/artifact diff.</p>
 <h2 id="read-and-run"><a class="header" href="#read-and-run">Read and run</a></h2>
 <ul>
 <li><a href="html/06-bayes.html">Open the executed notebook</a> for the Sankey and sequential update.</li>

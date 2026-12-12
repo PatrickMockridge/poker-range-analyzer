@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -236,6 +236,9 @@ enough to pay for the second.</p>
   <img src="../images/notebooks/call-ev-curve.png" alt="Call EV lines for three bet sizes, crossing zero at their break-even equities" />
   <figcaption>Call EV is linear in equity; each bet crosses zero at its own break-even price. Notebook model at the recorded seed and trial count; not an analyzer run.</figcaption>
 </figure>
+<p>Each line crosses zero at its own <code>B/(P+2B)</code>. The notebook’s call table lets you move the bet and
+watch every crossing; the bet list in the plot can be moved with it. <a href="../notebooks/04-ev-trees.html#lab-prompts">Notebook lab:
+04</a>.</p>
 <h3 id="required-fold-equity"><a class="header" href="#required-fold-equity">Required fold equity</a></h3>
 <p>Set the bet EV to zero and solve for <code>F</code>:</p>
 <pre><code>F × P + (1 − F) × C = 0

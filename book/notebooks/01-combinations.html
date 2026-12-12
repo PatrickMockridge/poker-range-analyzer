@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,6 +184,12 @@
                         <h1 id="combinations-and-the-shape-of-equity"><a class="header" href="#combinations-and-the-shape-of-equity">Combinations and the shape of equity</a></h1>
 <p>The sample space is not a metaphor. Hold’em has 1,326 concrete two-card combinations and 169 editable classes. This notebook counts the space, shows which classes carry how many combinations, and maps how much each class’s equity moves when the opponent-range assumption changes.</p>
 <blockquote>
+<p><strong>Book home.</strong> This lab is the full treatment behind the
+<a href="../where-youre-losing/overpairs-and-bluff-catching.html#notebook-lab">overpairs notebook lab</a> and
+the <a href="../part-1-foundations/ranges-and-buckets.html#notebook-lab-combinations-sensitivity-and-trust">Refresher ranges lab</a>.
+The reading order is <a href="../where-youre-losing/notebook-lab.html">the Part I lab map</a>.</p>
+</blockquote>
+<blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> Monte Carlo equity at the recorded seed and trial count, using the notebook’s pure-Python model. It is parity-checked against the analyzer engine at the evaluator, combination-count, and exact-equity boundaries. Equity is not EV: betting, position, fold equity, and future streets are absent. The opponent ranges are assumptions.</p>
 </blockquote>
 <figure class="screenshot">
@@ -217,6 +223,20 @@
 <p><em>Notebook model · seed 20261217 · 2,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show"><a class="header" href="#what-this-does-not-show">What this does not show</a></h2>
 <p>Equity is not EV. The ranges are four assumptions, not a distribution over players, and the grid does not solve a strategy. A one-point difference between classes can sit inside the Monte Carlo interval. The notebook is a map of where range reading can matter, not a chart of what to play.</p>
+<h2 id="lab-prompts"><a class="header" href="#lab-prompts">Lab prompts</a></h2>
+<ol>
+<li><strong>Remove two cards.</strong> Change <code>dead = parse_cards("As Kd")</code> to
+<code>parse_cards("Ah Kh")</code> in the card-removal cell. Recount <code>AA</code>, <code>KK</code>, and <code>AKs</code>. Observe which
+combinations your own cards delete.</li>
+<li><strong>Narrow the intervals.</strong> In <code>notebooks/pipelines/build_data.py</code>, change
+<code>CLASS_TRIALS = 2_000</code> to <code>10_000</code>; rebuild the data. Observe which sensitivity cells survive
+the narrower intervals and which were only sampling noise.</li>
+<li><strong>Change the opponent.</strong> In <code>build_data.py</code>, change the tight range from <code>TT+,AQs+,AKo</code> to
+<code>QQ+,AKs</code>; rebuild. Observe which classes gain spread when the opponent’s range is narrower.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>build_data.py</code> or <code>notebooks/lib/beliefs.py</code> change
+committed data when rebuilt; restore the data before committing. <code>npm run notebooks:check</code> fails
+on a stale data/artifact diff.</p>
 <h2 id="read-and-run"><a class="header" href="#read-and-run">Read and run</a></h2>
 <ul>
 <li><a href="html/01-combinations.html">Open the executed notebook</a> for the code and full table.</li>

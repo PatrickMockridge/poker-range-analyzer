@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -251,6 +251,22 @@ required equity is <code>140/560 = 25%</code>. The generated equity is 23.1% ±1
 −8.1 ±6.0. That is close, not a clear fold. The price is the call price <code>B/(P + 2B)</code>, not the
 bluff frequency <code>B/(P + B)</code>. See <a href="../math/probability-and-price.html">Probability and price</a> and
 <a href="../math/expectation-and-decision-trees.html">Expectation and the decision tree</a>.</p>
+<h2 id="notebook-lab"><a class="header" href="#notebook-lab">Notebook lab</a></h2>
+<p>A semi-bluff is a fold branch plus a called branch. Notebook 07 draws that split.</p>
+<figure class="screenshot">
+  <img src="../images/notebooks/fold-equity-sankey.png" alt="Sankey diagram splitting a bet&#39;s probability into fold and called branches, then into their endpoints" />
+  <figcaption>Probability mass splits into the fold and called branches; the labels carry the chip contributions. Notebook model; not an analyzer run. Full treatment in [07 Fold equity and sizing](../notebooks/07-fold-equity.md).</figcaption>
+</figure>
+<blockquote>
+<p><strong>Notebook lab — two ways to win.</strong>
+In <a href="../notebooks/07-fold-equity.html#lab-prompts">07 Fold equity and sizing</a>, change the spot id
+from <code>dry-ace-high-polarized-balanced</code> to <code>connected-low-balanced-loose</code>. In
+<a href="../notebooks/04-ev-trees.html#lab-prompts">04 Pot odds and EV trees</a>, change the bet list.</p>
+<p><strong>Observe:</strong> when the called branch is positive, <code>F* = 0</code>; folds are a bonus. When it is
+negative, <code>F* = |C|/(P+|C|)</code>. The Sankey widths are probabilities, not chips. The model holds
+fold probability constant across sizes, so a size ranking is pot math.</p>
+<p><strong>Reading order:</strong> <a href="notebook-lab.html">the Part I notebook lab</a>.</p>
+</blockquote>
 <h2 id="what-to-practice"><a class="header" href="#what-to-practice">What to practice</a></h2>
 <ul>
 <li><a href="../drills/holdem-drills.html">Combo draw facing a turn bet</a> — the call side of the same

@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,6 +184,12 @@
                         <h1 id="noise-significance-and-power"><a class="header" href="#noise-significance-and-power">Noise, significance, and power</a></h1>
 <p>An EV difference is an estimate. This notebook asks when it is distinguishable from sampling noise, why paired trials are more precise than independent samples, and how many trials a smaller edge would need. The answer is a statement about the simulation, not about a live opponent.</p>
 <blockquote>
+<p><strong>Book home.</strong> This lab is the significance check behind
+<a href="../where-youre-losing/overview.html#the-ceiling">the ceiling in Where you’re losing</a> and the
+<a href="../where-youre-losing/overpairs-and-bluff-catching.html#notebook-lab">overpairs notebook lab</a>.
+The reading order is <a href="../where-youre-losing/notebook-lab.html">the Part I lab map</a>.</p>
+</blockquote>
+<blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> Pure-Python teaching model; river spots; one street; fold/call responses only. Paired intervals share the same deals. Power curves use the normal approximation. The confidence interval covers sampling error only; it says nothing about a wrong range, profile, or omitted branch.</p>
 </blockquote>
 <figure class="screenshot">
@@ -219,6 +225,19 @@
 <p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show"><a class="header" href="#what-this-does-not-show">What this does not show</a></h2>
 <p>The interval is sampling noise only. Looking at many spots and picking the smallest p-value is not a family-wise guarantee. The normal approximation is weakest at extreme probabilities. And none of this is evidence about a real player’s win rate.</p>
+<h2 id="lab-prompts"><a class="header" href="#lab-prompts">Lab prompts</a></h2>
+<ol>
+<li><strong>Plan a smaller edge.</strong> Change <code>effects = [2.0, 5.0, 10.0]</code> to <code>[1.0, 3.0, 7.0]</code>. Observe
+how the required sample sizes move.</li>
+<li><strong>Change the exemplar.</strong> Change the selector from
+<code>startswith("dry-ace-high-balanced")</code> to <code>startswith("connected-low-balanced")</code>; observe the
+new paired SD and power curve.</li>
+<li><strong>Use less data.</strong> Truncate <code>paired</code> to its first 200 values. Watch the running band widen; the
+interval is a function of the sample, not a property of the decision.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>notebooks/pipelines/build_data.py</code> or
+<code>notebooks/lib/beliefs.py</code> change committed data when rebuilt; restore the data before
+committing. <code>npm run notebooks:check</code> fails on a stale data/artifact diff.</p>
 <h2 id="read-and-run"><a class="header" href="#read-and-run">Read and run</a></h2>
 <ul>
 <li><a href="html/03-significance.html">Open the executed notebook</a> for the running interval and power code.</li>

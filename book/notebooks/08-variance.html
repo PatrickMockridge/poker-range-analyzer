@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,6 +184,12 @@
                         <h1 id="variance-bankroll-and-win-rate-significance"><a class="header" href="#variance-bankroll-and-win-rate-significance">Variance, bankroll, and win-rate significance</a></h1>
 <p>A positive EV does not guarantee a smooth bankroll. This notebook looks at the per-hand payoff distribution of one river spot, bootstraps bankroll paths from it, and calculates how many hands are needed before a win rate is distinguishable from zero.</p>
 <blockquote>
+<p><strong>Book home.</strong> This lab is the variance treatment behind
+<a href="../where-youre-losing/overview.html#the-ceiling">the ceiling in Where you’re losing</a> and
+<a href="../part-6-tiers/advanced-pro.html#model-risk">Model risk in Advanced to pro</a>. The reading order
+is <a href="../where-youre-losing/notebook-lab.html">the Part I lab map</a>.</p>
+</blockquote>
+<blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> The samples come from one river spot in the pure-Python teaching model. Bootstrapping them describes that spot’s variability, not a full strategy or a real player. Hand-to-hand independence is assumed. Win-rate arithmetic uses a normal approximation and a known SD.</p>
 </blockquote>
 <figure class="screenshot">
@@ -219,6 +225,20 @@
 <p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show"><a class="header" href="#what-this-does-not-show">What this does not show</a></h2>
 <p>The distribution is conditional on one spot and its ranges. Real sessions have correlated opponents, changing tables, and changing stack depths. The bootstrap is not a forecast, the normal approximation is approximate, and bankroll policy needs more than an EV and an SD.</p>
+<h2 id="lab-prompts"><a class="header" href="#lab-prompts">Lab prompts</a></h2>
+<ol>
+<li><strong>Extend the fan.</strong> Change <code>paths=300, hands=1_000</code> to <code>paths=1_000, hands=10_000</code>. Observe
+the fan and the percentile labels. The width is a property of the spot and the sample size,
+not a forecast.</li>
+<li><strong>Change the spot.</strong> Change the exemplar selector from
+<code>startswith("dry-ace-high-balanced")</code> to <code>startswith("connected-low-balanced")</code>. Observe the
+per-hand SD and the hands-to-power table.</li>
+<li><strong>Change the unit.</strong> Change <code>bb = 2.0</code> to <code>1.0</code>. Observe how the win-rate curves and required
+hands rescale. The arithmetic is in big blinds per 100, so the unit is part of the answer.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>notebooks/pipelines/build_data.py</code> or
+<code>notebooks/lib/beliefs.py</code> change committed data when rebuilt; restore the data before
+committing. <code>npm run notebooks:check</code> fails on a stale data/artifact diff.</p>
 <h2 id="read-and-run"><a class="header" href="#read-and-run">Read and run</a></h2>
 <ul>
 <li><a href="html/08-variance.html">Open the executed notebook</a> for the bootstrap and power code.</li>

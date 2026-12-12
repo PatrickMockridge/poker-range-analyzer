@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Statistical notebooks: how to use them - Ranges Are Beliefs: A Poker Strategy Companion</title>
+        <title>Statistical notebooks: the reference shelf - Ranges Are Beliefs: A Poker Strategy Companion</title>
 
 
         <!-- Custom HTML head -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -181,12 +181,49 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="statistical-notebooks-how-to-use-them"><a class="header" href="#statistical-notebooks-how-to-use-them">Statistical notebooks: how to use them</a></h1>
+                        <h1 id="statistical-notebooks-the-reference-shelf"><a class="header" href="#statistical-notebooks-the-reference-shelf">Statistical notebooks: the reference shelf</a></h1>
+<blockquote>
+<p><strong>Start in Part I.</strong> The reader-facing reading order is
+<a href="../where-youre-losing/notebook-lab.html">the notebook lab map</a>. This page is the full shelf:
+every notebook, its Part I and Refresher home, and how to run it.</p>
+</blockquote>
 <p>These eight notebooks are a computational extension of the book. They do not add new strategy rules. They let you manipulate the sample space, watch intervals converge, trace probability through a Bayes update, and see where a range edge is large enough to matter — and where it is only noise.</p>
-<p>There are two tracks:</p>
+<h2 id="two-tracks"><a class="header" href="#two-tracks">Two tracks</a></h2>
 <ol>
 <li><strong>Broad analysis</strong> — notebooks 01–03 count the space, map range edge across 54 river spots, and separate action edge from outcome, sampling, and model variance.</li>
 <li><strong>Teaching</strong> — notebooks 04–08 derive pot odds and EV trees, range advantage and realization limits, Bayesian updating, fold equity and sizing, and variance/bankroll arithmetic.</li>
+</ol>
+<h2 id="where-the-labs-live"><a class="header" href="#where-the-labs-live">Where the labs live</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Notebook</th><th>Part I / Refresher home</th><th>Math, engine, or tier home</th><th>First figure</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="01-combinations.html">01 Combinations and the shape of equity</a></td><td><a href="../where-youre-losing/overpairs-and-bluff-catching.html#notebook-lab">Overpairs</a>; <a href="../part-1-foundations/ranges-and-buckets.html#notebook-lab-combinations-sensitivity-and-trust">Ranges refresher</a></td><td>Counting; Ranges</td><td><code>class-combo-counts</code></td></tr>
+<tr><td><a href="02-range-edge.html">02 Where range edge lives</a></td><td><a href="../where-youre-losing/wet-boards-and-big-pots.html#notebook-lab">Wet boards</a>; <a href="../where-youre-losing/notebook-lab.html">Part I map</a></td><td>Model risk; Turn and river</td><td><code>edge-variance-map</code></td></tr>
+<tr><td><a href="03-significance.html">03 Noise, significance, and power</a></td><td><a href="../where-youre-losing/overview.html#the-ceiling">The ceiling</a>; <a href="../where-youre-losing/overpairs-and-bluff-catching.html#notebook-lab">Overpairs</a></td><td>Monte Carlo</td><td><code>ci-convergence</code></td></tr>
+<tr><td><a href="04-ev-trees.html">04 Pot odds and EV trees</a></td><td><a href="../where-youre-losing/overpairs-and-bluff-catching.html#notebook-lab">Overpairs</a>; <a href="../where-youre-losing/draws-and-semi-bluffs.html#notebook-lab">Draws</a>; <a href="../part-1-foundations/equity-pot-odds-ev.html#notebook-lab-the-ev-tree">EV refresher</a></td><td>Expectation</td><td><code>call-ev-curve</code></td></tr>
+<tr><td><a href="05-range-advantage.html">05 Range advantage and equity realization</a></td><td><a href="../where-youre-losing/wet-boards-and-big-pots.html#notebook-lab">Wet boards</a>; <a href="../part-1-foundations/ranges-and-buckets.html#notebook-lab-combinations-sensitivity-and-trust">Ranges refresher</a></td><td>Ranges</td><td><code>range-cdf</code></td></tr>
+<tr><td><a href="06-bayes.html">06 Bayesian range updating</a></td><td><a href="../where-youre-losing/overpairs-and-bluff-catching.html#notebook-lab">Overpairs</a>; <a href="../part-1-foundations/ranges-and-buckets.html#notebook-lab-combinations-sensitivity-and-trust">Ranges refresher</a></td><td>Bayes</td><td><code>bayes-sankey</code></td></tr>
+<tr><td><a href="07-fold-equity.html">07 Fold equity and sizing</a></td><td><a href="../where-youre-losing/draws-and-semi-bluffs.html#notebook-lab">Draws</a>; <a href="../part-1-foundations/equity-pot-odds-ev.html#notebook-lab-the-ev-tree">EV refresher</a></td><td>EV and fold equity; Expectation</td><td><code>ev-size-curve</code></td></tr>
+<tr><td><a href="08-variance.html">08 Variance, bankroll, and win-rate significance</a></td><td><a href="../where-youre-losing/overview.html#the-ceiling">The ceiling</a>; <a href="../part-6-tiers/advanced-pro.html#model-risk">Advanced to pro</a></td><td>Monte Carlo</td><td><code>bankroll-fan</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="how-to-read-a-shelf-chapter"><a class="header" href="#how-to-read-a-shelf-chapter">How to read a shelf chapter</a></h2>
+<p>Each notebook chapter follows the same shape:</p>
+<ol>
+<li>the question, the provenance line, and a <strong>Book home</strong> pointing back to the Part I or Refresher
+lab that uses it;</li>
+<li>the figures, with captions that state what each one shows;</li>
+<li>the generated findings table;</li>
+<li><strong>What this does not show</strong> (or the equivalent realization-limits section in notebook 05) —
+the model’s limits;</li>
+<li><strong>Lab prompts</strong> — two or three parameter changes you can make locally;</li>
+<li><strong>Read and run</strong> — the executed HTML, the downloadable source, an analyzer example, and the
+book chapter it extends;</li>
+<li>the four lenses.</li>
 </ol>
 <h2 id="the-model-is-not-the-app"><a class="header" href="#the-model-is-not-the-app">The model is not the app</a></h2>
 <p>The notebooks compute Hold’em equity and EV in <strong>pure Python</strong>. They share the analyzer’s card/class encoding, river bucket rule, and six profile tables, and they are parity-checked against the analyzer engine at the evaluator, combination-count, range, feature, exact-equity, and profile boundaries.</p>
@@ -207,31 +244,13 @@ notebooks/.venv/bin/pip install -r notebooks/requirements.txt
 notebooks/.venv/bin/python notebooks/pipelines/build_data.py
 notebooks/.venv/bin/jupyter lab notebooks/
 </code></pre>
-<p><code>build_data.py</code> writes the seeded datasets in <code>notebooks/data/</code>. The notebooks load those datasets for the broad sweeps; the teaching notebooks compute their small examples live. The build is deterministic for the pinned environment.</p>
+<p><code>build_data.py</code> writes the seeded datasets in <code>notebooks/data/</code>. The notebooks load those datasets for the broad sweeps; the teaching notebooks compute their small examples live. The build is deterministic for the pinned environment. A local lab prompt is an experiment, not a book result until the artifacts are rebuilt and reviewed.</p>
 <p>To rebuild the book artifacts after editing a notebook:</p>
 <pre><code class="language-bash">notebooks/.venv/bin/python notebooks/pipelines/build.py
 npm run verify
 </code></pre>
 <p><code>build.py</code> executes clean copies of the notebooks, writes the dark figures and executed HTML into the book tree, and updates <code>notebooks/manifest.json</code>. The Node-only checker in <code>book:check</code> verifies the committed hashes, so CI catches a stale or hand-edited artifact without installing Python.</p>
-<h2 id="notebook-map"><a class="header" href="#notebook-map">Notebook map</a></h2>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Notebook</th><th>Question</th><th>Book chapter</th></tr>
-</thead>
-<tbody>
-<tr><td><a href="01-combinations.html">01 Combinations and the shape of equity</a></td><td>Which classes swing most when the opponent range changes?</td><td>Counting the sample space; Ranges as distributions</td></tr>
-<tr><td><a href="02-range-edge.html">02 Where range edge lives</a></td><td>Where are action edge, outcome variance, and model sensitivity large?</td><td>Turn and river; Model risk</td></tr>
-<tr><td><a href="03-significance.html">03 Noise, significance, and power</a></td><td>When is an EV difference distinguishable from sampling noise?</td><td>Monte Carlo and uncertainty</td></tr>
-<tr><td><a href="04-ev-trees.html">04 Pot odds and EV trees</a></td><td>How do the call and bet trees produce the thresholds?</td><td>Expectation and decision trees</td></tr>
-<tr><td><a href="05-range-advantage.html">05 Range advantage and equity realization</a></td><td>What do CDFs and nut advantage say, and why is realization absent?</td><td>Ranges as distributions</td></tr>
-<tr><td><a href="06-bayes.html">06 Bayesian range updating</a></td><td>How do prior, likelihood, and trust change shape and mass?</td><td>Bayes and beliefs</td></tr>
-<tr><td><a href="07-fold-equity.html">07 Fold equity and sizing</a></td><td>Why does EV(bet) depend on both branches, and when is a size ranking meaningful?</td><td>EV and fold equity</td></tr>
-<tr><td><a href="08-variance.html">08 Variance, bankroll, and win-rate significance</a></td><td>How wide are bankroll paths, and how many hands prove a win rate?</td><td>Advanced to pro; Model risk</td></tr>
-</tbody>
-</table>
-</div>
-<p>The figures also appear in the relevant mathematics chapters. The full executed notebooks are linked from each chapter; the downloadable <code>.ipynb</code> files are the clean sources.</p>
+<p>The figures also appear in Part I, the Refresher, the mathematics spine, the engine, and the tier chapters. Every caption carries the notebook-model label; a second placement is a second reading, not a second model.</p>
 
                     </main>
 

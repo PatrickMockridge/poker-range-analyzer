@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -317,6 +317,23 @@ normalization the app deliberately omits, is in
 <a href="../math/bayes-and-beliefs.html">Bayes, likelihood, and the posterior range</a>. The key point for
 the refresher is that <strong>a range is always conditional on assumptions</strong>, and the trust slider
 makes one of those assumptions explicit.</p>
+<h2 id="notebook-lab-combinations-sensitivity-and-trust"><a class="header" href="#notebook-lab-combinations-sensitivity-and-trust">Notebook lab: combinations, sensitivity, and trust</a></h2>
+<p>A class weight is a fraction of its combinations, and some classes depend much more on the
+opponent’s range than others. Notebook 01 maps that sensitivity; notebook 06 draws the trust
+update.</p>
+<figure class="screenshot">
+  <img src="../images/notebooks/equity-sensitivity.png" alt="13 by 13 heatmap of equity spread across tight, balanced, loose, and any-two opponent ranges" />
+  <figcaption>Equity spread for every class across four opponent ranges. Large values mark classes whose equity is a claim about the opponent's range, not a property of the class. Notebook model; not an analyzer run. See [01 Combinations and the shape of equity](../notebooks/01-combinations.md).</figcaption>
+</figure>
+<blockquote>
+<p><strong>Notebook lab — count, then update.</strong>
+In <a href="../notebooks/01-combinations.html#lab-prompts">01 Combinations and the shape of equity</a>,
+change the dead cards from <code>As Kd</code> to <code>Ah Kh</code> in the card-removal cell. In
+<a href="../notebooks/06-bayes.html#lab-prompts">06 Bayesian range updating</a>, move the trust step.</p>
+<p><strong>Observe:</strong> offsuit classes carry 12 combinations, so a half weight moves six times the mass
+of a suited class. Trust changes posterior shares and retained mass; it is not confidence.</p>
+<p><strong>Reading order:</strong> <a href="../where-youre-losing/notebook-lab.html">the Part I notebook lab</a>.</p>
+</blockquote>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> Stop asking “what does he have?” Start asking “what hands does he have,
 and how many of each?”</p>

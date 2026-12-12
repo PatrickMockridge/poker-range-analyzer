@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,6 +184,12 @@
                         <h1 id="range-advantage-and-equity-realization"><a class="header" href="#range-advantage-and-equity-realization">Range advantage and equity realization</a></h1>
 <p>A range has a shape, not just a size. This notebook draws the cumulative distribution of board strength for two ranges, compares composition and the top tail, and shows how hero equity falls as the field grows. It also states the limit clearly: the notebook cannot turn equity into realized EV.</p>
 <blockquote>
+<p><strong>Book home.</strong> This lab is the full treatment behind the
+<a href="../where-youre-losing/wet-boards-and-big-pots.html#notebook-lab">wet-board notebook lab</a> and the
+<a href="../part-1-foundations/ranges-and-buckets.html#notebook-lab-combinations-sensitivity-and-trust">Refresher ranges lab</a>.
+The reading order is <a href="../where-youre-losing/notebook-lab.html">the Part I lab map</a>.</p>
+</blockquote>
+<blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> CDFs and composition are exact on the complete board. Multiway equity is Monte Carlo with equal contributions and tie splitting; side pots are out of scope. No future streets, position, or fold equity, so realization is not modeled.</p>
 </blockquote>
 <figure class="screenshot">
@@ -211,6 +217,18 @@
 <p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="why-realization-is-not-modeled"><a class="header" href="#why-realization-is-not-modeled">Why realization is not modeled</a></h2>
 <p>Equity assumes the hand reaches showdown with no more betting. Realization is the share of that equity a hand actually converts, given position, future streets, fold equity, and the opponent’s strategy. The app’s one-street model does not simulate future streets, and neither does this notebook. A high-equity hand out of position may realize less; a low-equity hand with fold equity may realize more through folds.</p>
+<h2 id="lab-prompts"><a class="header" href="#lab-prompts">Lab prompts</a></h2>
+<ol>
+<li><strong>Change the board.</strong> Change <code>entry = beliefs["cdfs"][0]</code> to <code>beliefs["cdfs"][1]</code>. Observe
+whether the tight/loose CDF ordering changes and whether the nut-advantage tail moves.</li>
+<li><strong>Change the field.</strong> Reorder the multiway <code>villains</code> list so <code>"any-two"</code> comes first. Observe
+the steeper equity drop as the field widens.</li>
+<li><strong>Narrow the interval.</strong> Change <code>trials=3_000</code> to <code>trials=20_000</code> in the multiway loop. Watch
+the intervals narrow; the exact CDF on the complete board does not get an interval at all.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>notebooks/pipelines/build_data.py</code> or
+<code>notebooks/lib/beliefs.py</code> change committed data when rebuilt; restore the data before
+committing. <code>npm run notebooks:check</code> fails on a stale data/artifact diff.</p>
 <h2 id="read-and-run"><a class="header" href="#read-and-run">Read and run</a></h2>
 <ul>
 <li><a href="html/05-range-advantage.html">Open the executed notebook</a> for the CDF and multiway code.</li>

@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,6 +184,12 @@
                         <h1 id="fold-equity-and-sizing"><a class="header" href="#fold-equity-and-sizing">Fold equity and sizing</a></h1>
 <p>A bet is a fold branch plus a called branch. This notebook takes one river spot, varies the bet size, and separates the part of EV that comes from folds from the part that comes from the called branch. Because the model holds fold probability constant across sizes, the size ranking is a pot-math result, not evidence that larger bets earn more folds.</p>
 <blockquote>
+<p><strong>Book home.</strong> This lab is the full treatment behind the
+<a href="../where-youre-losing/draws-and-semi-bluffs.html#notebook-lab">draws notebook lab</a> and the
+<a href="../part-1-foundations/equity-pot-odds-ev.html#notebook-lab-the-ev-tree">Refresher EV lab</a>. The
+reading order is <a href="../where-youre-losing/notebook-lab.html">the Part I lab map</a>.</p>
+</blockquote>
+<blockquote>
 <p><strong>Notebook model · not an analyzer run.</strong> Pure-Python teaching model: one street, opponents fold or call; fold probability is bucket-based and size-independent. Profile tables are assumptions, not GTO. No re-raises, future streets, implied odds, or ICM.</p>
 </blockquote>
 <figure class="screenshot">
@@ -212,6 +218,20 @@
 <p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
 <h2 id="what-this-does-not-show"><a class="header" href="#what-this-does-not-show">What this does not show</a></h2>
 <p>No size-dependent folds, no re-raise, no future street. The called branch is an average, not one hand. A significant paired interval is not a strategy; it says the difference is distinguishable under this model.</p>
+<h2 id="lab-prompts"><a class="header" href="#lab-prompts">Lab prompts</a></h2>
+<ol>
+<li><strong>Move the spot.</strong> Change the spot id from <code>dry-ace-high-polarized-balanced</code> to
+<code>connected-low-balanced-loose</code>. Observe the size ranking and the sign of the called branch.</li>
+<li><strong>Add a profile.</strong> Add <code>"bluffy"</code> to <code>PROFILE_IDS</code> in
+<code>notebooks/pipelines/build_data.py</code>, rebuild the data, and add it to the notebook’s profile
+loop. Observe how the third curve moves when the opponent bluffs more.</li>
+<li><strong>Add a size.</strong> Add <code>200.0</code> to <code>SIZES</code> in <code>build_data.py</code>, rebuild, and compare the ranking.
+The model holds fold probability constant across sizes, so a new size changes the pot math,
+not the response rate.</li>
+</ol>
+<p>Local experiments only. Prompts that edit <code>notebooks/pipelines/build_data.py</code> or
+<code>notebooks/lib/beliefs.py</code> change committed data when rebuilt; restore the data before
+committing. <code>npm run notebooks:check</code> fails on a stale data/artifact diff.</p>
 <h2 id="read-and-run"><a class="header" href="#read-and-run">Read and run</a></h2>
 <ul>
 <li><a href="html/07-fold-equity.html">Open the executed notebook</a> for the EV curves and threshold table.</li>

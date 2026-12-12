@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
+            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-40661822.js"></script>
+        <script src="../toc-6fcfb742.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -213,6 +213,10 @@ and it is the one the app uses for equity, EV, and the pooled shard intervals.</
   <img src="../images/notebooks/ci-convergence.png" alt="Running mean of the paired bet-minus-check difference with a narrowing 95 percent confidence band" />
   <figcaption>A running paired estimate and its narrowing Wald band. One path is not a guarantee; the band is the normal approximation at each prefix, not a model-risk interval. Notebook simulation at the recorded seed and trial count; not an analyzer run.</figcaption>
 </figure>
+<p>The band narrows as <code>1/sqrt(n)</code>; one path is not a guarantee. Notebook 03 changes the sample and
+the exemplar, and notebook 08 shows the bankroll version of the same arithmetic. <a href="../notebooks/03-significance.html#lab-prompts">Notebook lab:
+03</a> · <a href="../notebooks/08-variance.html#lab-prompts">bankroll
+lab</a>.</p>
 <h2 id="the-sample-size-arithmetic"><a class="header" href="#the-sample-size-arithmetic">The sample-size arithmetic</a></h2>
 <p>Suppose you want a half-width of 1 percentage point at <code>p = 0.5</code>, the worst case:</p>
 <pre><code>1.96 × sqrt(0.25 / n) = 0.01
