@@ -92,16 +92,19 @@ the assumptions and limits that matter most for the book's conclusions.
 
 ## Rules conventions
 
-- The analyzer supports 2–10 players.
+- The analyzer supports 2–10 players; five-card draw is capped at five seats, matching the
+  simulator.
 - Blinds are 10/20 by default; the analyzer supports arbitrary positive blinds and an
   optional ante.
 - Fixed-limit uses the small bet on preflop/predraw and flop, the big bet on
   turn/river/postdraw, and a default raise cap of four total bets.
 - Pot-limit raises use `current bet + pot before the raise + amount to call`.
-- Heads-up, the button posts the small blind and acts first preflop.
+- Heads-up, the button posts the small blind and acts first preflop (or predraw in
+  five-card draw). After the first betting round, the first live player to the left of the
+  button acts first.
 - Omaha Hi-Lo uses the A–5 low, 8-or-better, five distinct ranks, exactly 2 hole + 3 board.
-- 5-card draw has no board; the draw count is public; all-in players are skipped and treated
-  as standing pat.
+- 5-card draw has no board; the draw count is public; all-in players still draw, and only
+  folded players skip the draw round.
 - The analyzer's fixed-limit raise-cap and odd-chip rules are one documented convention; room
   variations and heads-up exceptions are simplified.
 

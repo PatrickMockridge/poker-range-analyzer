@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
-import { formatCard, type Card } from '../../engine/cards';
-import { bettingRulesOf, betUnitForStreet } from '../../engine/hand/betting';
-import { boardSizeForStreet, nextStreetFor } from '../../engine/hand/positions';
-import { firstToActOnNewStreet, getLegalActions } from '../../engine/hand/replay';
+import { useEffect, useRef, useState } from 'react';
+import type { Card } from '../../engine/cards';
+import { boardSizeForStreet } from '../../engine/hand/positions';
+import { firstActionOnStreet, getLegalActions, nextActorContext } from '../../engine/hand/replay';
 import type {
   ActionKind,
   ActionRecord,
@@ -13,6 +12,7 @@ import type {
 } from '../../engine/hand/types';
 import { variantPresetsFor } from '../../engine/variant/presets';
 import { variantSpec } from '../../engine/variant/registry';
+import { cardLabel } from '../../lib/format';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 import { toHandState } from '../../state/analyzerReducer';
 import { CardPicker } from '../CardPicker';
@@ -49,28 +49,6 @@ function knownCards(state: AnalyzerState): Card[] {
   return cards;
 }
 
-function newStreetLegal(
-  state: AnalyzerState,
-  replay: Replay,
-  seatId: number,
-  street: Street,
-): LegalAction[] {
-  const seat = replay.seats[seatId];
-  if (!seat || seat.folded || seat.allIn || seat.stack <= 0) return [];
-  const spec = variantSpec(state.variant);
-  const rules = bettingRulesOf(toHandState(state));
-  const actions: LegalAction[] = [{ kind: 'check' }];
-  if (rules.structure === 'fixed-limit') {
-    const amount = Math.min(betUnitForStreet(spec, street, rules), seat.stack);
-    if (amount > 0) actions.push({ kind: 'bet', min: amount, max: amount });
-  } else {
-    const pot = replay.contributions.reduce((sum, chips) => sum + chips, 0);
-    const max = rules.structure === 'pot-limit' ? Math.min(seat.stack, pot) : seat.stack;
-    if (max > 0) actions.push({ kind: 'bet', min: Math.min(state.bigBlind, max), max });
-  }
-  return actions;
-}
-
 function quickSizes(min: number, max: number, pot: number, toCall = 0): number[] {
   const values = new Set<number>();
   values.add(min);
@@ -97,7 +75,7 @@ function quickSizes(min: number, max: number, pot: number, toCall = 0): number[]
  * variant.entry.raise-input, variant.entry.raise-confirm, variant.entry.draw-stand,
  * variant.entry.draw-count, variant.entry.discard-toggle,
  * variant.entry.replacement-pick, variant.entry.draw-exact, variant.entry.draw-hidden,
- * variant.entry.head
+ * variant.entry.draw-error, variant.entry.head
  */
 export function VariantActionEntry({
   state,
@@ -109,14 +87,9 @@ export function VariantActionEntry({
   onAdd: (action: AddedVariantAction) => void;
 }) {
   const spec = variantSpec(state.variant);
-  const lastStreet = spec.streets[spec.streets.length - 1];
-  const anticipated: Street =
-    replay.roundClosed && replay.street !== lastStreet
-      ? nextStreetFor(spec, replay.street)
-      : replay.street;
-  const targetSeat = replay.roundClosed
-    ? firstToActOnNewStreet(replay, state.buttonSeatId)
-    : replay.toAct;
+  const next = nextActorContext(spec, replay, state.buttonSeatId);
+  const anticipated: Street = next.street;
+  const targetSeat = next.seatId;
 
   const presets = variantPresetsFor(state.variant);
   const [source, setSource] = useState<RangeSource>(
@@ -127,6 +100,9 @@ export function VariantActionEntry({
   const [raiseAmount, setRaiseAmount] = useState(0);
   const [discards, setDiscards] = useState<Card[]>([]);
   const [replacements, setReplacements] = useState<Card[]>([]);
+  const [drawError, setDrawError] = useState<string | null>(null);
+  const actorRef = useRef<HTMLSpanElement>(null);
+  const focusAfterCommit = useRef(false);
 
   useEffect(() => {
     setSource(anticipated === 'preflop' || anticipated === 'predraw' ? 'carry' : 'model');
@@ -134,7 +110,14 @@ export function VariantActionEntry({
     setRaiseAmount(0);
     setDiscards([]);
     setReplacements([]);
+    setDrawError(null);
   }, [anticipated, targetSeat]);
+
+  useEffect(() => {
+    if (!focusAfterCommit.current) return;
+    focusAfterCommit.current = false;
+    actorRef.current?.focus();
+  }, [state.actions.length]);
 
   if (replay.errors.length > 0) {
     return (
@@ -160,7 +143,7 @@ export function VariantActionEntry({
       </section>
     );
   }
-  if (replay.roundClosed && replay.street === lastStreet) {
+  if (replay.roundClosed && anticipated === replay.street) {
     return (
       <section className="panel action-entry">
         <div className="panel-head">
@@ -208,8 +191,40 @@ export function VariantActionEntry({
     const used = new Set(knownCards(state));
     for (const card of discards) used.add(card);
     for (const card of replacements) used.add(card);
-    const exactReady = replacements.length === 0 || replacements.length === discards.length;
-    const addDraw = (discardCount: number, exact: boolean): void => {
+    const everyReplacementChosen =
+      discards.length > 0 &&
+      replacements.length === discards.length &&
+      discards.every((_, index) => replacements[index] !== undefined);
+    const anyReplacementChosen = replacements.some((card) => card !== undefined);
+    const exactReady = everyReplacementChosen;
+
+    const commitDraw = (discardCount: number, mode: 'count' | 'sampled' | 'exact'): void => {
+      if (discards.length > 0 && discards.length !== discardCount) {
+        setDrawError(
+          `You selected ${discards.length} card${
+            discards.length === 1 ? '' : 's'
+          } but chose Draw ${discardCount}. Select ${discardCount} card${
+            discardCount === 1 ? '' : 's'
+          } or clear the selection.`,
+        );
+        return;
+      }
+      if (mode === 'exact' && !everyReplacementChosen) {
+        setDrawError(
+          `Choose all ${discardCount} replacement card${
+            discardCount === 1 ? '' : 's'
+          } or record hidden replacements.`,
+        );
+        return;
+      }
+      if (mode === 'sampled' && anyReplacementChosen) {
+        setDrawError(
+          'You chose some replacement cards. Choose all of them, or remove them before recording hidden replacements.',
+        );
+        return;
+      }
+      setDrawError(null);
+      focusAfterCommit.current = true;
       onAdd({
         street: 'draw',
         seatId: targetSeat,
@@ -218,11 +233,12 @@ export function VariantActionEntry({
         source: 'carry',
         draw: {
           discardCount,
-          discards: exact && discards.length === discardCount ? discards.slice() : undefined,
+          discards: mode === 'count' ? undefined : discards.slice(),
           replacements:
-            exact && discards.length === discardCount && replacements.length === discardCount
-              ? replacements.slice()
+            mode === 'exact'
+              ? Array.from({ length: discardCount }, (_, index) => replacements[index]!)
               : undefined,
+          replacementSource: mode === 'count' ? undefined : mode,
         },
       });
     };
@@ -230,18 +246,25 @@ export function VariantActionEntry({
       <section className="panel action-entry">
         <div className="panel-head">
           <h2>Draw round</h2>
-          <span className="badge">{targetLabel}</span>
+          <span className="badge" ref={actorRef} tabIndex={-1}>
+            {targetLabel}
+          </span>
         </div>
         <p className="muted small">
-          Record how many cards this player draws. Exact discards and replacements are optional and
-          only available for a known hand.
+          Record how many cards this player draws. For a known hand you can also select the
+          discards, then enter every replacement for an exact draw or record hidden replacements.
         </p>
+        {drawError && (
+          <div className="notice error" role="alert" data-output-id="variant.entry.draw-error">
+            {drawError}
+          </div>
+        )}
         <div className="draw-counts">
           <button
             type="button"
             className="button small"
             data-control-id="variant.entry.draw-stand"
-            onClick={() => addDraw(0, false)}
+            onClick={() => commitDraw(0, 'count')}
           >
             Stand pat
           </button>
@@ -252,7 +275,16 @@ export function VariantActionEntry({
               className="button ghost small"
               data-control-id="variant.entry.draw-count"
               data-count={count}
-              onClick={() => addDraw(count, fixed !== null && discards.length === count)}
+              onClick={() =>
+                commitDraw(
+                  count,
+                  discards.length > 0
+                    ? everyReplacementChosen && discards.length === count
+                      ? 'exact'
+                      : 'sampled'
+                    : 'count',
+                )
+              }
             >
               Draw {count}
             </button>
@@ -261,7 +293,7 @@ export function VariantActionEntry({
         {fixed && (
           <div className="draw-exact">
             <h4>Known hand: pick discards</h4>
-            <div className="hand-row">
+            <div className="hand-row" role="group" aria-label="Cards to discard">
               {fixed.map((card) => (
                 <button
                   key={card}
@@ -269,15 +301,18 @@ export function VariantActionEntry({
                   className={`card-toggle${discards.includes(card) ? ' selected' : ''}`}
                   data-control-id="variant.entry.discard-toggle"
                   data-card={card}
-                  onClick={() =>
+                  aria-label={`Discard ${cardLabel(card)}`}
+                  aria-pressed={discards.includes(card)}
+                  onClick={() => {
+                    setDrawError(null);
                     setDiscards((current) =>
                       current.includes(card)
                         ? current.filter((entry) => entry !== card)
                         : [...current, card],
-                    )
-                  }
+                    );
+                  }}
                 >
-                  {formatCard(card)}
+                  {cardLabel(card)}
                 </button>
               ))}
             </div>
@@ -291,11 +326,13 @@ export function VariantActionEntry({
                         key={index}
                         card={replacements[index]}
                         removeControlId="variant.entry.replacement-pick"
-                        onRemove={() =>
+                        removeLabel={`Remove replacement ${cardLabel(replacements[index]!)}`}
+                        onRemove={() => {
+                          setDrawError(null);
                           setReplacements((current) =>
                             current.filter((__, entry) => entry !== index),
-                          )
-                        }
+                          );
+                        }}
                       />
                     ) : (
                       <CardPicker
@@ -303,13 +340,14 @@ export function VariantActionEntry({
                         used={used}
                         controlId="variant.entry.replacement-pick"
                         label={`Replacement ${index + 1}`}
-                        onPick={(card) =>
+                        onPick={(card) => {
+                          setDrawError(null);
                           setReplacements((current) => {
                             const next = current.slice();
                             next[index] = card;
                             return next;
-                          })
-                        }
+                          });
+                        }}
                       />
                     ),
                   )}
@@ -320,7 +358,7 @@ export function VariantActionEntry({
                     className="button primary small"
                     data-control-id="variant.entry.draw-exact"
                     disabled={!exactReady}
-                    onClick={() => addDraw(discards.length, true)}
+                    onClick={() => commitDraw(discards.length, 'exact')}
                   >
                     Draw {discards.length} with exact cards
                   </button>
@@ -328,19 +366,7 @@ export function VariantActionEntry({
                     type="button"
                     className="button ghost small"
                     data-control-id="variant.entry.draw-hidden"
-                    onClick={() =>
-                      onAdd({
-                        street: 'draw',
-                        seatId: targetSeat,
-                        kind: 'draw',
-                        amount: 0,
-                        source: 'carry',
-                        draw: {
-                          discardCount: discards.length,
-                          discards: discards.slice(),
-                        },
-                      })
-                    }
+                    onClick={() => commitDraw(discards.length, 'sampled')}
                   >
                     Draw {discards.length} with hidden replacements
                   </button>
@@ -354,9 +380,10 @@ export function VariantActionEntry({
   }
 
   const hand = toHandState(state);
-  const legal = replay.roundClosed
-    ? newStreetLegal(state, replay, targetSeat, anticipated)
-    : getLegalActions(hand, replay, targetSeat);
+  const legal =
+    anticipated === replay.street
+      ? getLegalActions(hand, replay, targetSeat)
+      : firstActionOnStreet(hand, replay, targetSeat, anticipated);
   const has = (kind: LegalAction['kind']): boolean => legal.some((entry) => entry.kind === kind);
   const call = legal.find((entry) => entry.kind === 'call');
   const bet = legal.find((entry) => entry.kind === 'bet');
@@ -378,7 +405,7 @@ export function VariantActionEntry({
     <section className="panel action-entry">
       <div className="panel-head">
         <h2>Next action</h2>
-        <span className="badge" data-output-id="variant.entry.head">
+        <span className="badge" data-output-id="variant.entry.head" ref={actorRef} tabIndex={-1}>
           {targetLabel} · {anticipated}
         </span>
       </div>
@@ -471,6 +498,7 @@ export function VariantActionEntry({
             max={bet.max}
             value={betAmount || ''}
             placeholder={`${bet.min}-${bet.max}`}
+            aria-label="Bet amount"
             data-control-id="variant.entry.bet-input"
             onChange={(event) => setBetAmount(Number(event.target.value))}
           />
@@ -517,6 +545,7 @@ export function VariantActionEntry({
             max={raise.maxRaiseTo}
             value={raiseAmount || ''}
             placeholder={`${raise.minRaiseTo}-${raise.maxRaiseTo}`}
+            aria-label="Raise-to amount"
             data-control-id="variant.entry.raise-input"
             onChange={(event) => setRaiseAmount(Number(event.target.value))}
           />

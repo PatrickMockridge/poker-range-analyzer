@@ -138,6 +138,41 @@ describe('control: variant.equity.draw-note', () => {
   });
 });
 
+describe('control: variant.equity.pending-note', () => {
+  it('names the postdraw actor whose action is still pending', () => {
+    const state = apply(
+      drawState(),
+      { type: 'ADD_ACTION', street: 'predraw', seatId: 0, kind: 'call', amount: 10 },
+      { type: 'ADD_ACTION', street: 'predraw', seatId: 1, kind: 'check' },
+      {
+        type: 'ADD_ACTION',
+        street: 'draw',
+        seatId: 1,
+        kind: 'draw',
+        amount: 0,
+        source: 'carry',
+        draw: { discardCount: 0 },
+      },
+      {
+        type: 'ADD_ACTION',
+        street: 'draw',
+        seatId: 0,
+        kind: 'draw',
+        amount: 0,
+        source: 'carry',
+        draw: { discardCount: 0 },
+      },
+    ) as AnalyzerState;
+    renderPanel(
+      state,
+      state.seats.map(() => belief(5)),
+    );
+    expect(output('variant.equity.pending-note')).toHaveTextContent(
+      'Opponent 1 has not acted on the postdraw street',
+    );
+  });
+});
+
 describe('control: variant.equity.beliefs-note', () => {
   it('requires a non-empty range for every live player', () => {
     const state = omahaState();

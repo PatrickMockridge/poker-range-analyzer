@@ -94,6 +94,19 @@ binaryen rejects the bulk-memory instructions emitted by rustc 1.95; see
   `data-control-id`/`data-output-id`, its `src/spec/controls.ts` row, and a
   `describe('control: <id>')` test together.
 
+## Load budget
+
+Production loads are checked against these budgets before a release:
+
+| Asset             | Budget              | Current |
+| ----------------- | ------------------- | ------- |
+| App JavaScript    | 200 KB gzipped      | ~169 KB |
+| App CSS           | 20 KB gzipped       | ~8 KB   |
+| Book landing page | 400 KB uncompressed | ~354 KB |
+
+Measure the app with `npm run build`. Check the book under throttling with
+`node scripts/review/drive.mjs --throttle` against `npm run preview`.
+
 ## Formatting and ignores
 
 Prettier checks Markdown, TypeScript, CSS, and scripts. `public/book`, `book/src/images`, and

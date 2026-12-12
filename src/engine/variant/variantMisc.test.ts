@@ -123,3 +123,10 @@ describe('variant blockers and labels', () => {
     expect(classLabel('AAK72|1,1,1,1,1')).toBe('AAK72 · 1+1+1+1+1');
   });
 });
+
+describe('variant player caps', () => {
+  it('caps five-card draw at five seats and keeps Omaha at ten', () => {
+    expect(variantSpec('five-card-draw').maxPlayers).toBe(5);
+    expect(variantSpec('omaha-hilo').maxPlayers).toBe(10);
+  });
+});

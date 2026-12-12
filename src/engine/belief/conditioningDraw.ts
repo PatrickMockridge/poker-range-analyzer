@@ -15,7 +15,7 @@ import type { SparseBelief } from '../variant/types';
 import { BUCKET } from './buckets';
 import { observedChoiceOf } from './conditioning';
 import { DrawFeatureCache } from './drawFeatures';
-import { buildPostDrawBelief, drawCountLikelihood } from './drawModel';
+import { buildPostDrawBelief, drawCountDistribution, drawCountLikelihood } from './drawModel';
 import { variantClassDeltas, type VariantClassDelta } from './omahaComposition';
 import { actionLikelihood, defaultProfile, type PolicyContext, type PolicyProfile } from './policy';
 import { sparseBlockerScore, sparseCardMass } from './variantBlockers';
@@ -27,6 +27,8 @@ export interface DrawComposition {
   air: number;
   mass: number;
   equivalentCombos: number;
+  /** Model-implied P(draw k) for k = 0..5, weighted by the belief. */
+  drawCounts: number[];
 }
 
 export interface DrawBeliefNode {
@@ -75,18 +77,24 @@ const ZERO_COMPOSITION: DrawComposition = {
   air: 0,
   mass: 0,
   equivalentCombos: 0,
+  drawCounts: [0, 0, 0, 0, 0, 0],
 };
 
 export function drawCompositionOf(belief: SparseBelief, cache: DrawFeatureCache): DrawComposition {
   if (belief.weights.length === 0) return { ...ZERO_COMPOSITION };
   cache.prefetch(belief.comboIds, belief.holeSize);
   const sums = { value: 0, medium: 0, draw: 0, air: 0 };
+  const drawCounts = [0, 0, 0, 0, 0, 0];
   let total = 0;
   for (let i = 0; i < belief.comboIds.length; i++) {
     const weight = belief.weights[i];
     if (weight <= 0) continue;
     total += weight;
     const feature = cache.get(comboCardsOf(belief.comboIds[i], 5));
+    const distribution = drawCountDistribution(feature);
+    for (let count = 0; count <= 5; count++) {
+      drawCounts[count] += weight * distribution[count]!;
+    }
     switch (feature.bucket) {
       case BUCKET.VALUE:
         sums.value += weight;
@@ -109,6 +117,7 @@ export function drawCompositionOf(belief: SparseBelief, cache: DrawFeatureCache)
     air: sums.air / total,
     mass: 1,
     equivalentCombos: total / 100,
+    drawCounts: drawCounts.map((count) => count / total),
   };
 }
 
@@ -368,6 +377,12 @@ export function conditionDrawHand(options: DrawConditioningOptions): DrawConditi
             samplesPerDraw,
             rng,
           );
+        } else if (drawCount === 0) {
+          post = {
+            holeSize: 5,
+            comboIds: Uint32Array.of(comboRank(seat.fixedHand)),
+            weights: Float32Array.of(100),
+          };
         } else {
           post = buildPostDrawBelief(
             {
@@ -386,7 +401,7 @@ export function conditionDrawHand(options: DrawConditioningOptions): DrawConditi
       }
       if (post && sparseMass(post) > 0) {
         displayPosterior = post;
-        if (!exactKnown) {
+        if (!exactKnown && !(seat.fixedHand && drawCount === 0)) {
           nodeWarnings.push('Post-draw posterior includes sampled replacements.');
         }
       } else {

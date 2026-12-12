@@ -107,6 +107,28 @@ describe('control: variant.composition.bars', () => {
   });
 });
 
+describe('control: variant.composition.draw-counts', () => {
+  it('renders six model-implied draw-count bars that sum to one', () => {
+    const node = drawNode();
+    renderComposite(node, 'five-card-draw');
+    const bars = output('variant.composition.draw-counts');
+    expect(bars).toHaveTextContent('Stand pat');
+    expect(bars).toHaveTextContent('Draw 5');
+    const sum = node.compositionAfter.drawCounts.reduce((total, share) => total + share, 0);
+    expect(sum).toBeCloseTo(1, 5);
+  });
+});
+
+describe('control: variant.composition.observed-draw-count', () => {
+  it('separates the observed public count from the model mix', () => {
+    const node = drawNode();
+    renderComposite(node, 'five-card-draw');
+    expect(output('variant.composition.observed-draw-count')).toHaveTextContent(
+      'Observed public draw count: 1',
+    );
+  });
+});
+
 describe('control: variant.composition.two-way', () => {
   it('projects the two-way high and low share for Omaha', () => {
     const node = omahaActionNode();

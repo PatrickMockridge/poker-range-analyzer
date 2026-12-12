@@ -10,6 +10,7 @@ type User = ReturnType<typeof userEvent.setup>;
 
 const AS = makeCard(12, 3);
 const KD = makeCard(11, 1);
+const QH = makeCard(10, 2);
 
 function cardButton(label: string): HTMLElement {
   const card = controls('card-picker.card').find(
@@ -61,6 +62,10 @@ describe('control: hero.remove-card', () => {
 
     const removers = controls('hero.remove-card');
     expect(removers).toHaveLength(2);
+    expect(removers.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Remove A♠',
+      'Remove K♦',
+    ]);
     await user.click(removers[0]!);
 
     expect(onChange).toHaveBeenCalledTimes(1);
@@ -88,5 +93,23 @@ describe('control: hero.cards', () => {
     expect(output('hero.cards')).toHaveTextContent('A♠');
     expect(output('hero.cards')).toHaveTextContent('K♦');
     expect(outputs('card.view')).toHaveLength(2);
+  });
+});
+
+describe('control: hero.post-draw-cards', () => {
+  it('shows the resulting hand after an exact draw', () => {
+    render(
+      <HeroHandPicker
+        hand={[AS, KD]}
+        used={new Set()}
+        onChange={vi.fn()}
+        slots={2}
+        postDrawHand={[AS, QH]}
+      />,
+    );
+
+    expect(outputs('card.view')).toHaveLength(4);
+    expect(output('hero.post-draw-cards')).toHaveTextContent('After draw');
+    expect(output('hero.post-draw-cards')).toHaveTextContent('Q♥');
   });
 });

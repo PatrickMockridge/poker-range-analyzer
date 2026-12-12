@@ -1,5 +1,6 @@
 import type { Card } from '../../engine/cards';
 import type { BoardState } from '../../engine/hand/types';
+import { cardLabel } from '../../lib/format';
 import { CardPicker } from '../CardPicker';
 import { CardView } from '../CardView';
 
@@ -65,6 +66,7 @@ export function StreetBoardEditor({
                 card={card}
                 onRemove={() => remove(card)}
                 removeControlId="analyzer.board.remove-card"
+                removeLabel={`Remove ${cardLabel(card)}`}
               />
             ))}
             {board.flop.length < 3 && (
@@ -85,6 +87,7 @@ export function StreetBoardEditor({
                 card={board.turn}
                 onRemove={() => remove(board.turn!)}
                 removeControlId="analyzer.board.remove-card"
+                removeLabel={`Remove ${cardLabel(board.turn!)}`}
               />
             ) : board.flop.length === 3 ? (
               <CardPicker
@@ -106,6 +109,7 @@ export function StreetBoardEditor({
                 card={board.river}
                 onRemove={() => remove(board.river!)}
                 removeControlId="analyzer.board.remove-card"
+                removeLabel={`Remove ${cardLabel(board.river!)}`}
               />
             ) : board.turn !== null ? (
               <CardPicker

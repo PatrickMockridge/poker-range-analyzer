@@ -24,6 +24,11 @@ in the companion book:
 | Edit the book                                       | [Book authoring](book.md)                   |
 | Check model assumptions                             | [Limitations](limitations.md)               |
 
+## Reviews and improvement plans
+
+- [Five-card draw UI review — December 2026](reviews/2026-12-five-card-draw-ui-review.md)
+- [Improvement plan — December 2026](improvement-plan.md)
+
 ## Poker background
 
 When a technical topic depends on poker rules or strategy, the docs link to the corresponding

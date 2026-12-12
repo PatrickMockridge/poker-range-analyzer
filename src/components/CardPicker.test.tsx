@@ -1,6 +1,6 @@
 // @spec U-CONTROL U-DISPATCH U-DISABLED U-LOCAL
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { makeCard } from '../engine/cards';
 import { control, controls } from '../test/dom';
 import { CardPicker } from './CardPicker';
@@ -20,6 +20,20 @@ describe('control: card-picker.trigger', () => {
       <CardPicker used={new Set()} onPick={vi.fn()} label="Pick" controlId="hero.pick-card" />,
     );
     expect(control('hero.pick-card')).toHaveTextContent('Pick');
+  });
+
+  it('opens a modal dialog with initial focus, Escape, and arrow navigation', () => {
+    render(<CardPicker used={new Set()} onPick={vi.fn()} label="Pick a card" />);
+    const trigger = control('card-picker.trigger');
+    fireEvent.click(trigger);
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
+    const cards = controls('card-picker.card');
+    expect(document.activeElement).toBe(cards[0]);
+    fireEvent.keyDown(cards[0]!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(cards[1]);
+    fireEvent.keyDown(cards[1]!, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 });
 

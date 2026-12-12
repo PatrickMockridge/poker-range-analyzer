@@ -1,0 +1,175 @@
+eval: 5
+clicked: Run EV
+
+--- TEXT ---
+Poker Range Analyzer
+
+5-Card Draw: ranges are beliefs; every action updates them.
+
+Analyzer
+Simulator
+5-Card Draw
+fixed-limit
+draw
+pot 80
+draw closed
+Load example…
+Aces versus kings: the preflop all-in
+The nut flush draw on the turn
+Second pair facing a river bet
+Quartered: tied low, lost high
+Low versus high: a clean half-pot split
+Pat flush, villain drawing three
+The missed flush draw bluff
+The short stack makes sevens full
+Drill: ace-king facing a three-bet
+Drill: king-nine suited in the big blind
+Drill: continuation bet on a dry king-high flop
+Drill: combo draw facing a turn bet
+Drill: river bluff with the ace of spades
+Drill: thin value with top pair on the river
+Drill: nut low draw facing a pot bet
+Drill: nut low on a paired board
+Drill: quartering risk on the river
+Drill: two pair against a two-card draw
+Drill: pair against a three-card draw
+Drill: bluff-catching a two-card draw
+Open in book ↗
+Fast
+Standard
+Precise
+◐
+Appearance
+Appearance: Match system
+Book
+Hand setup
+▸ Show setup
+Clear action line
+Reset
+GAME
+Hold'em
+Omaha Hi-Lo
+5-card draw
+You (BTN)
+BTN
+960
+known hand
+Opponent (BB)
+BB
+960
+known hand
+×
++ Add player
+2 of 10 players · clear the action line to change seats
+Your hole cards
+Lock cards to condition ranges and analyse your hand
+A
+♠
+A♠
+×
+K
+♠
+K♠
+×
+Q
+♠
+Q♠
+×
+J
+♠
+J♠
+×
+9
+♠
+9♠
+×
+Unlock
+Action line
+5-Card Draw
+PRE-DRAW
+You (BTN)
+Raise to 40
+Carried
+×
+Opponent (BB)
+Call 20
+Carried
+×
+DRAW
+Opponent (BB)
+Draw 3
+exact 2♣ 3♦ 4♥
+Carried
+×
+You (BTN)
+Stand pat
+Carried
+×
+Next action
+Opponent (BB) · postdraw
+RANGE SOURCE
+Model (profile)
+Carry
+Chart
+Check
+BET
+Bet 40
+Add bet
+Range
+Composition
+Profile
+Equity
+EV
+Pots
+
+What is each legal action worth on this street?
+
+Fold equity and EV
+
+One-street model: opponents fold or call; no future betting or re-raises.
+
+Run EV
+
+Record actions until it is a live player's turn.
+
+Post-draw EV only. Pre-draw EV needs the draw and a second betting round.
+
+Plain terms: a range is the set of hands a player can hold, with a weight for each. A posterior is the range after the recorded action under the selected profile. The public draw count is part of the action line; hidden discards and replacements are sampled by the draw model. A profile is an assumption, not GTO.
+
+--- CONTROLS ---
+analyzer.glossary  <footer>  x1  Plain terms: a range is the set of hands a player can hold, with a weight for each. A posterior is t
+analyzer.setup.clear-actions  <button>  x1  Clear action line
+analyzer.setup.reset  <button>  x1  Reset
+analyzer.setup.toggle  <button>  x1  ▸ Show setup
+analyzer.setup.variant  <button>  x3  Hold'em
+app.badges  <span>  x5  5-Card Draw
+app.book-link  <a>  x1  Book
+app.example-book  <a>  x1  Open in book ↗
+app.example-select  <select>  x1  Load example… Aces versus kings: the preflop all-in The nut flush draw on the turn Second pair facin
+app.mode  <button>  x2  Analyzer
+app.precision  <select>  x1  Fast Standard Precise
+app.theme  <button>  x1  ◐ Appearance
+card.view  <span>  x5  A ♠ A♠ ×
+hero.cards  <div>  x1  A ♠ A♠ × K ♠ K♠ × Q ♠ Q♠ × J ♠ J♠ × 9 ♠ 9♠ × Unlock
+hero.remove-card  <button>  x5  ×
+hero.unlock  <button>  x1  Unlock
+variant.entry.bet-confirm  <button>  x1  Add bet
+variant.entry.bet-input  <input>  x1  
+variant.entry.bet-size  <button>  x1  Bet 40
+variant.entry.check  <button>  x1  Check
+variant.entry.head  <span>  x1  Opponent (BB) · postdraw
+variant.entry.source  <select>  x1  Model (profile) Carry Chart
+variant.ev.notes  <p>  x2  Record actions until it is a live player's turn.
+variant.ev.run  <button>  x1  Run EV
+variant.inspector.question  <p>  x1  What is each legal action worth on this street?
+variant.inspector.tab  <button>  x6  Range
+variant.seat.add  <button>  x1  + Add player
+variant.seat.badges  <span>  x2  You (BTN) BTN 960
+variant.seat.combos  <span>  x2  known hand
+variant.seat.composition  <span>  x2  Value 100%, medium 0%, draw 0%, air 0%
+variant.seat.count  <span>  x1  2 of 10 players · clear the action line to change seats
+variant.seat.remove  <button>  x1  ×
+variant.seat.select  <button>  x2  You (BTN) BTN 960 known hand
+variant.timeline.action  <button>  x4  You (BTN) Raise to 40 Carried
+variant.timeline.composition  <span>  x4  Value 100%, medium 0%, draw 0%, air 0%
+variant.timeline.truncate  <button>  x4  ×

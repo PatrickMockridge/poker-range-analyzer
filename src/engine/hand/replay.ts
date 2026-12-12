@@ -837,4 +837,54 @@ export function firstToActOnNewStreet(replay: Replay, buttonSeatId: number): num
   return null;
 }
 
+/**
+ * Legal actions for the first actor on a street that has not been recorded yet.
+ *
+ * The replay's `toAct` is null while a round is closed, so the entry form and the
+ * EV panel synthesise the same opening check/bet menu from this helper.
+ */
+export function firstActionOnStreet(
+  hand: HandState,
+  replay: Replay,
+  seatId: number,
+  street: Street,
+): LegalAction[] {
+  const seat = replay.seats[seatId];
+  if (!seat || seat.folded || seat.allIn || seat.stack <= 0) return [];
+  const spec = variantSpec(hand.variant);
+  const rules = bettingRulesOf(hand);
+  const actions: LegalAction[] = [{ kind: 'check' }];
+  if (rules.structure === 'fixed-limit') {
+    const amount = Math.min(betUnitForStreet(spec, street, rules), seat.stack);
+    if (amount > 0) actions.push({ kind: 'bet', min: amount, max: amount });
+  } else {
+    const pot = replay.contributions.reduce((sum, chips) => sum + chips, 0);
+    const max = rules.structure === 'pot-limit' ? Math.min(seat.stack, pot) : seat.stack;
+    if (max > 0) actions.push({ kind: 'bet', min: Math.min(hand.bigBlind, max), max });
+  }
+  return actions;
+}
+
+export interface NextActorContext {
+  street: Street;
+  seatId: number | null;
+}
+
+/** The street and actor that the next recorded action will belong to. */
+export function nextActorContext(
+  spec: VariantSpec,
+  replay: Replay,
+  buttonSeatId: number,
+): NextActorContext {
+  if (replay.handOver) return { street: replay.street, seatId: null };
+  const lastStreet = spec.streets[spec.streets.length - 1]!;
+  if (!replay.roundClosed || replay.street === lastStreet) {
+    return { street: replay.street, seatId: replay.toAct };
+  }
+  return {
+    street: nextStreetFor(spec, replay.street),
+    seatId: firstToActOnNewStreet(replay, buttonSeatId),
+  };
+}
+
 export { boardSizeForStreet };

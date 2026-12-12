@@ -14,6 +14,13 @@ const SOURCE_LABELS: Record<string, string> = {
   manual: 'Pinned',
 };
 
+const SOURCE_TITLES: Record<string, string> = {
+  carry: 'Carried: no profile reweighting (the draw model still samples hidden replacements).',
+  model: 'Model: reweighted by the selected profile.',
+  preset: 'Chart: a starting preset, not a posterior.',
+  manual: 'Pinned: a manually edited range.',
+};
+
 function actionLabel(action: ActionRecord): string {
   switch (action.kind) {
     case 'fold':
@@ -71,7 +78,7 @@ function MiniComposition({
  *
  * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, L-AID, L-PROJ
  * @control variant.timeline.action, variant.timeline.truncate,
- * variant.timeline.composition
+ * variant.timeline.composition, variant.timeline.draw-exchange
  */
 export function VariantActionTimeline({
   state,
@@ -140,11 +147,32 @@ export function VariantActionTimeline({
                       </span>
                       <span className="timeline-action">{actionLabel(action)}</span>
                       {action.draw?.discards && action.draw.discards.length > 0 && (
-                        <span className="badge tiny">
-                          exact {action.draw.discards.map(cardLabel).join(' ')}
+                        <span
+                          className="badge tiny"
+                          data-output-id="variant.timeline.draw-exchange"
+                          aria-label={
+                            action.draw.replacements && action.draw.replacements.length > 0
+                              ? `Exact draw: ${action.draw.discards
+                                  .map(cardLabel)
+                                  .join(' ')} replaced by ${action.draw.replacements
+                                  .map(cardLabel)
+                                  .join(' ')}`
+                              : `Discards ${action.draw.discards
+                                  .map(cardLabel)
+                                  .join(' ')} with sampled replacements`
+                          }
+                        >
+                          {action.draw.replacements && action.draw.replacements.length > 0
+                            ? `exact ${action.draw.discards.map(cardLabel).join(' ')} → ${action.draw.replacements
+                                .map(cardLabel)
+                                .join(' ')}`
+                            : `sampled ${action.draw.discards.map(cardLabel).join(' ')}`}
                         </span>
                       )}
-                      <span className={`badge tiny source-${action.source}`}>
+                      <span
+                        className={`badge tiny source-${action.source}`}
+                        title={SOURCE_TITLES[action.source]}
+                      >
                         {SOURCE_LABELS[action.source] ?? action.source}
                       </span>
                       {composition && (

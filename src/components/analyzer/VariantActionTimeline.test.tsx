@@ -1,6 +1,7 @@
 // @spec U-CONTROL U-DISPATCH U-DISABLED U-OUTPUT U-LOCAL L-VARIANT
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
+import { parseCards } from '../../engine/cards';
 import { replayHand } from '../../engine/hand/replay';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 import { toHandState } from '../../state/analyzerReducer';
@@ -16,6 +17,45 @@ function omahaState(): AnalyzerState {
     { type: 'ADD_ACTION', street: 'preflop', seatId: 0, kind: 'call', amount: 10 },
     { type: 'ADD_ACTION', street: 'preflop', seatId: 1, kind: 'check' },
   );
+}
+
+function drawTimelineState(replacements: boolean): AnalyzerState {
+  return apply(
+    analyzerState(),
+    { type: 'SET_VARIANT', variant: 'five-card-draw' },
+    { type: 'SET_SEAT_HAND', seatId: 0, hand: parseCards('As Kd Qh Jc 9s') },
+    { type: 'ADD_ACTION', street: 'predraw', seatId: 0, kind: 'call', amount: 10 },
+    { type: 'ADD_ACTION', street: 'predraw', seatId: 1, kind: 'check' },
+    {
+      type: 'ADD_ACTION',
+      street: 'draw',
+      seatId: 1,
+      kind: 'draw',
+      amount: 0,
+      source: 'carry',
+      draw: { discardCount: 0 },
+    },
+    {
+      type: 'ADD_ACTION',
+      street: 'draw',
+      seatId: 0,
+      kind: 'draw',
+      amount: 0,
+      source: 'carry',
+      draw: replacements
+        ? {
+            discardCount: 1,
+            discards: parseCards('9s'),
+            replacements: parseCards('2h'),
+            replacementSource: 'exact',
+          }
+        : {
+            discardCount: 1,
+            discards: parseCards('9s'),
+            replacementSource: 'sampled',
+          },
+    },
+  ) as AnalyzerState;
 }
 
 function renderTimeline(
@@ -83,5 +123,22 @@ describe('control: variant.timeline.composition', () => {
   it('renders no composition output without a map entry', () => {
     renderTimeline();
     expect(outputs('variant.timeline.composition')).toHaveLength(0);
+  });
+});
+
+describe('control: variant.timeline.draw-exchange', () => {
+  it('shows exact discards and replacements', () => {
+    renderTimeline(drawTimelineState(true));
+    const badges = outputs('variant.timeline.draw-exchange');
+    expect(badges).toHaveLength(1);
+    expect(badges[0]).toHaveTextContent('exact 9♠ → 2♥');
+  });
+
+  it('marks known discards with sampled replacements without claiming exactness', () => {
+    renderTimeline(drawTimelineState(false));
+    const badges = outputs('variant.timeline.draw-exchange');
+    expect(badges).toHaveLength(1);
+    expect(badges[0]).toHaveTextContent('sampled 9♠');
+    expect(badges[0]).not.toHaveTextContent('exact');
   });
 });

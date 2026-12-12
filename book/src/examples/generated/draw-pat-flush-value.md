@@ -7,6 +7,12 @@
 | You (BTN) | 100.0% | 80.0 | 100.0% | 0.0% | 0.00pp |
 | Opponent (BB) | 0.0% | 0.0 | 0.0% | 0.0% | 0.00pp |
 
+### Draw exchanges
+
+| Player | Drawn | Discards | Replacements |
+| --- | ---: | --- | --- |
+| Opponent (BB) | 3 | 2c 3d 4h | 7c 8d Th |
+
 | Action | EV | Fold equity | Called EV | Required | ±95% (chips) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Check | 80.0 | — | — | — | ±0.0 |
@@ -29,6 +35,6 @@
 | 80% | — | 80.0 | 97.5 | Bet 40 | 56.3% |
 | 100% | — | 80.0 | 97.5 | Bet 40 | 56.3% |
 
-Hold'em fold equity is the model's expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.
+Draw fold equity is the sampled all-fold frequency from the draw model. The EV identity uses the sampled all-fold probability.
 
 Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.

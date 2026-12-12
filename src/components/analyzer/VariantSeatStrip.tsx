@@ -1,3 +1,4 @@
+import { variantSpec } from '../../engine/variant/registry';
 import { sparseEquivalentCombos } from '../../engine/variant/sparseRange';
 import type { SparseBelief } from '../../engine/variant/types';
 import type { Replay } from '../../engine/hand/types';
@@ -44,6 +45,7 @@ export function VariantSeatStrip({
   onRemove: (seatId: number) => void;
 }) {
   const canRemove = state.actions.length === 0 && state.seats.length > 2;
+  const maxPlayers = variantSpec(state.variant).maxPlayers;
   return (
     <section className="seat-strip analyzer-seats" aria-label="Players">
       <div className="seat-chips">
@@ -147,7 +149,7 @@ export function VariantSeatStrip({
           className="button ghost seat-add"
           data-control-id="variant.seat.add"
           onClick={onAdd}
-          disabled={state.seats.length >= 10 || state.actions.length > 0}
+          disabled={state.seats.length >= maxPlayers || state.actions.length > 0}
           title={
             state.actions.length > 0 ? 'Clear the action line before adding players' : 'Add player'
           }
@@ -156,7 +158,7 @@ export function VariantSeatStrip({
         </button>
       </div>
       <span className="muted small" data-output-id="variant.seat.count">
-        {state.seats.length} of 10 players
+        {state.seats.length} of {maxPlayers} players
         {state.actions.length === 0 ? '' : ' · clear the action line to change seats'}
       </span>
     </section>

@@ -105,6 +105,19 @@ describe('control: variant.inspector.tab', () => {
   });
 });
 
+describe('control: variant.inspector.next-actor', () => {
+  it('names the next actor when the selected seat is not to act', () => {
+    const state = apply(
+      omahaState(),
+      { type: 'ADD_ACTION', street: 'preflop', seatId: 0, kind: 'call', amount: 10 },
+      { type: 'SET_TAB', tab: 'range' },
+    ) as AnalyzerState;
+    renderInspector({ state, seat: state.seats[0]! });
+    expect(output('variant.inspector.next-actor')).toHaveTextContent('Next action: Opponent 1');
+    expect(output('variant.inspector.next-actor')).toHaveTextContent('for You');
+  });
+});
+
 describe('control: variant.inspector.question', () => {
   it('shows the question for the active tab', () => {
     renderInspector();

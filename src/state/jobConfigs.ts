@@ -396,8 +396,8 @@ export function buildVariantCandidates(
   state: AnalyzerState,
   replay: Replay,
   heroId: number,
+  legal: readonly LegalAction[] = getLegalActions(toHandState(state), replay, heroId),
 ): VariantHeroCandidate[] {
-  const legal = getLegalActions(toHandState(state), replay, heroId);
   const pot = grossPot(replay);
   const hero = replay.seats[heroId];
   const candidates: VariantHeroCandidate[] = [];

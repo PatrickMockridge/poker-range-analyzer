@@ -92,6 +92,14 @@ describe('control: variant.range.preset', () => {
   });
 });
 
+describe('control: variant.range.preset-note', () => {
+  it('explains the current baseline and that a preset replaces it', () => {
+    renderStarting();
+    expect(output('variant.range.preset-note')).toHaveTextContent('position baseline');
+    expect(output('variant.range.preset-note')).toHaveTextContent('replaces the current range');
+  });
+});
+
 describe('control: variant.range.notation', () => {
   it('projects the current range as notation and edits a local draft', () => {
     const state = omahaStarting();

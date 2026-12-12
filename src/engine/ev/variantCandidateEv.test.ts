@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { parseCards } from '../cards';
 import { BUCKET } from '../belief/buckets';
 import { defaultProfile, type PolicyProfile } from '../belief/policy';
-import { runVariantCandidateEv, type VariantEvConfig } from './variantCandidateEv';
+import { evaluateBest } from '../evaluator';
+import { responseBucket, runVariantCandidateEv, type VariantEvConfig } from './variantCandidateEv';
 
 const fixed = (text: string) => parseCards(text);
 
@@ -129,5 +130,23 @@ describe('variant candidate EV', () => {
         }),
       ),
     ).toThrow();
+  });
+});
+
+describe('responseBucket', () => {
+  it('maps five-card-draw pairs to Medium regardless of rank', () => {
+    const score = (cards: string) => evaluateBest(fixed(cards));
+    expect(responseBucket('five-card-draw', { high: score('Qh Qd 7c 5d 3s'), low: 0 })).toBe(
+      BUCKET.MEDIUM,
+    );
+    expect(responseBucket('five-card-draw', { high: score('Jh Jd 7c 5d 3s'), low: 0 })).toBe(
+      BUCKET.MEDIUM,
+    );
+    expect(responseBucket('five-card-draw', { high: score('Qh Qd 7c 7d 3s'), low: 0 })).toBe(
+      BUCKET.VALUE,
+    );
+    expect(responseBucket('five-card-draw', { high: score('Qh Jd 7c 5d 3s'), low: 0 })).toBe(
+      BUCKET.AIR,
+    );
   });
 });

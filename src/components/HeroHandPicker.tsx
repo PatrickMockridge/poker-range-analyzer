@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Card } from '../engine/cards';
+import { cardLabel } from '../lib/format';
 import { CardPicker } from './CardPicker';
 import { CardView } from './CardView';
 
@@ -10,7 +11,7 @@ import { CardView } from './CardView';
  * `SET_HERO_HAND` event commits them (`U-LOCAL`). Slots depend on the variant (2/4/5).
  *
  * @spec U-CONTROL, U-DISPATCH, U-LOCAL, L-SEAT
- * @control hero.pick-card, hero.remove-card, hero.unlock, hero.cards
+ * @control hero.pick-card, hero.remove-card, hero.unlock, hero.cards, hero.post-draw-cards
  */
 export function HeroHandPicker({
   hand,
@@ -18,12 +19,15 @@ export function HeroHandPicker({
   onChange,
   slots = 2,
   title = 'Your hole cards',
+  postDrawHand = null,
 }: {
   hand: readonly Card[] | null;
   used: ReadonlySet<Card>;
   onChange: (hand: Card[] | null) => void;
   slots?: 2 | 4 | 5;
   title?: string;
+  /** Resulting hand after an exact known-hand draw; display-only. */
+  postDrawHand?: readonly Card[] | null;
 }) {
   const [pending, setPending] = useState<Card[]>([]);
   useEffect(() => {
@@ -79,6 +83,7 @@ export function HeroHandPicker({
               card={shown[slot]!}
               onRemove={() => remove(slot)}
               removeControlId="hero.remove-card"
+              removeLabel={`Remove ${cardLabel(shown[slot]!)}`}
             />
           ) : (
             <CardPicker
@@ -104,6 +109,18 @@ export function HeroHandPicker({
           </button>
         )}
       </div>
+      {postDrawHand && postDrawHand.length === slots && (
+        <div
+          className="hand-row hero-post-draw"
+          data-output-id="hero.post-draw-cards"
+          aria-label="Hand after the draw"
+        >
+          <span className="field-label">After draw</span>
+          {postDrawHand.map((card) => (
+            <CardView key={card} card={card} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

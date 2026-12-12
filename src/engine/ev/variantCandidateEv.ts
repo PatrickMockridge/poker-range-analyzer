@@ -305,7 +305,12 @@ function heroLayerShare(
   return { total, high, low };
 }
 
-function responseBucket(variant: VariantId, score: { high: number; low: number }): Bucket {
+/**
+ * Postdraw response bucket used by the EV model. For five-card draw a pair is
+ * Medium regardless of rank; the Composition tab uses a finer made-hand
+ * classification (see `drawFeatureOf`).
+ */
+export function responseBucket(variant: VariantId, score: { high: number; low: number }): Bucket {
   if (variant === 'five-card-draw') {
     const category = categoryOf(score.high);
     if (category >= CATEGORY.TWO_PAIR) return BUCKET.VALUE;

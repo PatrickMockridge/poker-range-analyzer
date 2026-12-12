@@ -1678,7 +1678,15 @@
           "ci95": 0.38883589511340094
         }
       ]
-    }
+    },
+    "draws": [
+      {
+        "seat": "Opponent (BB)",
+        "discardCount": 3,
+        "discards": "2c 3d 4h",
+        "replacements": "7c 8d Th"
+      }
+    ]
   },
   "draw-missed-flush-bluff": {
     "scenarioId": "draw-missed-flush-bluff",
@@ -1838,7 +1846,15 @@
           "ci95": 0
         }
       ]
-    }
+    },
+    "draws": [
+      {
+        "seat": "You (BTN)",
+        "discardCount": 1,
+        "discards": "2c",
+        "replacements": "3d"
+      }
+    ]
   },
   "drill-draw-pat-two-pair-value": {
     "scenarioId": "drill-draw-pat-two-pair-value",
@@ -1891,6 +1907,12 @@
         "calledEv": 56.100342075256556,
         "allFoldProbability": 0.5615,
         "foldPayoff": 80
+      }
+    ],
+    "draws": [
+      {
+        "seat": "Opponent (BB)",
+        "discardCount": 2
       }
     ]
   },
@@ -1945,6 +1967,12 @@
         "calledEv": 30.74395681764844,
         "allFoldProbability": 0.467375,
         "foldPayoff": 80
+      }
+    ],
+    "draws": [
+      {
+        "seat": "Opponent (BB)",
+        "discardCount": 3
       }
     ]
   },
@@ -2009,6 +2037,12 @@
         "calledEv": -46.035928143712574,
         "allFoldProbability": 0.37375,
         "foldPayoff": 120
+      }
+    ],
+    "draws": [
+      {
+        "seat": "Opponent (BB)",
+        "discardCount": 2
       }
     ]
   },

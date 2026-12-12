@@ -39,10 +39,10 @@ evidence. The Composition tab shows the made/draw/air mix and the draw-count dis
 
 Position matters in two places:
 
-- **Before the draw:** the button acts last preflop/predraw and can see the action before
-  deciding.
-- **After the draw:** the first live player to the left of the button acts first postdraw. The
-  button acts last again.
+- **Before the draw:** at a table of three or more, the button acts last predraw and can see
+  the action before deciding. Heads-up, the button posts the small blind and acts first.
+- **After the draw:** the first live player to the left of the button acts first postdraw,
+  including heads-up, and the button acts last again.
 
 Acting last after the draw is a large advantage because you see who drew how many cards before
 you decide whether to bet, check, or fold. A pat hand in position can value-bet with more

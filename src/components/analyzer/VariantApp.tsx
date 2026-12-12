@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type Dispatch } from 'react';
+import { useEffect, useMemo, useState, type Dispatch } from 'react';
 import { conditionDrawHand, drawCompositionOf } from '../../engine/belief/conditioningDraw';
 import {
   conditionVariantHand,
@@ -14,7 +14,7 @@ import {
 import type { DrawComposition } from '../../engine/belief/conditioningDraw';
 import { defaultProfile } from '../../engine/belief/policy';
 import type { Card } from '../../engine/cards';
-import { replayHand } from '../../engine/hand/replay';
+import { nextActorContext, replayHand } from '../../engine/hand/replay';
 import { variantPresetAsRange, variantPresetById } from '../../engine/variant/presets';
 import { variantSpec } from '../../engine/variant/registry';
 import type { SparseBelief } from '../../engine/variant/types';
@@ -30,6 +30,7 @@ import { VariantActionTimeline } from './VariantActionTimeline';
 import { VariantInspector } from './VariantInspector';
 import { VariantSeatStrip, type SeatComposition } from './VariantSeatStrip';
 import { AppHeader, type AppMode } from '../AppHeader';
+import { LiveRegion } from '../LiveRegion';
 import { SimReviewBanner } from '../sim/SimReviewBanner';
 import type { ExampleLoader } from '../../examples/useExampleLoader';
 import type { SimHandSummary } from '../../sim/types';
@@ -96,6 +97,7 @@ export function VariantApp({
   const spec = variantSpec(state.variant);
   const omahaCache = useMemo(() => new OmahaFeatureCache(), []);
   const drawCache = useMemo(() => new DrawFeatureCache(), []);
+  const [liveMessage, setLiveMessage] = useState('');
   const equityWorker = useEquityWorker();
   const evWorker = useEquityWorker();
   const equityReset = equityWorker.reset;
@@ -108,6 +110,7 @@ export function VariantApp({
 
   const hand = useMemo(() => toHandState(state), [state]);
   const { replay, errors } = useMemo(() => replayHand(hand), [hand]);
+  const next = nextActorContext(spec, replay, state.buttonSeatId);
   const profiles = useMemo(() => new Map(Object.entries(state.profiles)), [state.profiles]);
 
   const omahaConditioning = useMemo(() => {
@@ -190,6 +193,24 @@ export function VariantApp({
     return cards;
   }, [board, state.seats, state.actions]);
 
+  const heroPostDraw = useMemo((): Card[] | null => {
+    const starting = state.seats[0]?.fixedHand;
+    if (!starting) return null;
+    let hand: Card[] | null = null;
+    for (const action of state.actions) {
+      if (action.seatId !== 0 || action.kind !== 'draw') continue;
+      const draw = action.draw;
+      if (!draw?.discards || !draw.replacements) continue;
+      const discards = draw.discards;
+      const replacements = draw.replacements;
+      const current: Card[] = hand ?? [...starting];
+      const next: Card[] = current.filter((card) => !discards.includes(card));
+      next.push(...replacements);
+      hand = next;
+    }
+    return hand;
+  }, [state.actions, state.seats]);
+
   const signature = useMemo(
     () =>
       JSON.stringify({
@@ -243,14 +264,28 @@ export function VariantApp({
       presetId: added.presetId,
       draw: added.draw,
     });
+    const seatLabel = state.seats[added.seatId]?.label ?? `Seat ${added.seatId}`;
+    const actionText =
+      added.kind === 'draw'
+        ? (added.draw?.discardCount ?? 0) === 0
+          ? 'Stand pat'
+          : `Draw ${added.draw!.discardCount}`
+        : added.kind;
+    const provenance =
+      added.draw?.replacementSource === 'exact'
+        ? ' with exact replacements'
+        : added.draw?.replacementSource === 'sampled'
+          ? ' with sampled replacements'
+          : '';
+    setLiveMessage(`${seatLabel}: ${actionText}${provenance} recorded on ${added.street}.`);
   };
 
   const toCallLabel =
-    replay.toAct !== null
-      ? `${state.seats[replay.toAct]?.label} to act`
-      : replay.roundClosed
-        ? `${replay.street} closed`
-        : '—';
+    next.seatId !== null
+      ? `${state.seats[next.seatId]?.label} to act`
+      : replay.handOver
+        ? 'hand over'
+        : `${next.street} closed`;
 
   const equities = useMemo(() => {
     const result = equityWorker.state.result as VariantEquityResult | null;
@@ -267,12 +302,13 @@ export function VariantApp({
       data-app-mode="analyzer"
       data-loaded-example={state.loadedExample ?? ''}
     >
+      <LiveRegion message={liveMessage} />
       <AppHeader
         subtitle={`${spec.label}: ranges are beliefs; every action updates them.`}
         badges={[
           spec.shortLabel,
           state.betting,
-          replay.street,
+          next.street,
           `pot ${replay.grossPot}`,
           toCallLabel,
         ]}
@@ -326,29 +362,6 @@ export function VariantApp({
       />
 
       <div className="workspace analyzer-workspace">
-        <div className="left-column">
-          <HeroHandPicker
-            hand={state.seats[0].fixedHand}
-            used={used}
-            slots={spec.holeCards}
-            onChange={(hand) => dispatch({ type: 'SET_HERO_HAND', hand })}
-          />
-          {spec.boardCards > 0 && (
-            <StreetBoardEditor
-              board={state.board}
-              used={used}
-              onChange={(board) => dispatch({ type: 'SET_BOARD', board })}
-            />
-          )}
-          <VariantActionTimeline
-            state={state}
-            replay={replay}
-            compositions={actionCompositions}
-            onSelectAction={(actionId) => dispatch({ type: 'SELECT_ACTION', actionId })}
-            onTruncate={(actionId) => dispatch({ type: 'TRUNCATE_FROM', actionId })}
-          />
-          <VariantActionEntry state={state} replay={replay} onAdd={addAction} />
-        </div>
         <div className="right-column">
           {selectedSeat && (
             <VariantInspector
@@ -395,6 +408,30 @@ export function VariantApp({
               onCancelEv={evWorker.cancel}
             />
           )}
+        </div>
+        <div className="left-column">
+          <HeroHandPicker
+            hand={state.seats[0].fixedHand}
+            used={used}
+            slots={spec.holeCards}
+            postDrawHand={heroPostDraw}
+            onChange={(hand) => dispatch({ type: 'SET_HERO_HAND', hand })}
+          />
+          {spec.boardCards > 0 && (
+            <StreetBoardEditor
+              board={state.board}
+              used={used}
+              onChange={(board) => dispatch({ type: 'SET_BOARD', board })}
+            />
+          )}
+          <VariantActionTimeline
+            state={state}
+            replay={replay}
+            compositions={actionCompositions}
+            onSelectAction={(actionId) => dispatch({ type: 'SELECT_ACTION', actionId })}
+            onTruncate={(actionId) => dispatch({ type: 'TRUNCATE_FROM', actionId })}
+          />
+          <VariantActionEntry state={state} replay={replay} onAdd={addAction} />
         </div>
       </div>
 

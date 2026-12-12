@@ -101,6 +101,16 @@ describe('generated book numbers', () => {
     expect(checkLine).toContain('| — | — |');
   }, 120_000);
 
+  it("keeps generated draw fragments free of Hold'em boilerplate", () => {
+    const drawScenarios = SCENARIOS.filter((scenario) => scenario.variant === 'five-card-draw');
+    expect(drawScenarios.length).toBeGreaterThan(0);
+    for (const scenario of drawScenarios) {
+      const markdown = renderScenarioNumbers(measured(scenario));
+      expect(markdown, scenario.id).not.toContain("Hold'em");
+      expect(markdown, scenario.id).toContain('### Draw exchanges');
+    }
+  });
+
   it('records the fields the book arithmetic needs', () => {
     for (const scenario of SCENARIOS) {
       const numbers = measured(scenario);

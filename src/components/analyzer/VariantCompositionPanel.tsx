@@ -55,8 +55,10 @@ function ShareRow({
  *
  * @spec U-OUTPUT, L-PROJ, L-PROFILE
  * @control variant.composition.empty, variant.composition.combos,
- * variant.composition.bars, variant.composition.two-way, variant.composition.assumption,
- * variant.composition.kept, variant.composition.dropped, variant.composition.warnings
+ * variant.composition.bars, variant.composition.draw-counts,
+ * variant.composition.observed-draw-count, variant.composition.two-way,
+ * variant.composition.assumption, variant.composition.kept,
+ * variant.composition.dropped, variant.composition.warnings
  */
 export function VariantCompositionPanel({
   variant,
@@ -93,7 +95,11 @@ export function VariantCompositionPanel({
               : `Prior (outline) versus posterior after the action. Source: ${node.source}.`}
           </p>
         </div>
-        <span className="badge" data-output-id="variant.composition.combos">
+        <span
+          className="badge"
+          data-output-id="variant.composition.combos"
+          title="Equivalent combos: distinct five-card hands after weighting."
+        >
           {after.equivalentCombos.toFixed(1)} combos
         </span>
       </div>
@@ -160,36 +166,57 @@ export function VariantCompositionPanel({
           </p>
         </>
       ) : (
-        <div className="composition-bars" data-output-id="variant.composition.bars">
-          <ShareRow
-            label="Value"
-            before={(before as DrawComposition).value}
-            after={(after as DrawComposition).value}
-            color={compositionColor(0)}
-            showBefore={showBefore}
-          />
-          <ShareRow
-            label="Medium"
-            before={(before as DrawComposition).medium}
-            after={(after as DrawComposition).medium}
-            color={compositionColor(1)}
-            showBefore={showBefore}
-          />
-          <ShareRow
-            label="Draw"
-            before={(before as DrawComposition).draw}
-            after={(after as DrawComposition).draw}
-            color={compositionColor(2)}
-            showBefore={showBefore}
-          />
-          <ShareRow
-            label="Air"
-            before={(before as DrawComposition).air}
-            after={(after as DrawComposition).air}
-            color={compositionColor(3)}
-            showBefore={showBefore}
-          />
-        </div>
+        <>
+          <div className="composition-bars" data-output-id="variant.composition.bars">
+            <ShareRow
+              label="Value"
+              before={(before as DrawComposition).value}
+              after={(after as DrawComposition).value}
+              color={compositionColor(0)}
+              showBefore={showBefore}
+            />
+            <ShareRow
+              label="Medium"
+              before={(before as DrawComposition).medium}
+              after={(after as DrawComposition).medium}
+              color={compositionColor(1)}
+              showBefore={showBefore}
+            />
+            <ShareRow
+              label="Draw"
+              before={(before as DrawComposition).draw}
+              after={(after as DrawComposition).draw}
+              color={compositionColor(2)}
+              showBefore={showBefore}
+            />
+            <ShareRow
+              label="Air"
+              before={(before as DrawComposition).air}
+              after={(after as DrawComposition).air}
+              color={compositionColor(3)}
+              showBefore={showBefore}
+            />
+          </div>
+          <h4>Draw-count distribution</h4>
+          <div className="composition-bars" data-output-id="variant.composition.draw-counts">
+            {(after as DrawComposition).drawCounts.map((share, count) => (
+              <ShareRow
+                key={count}
+                label={count === 0 ? 'Stand pat' : `Draw ${count}`}
+                before={(before as DrawComposition).drawCounts[count] ?? 0}
+                after={share}
+                color={compositionColor(2)}
+                showBefore={showBefore}
+              />
+            ))}
+          </div>
+          <p className="muted small" data-output-id="variant.composition.observed-draw-count">
+            Model-implied draw-count mix for this range.
+            {(node as DrawBeliefNode).drawCount !== undefined
+              ? ` Observed public draw count: ${(node as DrawBeliefNode).drawCount}.`
+              : ''}
+          </p>
+        </>
       )}
 
       {(profileLabel || trust !== undefined) && (
@@ -204,38 +231,44 @@ export function VariantCompositionPanel({
       )}
 
       {node.actionId !== null && (
-        <div className="explain-grid">
-          <div data-output-id="variant.composition.kept">
-            <h4>Kept more of</h4>
-            {node.kept.length === 0 ? (
-              <p className="muted small">No class increased.</p>
-            ) : (
-              <ul className="delta-list">
-                {node.kept.map((entry) => (
-                  <li key={entry.classKey}>
-                    <span>{classLabel(entry.classKey)}</span>
-                    <span className="delta up">+{(entry.delta * 100).toFixed(1)}pp</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+        <>
+          <p className="muted small">
+            Kept and dropped compare each hand class with the prior. A positive delta means the
+            recorded action made that class more likely.
+          </p>
+          <div className="explain-grid">
+            <div data-output-id="variant.composition.kept">
+              <h4>Kept more of</h4>
+              {node.kept.length === 0 ? (
+                <p className="muted small">No class increased.</p>
+              ) : (
+                <ul className="delta-list">
+                  {node.kept.map((entry) => (
+                    <li key={entry.classKey}>
+                      <span>{classLabel(entry.classKey)}</span>
+                      <span className="delta up">+{(entry.delta * 100).toFixed(1)}pp</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div data-output-id="variant.composition.dropped">
+              <h4>Dropped more of</h4>
+              {node.dropped.length === 0 ? (
+                <p className="muted small">No class decreased.</p>
+              ) : (
+                <ul className="delta-list">
+                  {node.dropped.map((entry) => (
+                    <li key={entry.classKey}>
+                      <span>{classLabel(entry.classKey)}</span>
+                      <span className="delta down">{(entry.delta * 100).toFixed(1)}pp</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
-          <div data-output-id="variant.composition.dropped">
-            <h4>Dropped more of</h4>
-            {node.dropped.length === 0 ? (
-              <p className="muted small">No class decreased.</p>
-            ) : (
-              <ul className="delta-list">
-                {node.dropped.map((entry) => (
-                  <li key={entry.classKey}>
-                    <span>{classLabel(entry.classKey)}</span>
-                    <span className="delta down">{(entry.delta * 100).toFixed(1)}pp</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
+        </>
       )}
 
       {node.warnings.length > 0 && (

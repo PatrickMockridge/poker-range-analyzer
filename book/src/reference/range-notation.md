@@ -95,10 +95,12 @@ The analyzer supports two import modes:
   pattern with the same ranks and suit shape, so the last token wins. Overlapping patterns
   give a hand the highest matching weight.
 
-A zero weight turns a pattern off but keeps its row in the editor; it adds no hands. The Range
-tab's notation editor has **Import**, **Export / copy**, and **Merge** controls. The export
-produces a notation string for the current Hold'em range; the variant range editors export the
-pattern and exact-pin representation, using numeric suit tags such as `/22` and `/1111`.
+A zero weight turns a pattern off but keeps its row in the editor; it adds no hands. The
+Hold'em Range tab's notation editor has **Import**, **Export / copy**, and **Merge** controls.
+The Omaha and 5-card draw range editors use a notation box that **replaces** the starting
+range; they do not yet have separate export or merge buttons. The notation shown in that box
+is the current pattern and exact-pin representation, using numeric suit tags such as `/22`
+and `/1111`.
 
 ## Range size limits
 

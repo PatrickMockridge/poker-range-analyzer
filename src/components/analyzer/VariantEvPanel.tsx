@@ -1,5 +1,5 @@
 import type { VariantEvReport } from '../../engine/ev/variantCandidateEv';
-import { getLegalActions } from '../../engine/hand/replay';
+import { firstActionOnStreet, getLegalActions, nextActorContext } from '../../engine/hand/replay';
 import type { Replay } from '../../engine/hand/types';
 import { randomSeed } from '../../engine/rng';
 import { variantSpec } from '../../engine/variant/registry';
@@ -57,17 +57,22 @@ export function VariantEvPanel({
   const running = jobState.status === 'running';
   const result = isVariantEvReport(jobState.result) ? jobState.result : null;
   const spec = variantSpec(state.variant);
-  const heroId = replay.toAct;
+  const hand = toHandState(state);
+  const next = nextActorContext(spec, replay, state.buttonSeatId);
+  const heroId = next.seatId;
   const live = replay.seats.filter((seat) => !seat.folded);
   const beliefsReady = live.every((seat) => (beliefs[seat.id]?.comboIds.length ?? 0) > 0);
-  const drawReady = state.variant !== 'five-card-draw' || replay.street === 'postdraw';
+  const drawReady = state.variant !== 'five-card-draw' || next.street === 'postdraw';
   const legal =
     heroId !== null && replay.errors.length === 0 && drawReady
-      ? getLegalActions(toHandState(state), replay, heroId)
+      ? next.street === replay.street
+        ? getLegalActions(hand, replay, heroId)
+        : firstActionOnStreet(hand, replay, heroId, next.street)
       : [];
   const canRun =
     heroId !== null && legal.length > 0 && beliefsReady && replay.errors.length === 0 && drawReady;
-  const candidates = canRun && heroId !== null ? buildVariantCandidates(state, replay, heroId) : [];
+  const candidates =
+    canRun && heroId !== null ? buildVariantCandidates(state, replay, heroId, legal) : [];
 
   const run = (): void => {
     if (heroId === null || candidates.length === 0) return;
@@ -122,7 +127,9 @@ export function VariantEvPanel({
 
       {heroId === null && (
         <p className="notice small" data-output-id="variant.ev.notes">
-          Record actions until it is a live player&apos;s turn.
+          {replay.handOver
+            ? 'The hand is over.'
+            : 'Record actions until it is a live player’s turn.'}
         </p>
       )}
       {!drawReady && (

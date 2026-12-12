@@ -44,6 +44,11 @@ export interface ActionRecord {
     discardCount: number;
     discards?: Card[];
     replacements?: Card[];
+    /**
+     * How known discards were replaced: exact cards entered by the user, or
+     * replacements sampled by the draw model.
+     */
+    replacementSource?: 'exact' | 'sampled';
   };
 }
 

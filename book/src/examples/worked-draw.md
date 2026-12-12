@@ -89,10 +89,20 @@ Bet:                40
 Final pot if called: 160
 ```
 
-The opponent's response bucket for a pair in five-card draw is **Medium** (the variant maps
-two pair and better to Value, a pair to Medium, the rest to Air). The tight profile folds
-Medium hands 55% of the time and calls 42%; the fold probability is `55/(55+42) = 56.7%`, and
-the sampled all-fold frequency in the table is 56.3%.
+The opponent's EV response bucket for a pair in five-card draw is **Medium**: the response
+model maps two pair and better to Value, any pair to Medium, and the rest to Air. The tight
+profile folds Medium hands 55% of the time and calls 42%; the fold probability is
+`55/(55+42) = 56.7%`, and the sampled all-fold frequency in the table is 56.3%.
+
+The Composition tab uses a finer made-hand classification, so its labels are not the same
+scale as the response buckets:
+
+| Bucket | Composition tab                              | EV response model (postdraw)      |
+| ------ | -------------------------------------------- | --------------------------------- |
+| Value  | two pair or better; pair of queens or better | two pair or better                |
+| Medium | pair of jacks or lower                       | any pair                          |
+| Draw   | unpaired four-flush or straight draw         | — (a missed draw is Air postdraw) |
+| Air    | everything else                              | everything else                   |
 
 The branch arithmetic:
 

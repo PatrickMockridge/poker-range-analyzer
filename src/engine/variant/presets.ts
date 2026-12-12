@@ -20,8 +20,8 @@ const OMAHA_WIDE = `${OMAHA_MID}, TT**, 99**, T987/ds, 9876/ds`;
 const OMAHA_PREMIUM = 'AA**, A2**, A3**, AAKK/ds, KK**, AKQJ, KQJT/ds';
 
 const DRAW_TIGHT = 'AAK**, AAQ**, KKA**, QQK**, AKQJ9/flush, AKQJT';
-const DRAW_MID = `${DRAW_TIGHT}, AAJ**, KKAQ*, JJK**`;
-const DRAW_WIDE = `${DRAW_MID}, QQA**, TTA**, T9876/flush`;
+const DRAW_MID = `${DRAW_TIGHT}, AAJ**, KKAQ*, JJK**, AKQJ*/4flush, KQJT*/4flush`;
+const DRAW_WIDE = `${DRAW_MID}, QQA**, TTA**, T9876/flush, QJT9*/4flush, JT98*/4flush`;
 const DRAW_PREMIUM = 'AAK**, AAKK*, KKA**, AAKQ*, AKQJ9/flush';
 
 function positionLabel(position: Position): string {

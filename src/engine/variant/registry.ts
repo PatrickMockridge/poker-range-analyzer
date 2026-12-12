@@ -59,7 +59,8 @@ export const FIVE_CARD_DRAW: VariantSpec = {
   defaultStructure: 'fixed-limit',
   hiLo: false,
   hasDrawPhase: true,
-  maxPlayers: 10,
+  // The simulator caps draw at five seats because the engine does not reshuffle.
+  maxPlayers: 5,
 };
 
 export const VARIANTS: Readonly<Record<VariantId, VariantSpec>> = {

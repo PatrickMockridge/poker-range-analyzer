@@ -28,6 +28,6 @@
 | Raise to 200 | 0.0 | 130.0 |
 | Raise to 360 | 0.0 | 210.0 |
 
-Hold'em fold equity is the model's expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.
+Omaha Hi-Lo fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.
 
 Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.

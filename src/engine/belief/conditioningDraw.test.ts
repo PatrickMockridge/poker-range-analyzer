@@ -108,6 +108,33 @@ describe('5-card draw conditioning', () => {
     expect(current.comboIds[0]).toBe(comboRank(parseCards('As Ad 2c 3d 4h')));
   });
 
+  it('pins a known stand pat without claiming sampling failed', () => {
+    const hero = parseCards('As Ad Ks Qh 9c');
+    const heroDraw = act('draw', 0, 'draw', { draw: { discardCount: 0 } });
+    const actions = [
+      ...preDraw(),
+      act('draw', 1, 'draw', { draw: { discardCount: 0 } }),
+      heroDraw,
+      act('postdraw', 1, 'check'),
+      act('postdraw', 0, 'check'),
+    ];
+    const hand = makeHand([seat(0, null, hero), seat(1, 'QQJ**')], actions);
+    const { replay, errors } = replayHand(hand);
+    expect(errors).toEqual([]);
+    const result = conditionDrawHand({
+      hand,
+      replay,
+      profiles: DEFAULT_PROFILES,
+      samplesPerDraw: 100,
+    });
+    const node = result.seats[0].nodes.find((entry) => entry.actionId === heroDraw.id);
+    expect(node).toBeTruthy();
+    expect(node!.warnings.join(' ')).not.toContain('Post-draw sampling produced no hands');
+    expect(node!.warnings.join(' ')).not.toContain('sampled replacements');
+    expect(result.seats[0].current.comboIds).toHaveLength(1);
+    expect(result.seats[0].current.comboIds[0]).toBe(comboRank(hero));
+  });
+
   it('samples hidden replacements around known discards', () => {
     const hero = parseCards('As Ad Ks Qh 9c');
     const actions = [

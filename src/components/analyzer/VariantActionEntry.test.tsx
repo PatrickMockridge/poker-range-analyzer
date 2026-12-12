@@ -148,6 +148,7 @@ describe('control: variant.entry.bet-input', () => {
   it('projects the input bounds and feeds the typed amount to the confirm payload', () => {
     const props = renderEntry(omahaCheckBet());
     const input = control('variant.entry.bet-input') as HTMLInputElement;
+    expect(input).toHaveAttribute('aria-label', 'Bet amount');
     expect(input.min).toBe('20');
     expect(input.max).toBe('40');
     const confirm = control('variant.entry.bet-confirm');
@@ -195,6 +196,7 @@ describe('control: variant.entry.raise-input', () => {
   it('projects the raise-to bounds and feeds the typed total to the confirm payload', () => {
     const props = renderEntry(omahaFacing());
     const input = control('variant.entry.raise-input') as HTMLInputElement;
+    expect(input).toHaveAttribute('aria-label', 'Raise-to amount');
     expect(input.min).toBe('40');
     expect(input.max).toBe('60');
     const confirm = control('variant.entry.raise-confirm');
@@ -253,16 +255,33 @@ describe('control: variant.entry.draw-count', () => {
 });
 
 describe('control: variant.entry.discard-toggle', () => {
-  it('toggles a known-hand discard and includes it in an exact draw', () => {
+  it('toggles a known-hand discard and exposes the selected state', () => {
     const props = renderEntry(drawState());
     const toggles = controls('variant.entry.discard-toggle');
     expect(toggles).toHaveLength(5);
+    expect(toggles[0]).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(toggles[0]!);
-    expect(toggles[0]!.className).toContain('selected');
-    fireEvent.click(control('variant.entry.draw-exact'));
+    expect(toggles[0]).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(control('variant.entry.draw-hidden'));
     const draw = payload(props.onAdd).draw;
-    expect(draw).toMatchObject({ discardCount: 1 });
+    expect(draw).toMatchObject({ discardCount: 1, replacementSource: 'sampled' });
     expect(draw?.discards).toHaveLength(1);
+    expect(draw?.replacements).toBeUndefined();
+  });
+});
+
+describe('control: variant.entry.draw-error', () => {
+  it('refuses a draw count that does not match the selected discards', () => {
+    const props = renderEntry(drawState());
+    fireEvent.click(controls('variant.entry.discard-toggle')[0]!);
+    const three = controls('variant.entry.draw-count').find(
+      (button) => button.dataset.count === '3',
+    );
+    fireEvent.click(three!);
+    expect(props.onAdd).not.toHaveBeenCalled();
+    expect(output('variant.entry.draw-error')).toHaveTextContent(
+      'You selected 1 card but chose Draw 3',
+    );
   });
 });
 
@@ -283,28 +302,50 @@ describe('control: variant.entry.replacement-pick', () => {
 });
 
 describe('control: variant.entry.draw-exact', () => {
-  it('records the exact discards once a discard is selected', () => {
+  it('stays disabled until every replacement is chosen', () => {
     const props = renderEntry(drawState());
     fireEvent.click(controls('variant.entry.discard-toggle')[1]!);
-    const exact = control('variant.entry.draw-exact');
-    expect(exact).not.toBeDisabled();
-    fireEvent.click(exact);
-    expect(payload(props.onAdd)).toMatchObject({
-      street: 'draw',
-      seatId: 0,
-      kind: 'draw',
-      draw: { discardCount: 1 },
-    });
+    expect(control('variant.entry.draw-exact')).toBeDisabled();
+    expect(props.onAdd).not.toHaveBeenCalled();
+
+    fireEvent.click(control('variant.entry.replacement-pick'));
+    const available = controls('card-picker.card').find(
+      (card) => !(card as HTMLButtonElement).disabled,
+    );
+    fireEvent.click(available!);
+    expect(control('variant.entry.draw-exact')).not.toBeDisabled();
+
+    fireEvent.click(control('variant.entry.draw-exact'));
+    const draw = payload(props.onAdd).draw;
+    expect(draw).toMatchObject({ discardCount: 1, replacementSource: 'exact' });
+    expect(draw?.discards).toHaveLength(1);
+    expect(draw?.replacements).toHaveLength(1);
   });
 });
 
 describe('control: variant.entry.draw-hidden', () => {
+  it('refuses hidden replacements when only some replacements are chosen', () => {
+    const props = renderEntry(drawState());
+    fireEvent.click(controls('variant.entry.discard-toggle')[0]!);
+    fireEvent.click(controls('variant.entry.discard-toggle')[1]!);
+    fireEvent.click(control('variant.entry.replacement-pick'));
+    const available = controls('card-picker.card').find(
+      (card) => !(card as HTMLButtonElement).disabled,
+    );
+    fireEvent.click(available!);
+    fireEvent.click(control('variant.entry.draw-hidden'));
+    expect(props.onAdd).not.toHaveBeenCalled();
+    expect(output('variant.entry.draw-error')).toHaveTextContent(
+      'You chose some replacement cards',
+    );
+  });
+
   it('records the discard count with hidden replacements', () => {
     const props = renderEntry(drawState());
     fireEvent.click(controls('variant.entry.discard-toggle')[0]!);
     fireEvent.click(control('variant.entry.draw-hidden'));
     const draw = payload(props.onAdd).draw;
-    expect(draw).toMatchObject({ discardCount: 1 });
+    expect(draw).toMatchObject({ discardCount: 1, replacementSource: 'sampled' });
     expect(draw?.discards).toHaveLength(1);
     expect(draw?.replacements).toBeUndefined();
   });

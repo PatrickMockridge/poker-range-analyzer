@@ -40,8 +40,35 @@ function omahaState(): AnalyzerState {
   return apply(analyzerState(), { type: 'SET_VARIANT', variant: 'omaha-hilo' });
 }
 
-function belief(): SparseBelief {
-  return { holeSize: 4, comboIds: Uint32Array.of(0), weights: Float32Array.of(100) };
+function belief(holeSize = 4): SparseBelief {
+  return { holeSize, comboIds: Uint32Array.of(0), weights: Float32Array.of(100) };
+}
+
+function drawPendingState(): AnalyzerState {
+  return apply(
+    analyzerState(),
+    { type: 'SET_VARIANT', variant: 'five-card-draw' },
+    { type: 'ADD_ACTION', street: 'predraw', seatId: 0, kind: 'call', amount: 10 },
+    { type: 'ADD_ACTION', street: 'predraw', seatId: 1, kind: 'check' },
+    {
+      type: 'ADD_ACTION',
+      street: 'draw',
+      seatId: 1,
+      kind: 'draw',
+      amount: 0,
+      source: 'carry',
+      draw: { discardCount: 0 },
+    },
+    {
+      type: 'ADD_ACTION',
+      street: 'draw',
+      seatId: 0,
+      kind: 'draw',
+      amount: 0,
+      source: 'carry',
+      draw: { discardCount: 0 },
+    },
+  ) as AnalyzerState;
 }
 
 function emptyBelief(): SparseBelief {
@@ -92,6 +119,19 @@ describe('control: variant.ev.run', () => {
       state.seats.map(() => emptyBelief()),
     );
     expect(control('variant.ev.run')).toBeDisabled();
+  });
+
+  it('runs at the start of postdraw and names the pending actor', () => {
+    const state = drawPendingState();
+    const props = renderPanel(
+      state,
+      state.seats.map(() => belief(5)),
+    );
+    expect(output('variant.ev.hero-badge')).toHaveTextContent('EV for Opponent 1');
+    expect(control('variant.ev.run')).not.toBeDisabled();
+    fireEvent.click(control('variant.ev.run'));
+    expect(props.onRun).toHaveBeenCalledTimes(1);
+    expect(props.onRun.mock.calls[0]![0].heroId).toBe(1);
   });
 });
 

@@ -1,4 +1,5 @@
 import type { VariantEquityResult } from '../../engine/equity/variantEquity';
+import { nextActorContext } from '../../engine/hand/replay';
 import type { Replay } from '../../engine/hand/types';
 import { randomSeed } from '../../engine/rng';
 import { variantSpec } from '../../engine/variant/registry';
@@ -32,8 +33,8 @@ function isVariantEquityResult(result: unknown): result is VariantEquityResult {
  *
  * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, P-REIFY, P-GUARD, P-CANCEL
  * @control variant.equity.run, variant.equity.cancel, variant.equity.draw-note,
- * variant.equity.beliefs-note, variant.equity.stale, variant.equity.progress,
- * variant.equity.error, variant.equity.table, variant.equity.notes
+ * variant.equity.beliefs-note, variant.equity.pending-note, variant.equity.stale,
+ * variant.equity.progress, variant.equity.error, variant.equity.table, variant.equity.notes
  */
 export function VariantEquityPanel({
   state,
@@ -55,6 +56,7 @@ export function VariantEquityPanel({
   const running = jobState.status === 'running';
   const result = isVariantEquityResult(jobState.result) ? jobState.result : null;
   const spec = variantSpec(state.variant);
+  const next = nextActorContext(spec, replay, state.buttonSeatId);
   const board = boardCards(state);
   const live = replay.seats.filter((seat) => !seat.folded);
   const beliefsReady = live.every((seat) => (beliefs[seat.id]?.comboIds.length ?? 0) > 0);
@@ -123,6 +125,12 @@ export function VariantEquityPanel({
       {!beliefsReady && (
         <p className="notice small" data-output-id="variant.equity.beliefs-note">
           Every live player needs a non-empty range.
+        </p>
+      )}
+      {state.variant === 'five-card-draw' && next.street === 'postdraw' && next.seatId !== null && (
+        <p className="notice small" data-output-id="variant.equity.pending-note">
+          {state.seats[next.seatId]?.label ?? 'A player'} has not acted on the postdraw street; this
+          equity is for the current state.
         </p>
       )}
       {stale && (

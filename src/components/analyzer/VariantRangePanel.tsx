@@ -40,6 +40,13 @@ const SOURCE_LABELS: Record<string, string> = {
   manual: 'Pinned',
 };
 
+const SOURCE_TITLES: Record<string, string> = {
+  carry: 'Carried: no profile reweighting (the draw model still samples hidden replacements).',
+  model: 'Model: reweighted by the selected profile.',
+  preset: 'Chart: a starting preset, not a posterior.',
+  manual: 'Pinned: a manually edited range.',
+};
+
 const RANK_OPTIONS = RANK_CHARS.split('')
   .reverse()
   .map((rank) => ({ value: rank, label: rank === 'T' ? '10' : rank }));
@@ -313,7 +320,11 @@ export function VariantRangePanel({
               The prior: the hands this player can hold before the recorded actions.
             </p>
           </div>
-          <span className="badge" data-output-id="variant.range.combos">
+          <span
+            className="badge"
+            data-output-id="variant.range.combos"
+            title="Equivalent combos: distinct five-card hands after weighting."
+          >
             ≈ {totalText} effective combos · {shareText}% of {formatCount(totalHands)} hands
           </span>
         </div>
@@ -322,8 +333,10 @@ export function VariantRangePanel({
           Each row is a hand pattern. The slider sets its weight from 0 (off) to 100 (full). Weights
           are relative, not shares, so 50 means half the normal density. The analyzer reweights
           these hands by the recorded action and the Profile tab&rsquo;s trust to produce the
-          posterior. Omaha Hi-Lo scores high and low from these same hands; there is no separate low
-          range.
+          posterior.
+          {state.variant === 'omaha-hilo'
+            ? ' Omaha Hi-Lo scores high and low from these same hands; there is no separate low range.'
+            : ''}
         </p>
 
         <div className="range-toolbar">
@@ -339,7 +352,7 @@ export function VariantRangePanel({
                 if (presetId) onApplyPreset(seat.id, presetId);
               }}
             >
-              <option value="">Custom / choose a baseline…</option>
+              <option value="">Current range (position baseline or your edits)</option>
               {presets.map((preset) => (
                 <option key={preset.id} value={preset.id}>
                   {preset.label}
@@ -351,6 +364,10 @@ export function VariantRangePanel({
             {pins.length} exact pin{pins.length === 1 ? '' : 's'}
           </span>
         </div>
+        <p className="muted small" data-output-id="variant.range.preset-note">
+          A new seat starts from its position baseline. Choosing a preset replaces the current
+          range; editing a row below also makes it custom.
+        </p>
 
         <section className="pattern-builder">
           <h4>Add a pattern</h4>
@@ -530,11 +547,14 @@ export function VariantRangePanel({
           <h3>{seat.label} · range after action</h3>
           <p className="muted small">
             Posterior = the same hands reweighted by the recorded action under the selected profile.
-            Omaha Hi-Lo scores high and low from these same hands; the range is not split into a
-            separate low range.
+            {state.variant === 'omaha-hilo'
+              ? ' Omaha Hi-Lo scores high and low from these same hands; the range is not split into a separate low range.'
+              : ''}
           </p>
         </div>
-        <span className={`badge source-${source}`}>{SOURCE_LABELS[source] ?? source}</span>
+        <span className={`badge source-${source}`} title={SOURCE_TITLES[source]}>
+          {SOURCE_LABELS[source] ?? source}
+        </span>
       </div>
 
       <div className="source-controls">

@@ -15,11 +15,13 @@ export function CardView({
   onRemove,
   placeholder = '—',
   removeControlId,
+  removeLabel = 'Remove card',
 }: {
   card: Card | null;
   onRemove?: () => void;
   placeholder?: string;
   removeControlId?: string;
+  removeLabel?: string;
 }) {
   if (card === null) {
     return (
@@ -44,7 +46,7 @@ export function CardView({
           className="card-remove"
           data-control-id={removeControlId}
           onClick={onRemove}
-          aria-label="Remove card"
+          aria-label={removeLabel}
         >
           ×
         </button>

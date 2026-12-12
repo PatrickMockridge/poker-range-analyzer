@@ -4,6 +4,7 @@ import { conditionVariantHand } from '../engine/belief/conditioningVariant';
 import { DrawFeatureCache } from '../engine/belief/drawFeatures';
 import { BoardFeatureCache } from '../engine/belief/features';
 import { OmahaFeatureCache } from '../engine/belief/omahaFeatures';
+import { formatCard } from '../engine/cards';
 import { runCandidateEv } from '../engine/ev/candidateEv';
 import { runVariantCandidateEv } from '../engine/ev/variantCandidateEv';
 import { replayHand } from '../engine/hand/replay';
@@ -95,6 +96,15 @@ export interface SeedSweepRow {
   ci95: number | null;
 }
 
+export interface DrawExchangeSummary {
+  seat: string;
+  discardCount: number;
+  /** Exact discards when known; omitted when the model sampled them. */
+  discards?: string;
+  /** Exact replacements when known; omitted when the model sampled them. */
+  replacements?: string;
+}
+
 export interface ScenarioNumbers {
   scenarioId: string;
   title: string;
@@ -112,6 +122,7 @@ export interface ScenarioNumbers {
   ev?: EvRow[];
   sensitivity?: SensitivityBlock;
   seedSweep?: SeedSweepRow[];
+  draws?: DrawExchangeSummary[];
 }
 
 export const EXAMPLE_CHECKS: Record<string, ExampleCheckOptions> = {
@@ -319,6 +330,19 @@ export function measureScenario(
       : variantNumbers(state, replay, options);
   const pot = replay.contributions.reduce((sum, chips) => sum + chips, 0);
   const worked = !isDrillScenario(def.id);
+  const draws = state.actions
+    .filter(
+      (action) =>
+        action.kind === 'draw' &&
+        action.draw &&
+        (action.draw.discardCount > 0 || (action.draw.discards?.length ?? 0) > 0),
+    )
+    .map((action) => ({
+      seat: state.seats[action.seatId]?.label ?? `Seat ${action.seatId}`,
+      discardCount: action.draw!.discardCount,
+      discards: action.draw!.discards?.map(formatCard).join(' '),
+      replacements: action.draw!.replacements?.map(formatCard).join(' '),
+    }));
   return {
     scenarioId: def.id,
     title: def.title,
@@ -336,6 +360,7 @@ export function measureScenario(
     ev: numbers.ev,
     sensitivity: worked ? measureSensitivity(def, options) : undefined,
     seedSweep: worked ? measureSeedSweep(def, options) : undefined,
+    draws: draws.length > 0 ? draws : undefined,
   };
 }
 
@@ -581,6 +606,19 @@ export function renderScenarioNumbers(numbers: ScenarioNumbers): string {
     }
   }
 
+  if (numbers.draws && numbers.draws.length > 0) {
+    lines.push('');
+    lines.push('### Draw exchanges');
+    lines.push('');
+    lines.push('| Player | Drawn | Discards | Replacements |');
+    lines.push('| --- | ---: | --- | --- |');
+    for (const row of numbers.draws) {
+      lines.push(
+        `| ${cell(row.seat)} | ${row.discardCount} | ${row.discards ?? 'sampled'} | ${row.replacements ?? 'sampled'} |`,
+      );
+    }
+  }
+
   if (numbers.ev && numbers.ev.length > 0) {
     lines.push('');
     lines.push('| Action | EV | Fold equity | Called EV | Required | ±95% (chips) |');
@@ -623,7 +661,11 @@ export function renderScenarioNumbers(numbers: ScenarioNumbers): string {
   if (numbers.ev && numbers.ev.length > 0) {
     lines.push('');
     lines.push(
-      "Hold'em fold equity is the model's expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.",
+      numbers.variant === 'holdem'
+        ? "Hold'em fold equity is the model's expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability."
+        : numbers.variant === 'five-card-draw'
+          ? 'Draw fold equity is the sampled all-fold frequency from the draw model. The EV identity uses the sampled all-fold probability.'
+          : 'Omaha Hi-Lo fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.',
     );
   }
   lines.push('');

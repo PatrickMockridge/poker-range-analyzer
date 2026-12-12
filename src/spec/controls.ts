@@ -72,6 +72,7 @@ const SETUP = 'src/components/analyzer/HandSetupPanel.tsx';
 const SEATS = 'src/components/analyzer/AnalyzerSeatStrip.tsx';
 const VSEATS = 'src/components/analyzer/VariantSeatStrip.tsx';
 const HERO = 'src/components/HeroHandPicker.tsx';
+const LIVE = 'src/components/LiveRegion.tsx';
 const BOARD = 'src/components/analyzer/StreetBoardEditor.tsx';
 const TIMELINE = 'src/components/analyzer/ActionTimeline.tsx';
 const ENTRY = 'src/components/analyzer/ActionEntry.tsx';
@@ -178,6 +179,7 @@ export const CONTROLS: readonly ControlSpec[] = [
   out('shared', 'card.view', 'src/components/CardView.tsx', 'card face'),
   out('shared', 'card.empty', 'src/components/CardView.tsx', 'empty slot'),
   out('shared', 'app.badges', HEADER, 'badges'),
+  out('shared', 'app.live-region', LIVE, 'latest announcement'),
   out('shared', 'app.example-error', HEADER, 'exampleLoader.error'),
   ctrl(
     'shared',
@@ -480,6 +482,7 @@ export const CONTROLS: readonly ControlSpec[] = [
     { localState: 'HeroHandPicker.pending' },
   ),
   out('shared', 'hero.cards', HERO, 'seat.fixedHand', ['L-SEAT'], { multiplicity: 'per slot' }),
+  out('shared', 'hero.post-draw-cards', HERO, 'exact draw result', ['L-SEAT']),
 
   // Board editor.
   ctrl(
@@ -1093,6 +1096,7 @@ export const CONTROLS: readonly ControlSpec[] = [
     ['U-CONTROL', 'U-DISPATCH', 'U-DISABLED'],
     { localState: 'VariantActionEntry.discards' },
   ),
+  out('variant', 'variant.entry.draw-error', VENTRY, 'draw validation', ['U-DISABLED']),
   out('variant', 'variant.entry.head', VENTRY, 'replay street/pot'),
   ctrl(
     'variant',
@@ -1115,6 +1119,7 @@ export const CONTROLS: readonly ControlSpec[] = [
     { multiplicity: 'per action' },
   ),
   out('variant', 'variant.timeline.composition', VTIMELINE, 'action compositions', ['L-PROJ']),
+  out('variant', 'variant.timeline.draw-exchange', VTIMELINE, 'action draw record', ['L-PROJ']),
   ctrl(
     'variant',
     'variant.inspector.tab',
@@ -1126,6 +1131,7 @@ export const CONTROLS: readonly ControlSpec[] = [
     { multiplicity: '6 tabs' },
   ),
   out('variant', 'variant.inspector.question', VINSPECTOR, 'active tab question'),
+  out('variant', 'variant.inspector.next-actor', VINSPECTOR, 'next actor context'),
   ctrl(
     'variant',
     'variant.range.preset',
@@ -1263,6 +1269,7 @@ export const CONTROLS: readonly ControlSpec[] = [
     { localState: 'VariantRangePanel.manualNotation' },
   ),
   out('variant', 'variant.range.combos', VRANGE, 'sparse equivalent combos and share', ['L-PROJ']),
+  out('variant', 'variant.range.preset-note', VRANGE, 'preset explanation'),
   out('variant', 'variant.range.pins', VRANGE, 'manual variant range', ['L-PROJ']),
   out('variant', 'variant.range.errors', VRANGE, 'local errors'),
   out('variant', 'variant.range.node-summary', VRANGE, 'selected node'),
@@ -1270,6 +1277,8 @@ export const CONTROLS: readonly ControlSpec[] = [
   out('variant', 'variant.composition.empty', VCOMPOSITION, 'timeline'),
   out('variant', 'variant.composition.combos', VCOMPOSITION, 'composition combos', ['L-PROJ']),
   out('variant', 'variant.composition.bars', VCOMPOSITION, 'composition buckets', ['L-PROJ']),
+  out('variant', 'variant.composition.draw-counts', VCOMPOSITION, 'draw-count mix', ['L-PROJ']),
+  out('variant', 'variant.composition.observed-draw-count', VCOMPOSITION, 'observed draw count'),
   out('variant', 'variant.composition.two-way', VCOMPOSITION, 'two-way share'),
   out('variant', 'variant.composition.assumption', VCOMPOSITION, 'composition assumption'),
   out('variant', 'variant.composition.kept', VCOMPOSITION, 'kept classes', ['L-PROJ']),
@@ -1295,6 +1304,7 @@ export const CONTROLS: readonly ControlSpec[] = [
   ),
   out('variant', 'variant.equity.draw-note', VEQUITY, 'replay draw readiness'),
   out('variant', 'variant.equity.beliefs-note', VEQUITY, 'belief readiness'),
+  out('variant', 'variant.equity.pending-note', VEQUITY, 'pending postdraw action'),
   out('variant', 'variant.equity.stale', VEQUITY, 'jobState.signature', ['P-GUARD']),
   out('variant', 'variant.equity.progress', VEQUITY, 'jobState.progress', ['P-REIFY']),
   out('variant', 'variant.equity.error', VEQUITY, 'jobState.error', ['P-TERM']),

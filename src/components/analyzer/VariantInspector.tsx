@@ -3,7 +3,9 @@ import type { Bucket } from '../../engine/belief/buckets';
 import type { DrawBeliefNode } from '../../engine/belief/conditioningDraw';
 import type { VariantBeliefNode } from '../../engine/belief/conditioningVariant';
 import type { PolicyProfile } from '../../engine/belief/policy';
+import { nextActorContext } from '../../engine/hand/replay';
 import type { ActionRecord, RangeSource, Replay } from '../../engine/hand/types';
+import { variantSpec } from '../../engine/variant/registry';
 import type { VariantRange } from '../../engine/variant/types';
 import type { WorkerJobState } from '../../hooks/useEquityWorker';
 import type { AnalyzerSeatState, AnalyzerState, AnalyzerTab } from '../../state/analyzerReducer';
@@ -49,7 +51,7 @@ const panelId = (tab: AnalyzerTab): string => `variant-inspector-panel-${tab}`;
  * and the relevant job cells.
  *
  * @spec U-CONTROL, U-DISPATCH, L-UI
- * @control variant.inspector.tab, variant.inspector.question
+ * @control variant.inspector.tab, variant.inspector.question, variant.inspector.next-actor
  */
 export function VariantInspector({
   state,
@@ -103,6 +105,7 @@ export function VariantInspector({
   onRunEv: (config: SerializedVariantEvConfig) => void;
   onCancelEv: () => void;
 }) {
+  const next = nextActorContext(variantSpec(state.variant), replay, state.buttonSeatId);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const tabRef =
     (index: number) =>
@@ -156,6 +159,12 @@ export function VariantInspector({
         <p className="tab-question" data-output-id="variant.inspector.question">
           {TAB_QUESTIONS[state.ui.tab]}
         </p>
+        {state.ui.tab === 'range' && next.seatId !== null && next.seatId !== seat.id && (
+          <p className="notice small" data-output-id="variant.inspector.next-actor">
+            Next action: {state.seats[next.seatId]?.label ?? `Seat ${next.seatId}`}. The range below
+            is for {seat.label}.
+          </p>
+        )}
         {state.ui.tab === 'range' && (
           <VariantRangePanel
             state={state}

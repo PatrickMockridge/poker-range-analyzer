@@ -381,7 +381,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
       };
     }
     case 'ADD_SEAT': {
-      if (state.seats.length >= 10) return state;
+      if (state.seats.length >= variantSpec(state.variant).maxPlayers) return state;
       const seats = relabel([...state.seats, newSeat(state.seats.length)]);
       if (state.variant !== 'holdem') {
         try {
