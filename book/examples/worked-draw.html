@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-7aad6809.js";
+            window.path_to_searchindex_js = "../searchindex-cc48a168.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-529379b5.js"></script>
@@ -260,6 +260,17 @@ the EV uses the opponent’s profile, which is a separate model from the range u
 </tbody>
 </table>
 </div>
+<h3 id="draw-exchanges"><a class="header" href="#draw-exchanges">Draw exchanges</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Drawn</th><th>Discards</th><th>Replacements</th></tr>
+</thead>
+<tbody>
+<tr><td>Opponent (BB)</td><td style="text-align: right">3</td><td>2c 3d 4h</td><td>7c 8d Th</td></tr>
+</tbody>
+</table>
+</div>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -299,7 +310,7 @@ the EV uses the opponent’s profile, which is a separate model from the range u
 </tbody>
 </table>
 </div>
-<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
+<p>Draw fold equity is the sampled all-fold frequency from the draw model. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p>The hero has 100% and the opponent 0%, with a 0.00pp interval. The board is not random — there
 is no board — and both hands are known, so every trial is identical. That is a deterministic
@@ -310,10 +321,25 @@ sample.</p>
 Bet:                40
 Final pot if called: 160
 </code></pre>
-<p>The opponent’s response bucket for a pair in five-card draw is <strong>Medium</strong> (the variant maps
-two pair and better to Value, a pair to Medium, the rest to Air). The tight profile folds
-Medium hands 55% of the time and calls 42%; the fold probability is <code>55/(55+42) = 56.7%</code>, and
-the sampled all-fold frequency in the table is 56.3%.</p>
+<p>The opponent’s EV response bucket for a pair in five-card draw is <strong>Medium</strong>: the response
+model maps two pair and better to Value, any pair to Medium, and the rest to Air. The tight
+profile folds Medium hands 55% of the time and calls 42%; the fold probability is
+<code>55/(55+42) = 56.7%</code>, and the sampled all-fold frequency in the table is 56.3%.</p>
+<p>The Composition tab uses a finer made-hand classification, so its labels are not the same
+scale as the response buckets:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Bucket</th><th>Composition tab</th><th>EV response model (postdraw)</th></tr>
+</thead>
+<tbody>
+<tr><td>Value</td><td>two pair or better; pair of queens or better</td><td>two pair or better</td></tr>
+<tr><td>Medium</td><td>pair of jacks or lower</td><td>any pair</td></tr>
+<tr><td>Draw</td><td>unpaired four-flush or straight draw</td><td>— (a missed draw is Air postdraw)</td></tr>
+<tr><td>Air</td><td>everything else</td><td>everything else</td></tr>
+</tbody>
+</table>
+</div>
 <p>The branch arithmetic:</p>
 <pre><code>Fold branch:   +80 (the pot, with the bet returned)
 Called branch: +120 (hero's 100% share of 160, minus the 40 added)
@@ -431,6 +457,17 @@ the space the draw came from.</p>
 </tbody>
 </table>
 </div>
+<h3 id="draw-exchanges-1"><a class="header" href="#draw-exchanges-1">Draw exchanges</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Drawn</th><th>Discards</th><th>Replacements</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">1</td><td>2c</td><td>3d</td></tr>
+</tbody>
+</table>
+</div>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -470,7 +507,7 @@ the space the draw came from.</p>
 </tbody>
 </table>
 </div>
-<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
+<p>Draw fold equity is the sampled all-fold frequency from the draw model. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p>The equity table is brutal: hero 0%, opponent 100%, interval 0.00pp. The opponent has two pair;
 the hero has ace-high. The result is a deterministic sample.</p>

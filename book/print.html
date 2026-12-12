@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-7aad6809.js";
+            window.path_to_searchindex_js = "searchindex-cc48a168.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-529379b5.js"></script>
@@ -4876,8 +4876,8 @@ usually know only the count, so the analyzer samples hidden replacements with th
 <p>Draw order is clockwise from the player to the left of the button. All-in players still draw;
 only folded players skip the draw round. With a large table, fifty cards can be dealt from a
 fifty-two-card deck, so a draw can exhaust the deck. The analyzer surfaces that condition
-instead of silently failing, and the simulator caps draw tables at five seats because the
-engine does not reshuffle.</p>
+instead of silently failing, and the analyzer and simulator cap draw tables at five seats
+because the engine does not reshuffle.</p>
 <h2 id="what-the-draw-count-tells-you"><a class="header" href="#what-the-draw-count-tells-you">What the draw count tells you</a></h2>
 <p>A player who stands pat is saying one of two things:</p>
 <ul>
@@ -5245,10 +5245,10 @@ evidence. The Composition tab shows the made/draw/air mix and the draw-count dis
 <h2 id="position"><a class="header" href="#position">Position</a></h2>
 <p>Position matters in two places:</p>
 <ul>
-<li><strong>Before the draw:</strong> the button acts last preflop/predraw and can see the action before
-deciding.</li>
-<li><strong>After the draw:</strong> the first live player to the left of the button acts first postdraw. The
-button acts last again.</li>
+<li><strong>Before the draw:</strong> at a table of three or more, the button acts last predraw and can see
+the action before deciding. Heads-up, the button posts the small blind and acts first.</li>
+<li><strong>After the draw:</strong> the first live player to the left of the button acts first postdraw,
+including heads-up, and the button acts last again.</li>
 </ul>
 <p>Acting last after the draw is a large advantage because you see who drew how many cards before
 you decide whether to bet, check, or fold. A pat hand in position can value-bet with more
@@ -6043,6 +6043,17 @@ the EV uses the opponent’s profile, which is a separate model from the range u
 </tbody>
 </table>
 </div>
+<h3 id="draw-exchanges"><a class="header" href="#draw-exchanges">Draw exchanges</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Drawn</th><th>Discards</th><th>Replacements</th></tr>
+</thead>
+<tbody>
+<tr><td>Opponent (BB)</td><td style="text-align: right">3</td><td>2c 3d 4h</td><td>7c 8d Th</td></tr>
+</tbody>
+</table>
+</div>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -6082,7 +6093,7 @@ the EV uses the opponent’s profile, which is a separate model from the range u
 </tbody>
 </table>
 </div>
-<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
+<p>Draw fold equity is the sampled all-fold frequency from the draw model. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p>The hero has 100% and the opponent 0%, with a 0.00pp interval. The board is not random — there
 is no board — and both hands are known, so every trial is identical. That is a deterministic
@@ -6093,10 +6104,25 @@ sample.</p>
 Bet:                40
 Final pot if called: 160
 </code></pre>
-<p>The opponent’s response bucket for a pair in five-card draw is <strong>Medium</strong> (the variant maps
-two pair and better to Value, a pair to Medium, the rest to Air). The tight profile folds
-Medium hands 55% of the time and calls 42%; the fold probability is <code>55/(55+42) = 56.7%</code>, and
-the sampled all-fold frequency in the table is 56.3%.</p>
+<p>The opponent’s EV response bucket for a pair in five-card draw is <strong>Medium</strong>: the response
+model maps two pair and better to Value, any pair to Medium, and the rest to Air. The tight
+profile folds Medium hands 55% of the time and calls 42%; the fold probability is
+<code>55/(55+42) = 56.7%</code>, and the sampled all-fold frequency in the table is 56.3%.</p>
+<p>The Composition tab uses a finer made-hand classification, so its labels are not the same
+scale as the response buckets:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Bucket</th><th>Composition tab</th><th>EV response model (postdraw)</th></tr>
+</thead>
+<tbody>
+<tr><td>Value</td><td>two pair or better; pair of queens or better</td><td>two pair or better</td></tr>
+<tr><td>Medium</td><td>pair of jacks or lower</td><td>any pair</td></tr>
+<tr><td>Draw</td><td>unpaired four-flush or straight draw</td><td>— (a missed draw is Air postdraw)</td></tr>
+<tr><td>Air</td><td>everything else</td><td>everything else</td></tr>
+</tbody>
+</table>
+</div>
 <p>The branch arithmetic:</p>
 <pre><code>Fold branch:   +80 (the pot, with the bet returned)
 Called branch: +120 (hero's 100% share of 160, minus the 40 added)
@@ -6214,6 +6240,17 @@ the space the draw came from.</p>
 </tbody>
 </table>
 </div>
+<h3 id="draw-exchanges-1"><a class="header" href="#draw-exchanges-1">Draw exchanges</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Drawn</th><th>Discards</th><th>Replacements</th></tr>
+</thead>
+<tbody>
+<tr><td>You (BTN)</td><td style="text-align: right">1</td><td>2c</td><td>3d</td></tr>
+</tbody>
+</table>
+</div>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -6253,7 +6290,7 @@ the space the draw came from.</p>
 </tbody>
 </table>
 </div>
-<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
+<p>Draw fold equity is the sampled all-fold frequency from the draw model. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p>The equity table is brutal: hero 0%, opponent 100%, interval 0.00pp. The opponent has two pair;
 the hero has ace-high. The result is a deterministic sample.</p>
@@ -7238,7 +7275,7 @@ pot, 40. Call, fold, or raise?</p>
 </tbody>
 </table>
 </div>
-<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
+<p>Omaha Hi-Lo fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the hand has a large low share and a small high share. Calling is
 profitable; raising is better because the opponent can fold and because the extra money goes in
@@ -7333,7 +7370,7 @@ high and low shares.</li>
 </tbody>
 </table>
 </div>
-<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
+<p>Omaha Hi-Lo fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the hero wins only a quarter of the pot. The opponent takes the high half
 and ties the low, so the call needs more than the 25% share it actually wins. Every raise loses
@@ -7427,7 +7464,7 @@ quartered column.</li>
 </tbody>
 </table>
 </div>
-<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
+<p>Omaha Hi-Lo fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> both players hold the nut low. The opponent’s ace-high or pair wins the
 high half, and the low is split. The hero’s quarter is worth 25% of the pot, but the call price
@@ -7483,6 +7520,17 @@ Bet or check?</p>
 </tbody>
 </table>
 </div>
+<h3 id="draw-exchanges-2"><a class="header" href="#draw-exchanges-2">Draw exchanges</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Drawn</th><th>Discards</th><th>Replacements</th></tr>
+</thead>
+<tbody>
+<tr><td>Opponent (BB)</td><td style="text-align: right">2</td><td>sampled</td><td>sampled</td></tr>
+</tbody>
+</table>
+</div>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -7494,7 +7542,7 @@ Bet or check?</p>
 </tbody>
 </table>
 </div>
-<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
+<p>Draw fold equity is the sampled all-fold frequency from the draw model. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the bet is better than checking, but the margin comes from fold equity.
 When the opponent calls, the bet is worse than checking, because two pair is often beaten by a
@@ -7547,6 +7595,17 @@ draw-count note.</li>
 </tbody>
 </table>
 </div>
+<h3 id="draw-exchanges-1-1"><a class="header" href="#draw-exchanges-1-1">Draw exchanges</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Drawn</th><th>Discards</th><th>Replacements</th></tr>
+</thead>
+<tbody>
+<tr><td>Opponent (BB)</td><td style="text-align: right">3</td><td>sampled</td><td>sampled</td></tr>
+</tbody>
+</table>
+</div>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -7558,7 +7617,7 @@ draw-count note.</li>
 </tbody>
 </table>
 </div>
-<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
+<p>Draw fold equity is the sampled all-fold frequency from the draw model. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the bet is slightly better than checking, again because the opponent folds
 often. The pair is only moderately ahead when called. The three-card draw count is the clue: the
@@ -7607,6 +7666,17 @@ Call, fold, or raise?</p>
 </tbody>
 </table>
 </div>
+<h3 id="draw-exchanges-2-1"><a class="header" href="#draw-exchanges-2-1">Draw exchanges</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Player</th><th style="text-align: right">Drawn</th><th>Discards</th><th>Replacements</th></tr>
+</thead>
+<tbody>
+<tr><td>Opponent (BB)</td><td style="text-align: right">2</td><td>sampled</td><td>sampled</td></tr>
+</tbody>
+</table>
+</div>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -7619,7 +7689,7 @@ Call, fold, or raise?</p>
 </tbody>
 </table>
 </div>
-<p>Hold’em fold equity is the model’s expected all-fold probability; variant fold equity is the sampled all-fold frequency. The EV identity uses the sampled all-fold probability.</p>
+<p>Draw fold equity is the sampled all-fold frequency from the draw model. The EV identity uses the sampled all-fold probability.</p>
 <p>Monte Carlo estimates at the seed and trial count shown; another seed moves these values within the 95% interval.</p>
 <p><strong>Read it this way:</strong> the call is almost exactly break-even at this seed: the required equity is
 25% and the hand wins about 24.5%. Raising is better here because the opponent folds often. The
@@ -8701,10 +8771,12 @@ The analyzer supports two import modes:</p>
 pattern with the same ranks and suit shape, so the last token wins. Overlapping patterns
 give a hand the highest matching weight.</li>
 </ul>
-<p>A zero weight turns a pattern off but keeps its row in the editor; it adds no hands. The Range
-tab’s notation editor has <strong>Import</strong>, <strong>Export / copy</strong>, and <strong>Merge</strong> controls. The export
-produces a notation string for the current Hold’em range; the variant range editors export the
-pattern and exact-pin representation, using numeric suit tags such as <code>/22</code> and <code>/1111</code>.</p>
+<p>A zero weight turns a pattern off but keeps its row in the editor; it adds no hands. The
+Hold’em Range tab’s notation editor has <strong>Import</strong>, <strong>Export / copy</strong>, and <strong>Merge</strong> controls.
+The Omaha and 5-card draw range editors use a notation box that <strong>replaces</strong> the starting
+range; they do not yet have separate export or merge buttons. The notation shown in that box
+is the current pattern and exact-pin representation, using numeric suit tags such as <code>/22</code>
+and <code>/1111</code>.</p>
 <h2 id="range-size-limits"><a class="header" href="#range-size-limits">Range size limits</a></h2>
 <p>Omaha and draw ranges expand to sparse combinations. A range that expands past the active
 combination budget is rejected with an error instead of silently exhausting memory. The error
@@ -9081,16 +9153,19 @@ small amount.</li>
 </ul>
 <h2 id="rules-conventions"><a class="header" href="#rules-conventions">Rules conventions</a></h2>
 <ul>
-<li>The analyzer supports 2–10 players.</li>
+<li>The analyzer supports 2–10 players; five-card draw is capped at five seats, matching the
+simulator.</li>
 <li>Blinds are 10/20 by default; the analyzer supports arbitrary positive blinds and an
 optional ante.</li>
 <li>Fixed-limit uses the small bet on preflop/predraw and flop, the big bet on
 turn/river/postdraw, and a default raise cap of four total bets.</li>
 <li>Pot-limit raises use <code>current bet + pot before the raise + amount to call</code>.</li>
-<li>Heads-up, the button posts the small blind and acts first preflop.</li>
+<li>Heads-up, the button posts the small blind and acts first preflop (or predraw in
+five-card draw). After the first betting round, the first live player to the left of the
+button acts first.</li>
 <li>Omaha Hi-Lo uses the A–5 low, 8-or-better, five distinct ranks, exactly 2 hole + 3 board.</li>
-<li>5-card draw has no board; the draw count is public; all-in players are skipped and treated
-as standing pat.</li>
+<li>5-card draw has no board; the draw count is public; all-in players still draw, and only
+folded players skip the draw round.</li>
 <li>The analyzer’s fixed-limit raise-cap and odd-chip rules are one documented convention; room
 variations and heads-up exceptions are simplified.</li>
 </ul>
