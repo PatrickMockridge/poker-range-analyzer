@@ -45,6 +45,11 @@ The 1.96 is the 97.5th percentile of the standard normal distribution; the inter
 2.5th and 97.5th percentiles contains 95% of the sampling distribution. It is an approximation,
 and it is the one the app uses for equity, EV, and the pooled shard intervals.
 
+<figure class="screenshot">
+  <img src="../images/notebooks/ci-convergence.png" alt="Running mean of the paired bet-minus-check difference with a narrowing 95 percent confidence band" />
+  <figcaption>A running paired estimate and its narrowing Wald band. One path is not a guarantee; the band is the normal approximation at each prefix, not a model-risk interval. Notebook simulation at the recorded seed and trial count; not an analyzer run.</figcaption>
+</figure>
+
 ## The sample-size arithmetic
 
 Suppose you want a half-width of 1 percentage point at `p = 0.5`, the worst case:

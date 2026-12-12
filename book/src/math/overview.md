@@ -141,7 +141,9 @@ notation arrives. The risk is that the app's vocabulary arrives before the reaso
 part is still the place where the reasons live.
 
 Either way, keep the analyzer open in a second tab. Each chapter ends with a hand to load and
-one thing to change.
+one thing to change. If you want to change the sample space itself, the
+[statistical notebooks](../notebooks/index.md) extend these derivations with runnable Python,
+plots, and Sankey flows; their numbers are labelled notebook simulations, not analyzer runs.
 
 > **Fundamentals lens —** A decision is a price and a belief. If you cannot state both, you are
 > guessing.

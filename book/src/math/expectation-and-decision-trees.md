@@ -81,6 +81,11 @@ The first term is the fold branch. The second is the called branch. A semi-bluff
 when the two together are positive; a pure bluff is profitable when the first term is large
 enough to pay for the second.
 
+<figure class="screenshot">
+  <img src="../images/notebooks/call-ev-curve.png" alt="Call EV lines for three bet sizes, crossing zero at their break-even equities" />
+  <figcaption>Call EV is linear in equity; each bet crosses zero at its own break-even price. Notebook model at the recorded seed and trial count; not an analyzer run.</figcaption>
+</figure>
+
 ### Required fold equity
 
 Set the bet EV to zero and solve for `F`:

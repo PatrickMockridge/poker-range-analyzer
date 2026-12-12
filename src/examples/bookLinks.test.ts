@@ -9,11 +9,13 @@ const BOOK = import.meta.glob('/book/src/**/*.md', {
   import: 'default',
 }) as Record<string, string>;
 
-const IMAGES = import.meta.glob('/book/src/images/app/*.png', {
+const IMAGES = import.meta.glob('/book/src/images/**/*.png', {
   eager: true,
   query: '?url',
   import: 'default',
 }) as Record<string, string>;
+
+const GENERATED_PREFIXES = ['book/src/examples/generated/', 'book/src/notebooks/generated/'];
 
 function normalize(path: string): string {
   const parts: string[] = [];
@@ -70,7 +72,7 @@ describe('book links and includes', () => {
     }
     for (const file of BOOK_FILES) {
       if (file === 'book/src/SUMMARY.md') continue;
-      if (file.startsWith('book/src/examples/generated/')) continue;
+      if (GENERATED_PREFIXES.some((prefix) => file.startsWith(prefix))) continue;
       expect(listed.has(file), `${file} is not listed in SUMMARY.md`).toBe(true);
     }
   });
@@ -134,7 +136,7 @@ describe('manual control citations', () => {
     for (const [key, content] of Object.entries(BOOK)) {
       const file = normalize(key);
       if (file === 'book/src/SUMMARY.md') continue;
-      if (file.startsWith('book/src/examples/generated/')) continue;
+      if (GENERATED_PREFIXES.some((prefix) => file.startsWith(prefix))) continue;
       for (const match of content.matchAll(/<span\b[^>]*>/g)) {
         const tag = match[0];
         const attrs = attributesOf(tag);

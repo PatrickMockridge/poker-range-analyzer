@@ -5,3 +5,9 @@ coverage/
 .DS_Store
 rust/target/
 public/book/
+notebooks/.venv/
+notebooks/out/
+notebooks/__pycache__/
+notebooks/**/__pycache__/
+notebooks/.pytest_cache/
+notebooks/.ipynb_checkpoints/

@@ -118,6 +118,32 @@ when the screenshot manifest's `appTree` differs from `git rev-parse HEAD:src` o
 dirty. `scripts/check-docs.mjs` verifies README/docs relative links and maps every deployed book
 URL back to a `book/src` chapter.
 
+## Statistical notebooks
+
+Part XI has a separate verification ladder. Python is **not** in required CI; the committed
+artifacts are.
+
+- `python3 -m unittest discover -s notebooks/tests -t .` runs the pure-Python parity and model
+  tests. `test_parity.py` checks the evaluator (including all `C(52,5)` scores by hash),
+  combo/class mapping, ranges, feature tables, profiles, and exact equity against committed
+  engine fixtures. `test_model.py` checks EV branch identities against `example-numbers.json`,
+  the toy Bayes numbers, statistics, data schemas, and Sankey conservation.
+- `scripts/notebooks/parity-fixtures.mjs` regenerates `notebooks/tests/fixtures/engine-parity.json`
+  from the real engine. `src/notebooks/parityFixtures.test.ts` runs in Vitest and fails if the
+  fixture is stale, so an engine change cannot silently invalidate the Python model.
+- `scripts/check-notebooks.mjs` is Node-only and runs inside `book:check` and therefore
+  `npm run verify`/CI. It verifies the manifest hashes for sources, library, data, fixture,
+  figures, findings, HTML, and source copies; SUMMARY coverage; generated includes and figure
+  references; alt text; no external scripts/stylesheets; artifact sizes; and the built
+  `public/book` copies when present. It fails if a notebook source or data file changed without a
+  rebuild.
+- `npm run notebooks:check` is the local pre-release gate: rebuild data and notebooks, run the
+  Python tests, then require no diff in the committed artifacts. Run it on the pinned Python
+  stack from `notebooks/requirements.txt` before committing notebook changes.
+
+Committed hashes are tamper-evidence, not cross-machine byte reproducibility. See
+[Statistical notebooks](notebooks.md) for the model scope and failure modes.
+
 ## Theme and accessibility audits
 
 - `src/styles/theme.test.ts` parses the four `[data-theme]` blocks in `src/styles/app.css` and

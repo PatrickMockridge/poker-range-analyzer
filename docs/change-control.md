@@ -13,6 +13,11 @@ are in [Improvement plan — poker-player review (December 2026)](improvement-pl
   Deferred, Rejected, Rolled back.
 - The register lives in §7 of the improvement plan and is updated in place.
 
+## Post-plan change requests
+
+- [CR-2026-017 — Statistical notebook extension](change-requests/CR-2026-017-notebook-extension.md)
+  (Normal; Part XI notebooks, Python teaching model, Node-only manifest check).
+
 ## Gates
 
 1. **G0 Intake** — CR registered and classified.

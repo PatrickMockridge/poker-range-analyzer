@@ -149,14 +149,19 @@ format-specific strategy.
 [Part VIII](examples/worked-holdem.md) contains eight worked hands with boards, action lines,
 hand arithmetic, and engine-generated numbers. [Part IX](drills/how-to-drill.md) contains
 twelve one-decision drills. [Part X](part-6-tiers/beginner-intermediate.md) is progression:
-the intermediate plateau, the advanced game, and one hand analyzed at four levels. The
+the intermediate plateau, the advanced game, and one hand analyzed at four levels.
+[Part XI](notebooks/index.md) is the statistical notebook extension: eight runnable notebooks
+that count combinations, map range edge and variance, and draw the EV, confidence, and Bayesian
+flows that the math chapters derive. The notebooks use a separate, parity-checked Python model;
+they are labelled as notebook simulations, not analyzer runs. The
 [Refresher](part-1-foundations/hand-anatomy.md) and [Reference](reference/range-notation.md)
 collect the rules, notation, formulas, glossary, model assumptions, and a 30-day study plan.
 
 There are two reading paths. **Math first** (recommended) reads Part II before the manual; you
 will recognize each control as the instrument for a derivation you have already seen. **App
 first** reads Part III, then Part II; you will have buttons in mind when the notation arrives.
-Either way, the math part is where the reasons live.
+Either way, the math part is where the reasons live. Use Part XI when you want to manipulate the
+sample space rather than read about it.
 
 Each worked example and drill has an **Open this hand in the analyzer** link. The link loads
 the exact scenario, and often opens the exact tab. You can then change a profile, move the

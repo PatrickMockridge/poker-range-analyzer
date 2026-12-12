@@ -77,6 +77,11 @@ The percentile is a **cumulative distribution**. For a threshold `t`, the CDF `F
 share of the range with score at or below `t`. The complement `1 − F(t)` is the share above the
 threshold. Those two numbers are how the next section makes "range advantage" precise.
 
+<figure class="screenshot">
+  <img src="../images/notebooks/range-cdf.png" alt="Cumulative distribution curves for tight and loose ranges on the same river board" />
+  <figcaption>Range CDFs on one complete board, with the top-tail mass annotated. Exact board enumeration; no sampling interval. The uncertainty is in the ranges and the board, not the count. Notebook model; not an analyzer run.</figcaption>
+</figure>
+
 ## Range advantage and nut advantage
 
 **Range advantage** is not "my range is stronger on average" in the loose sense. It is a

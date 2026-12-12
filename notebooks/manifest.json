@@ -1,0 +1,433 @@
+{
+  "data": {
+    "notebooks/data/beliefs.json": "900eaf1ce7548131c035f9543b9129b708bb26f957a1fc59d9bbc04de1119f53",
+    "notebooks/data/classes.json": "4a6447ecbc4e7d8d88fe3378830eeb54d665639ff611964df806b3b5dcecdb41",
+    "notebooks/data/grid.json": "f39e41cdc3dbf2d6721cc918e85f43b2cb4c116463d95dc1a4f266739526b91a",
+    "notebooks/data/manifest.json": "91071eb57f146c100b38c0cf1c80512f230d597127e7226eb1906bd4b056a0b0"
+  },
+  "engineTree": "17c04a122cf63abb629a0496e5715038f8187931",
+  "fixture": {
+    "file": "notebooks/tests/fixtures/engine-parity.json",
+    "sha256": "985209cf83490ff15e0669c11846d4595059471b9fa3229a4ef24d1ba2d8c283"
+  },
+  "generatedBy": "notebooks/pipelines/build.py",
+  "library": {
+    "notebooks/lib/__init__.py": "a5929fc253b741a9ddb927d2ce81aebb02cf7153173a3d1e483f1a259077a724",
+    "notebooks/lib/beliefs.py": "ffacffdf83f83fac3a94dd998a5fea2324f3d32f834d66ea19cf340d1b33c3a6",
+    "notebooks/lib/cards.py": "f84fd4b5a1a7d1df00add3d48e3cd5a8ed53eabccb2e3cb34e6c96526cc7a39a",
+    "notebooks/lib/equity.py": "6905e3aa3a66d784243059aa152b3c866a1e035785eb31e0f0704b1645f40189",
+    "notebooks/lib/ev.py": "40deb64558ddfd6228c6f72a95728c30bdb911910d57fd4927aeea06a5b2b858",
+    "notebooks/lib/evaluator.py": "d182e02086638cd7e2c92310ab8e5d7496b75259cdc5f91f492c83e342b22385",
+    "notebooks/lib/features.py": "5131f1c2b80a1130cfab8ed5594270c428371bd3a3982ad8bc556a475829f86a",
+    "notebooks/lib/io.py": "b777744c262725658ad40c612c9f184b2bc3a8a9e589f67959bac9c67cbdba43",
+    "notebooks/lib/ranges.py": "fe9b65be73077a18456d49fc282c13b7ca565b6d1fd7a7e8c12ad82a017149d2",
+    "notebooks/lib/sankey.py": "8dfb35f3578134002b9863472811189736c7198951ba1a9a7352bc01442dd466",
+    "notebooks/lib/stats.py": "b0f9d932c5fe5b736de8ad7fc492d4bda6aa587e871adf18ee21ca0dd457737c",
+    "notebooks/lib/theme.py": "e713e824993823d8f78cfbe16527070924f3adef58b5bca233dc2e01e8c6f17d",
+    "notebooks/pipelines/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "notebooks/pipelines/build.py": "15564aa9f93f8218c1fb2006c062abd74796e0ce6795fad10431210c5986497b",
+    "notebooks/pipelines/build_data.py": "96774fd3952febf1acac117b2acd4bc0ee66b00151a5ec4b6e68809bf5002961"
+  },
+  "model": "python-teaching-model-1",
+  "notebooks": [
+    {
+      "chapter": "book/src/notebooks/01-combinations.md",
+      "figures": [
+        {
+          "alt": "13 by 13 grid of hand classes annotated with 6, 4, or 12 combinations",
+          "caption": "Pairs have 6 combinations, suited non-pairs 4, offsuit non-pairs 12. A class weight is a fraction of that count, not a fraction of one hand.",
+          "file": "book/src/images/notebooks/class-combo-counts.png",
+          "height": 1004,
+          "name": "class-combo-counts",
+          "sha256": "8b1a8211efb1481123c3c65385db263be84bf322e3482f1071a7cf6039675a75",
+          "source": "notebooks/out/01-combinations/figures/class-combo-counts.png",
+          "width": 1114
+        },
+        {
+          "alt": "13 by 13 heatmap of equity spread across tight, balanced, loose, and any-two opponent ranges",
+          "caption": "Large values mark classes whose equity depends most on the opponent-range assumption. Equity is sampled at the recorded seed and trial count.",
+          "file": "book/src/images/notebooks/equity-sensitivity.png",
+          "height": 1004,
+          "name": "equity-sensitivity",
+          "sha256": "660588cdd78f091d3ed035cfd14b79d079f7f891c8643b15c2d1572471c6e3af",
+          "source": "notebooks/out/01-combinations/figures/equity-sensitivity.png",
+          "width": 1135
+        }
+      ],
+      "findings": {
+        "file": "book/src/notebooks/generated/01-combinations.md",
+        "sha256": "66af9b4560e86745c3ec54976ed780e285b402da3d0fbc4bb4306720f64cc479"
+      },
+      "html": {
+        "bytes": 430939,
+        "file": "book/src/notebooks/html/01-combinations.html",
+        "sha256": "2ddb3ab1d51e9ed0397fccae2cd6295c95ccec2bfd39a68d17072817dc3b54b0"
+      },
+      "id": "01-combinations",
+      "seed": 20261217,
+      "source": "notebooks/01-combinations.ipynb",
+      "sourceCopy": {
+        "file": "book/src/notebooks/files/01-combinations.ipynb",
+        "sha256": "626a114d7dfb3a98a299c9b4da67952d91ca8d521d4e3c5c66a2bc998cb367bb"
+      },
+      "sourceSha256": "0e3fa2d0226ecd6e7ac979d8d43a4a884c1782a2090e2e2100e3e68825ef55a6",
+      "summary": "Count the space, then map which hand classes swing most across opponent ranges.",
+      "title": "Combinations and the shape of equity",
+      "trials": 2000
+    },
+    {
+      "chapter": "book/src/notebooks/02-range-edge.md",
+      "figures": [
+        {
+          "alt": "Scatter of action edge against outcome standard deviation, colored by board family, with median quadrant lines",
+          "caption": "Points in the upper-right have both a large action edge and noisy outcomes. Point size is model sensitivity across profiles. Quadrant lines are medians of this grid, not universal thresholds.",
+          "file": "book/src/images/notebooks/edge-variance-map.png",
+          "height": 844,
+          "name": "edge-variance-map",
+          "sha256": "e81c5773411c3108c296c978c13a6174604bf3b22f6f49b2a7ab3cf77143b3af",
+          "source": "notebooks/out/02-range-edge/figures/edge-variance-map.png",
+          "width": 1260
+        },
+        {
+          "alt": "Heatmap of mean action edge by river board and hero construction versus villain range",
+          "caption": "Each cell averages three hero constructions or three villain ranges as labelled. The grid is simulated; the colour scale is chips, not a universal ranking.",
+          "file": "book/src/images/notebooks/edge-by-board.png",
+          "height": 780,
+          "name": "edge-by-board",
+          "sha256": "7ccdcd6ba2e9507da95f68f6bde9e8e7ab417cfb0be2689394c060a76ee7293b",
+          "source": "notebooks/out/02-range-edge/figures/edge-by-board.png",
+          "width": 1451
+        }
+      ],
+      "findings": {
+        "file": "book/src/notebooks/generated/02-range-edge.md",
+        "sha256": "9bdaf22633ea40b7bd6c948a740813a1d9b9c1604e67512037b07390d6eb69ca"
+      },
+      "html": {
+        "bytes": 465099,
+        "file": "book/src/notebooks/html/02-range-edge.html",
+        "sha256": "6c1f3ca6b63202f6b3abf4dd29d930be93ef107ea61ec21e07344b93b18ed861"
+      },
+      "id": "02-range-edge",
+      "seed": 20261217,
+      "source": "notebooks/02-range-edge.ipynb",
+      "sourceCopy": {
+        "file": "book/src/notebooks/files/02-range-edge.ipynb",
+        "sha256": "5c20d1f3656494e837d2d71ab9027ef4add5cb196d518c8f317bd12c049003d8"
+      },
+      "sourceSha256": "ee0c810157b59809c5814984ce0b1a3fd7fd2f2a526b5ebb17ab69d59a607dbe",
+      "summary": "A 54-spot river grid separates action edge, outcome variance, sampling error, and model sensitivity.",
+      "title": "Where range edge lives",
+      "trials": 10000
+    },
+    {
+      "chapter": "book/src/notebooks/03-significance.md",
+      "figures": [
+        {
+          "alt": "Running mean of the paired bet-minus-check difference with a narrowing 95 percent confidence band",
+          "caption": "The running estimate is one path, not a guarantee. The band is the normal approximation at each prefix; it is not a model-risk interval.",
+          "file": "book/src/images/notebooks/ci-convergence.png",
+          "height": 716,
+          "name": "ci-convergence",
+          "sha256": "589896804f38ef78ff12afec9877d0ea956ce766d1083fc9d246137aa9da84ff",
+          "source": "notebooks/out/03-significance/figures/ci-convergence.png",
+          "width": 1228
+        },
+        {
+          "alt": "Scatter comparing paired and independent confidence half-widths; points fall below the diagonal",
+          "caption": "Each point is a grid spot. The paired interval is narrower because the same deals drive both actions. The diagonal is equal precision.",
+          "file": "book/src/images/notebooks/paired-vs-independent.png",
+          "height": 812,
+          "name": "paired-vs-independent",
+          "sha256": "cfefa4eb9f6986d45c49fac4fa8989da07bbfe680a9aa188ccdc961a6104d65a",
+          "source": "notebooks/out/03-significance/figures/paired-vs-independent.png",
+          "width": 1068
+        },
+        {
+          "alt": "Power curves for edge sizes of 2, 5, and 10 chips as trial count grows on a log axis",
+          "caption": "The labels mark the approximate 80%-power sample sizes. Planning arithmetic assumes the paired SD is known; it is an estimate from the exemplar.",
+          "file": "book/src/images/notebooks/power-curve.png",
+          "height": 716,
+          "name": "power-curve",
+          "sha256": "d82049a214d0fa158e74034b2e03908f75099f02aa2b4051a6111f7e00102c05",
+          "source": "notebooks/out/03-significance/figures/power-curve.png",
+          "width": 1228
+        }
+      ],
+      "findings": {
+        "file": "book/src/notebooks/generated/03-significance.md",
+        "sha256": "c4854959f57430c9d39ee16b5b5438e4baed916f5ebd6ab423a88583ff365158"
+      },
+      "html": {
+        "bytes": 495194,
+        "file": "book/src/notebooks/html/03-significance.html",
+        "sha256": "c3133bf3e5b9932a2b9f831d4a6d3798309d507f62172266f5af6632ab354e05"
+      },
+      "id": "03-significance",
+      "seed": 20261217,
+      "source": "notebooks/03-significance.ipynb",
+      "sourceCopy": {
+        "file": "book/src/notebooks/files/03-significance.ipynb",
+        "sha256": "9a96deda86cebf742d49e2a2b37cedf6eb815f44d8a7c31ecb706e3bd8fb195c"
+      },
+      "sourceSha256": "487232fb88c2bcc5add9acbe9490f357eb8d2c02889211630e7c850ba8bf9c2a",
+      "summary": "When is an EV difference distinguishable from sampling noise?",
+      "title": "Noise, significance, and power",
+      "trials": 10000
+    },
+    {
+      "chapter": "book/src/notebooks/04-ev-trees.md",
+      "figures": [
+        {
+          "alt": "Call EV lines for three bet sizes, crossing zero at their break-even equities",
+          "caption": "Call EV is linear in equity. The dashed line is the break-even equity for a 93-chip call; each bet has its own threshold.",
+          "file": "book/src/images/notebooks/call-ev-curve.png",
+          "height": 684,
+          "name": "call-ev-curve",
+          "sha256": "c0f5c240ba5a5dc9c100d90e51f20e8ec7f1341a046d140bbe329571916eab7c",
+          "source": "notebooks/out/04-ev-trees/figures/call-ev-curve.png",
+          "width": 1164
+        },
+        {
+          "alt": "Bar chart showing the fold-branch contribution, called-branch contribution, and total EV of a bet",
+          "caption": "For this illustrative river spot, the fold branch contributes most of the EV; the called branch is positive but smaller. The total is the identity, not a new estimate.",
+          "file": "book/src/images/notebooks/bet-branch-bars.png",
+          "height": 652,
+          "name": "bet-branch-bars",
+          "sha256": "7ab9c4a9461f84457f8dcee1da858d8cb3f4732c1cb16f5d79359ae335cbcd71",
+          "source": "notebooks/out/04-ev-trees/figures/bet-branch-bars.png",
+          "width": 1164
+        }
+      ],
+      "findings": {
+        "file": "book/src/notebooks/generated/04-ev-trees.md",
+        "sha256": "2b7008df6f4c012b629b8a99d128600018bd221342384e24afd6e3e1e036dc9e"
+      },
+      "html": {
+        "bytes": 389276,
+        "file": "book/src/notebooks/html/04-ev-trees.html",
+        "sha256": "a9ffdbc49c19e4027eba4bcc90f7ba50742d4f2dab0bfe02c2dff94ad9cf2a3f"
+      },
+      "id": "04-ev-trees",
+      "seed": 20261217,
+      "source": "notebooks/04-ev-trees.ipynb",
+      "sourceCopy": {
+        "file": "book/src/notebooks/files/04-ev-trees.ipynb",
+        "sha256": "a59f0e5b42811883538a53a1573fa691f853f79b44fca0918b3fa71011eef24a"
+      },
+      "sourceSha256": "652150e3335fc1e8fdc839ea6b7f7e518a5f6ba92c3989562c37f0f77b8f5960",
+      "summary": "Derive the call and bet trees, indifference points, and the branch accounting.",
+      "title": "Pot odds and EV trees",
+      "trials": 10000
+    },
+    {
+      "chapter": "book/src/notebooks/05-range-advantage.md",
+      "figures": [
+        {
+          "alt": "Cumulative distribution curves for tight and loose ranges on the same river board",
+          "caption": "A lower CDF is more mass at stronger percentiles. Exact enumeration on the complete board; no Monte Carlo interval.",
+          "file": "book/src/images/notebooks/range-cdf.png",
+          "height": 716,
+          "name": "range-cdf",
+          "sha256": "4e1483ce171bb458a47e9520c9758ed49c79b82847ec3df13771709ba7cee386",
+          "source": "notebooks/out/05-range-advantage/figures/range-cdf.png",
+          "width": 1194
+        },
+        {
+          "alt": "Line chart of hero equity with confidence intervals for two through five players",
+          "caption": "Equal-contribution Monte Carlo, 3,000 trials per field size, one range per opponent. Side pots and future betting are out of scope.",
+          "file": "book/src/images/notebooks/multiway-equity.png",
+          "height": 684,
+          "name": "multiway-equity",
+          "sha256": "dc491e22733c94d24f0a5cec54b02f7e6e896d2d7c88d1e5dde59f5ea85bde0c",
+          "source": "notebooks/out/05-range-advantage/figures/multiway-equity.png",
+          "width": 1100
+        }
+      ],
+      "findings": {
+        "file": "book/src/notebooks/generated/05-range-advantage.md",
+        "sha256": "a96eed6394d8b2e855d24fce558e878ee9c46e8490e0b9db2346e638d100a1a8"
+      },
+      "html": {
+        "bytes": 389115,
+        "file": "book/src/notebooks/html/05-range-advantage.html",
+        "sha256": "bbc3e8daf1c3229aee1ccf2aed05095c049de51ba2b749c9f194c8edf81095f3"
+      },
+      "id": "05-range-advantage",
+      "seed": 20261217,
+      "source": "notebooks/05-range-advantage.ipynb",
+      "sourceCopy": {
+        "file": "book/src/notebooks/files/05-range-advantage.ipynb",
+        "sha256": "cd476b8321a08e6946af8a0d15af9802fe459eca7f75199894571bca5cbe54b9"
+      },
+      "sourceSha256": "7c80852a67e51275341bc0235e777802278ed86f430934e9eafce827c0dac9bb",
+      "summary": "CDFs, nut advantage, composition, and multiway equity \u2014 plus why realization is not modeled.",
+      "title": "Range advantage and equity realization",
+      "trials": 10000
+    },
+    {
+      "chapter": "book/src/notebooks/06-bayes.md",
+      "figures": [
+        {
+          "alt": "Sankey diagram of prior hand weights flowing to posterior weights, with the total mass shrinking",
+          "caption": "The action changes both the shares and the total mass. Widths are w times the trust-smoothed likelihood; the app does not divide by the evidence.",
+          "file": "book/src/images/notebooks/bayes-sankey.png",
+          "height": 780,
+          "name": "bayes-sankey",
+          "sha256": "ff77ae895747887edb47b2c2cefbd509032495ea31e62de22b7f8ddf0f4b5341",
+          "source": "notebooks/out/06-bayes/figures/bayes-sankey.png",
+          "width": 1324
+        },
+        {
+          "alt": "Two panels: posterior shares by hand versus trust, and retained total mass versus trust",
+          "caption": "Trust changes the shape and the mass. The shares are normalized within each step; the retained mass is not. The path need not be monotone in a real decision because the price and the surviving hands also change.",
+          "file": "book/src/images/notebooks/trust-path.png",
+          "height": 652,
+          "name": "trust-path",
+          "sha256": "9abf809ae16e7a3955d669b280ccd3ea57b264dcc7593b86659c5e44183abf33",
+          "source": "notebooks/out/06-bayes/figures/trust-path.png",
+          "width": 1484
+        }
+      ],
+      "findings": {
+        "file": "book/src/notebooks/generated/06-bayes.md",
+        "sha256": "d67a6c86f24962c154a2fab8244ad6127d87ffa09688163b070e02ce46354d0b"
+      },
+      "html": {
+        "bytes": 413304,
+        "file": "book/src/notebooks/html/06-bayes.html",
+        "sha256": "01d4b08d0d7340cd4208775cc66018ea05067bdefea3de6719e8e6c5bdb132fd"
+      },
+      "id": "06-bayes",
+      "seed": 20261217,
+      "source": "notebooks/06-bayes.ipynb",
+      "sourceCopy": {
+        "file": "book/src/notebooks/files/06-bayes.ipynb",
+        "sha256": "45d55cf9eda6c542f192c1d02aee42247300e55a3d33523d7c67573c91404a23"
+      },
+      "sourceSha256": "92d845e4747efb3d3f2ade334144c539b8bdf83ee543534ae091fbcfe7e8bcae",
+      "summary": "Prior \u00d7 likelihood, the trust blend, and a Sankey of mass and shape.",
+      "title": "Bayesian range updating",
+      "trials": 0
+    },
+    {
+      "chapter": "book/src/notebooks/07-fold-equity.md",
+      "figures": [
+        {
+          "alt": "Three EV-versus-bet-size curves for tight, balanced, and lag profiles, with a check baseline",
+          "caption": "Fold probability is held constant across sizes. The curves show the pot-math effect, not a claim that bigger bets earn more folds.",
+          "file": "book/src/images/notebooks/ev-size-curve.png",
+          "height": 716,
+          "name": "ev-size-curve",
+          "sha256": "4997d003dfebe5e14d0173932ebbcdcc2b8efcb72b7d1ec752baa8e29e30b73b",
+          "source": "notebooks/out/07-fold-equity/figures/ev-size-curve.png",
+          "width": 1196
+        },
+        {
+          "alt": "Sankey diagram splitting a bet's probability into fold and called branches, then into their endpoints",
+          "caption": "Widths are probabilities. Expected fold equity 0.422; called branch 0.578. The fold branch contributes 42.2 chips and the called branch contributes 21.2 chips.",
+          "file": "book/src/images/notebooks/fold-equity-sankey.png",
+          "height": 716,
+          "name": "fold-equity-sankey",
+          "sha256": "9f457f5ae4874b7d89bd65baf4af29bcd21f91c324ba9424915ee1d33e3db182",
+          "source": "notebooks/out/07-fold-equity/figures/fold-equity-sankey.png",
+          "width": 1324
+        }
+      ],
+      "findings": {
+        "file": "book/src/notebooks/generated/07-fold-equity.md",
+        "sha256": "3c4dad2ac03805527a18cb5278036139a46d64c3076ec04257ffa297c5cff65e"
+      },
+      "html": {
+        "bytes": 382207,
+        "file": "book/src/notebooks/html/07-fold-equity.html",
+        "sha256": "c1b70578f8e4623d8af73145cf30880b775bc4ba4a42ffb2bdd1e6541e4c34cb"
+      },
+      "id": "07-fold-equity",
+      "seed": 20261217,
+      "source": "notebooks/07-fold-equity.ipynb",
+      "sourceCopy": {
+        "file": "book/src/notebooks/files/07-fold-equity.ipynb",
+        "sha256": "ac023949a51404f2706866be3688e8d81a8e6685d4c5658e0047636ad0f94585"
+      },
+      "sourceSha256": "af7729b520d2aa6c8128629923b376a5111ab66b294c0b41d3e9f7dfc2fe37e8",
+      "summary": "EV(bet), the called branch, required fold equity, and why equal fold probabilities flatten size rankings.",
+      "title": "Fold equity and sizing",
+      "trials": 10000
+    },
+    {
+      "chapter": "book/src/notebooks/08-variance.md",
+      "figures": [
+        {
+          "alt": "Histogram of per-hand payoffs with the mean marked",
+          "caption": "The distribution is a mixture of fold and called branches, not a bell curve. The mean is the EV; the spread is the outcome variance that drives bankroll swings.",
+          "file": "book/src/images/notebooks/payoff-distribution.png",
+          "height": 684,
+          "name": "payoff-distribution",
+          "sha256": "8fb1621ac5bf89215e1ecf3ff3f51a3898e39e0ca7a0d56b44bfa97796266079",
+          "source": "notebooks/out/08-variance/figures/payoff-distribution.png",
+          "width": 1196
+        },
+        {
+          "alt": "Fan chart of bootstrapped bankroll paths with a median line and 5th to 95th percentile band",
+          "caption": "The fan is bootstrap variability under the spot's payoff distribution. It is not a forecast of a real win rate; hand independence and the one-spot strategy are assumptions.",
+          "file": "book/src/images/notebooks/bankroll-fan.png",
+          "height": 716,
+          "name": "bankroll-fan",
+          "sha256": "dd7b79af662f486f420128a438349f2038d27992c89b801762814a86bdccffe2",
+          "source": "notebooks/out/08-variance/figures/bankroll-fan.png",
+          "width": 1292
+        },
+        {
+          "alt": "Log-log chart of win-rate confidence half-width versus hands for one, two, and five big blinds per 100",
+          "caption": "The half-width falls as 1/sqrt(hands). The curves use one spot's per-hand SD and assume independent hands; they are planning arithmetic, not evidence about a real table.",
+          "file": "book/src/images/notebooks/winrate-ci.png",
+          "height": 716,
+          "name": "winrate-ci",
+          "sha256": "c799c19f688fd76be04347cb8d01e79298df601734f0ca6f7192e7fe1e28decc",
+          "source": "notebooks/out/08-variance/figures/winrate-ci.png",
+          "width": 1228
+        }
+      ],
+      "findings": {
+        "file": "book/src/notebooks/generated/08-variance.md",
+        "sha256": "6ebe8dcd994bf3fd20c5018eddb7cbe22941d826982cdc7d9ed6ca0ee6ae1374"
+      },
+      "html": {
+        "bytes": 486584,
+        "file": "book/src/notebooks/html/08-variance.html",
+        "sha256": "bbdba32cb70f0f3e5a090015b7ea8061f8d9d3e640a965f3bfdb06844f9df18c"
+      },
+      "id": "08-variance",
+      "seed": 20261217,
+      "source": "notebooks/08-variance.ipynb",
+      "sourceCopy": {
+        "file": "book/src/notebooks/files/08-variance.ipynb",
+        "sha256": "049a8b533fb3c2cdefee188afdaf39ff274eb33631ed7fe14da03ba450dcc581"
+      },
+      "sourceSha256": "df01317a699607dc90836b58579760d947499a6da6fee9566ef42c2f56e3c901",
+      "summary": "Per-hand SD, bankroll paths, and the sample size needed to prove a win rate.",
+      "title": "Variance, bankroll, and win-rate significance",
+      "trials": 10000
+    }
+  ],
+  "packages": {
+    "matplotlib": "3.10.8",
+    "nbclient": "0.10.2",
+    "nbconvert": "7.16.6",
+    "nbformat": "5.10.4",
+    "numpy": "2.3.5",
+    "python": "3.12.3"
+  },
+  "schemaVersion": 1,
+  "sources": {
+    "notebooks/01-combinations.ipynb": "0e3fa2d0226ecd6e7ac979d8d43a4a884c1782a2090e2e2100e3e68825ef55a6",
+    "notebooks/02-range-edge.ipynb": "ee0c810157b59809c5814984ce0b1a3fd7fd2f2a526b5ebb17ab69d59a607dbe",
+    "notebooks/03-significance.ipynb": "487232fb88c2bcc5add9acbe9490f357eb8d2c02889211630e7c850ba8bf9c2a",
+    "notebooks/04-ev-trees.ipynb": "652150e3335fc1e8fdc839ea6b7f7e518a5f6ba92c3989562c37f0f77b8f5960",
+    "notebooks/05-range-advantage.ipynb": "7c80852a67e51275341bc0235e777802278ed86f430934e9eafce827c0dac9bb",
+    "notebooks/06-bayes.ipynb": "92d845e4747efb3d3f2ade334144c539b8bdf83ee543534ae091fbcfe7e8bcae",
+    "notebooks/07-fold-equity.ipynb": "af7729b520d2aa6c8128629923b376a5111ab66b294c0b41d3e9f7dfc2fe37e8",
+    "notebooks/08-variance.ipynb": "df01317a699607dc90836b58579760d947499a6da6fee9566ef42c2f56e3c901"
+  }
+}

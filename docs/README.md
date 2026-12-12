@@ -23,6 +23,7 @@ in the companion book:
 | Publish the app and book                            | [Deployment](deployment.md)                 |
 | Manage a change, approval, or rollback              | [Change control](change-control.md)         |
 | Edit the book                                       | [Book authoring](book.md)                   |
+| Work on the statistical notebooks or Part XI        | [Statistical notebooks](notebooks.md)       |
 | Check model assumptions                             | [Limitations](limitations.md)               |
 
 ## Reviews and improvement plans

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "notebooks": [
+    {
+      "id": "01-combinations",
+      "title": "Combinations and the shape of equity",
+      "file": "01-combinations.ipynb",
+      "chapter": "book/src/notebooks/01-combinations.md",
+      "figures": ["class-combo-counts", "equity-sensitivity"],
+      "summary": "Count the space, then map which hand classes swing most across opponent ranges."
+    },
+    {
+      "id": "02-range-edge",
+      "title": "Where range edge lives",
+      "file": "02-range-edge.ipynb",
+      "chapter": "book/src/notebooks/02-range-edge.md",
+      "figures": ["edge-variance-map", "edge-by-board"],
+      "summary": "A 54-spot river grid separates action edge, outcome variance, sampling error, and model sensitivity."
+    },
+    {
+      "id": "03-significance",
+      "title": "Noise, significance, and power",
+      "file": "03-significance.ipynb",
+      "chapter": "book/src/notebooks/03-significance.md",
+      "figures": ["ci-convergence", "paired-vs-independent", "power-curve"],
+      "summary": "When is an EV difference distinguishable from sampling noise?"
+    },
+    {
+      "id": "04-ev-trees",
+      "title": "Pot odds and EV trees",
+      "file": "04-ev-trees.ipynb",
+      "chapter": "book/src/notebooks/04-ev-trees.md",
+      "figures": ["call-ev-curve", "bet-branch-bars"],
+      "summary": "Derive the call and bet trees, indifference points, and the branch accounting."
+    },
+    {
+      "id": "05-range-advantage",
+      "title": "Range advantage and equity realization",
+      "file": "05-range-advantage.ipynb",
+      "chapter": "book/src/notebooks/05-range-advantage.md",
+      "figures": ["range-cdf", "multiway-equity"],
+      "summary": "CDFs, nut advantage, composition, and multiway equity \u2014 plus why realization is not modeled."
+    },
+    {
+      "id": "06-bayes",
+      "title": "Bayesian range updating",
+      "file": "06-bayes.ipynb",
+      "chapter": "book/src/notebooks/06-bayes.md",
+      "figures": ["bayes-sankey", "trust-path"],
+      "summary": "Prior \u00d7 likelihood, the trust blend, and a Sankey of mass and shape."
+    },
+    {
+      "id": "07-fold-equity",
+      "title": "Fold equity and sizing",
+      "file": "07-fold-equity.ipynb",
+      "chapter": "book/src/notebooks/07-fold-equity.md",
+      "figures": ["ev-size-curve", "fold-equity-sankey"],
+      "summary": "EV(bet), the called branch, required fold equity, and why equal fold probabilities flatten size rankings."
+    },
+    {
+      "id": "08-variance",
+      "title": "Variance, bankroll, and win-rate significance",
+      "file": "08-variance.ipynb",
+      "chapter": "book/src/notebooks/08-variance.md",
+      "figures": ["payoff-distribution", "bankroll-fan", "winrate-ci"],
+      "summary": "Per-hand SD, bankroll paths, and the sample size needed to prove a win rate."
+    }
+  ]
+}

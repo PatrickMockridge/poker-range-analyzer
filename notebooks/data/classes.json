@@ -1,0 +1,5422 @@
+{
+  "classes": [
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.018733,
+          "equity": 0.75725,
+          "tie": 0.0045,
+          "win": 0.755
+        },
+        "balanced": {
+          "ci95": 0.021516,
+          "equity": 0.56975,
+          "tie": 0.0165,
+          "win": 0.5615
+        },
+        "loose": {
+          "ci95": 0.021282,
+          "equity": 0.6105,
+          "tie": 0.008,
+          "win": 0.6065
+        },
+        "tight": {
+          "ci95": 0.020685,
+          "equity": 0.356,
+          "tie": 0.026,
+          "win": 0.343
+        }
+      },
+      "id": 8,
+      "label": "TT",
+      "range_sensitivity": 0.40125
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020774,
+          "equity": 0.64125,
+          "tie": 0.0215,
+          "win": 0.6305
+        },
+        "balanced": {
+          "ci95": 0.020827,
+          "equity": 0.46775,
+          "tie": 0.0925,
+          "win": 0.4215
+        },
+        "loose": {
+          "ci95": 0.021151,
+          "equity": 0.471,
+          "tie": 0.065,
+          "win": 0.4385
+        },
+        "tight": {
+          "ci95": 0.01908,
+          "equity": 0.265,
+          "tie": 0.021,
+          "win": 0.2545
+        }
+      },
+      "id": 166,
+      "label": "AJo",
+      "range_sensitivity": 0.37625
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.019573,
+          "equity": 0.72175,
+          "tie": 0.0055,
+          "win": 0.719
+        },
+        "balanced": {
+          "ci95": 0.021763,
+          "equity": 0.5305,
+          "tie": 0.01,
+          "win": 0.5255
+        },
+        "loose": {
+          "ci95": 0.02137,
+          "equity": 0.59675,
+          "tie": 0.0115,
+          "win": 0.591
+        },
+        "tight": {
+          "ci95": 0.020827,
+          "equity": 0.34575,
+          "tie": 0.0015,
+          "win": 0.345
+        }
+      },
+      "id": 7,
+      "label": "99",
+      "range_sensitivity": 0.376
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020068,
+          "equity": 0.69675,
+          "tie": 0.0065,
+          "win": 0.6935
+        },
+        "balanced": {
+          "ci95": 0.02182,
+          "equity": 0.489,
+          "tie": 0.008,
+          "win": 0.485
+        },
+        "loose": {
+          "ci95": 0.021671,
+          "equity": 0.55125,
+          "tie": 0.0115,
+          "win": 0.5455
+        },
+        "tight": {
+          "ci95": 0.020448,
+          "equity": 0.32125,
+          "tie": 0.0015,
+          "win": 0.3205
+        }
+      },
+      "id": 6,
+      "label": "88",
+      "range_sensitivity": 0.3755
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021003,
+          "equity": 0.6065,
+          "tie": 0.036,
+          "win": 0.5885
+        },
+        "balanced": {
+          "ci95": 0.020615,
+          "equity": 0.3595,
+          "tie": 0.036,
+          "win": 0.3415
+        },
+        "loose": {
+          "ci95": 0.020894,
+          "equity": 0.404,
+          "tie": 0.054,
+          "win": 0.377
+        },
+        "tight": {
+          "ci95": 0.018335,
+          "equity": 0.2345,
+          "tie": 0.018,
+          "win": 0.2255
+        }
+      },
+      "id": 162,
+      "label": "A7o",
+      "range_sensitivity": 0.372
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020898,
+          "equity": 0.627,
+          "tie": 0.026,
+          "win": 0.614
+        },
+        "balanced": {
+          "ci95": 0.020748,
+          "equity": 0.42575,
+          "tie": 0.0815,
+          "win": 0.385
+        },
+        "loose": {
+          "ci95": 0.021474,
+          "equity": 0.48275,
+          "tie": 0.0385,
+          "win": 0.4635
+        },
+        "tight": {
+          "ci95": 0.018982,
+          "equity": 0.263,
+          "tie": 0.025,
+          "win": 0.2505
+        }
+      },
+      "id": 165,
+      "label": "ATo",
+      "range_sensitivity": 0.364
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021149,
+          "equity": 0.60375,
+          "tie": 0.0255,
+          "win": 0.591
+        },
+        "balanced": {
+          "ci95": 0.020893,
+          "equity": 0.38225,
+          "tie": 0.0355,
+          "win": 0.3645
+        },
+        "loose": {
+          "ci95": 0.021402,
+          "equity": 0.455,
+          "tie": 0.038,
+          "win": 0.436
+        },
+        "tight": {
+          "ci95": 0.018567,
+          "equity": 0.2445,
+          "tie": 0.021,
+          "win": 0.234
+        }
+      },
+      "id": 164,
+      "label": "A9o",
+      "range_sensitivity": 0.35925
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021187,
+          "equity": 0.6015,
+          "tie": 0.024,
+          "win": 0.5895
+        },
+        "balanced": {
+          "ci95": 0.020518,
+          "equity": 0.34125,
+          "tie": 0.0225,
+          "win": 0.33
+        },
+        "loose": {
+          "ci95": 0.021316,
+          "equity": 0.40875,
+          "tie": 0.0205,
+          "win": 0.3985
+        },
+        "tight": {
+          "ci95": 0.018735,
+          "equity": 0.2455,
+          "tie": 0.01,
+          "win": 0.2405
+        }
+      },
+      "id": 154,
+      "label": "KTo",
+      "range_sensitivity": 0.356
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020733,
+          "equity": 0.63725,
+          "tie": 0.0295,
+          "win": 0.6225
+        },
+        "balanced": {
+          "ci95": 0.021118,
+          "equity": 0.396,
+          "tie": 0.028,
+          "win": 0.382
+        },
+        "loose": {
+          "ci95": 0.021497,
+          "equity": 0.44725,
+          "tie": 0.0265,
+          "win": 0.434
+        },
+        "tight": {
+          "ci95": 0.019754,
+          "equity": 0.28675,
+          "tie": 0.0055,
+          "win": 0.284
+        }
+      },
+      "id": 77,
+      "label": "KJs",
+      "range_sensitivity": 0.3505
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020742,
+          "equity": 0.64625,
+          "tie": 0.0185,
+          "win": 0.637
+        },
+        "balanced": {
+          "ci95": 0.020798,
+          "equity": 0.53425,
+          "tie": 0.0945,
+          "win": 0.487
+        },
+        "loose": {
+          "ci95": 0.02121,
+          "equity": 0.52575,
+          "tie": 0.0605,
+          "win": 0.4955
+        },
+        "tight": {
+          "ci95": 0.019255,
+          "equity": 0.29725,
+          "tie": 0.0635,
+          "win": 0.2655
+        }
+      },
+      "id": 167,
+      "label": "AQo",
+      "range_sensitivity": 0.349
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020656,
+          "equity": 0.647,
+          "tie": 0.025,
+          "win": 0.6345
+        },
+        "balanced": {
+          "ci95": 0.020854,
+          "equity": 0.46,
+          "tie": 0.088,
+          "win": 0.416
+        },
+        "loose": {
+          "ci95": 0.021493,
+          "equity": 0.499,
+          "tie": 0.038,
+          "win": 0.48
+        },
+        "tight": {
+          "ci95": 0.019911,
+          "equity": 0.3035,
+          "tie": 0.02,
+          "win": 0.2935
+        }
+      },
+      "id": 87,
+      "label": "ATs",
+      "range_sensitivity": 0.3435
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021391,
+          "equity": 0.576,
+          "tie": 0.024,
+          "win": 0.564
+        },
+        "balanced": {
+          "ci95": 0.020238,
+          "equity": 0.31525,
+          "tie": 0.0105,
+          "win": 0.31
+        },
+        "loose": {
+          "ci95": 0.020738,
+          "equity": 0.3565,
+          "tie": 0.022,
+          "win": 0.3455
+        },
+        "tight": {
+          "ci95": 0.018518,
+          "equity": 0.23525,
+          "tie": 0.0055,
+          "win": 0.2325
+        }
+      },
+      "id": 153,
+      "label": "K9o",
+      "range_sensitivity": 0.34075
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020904,
+          "equity": 0.6275,
+          "tie": 0.025,
+          "win": 0.615
+        },
+        "balanced": {
+          "ci95": 0.020886,
+          "equity": 0.378,
+          "tie": 0.032,
+          "win": 0.362
+        },
+        "loose": {
+          "ci95": 0.021475,
+          "equity": 0.4355,
+          "tie": 0.023,
+          "win": 0.424
+        },
+        "tight": {
+          "ci95": 0.019742,
+          "equity": 0.28675,
+          "tie": 0.0065,
+          "win": 0.2835
+        }
+      },
+      "id": 76,
+      "label": "KTs",
+      "range_sensitivity": 0.34075
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021075,
+          "equity": 0.61575,
+          "tie": 0.0215,
+          "win": 0.605
+        },
+        "balanced": {
+          "ci95": 0.020844,
+          "equity": 0.41825,
+          "tie": 0.0685,
+          "win": 0.384
+        },
+        "loose": {
+          "ci95": 0.021048,
+          "equity": 0.42425,
+          "tie": 0.0545,
+          "win": 0.397
+        },
+        "tight": {
+          "ci95": 0.019433,
+          "equity": 0.27525,
+          "tie": 0.0115,
+          "win": 0.2695
+        }
+      },
+      "id": 156,
+      "label": "KQo",
+      "range_sensitivity": 0.3405
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020915,
+          "equity": 0.6235,
+          "tie": 0.028,
+          "win": 0.6095
+        },
+        "balanced": {
+          "ci95": 0.020953,
+          "equity": 0.40225,
+          "tie": 0.0475,
+          "win": 0.3785
+        },
+        "loose": {
+          "ci95": 0.021352,
+          "equity": 0.4745,
+          "tie": 0.048,
+          "win": 0.4505
+        },
+        "tight": {
+          "ci95": 0.019571,
+          "equity": 0.2865,
+          "tie": 0.02,
+          "win": 0.2765
+        }
+      },
+      "id": 86,
+      "label": "A9s",
+      "range_sensitivity": 0.337
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02065,
+          "equity": 0.662,
+          "tie": 0.007,
+          "win": 0.6585
+        },
+        "balanced": {
+          "ci95": 0.021723,
+          "equity": 0.46175,
+          "tie": 0.0115,
+          "win": 0.456
+        },
+        "loose": {
+          "ci95": 0.021737,
+          "equity": 0.52975,
+          "tie": 0.0125,
+          "win": 0.5235
+        },
+        "tight": {
+          "ci95": 0.020507,
+          "equity": 0.32625,
+          "tie": 0.0035,
+          "win": 0.3245
+        }
+      },
+      "id": 5,
+      "label": "77",
+      "range_sensitivity": 0.33575
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020806,
+          "equity": 0.63325,
+          "tie": 0.0275,
+          "win": 0.6195
+        },
+        "balanced": {
+          "ci95": 0.020993,
+          "equity": 0.389,
+          "tie": 0.033,
+          "win": 0.3725
+        },
+        "loose": {
+          "ci95": 0.021266,
+          "equity": 0.4605,
+          "tie": 0.052,
+          "win": 0.4345
+        },
+        "tight": {
+          "ci95": 0.019823,
+          "equity": 0.30175,
+          "tie": 0.0245,
+          "win": 0.2895
+        }
+      },
+      "id": 85,
+      "label": "A8s",
+      "range_sensitivity": 0.3315
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021057,
+          "equity": 0.60625,
+          "tie": 0.0315,
+          "win": 0.5905
+        },
+        "balanced": {
+          "ci95": 0.020684,
+          "equity": 0.355,
+          "tie": 0.025,
+          "win": 0.3425
+        },
+        "loose": {
+          "ci95": 0.021098,
+          "equity": 0.42325,
+          "tie": 0.0495,
+          "win": 0.3985
+        },
+        "tight": {
+          "ci95": 0.019381,
+          "equity": 0.2765,
+          "tie": 0.018,
+          "win": 0.2675
+        }
+      },
+      "id": 163,
+      "label": "A8o",
+      "range_sensitivity": 0.32975
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021256,
+          "equity": 0.60325,
+          "tie": 0.0165,
+          "win": 0.595
+        },
+        "balanced": {
+          "ci95": 0.020955,
+          "equity": 0.379,
+          "tie": 0.027,
+          "win": 0.3655
+        },
+        "loose": {
+          "ci95": 0.021438,
+          "equity": 0.426,
+          "tie": 0.021,
+          "win": 0.4155
+        },
+        "tight": {
+          "ci95": 0.019447,
+          "equity": 0.27475,
+          "tie": 0.0095,
+          "win": 0.27
+        }
+      },
+      "id": 155,
+      "label": "KJo",
+      "range_sensitivity": 0.3285
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020525,
+          "equity": 0.65825,
+          "tie": 0.0225,
+          "win": 0.647
+        },
+        "balanced": {
+          "ci95": 0.021,
+          "equity": 0.50475,
+          "tie": 0.0815,
+          "win": 0.464
+        },
+        "loose": {
+          "ci95": 0.021259,
+          "equity": 0.50875,
+          "tie": 0.0585,
+          "win": 0.4795
+        },
+        "tight": {
+          "ci95": 0.020425,
+          "equity": 0.3355,
+          "tie": 0.023,
+          "win": 0.324
+        }
+      },
+      "id": 88,
+      "label": "AJs",
+      "range_sensitivity": 0.32275
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021231,
+          "equity": 0.60225,
+          "tie": 0.0195,
+          "win": 0.5925
+        },
+        "balanced": {
+          "ci95": 0.02097,
+          "equity": 0.3675,
+          "tie": 0.014,
+          "win": 0.3605
+        },
+        "loose": {
+          "ci95": 0.02145,
+          "equity": 0.437,
+          "tie": 0.026,
+          "win": 0.424
+        },
+        "tight": {
+          "ci95": 0.019625,
+          "equity": 0.2815,
+          "tie": 0.007,
+          "win": 0.278
+        }
+      },
+      "id": 75,
+      "label": "K9s",
+      "range_sensitivity": 0.32075
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02124,
+          "equity": 0.5915,
+          "tie": 0.027,
+          "win": 0.578
+        },
+        "balanced": {
+          "ci95": 0.020888,
+          "equity": 0.36225,
+          "tie": 0.0155,
+          "win": 0.3545
+        },
+        "loose": {
+          "ci95": 0.021245,
+          "equity": 0.39325,
+          "tie": 0.0145,
+          "win": 0.386
+        },
+        "tight": {
+          "ci95": 0.019473,
+          "equity": 0.27425,
+          "tie": 0.0065,
+          "win": 0.271
+        }
+      },
+      "id": 74,
+      "label": "K8s",
+      "range_sensitivity": 0.31725
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.018707,
+          "equity": 0.7575,
+          "tie": 0.006,
+          "win": 0.7545
+        },
+        "balanced": {
+          "ci95": 0.021261,
+          "equity": 0.608,
+          "tie": 0.012,
+          "win": 0.602
+        },
+        "loose": {
+          "ci95": 0.020489,
+          "equity": 0.66975,
+          "tie": 0.0105,
+          "win": 0.6645
+        },
+        "tight": {
+          "ci95": 0.021478,
+          "equity": 0.44125,
+          "tie": 0.0255,
+          "win": 0.4285
+        }
+      },
+      "id": 9,
+      "label": "JJ",
+      "range_sensitivity": 0.31625
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021421,
+          "equity": 0.56875,
+          "tie": 0.0255,
+          "win": 0.556
+        },
+        "balanced": {
+          "ci95": 0.020228,
+          "equity": 0.324,
+          "tie": 0.024,
+          "win": 0.312
+        },
+        "loose": {
+          "ci95": 0.021094,
+          "equity": 0.38075,
+          "tie": 0.0165,
+          "win": 0.3725
+        },
+        "tight": {
+          "ci95": 0.019003,
+          "equity": 0.25275,
+          "tie": 0.0035,
+          "win": 0.251
+        }
+      },
+      "id": 135,
+      "label": "JTo",
+      "range_sensitivity": 0.316
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021477,
+          "equity": 0.54,
+          "tie": 0.033,
+          "win": 0.5235
+        },
+        "balanced": {
+          "ci95": 0.020235,
+          "equity": 0.31575,
+          "tie": 0.0115,
+          "win": 0.31
+        },
+        "loose": {
+          "ci95": 0.020685,
+          "equity": 0.3435,
+          "tie": 0.011,
+          "win": 0.338
+        },
+        "tight": {
+          "ci95": 0.018209,
+          "equity": 0.22475,
+          "tie": 0.0065,
+          "win": 0.2215
+        }
+      },
+      "id": 150,
+      "label": "K6o",
+      "range_sensitivity": 0.31525
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02096,
+          "equity": 0.61025,
+          "tie": 0.0365,
+          "win": 0.592
+        },
+        "balanced": {
+          "ci95": 0.021117,
+          "equity": 0.406,
+          "tie": 0.036,
+          "win": 0.388
+        },
+        "loose": {
+          "ci95": 0.021214,
+          "equity": 0.44925,
+          "tie": 0.0525,
+          "win": 0.423
+        },
+        "tight": {
+          "ci95": 0.01972,
+          "equity": 0.29525,
+          "tie": 0.0225,
+          "win": 0.284
+        }
+      },
+      "id": 84,
+      "label": "A7s",
+      "range_sensitivity": 0.315
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021307,
+          "equity": 0.58675,
+          "tie": 0.0245,
+          "win": 0.5745
+        },
+        "balanced": {
+          "ci95": 0.020664,
+          "equity": 0.3485,
+          "tie": 0.019,
+          "win": 0.339
+        },
+        "loose": {
+          "ci95": 0.021281,
+          "equity": 0.40075,
+          "tie": 0.0175,
+          "win": 0.392
+        },
+        "tight": {
+          "ci95": 0.019585,
+          "equity": 0.2785,
+          "tie": 0.005,
+          "win": 0.276
+        }
+      },
+      "id": 145,
+      "label": "QJo",
+      "range_sensitivity": 0.30825
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021412,
+          "equity": 0.56275,
+          "tie": 0.0295,
+          "win": 0.548
+        },
+        "balanced": {
+          "ci95": 0.020157,
+          "equity": 0.324,
+          "tie": 0.03,
+          "win": 0.309
+        },
+        "loose": {
+          "ci95": 0.02113,
+          "equity": 0.38625,
+          "tie": 0.0185,
+          "win": 0.377
+        },
+        "tight": {
+          "ci95": 0.019064,
+          "equity": 0.25575,
+          "tie": 0.0045,
+          "win": 0.2535
+        }
+      },
+      "id": 144,
+      "label": "QTo",
+      "range_sensitivity": 0.307
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020506,
+          "equity": 0.6615,
+          "tie": 0.02,
+          "win": 0.6515
+        },
+        "balanced": {
+          "ci95": 0.020946,
+          "equity": 0.52675,
+          "tie": 0.0835,
+          "win": 0.485
+        },
+        "loose": {
+          "ci95": 0.021023,
+          "equity": 0.5645,
+          "tie": 0.063,
+          "win": 0.533
+        },
+        "tight": {
+          "ci95": 0.020068,
+          "equity": 0.35525,
+          "tie": 0.0775,
+          "win": 0.3165
+        }
+      },
+      "id": 89,
+      "label": "AQs",
+      "range_sensitivity": 0.30625
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021241,
+          "equity": 0.5765,
+          "tie": 0.037,
+          "win": 0.558
+        },
+        "balanced": {
+          "ci95": 0.02057,
+          "equity": 0.3535,
+          "tie": 0.033,
+          "win": 0.337
+        },
+        "loose": {
+          "ci95": 0.02063,
+          "equity": 0.39025,
+          "tie": 0.0655,
+          "win": 0.3575
+        },
+        "tight": {
+          "ci95": 0.019245,
+          "equity": 0.27075,
+          "tie": 0.0185,
+          "win": 0.2615
+        }
+      },
+      "id": 158,
+      "label": "A3o",
+      "range_sensitivity": 0.30575
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021419,
+          "equity": 0.549,
+          "tie": 0.035,
+          "win": 0.5315
+        },
+        "balanced": {
+          "ci95": 0.019845,
+          "equity": 0.297,
+          "tie": 0.015,
+          "win": 0.2895
+        },
+        "loose": {
+          "ci95": 0.021013,
+          "equity": 0.372,
+          "tie": 0.015,
+          "win": 0.3645
+        },
+        "tight": {
+          "ci95": 0.018734,
+          "equity": 0.2435,
+          "tie": 0.006,
+          "win": 0.2405
+        }
+      },
+      "id": 151,
+      "label": "K7o",
+      "range_sensitivity": 0.3055
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.0209,
+          "equity": 0.63025,
+          "tie": 0.0225,
+          "win": 0.619
+        },
+        "balanced": {
+          "ci95": 0.021021,
+          "equity": 0.42875,
+          "tie": 0.0595,
+          "win": 0.399
+        },
+        "loose": {
+          "ci95": 0.021319,
+          "equity": 0.46825,
+          "tie": 0.0495,
+          "win": 0.4435
+        },
+        "tight": {
+          "ci95": 0.020457,
+          "equity": 0.325,
+          "tie": 0.006,
+          "win": 0.322
+        }
+      },
+      "id": 78,
+      "label": "KQs",
+      "range_sensitivity": 0.30525
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021408,
+          "equity": 0.5515,
+          "tie": 0.035,
+          "win": 0.534
+        },
+        "balanced": {
+          "ci95": 0.020161,
+          "equity": 0.31025,
+          "tie": 0.0095,
+          "win": 0.3055
+        },
+        "loose": {
+          "ci95": 0.02105,
+          "equity": 0.37175,
+          "tie": 0.0115,
+          "win": 0.366
+        },
+        "tight": {
+          "ci95": 0.018837,
+          "equity": 0.2465,
+          "tie": 0.004,
+          "win": 0.2445
+        }
+      },
+      "id": 142,
+      "label": "Q8o",
+      "range_sensitivity": 0.305
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021463,
+          "equity": 0.51725,
+          "tie": 0.0395,
+          "win": 0.4975
+        },
+        "balanced": {
+          "ci95": 0.019956,
+          "equity": 0.30175,
+          "tie": 0.0135,
+          "win": 0.295
+        },
+        "loose": {
+          "ci95": 0.020536,
+          "equity": 0.33475,
+          "tie": 0.0125,
+          "win": 0.3285
+        },
+        "tight": {
+          "ci95": 0.017854,
+          "equity": 0.214,
+          "tie": 0.009,
+          "win": 0.2095
+        }
+      },
+      "id": 146,
+      "label": "K2o",
+      "range_sensitivity": 0.30325
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02113,
+          "equity": 0.62325,
+          "tie": 0.0095,
+          "win": 0.6185
+        },
+        "balanced": {
+          "ci95": 0.021586,
+          "equity": 0.4355,
+          "tie": 0.013,
+          "win": 0.429
+        },
+        "loose": {
+          "ci95": 0.021765,
+          "equity": 0.50225,
+          "tie": 0.0135,
+          "win": 0.4955
+        },
+        "tight": {
+          "ci95": 0.020419,
+          "equity": 0.32025,
+          "tie": 0.0025,
+          "win": 0.319
+        }
+      },
+      "id": 4,
+      "label": "66",
+      "range_sensitivity": 0.303
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021511,
+          "equity": 0.55675,
+          "tie": 0.0235,
+          "win": 0.545
+        },
+        "balanced": {
+          "ci95": 0.020347,
+          "equity": 0.3205,
+          "tie": 0.009,
+          "win": 0.316
+        },
+        "loose": {
+          "ci95": 0.021155,
+          "equity": 0.3785,
+          "tie": 0.009,
+          "win": 0.374
+        },
+        "tight": {
+          "ci95": 0.019027,
+          "equity": 0.254,
+          "tie": 0.004,
+          "win": 0.252
+        }
+      },
+      "id": 143,
+      "label": "Q9o",
+      "range_sensitivity": 0.30275
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021296,
+          "equity": 0.56725,
+          "tie": 0.0375,
+          "win": 0.5485
+        },
+        "balanced": {
+          "ci95": 0.020612,
+          "equity": 0.35275,
+          "tie": 0.0285,
+          "win": 0.3385
+        },
+        "loose": {
+          "ci95": 0.020653,
+          "equity": 0.39725,
+          "tie": 0.0695,
+          "win": 0.3625
+        },
+        "tight": {
+          "ci95": 0.019066,
+          "equity": 0.2655,
+          "tie": 0.023,
+          "win": 0.254
+        }
+      },
+      "id": 160,
+      "label": "A5o",
+      "range_sensitivity": 0.30175
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021168,
+          "equity": 0.60175,
+          "tie": 0.0255,
+          "win": 0.589
+        },
+        "balanced": {
+          "ci95": 0.02099,
+          "equity": 0.3865,
+          "tie": 0.031,
+          "win": 0.371
+        },
+        "loose": {
+          "ci95": 0.021392,
+          "equity": 0.42175,
+          "tie": 0.0225,
+          "win": 0.4105
+        },
+        "tight": {
+          "ci95": 0.02001,
+          "equity": 0.3005,
+          "tie": 0.007,
+          "win": 0.297
+        }
+      },
+      "id": 66,
+      "label": "QTs",
+      "range_sensitivity": 0.30125
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021216,
+          "equity": 0.56925,
+          "tie": 0.0435,
+          "win": 0.5475
+        },
+        "balanced": {
+          "ci95": 0.02042,
+          "equity": 0.339,
+          "tie": 0.028,
+          "win": 0.325
+        },
+        "loose": {
+          "ci95": 0.020932,
+          "equity": 0.41475,
+          "tie": 0.0585,
+          "win": 0.3855
+        },
+        "tight": {
+          "ci95": 0.019173,
+          "equity": 0.269,
+          "tie": 0.021,
+          "win": 0.2585
+        }
+      },
+      "id": 161,
+      "label": "A6o",
+      "range_sensitivity": 0.30025
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021417,
+          "equity": 0.54825,
+          "tie": 0.0355,
+          "win": 0.5305
+        },
+        "balanced": {
+          "ci95": 0.020681,
+          "equity": 0.344,
+          "tie": 0.012,
+          "win": 0.338
+        },
+        "loose": {
+          "ci95": 0.021035,
+          "equity": 0.372,
+          "tie": 0.013,
+          "win": 0.3655
+        },
+        "tight": {
+          "ci95": 0.018876,
+          "equity": 0.24875,
+          "tie": 0.0055,
+          "win": 0.246
+        }
+      },
+      "id": 152,
+      "label": "K8o",
+      "range_sensitivity": 0.2995
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021131,
+          "equity": 0.6185,
+          "tie": 0.014,
+          "win": 0.6115
+        },
+        "balanced": {
+          "ci95": 0.021537,
+          "equity": 0.42325,
+          "tie": 0.0105,
+          "win": 0.418
+        },
+        "loose": {
+          "ci95": 0.021636,
+          "equity": 0.45625,
+          "tie": 0.0175,
+          "win": 0.4475
+        },
+        "tight": {
+          "ci95": 0.020377,
+          "equity": 0.3195,
+          "tie": 0.005,
+          "win": 0.317
+        }
+      },
+      "id": 3,
+      "label": "55",
+      "range_sensitivity": 0.299
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021107,
+          "equity": 0.5855,
+          "tie": 0.043,
+          "win": 0.564
+        },
+        "balanced": {
+          "ci95": 0.021056,
+          "equity": 0.39725,
+          "tie": 0.0345,
+          "win": 0.38
+        },
+        "loose": {
+          "ci95": 0.021012,
+          "equity": 0.43,
+          "tie": 0.061,
+          "win": 0.3995
+        },
+        "tight": {
+          "ci95": 0.019521,
+          "equity": 0.28675,
+          "tie": 0.0245,
+          "win": 0.2745
+        }
+      },
+      "id": 81,
+      "label": "A4s",
+      "range_sensitivity": 0.29875
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021307,
+          "equity": 0.58075,
+          "tie": 0.0285,
+          "win": 0.5665
+        },
+        "balanced": {
+          "ci95": 0.020842,
+          "equity": 0.35775,
+          "tie": 0.0145,
+          "win": 0.3505
+        },
+        "loose": {
+          "ci95": 0.021456,
+          "equity": 0.41225,
+          "tie": 0.0105,
+          "win": 0.407
+        },
+        "tight": {
+          "ci95": 0.019734,
+          "equity": 0.2855,
+          "tie": 0.005,
+          "win": 0.283
+        }
+      },
+      "id": 64,
+      "label": "Q8s",
+      "range_sensitivity": 0.29525
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020995,
+          "equity": 0.605,
+          "tie": 0.038,
+          "win": 0.586
+        },
+        "balanced": {
+          "ci95": 0.021046,
+          "equity": 0.3875,
+          "tie": 0.027,
+          "win": 0.374
+        },
+        "loose": {
+          "ci95": 0.021196,
+          "equity": 0.44775,
+          "tie": 0.0535,
+          "win": 0.421
+        },
+        "tight": {
+          "ci95": 0.020091,
+          "equity": 0.31,
+          "tie": 0.015,
+          "win": 0.3025
+        }
+      },
+      "id": 82,
+      "label": "A5s",
+      "range_sensitivity": 0.295
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021486,
+          "equity": 0.5125,
+          "tie": 0.038,
+          "win": 0.4935
+        },
+        "balanced": {
+          "ci95": 0.020261,
+          "equity": 0.31725,
+          "tie": 0.0115,
+          "win": 0.3115
+        },
+        "loose": {
+          "ci95": 0.020962,
+          "equity": 0.36825,
+          "tie": 0.0155,
+          "win": 0.3605
+        },
+        "tight": {
+          "ci95": 0.018077,
+          "equity": 0.2205,
+          "tie": 0.007,
+          "win": 0.217
+        }
+      },
+      "id": 141,
+      "label": "Q7o",
+      "range_sensitivity": 0.292
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021395,
+          "equity": 0.51775,
+          "tie": 0.0455,
+          "win": 0.495
+        },
+        "balanced": {
+          "ci95": 0.020027,
+          "equity": 0.30425,
+          "tie": 0.0115,
+          "win": 0.2985
+        },
+        "loose": {
+          "ci95": 0.020676,
+          "equity": 0.3445,
+          "tie": 0.013,
+          "win": 0.338
+        },
+        "tight": {
+          "ci95": 0.018254,
+          "equity": 0.227,
+          "tie": 0.008,
+          "win": 0.223
+        }
+      },
+      "id": 148,
+      "label": "K4o",
+      "range_sensitivity": 0.29075
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021458,
+          "equity": 0.5065,
+          "tie": 0.041,
+          "win": 0.486
+        },
+        "balanced": {
+          "ci95": 0.020014,
+          "equity": 0.3045,
+          "tie": 0.013,
+          "win": 0.298
+        },
+        "loose": {
+          "ci95": 0.020243,
+          "equity": 0.31825,
+          "tie": 0.0145,
+          "win": 0.311
+        },
+        "tight": {
+          "ci95": 0.017944,
+          "equity": 0.2165,
+          "tie": 0.008,
+          "win": 0.2125
+        }
+      },
+      "id": 147,
+      "label": "K3o",
+      "range_sensitivity": 0.29
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02131,
+          "equity": 0.55875,
+          "tie": 0.0405,
+          "win": 0.5385
+        },
+        "balanced": {
+          "ci95": 0.020593,
+          "equity": 0.33925,
+          "tie": 0.0135,
+          "win": 0.3325
+        },
+        "loose": {
+          "ci95": 0.021204,
+          "equity": 0.38575,
+          "tie": 0.0115,
+          "win": 0.38
+        },
+        "tight": {
+          "ci95": 0.019373,
+          "equity": 0.269,
+          "tie": 0.005,
+          "win": 0.2665
+        }
+      },
+      "id": 63,
+      "label": "Q7s",
+      "range_sensitivity": 0.28975
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021202,
+          "equity": 0.58425,
+          "tie": 0.0355,
+          "win": 0.5665
+        },
+        "balanced": {
+          "ci95": 0.021,
+          "equity": 0.3875,
+          "tie": 0.031,
+          "win": 0.372
+        },
+        "loose": {
+          "ci95": 0.021049,
+          "equity": 0.42125,
+          "tie": 0.0525,
+          "win": 0.395
+        },
+        "tight": {
+          "ci95": 0.019728,
+          "equity": 0.29625,
+          "tie": 0.0235,
+          "win": 0.2845
+        }
+      },
+      "id": 80,
+      "label": "A3s",
+      "range_sensitivity": 0.288
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02137,
+          "equity": 0.557,
+          "tie": 0.036,
+          "win": 0.539
+        },
+        "balanced": {
+          "ci95": 0.020449,
+          "equity": 0.34375,
+          "tie": 0.0315,
+          "win": 0.328
+        },
+        "loose": {
+          "ci95": 0.020644,
+          "equity": 0.3945,
+          "tie": 0.068,
+          "win": 0.3605
+        },
+        "tight": {
+          "ci95": 0.019185,
+          "equity": 0.2695,
+          "tie": 0.021,
+          "win": 0.259
+        }
+      },
+      "id": 159,
+      "label": "A4o",
+      "range_sensitivity": 0.2875
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021262,
+          "equity": 0.55925,
+          "tie": 0.0445,
+          "win": 0.537
+        },
+        "balanced": {
+          "ci95": 0.020451,
+          "equity": 0.34225,
+          "tie": 0.0295,
+          "win": 0.3275
+        },
+        "loose": {
+          "ci95": 0.020618,
+          "equity": 0.37525,
+          "tie": 0.0525,
+          "win": 0.349
+        },
+        "tight": {
+          "ci95": 0.019217,
+          "equity": 0.272,
+          "tie": 0.023,
+          "win": 0.2605
+        }
+      },
+      "id": 157,
+      "label": "A2o",
+      "range_sensitivity": 0.28725
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021319,
+          "equity": 0.51575,
+          "tie": 0.0525,
+          "win": 0.4895
+        },
+        "balanced": {
+          "ci95": 0.019779,
+          "equity": 0.29275,
+          "tie": 0.0135,
+          "win": 0.286
+        },
+        "loose": {
+          "ci95": 0.020499,
+          "equity": 0.3335,
+          "tie": 0.014,
+          "win": 0.3265
+        },
+        "tight": {
+          "ci95": 0.018312,
+          "equity": 0.2295,
+          "tie": 0.009,
+          "win": 0.225
+        }
+      },
+      "id": 139,
+      "label": "Q5o",
+      "range_sensitivity": 0.28625
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021388,
+          "equity": 0.529,
+          "tie": 0.044,
+          "win": 0.507
+        },
+        "balanced": {
+          "ci95": 0.019835,
+          "equity": 0.29925,
+          "tie": 0.0195,
+          "win": 0.2895
+        },
+        "loose": {
+          "ci95": 0.020631,
+          "equity": 0.343,
+          "tie": 0.015,
+          "win": 0.3355
+        },
+        "tight": {
+          "ci95": 0.018708,
+          "equity": 0.243,
+          "tie": 0.007,
+          "win": 0.2395
+        }
+      },
+      "id": 149,
+      "label": "K5o",
+      "range_sensitivity": 0.286
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021521,
+          "equity": 0.5195,
+          "tie": 0.034,
+          "win": 0.5025
+        },
+        "balanced": {
+          "ci95": 0.02068,
+          "equity": 0.34,
+          "tie": 0.007,
+          "win": 0.3365
+        },
+        "loose": {
+          "ci95": 0.021029,
+          "equity": 0.3805,
+          "tie": 0.022,
+          "win": 0.3695
+        },
+        "tight": {
+          "ci95": 0.018559,
+          "equity": 0.2365,
+          "tie": 0.005,
+          "win": 0.234
+        }
+      },
+      "id": 126,
+      "label": "T9o",
+      "range_sensitivity": 0.283
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021345,
+          "equity": 0.5505,
+          "tie": 0.041,
+          "win": 0.53
+        },
+        "balanced": {
+          "ci95": 0.020799,
+          "equity": 0.355,
+          "tie": 0.015,
+          "win": 0.3475
+        },
+        "loose": {
+          "ci95": 0.021185,
+          "equity": 0.38725,
+          "tie": 0.0145,
+          "win": 0.38
+        },
+        "tight": {
+          "ci95": 0.019336,
+          "equity": 0.269,
+          "tie": 0.008,
+          "win": 0.265
+        }
+      },
+      "id": 71,
+      "label": "K5s",
+      "range_sensitivity": 0.2815
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021138,
+          "equity": 0.60375,
+          "tie": 0.0265,
+          "win": 0.5905
+        },
+        "balanced": {
+          "ci95": 0.021213,
+          "equity": 0.40725,
+          "tie": 0.0285,
+          "win": 0.393
+        },
+        "loose": {
+          "ci95": 0.021385,
+          "equity": 0.43075,
+          "tie": 0.0285,
+          "win": 0.4165
+        },
+        "tight": {
+          "ci95": 0.020411,
+          "equity": 0.32325,
+          "tie": 0.0075,
+          "win": 0.3195
+        }
+      },
+      "id": 67,
+      "label": "QJs",
+      "range_sensitivity": 0.2805
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021354,
+          "equity": 0.543,
+          "tie": 0.043,
+          "win": 0.5215
+        },
+        "balanced": {
+          "ci95": 0.020622,
+          "equity": 0.34275,
+          "tie": 0.0155,
+          "win": 0.335
+        },
+        "loose": {
+          "ci95": 0.020876,
+          "equity": 0.35775,
+          "tie": 0.0115,
+          "win": 0.352
+        },
+        "tight": {
+          "ci95": 0.019206,
+          "equity": 0.2645,
+          "tie": 0.01,
+          "win": 0.2595
+        }
+      },
+      "id": 68,
+      "label": "K2s",
+      "range_sensitivity": 0.2785
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.0213,
+          "equity": 0.5675,
+          "tie": 0.037,
+          "win": 0.549
+        },
+        "balanced": {
+          "ci95": 0.020945,
+          "equity": 0.36225,
+          "tie": 0.0105,
+          "win": 0.357
+        },
+        "loose": {
+          "ci95": 0.02128,
+          "equity": 0.39575,
+          "tie": 0.0135,
+          "win": 0.389
+        },
+        "tight": {
+          "ci95": 0.019745,
+          "equity": 0.289,
+          "tie": 0.01,
+          "win": 0.284
+        }
+      },
+      "id": 73,
+      "label": "K7s",
+      "range_sensitivity": 0.2785
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021341,
+          "equity": 0.56525,
+          "tie": 0.0345,
+          "win": 0.548
+        },
+        "balanced": {
+          "ci95": 0.020499,
+          "equity": 0.3365,
+          "tie": 0.018,
+          "win": 0.3275
+        },
+        "loose": {
+          "ci95": 0.021132,
+          "equity": 0.3785,
+          "tie": 0.011,
+          "win": 0.373
+        },
+        "tight": {
+          "ci95": 0.01983,
+          "equity": 0.289,
+          "tie": 0.003,
+          "win": 0.2875
+        }
+      },
+      "id": 72,
+      "label": "K6s",
+      "range_sensitivity": 0.27625
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021447,
+          "equity": 0.4835,
+          "tie": 0.041,
+          "win": 0.463
+        },
+        "balanced": {
+          "ci95": 0.019334,
+          "equity": 0.26975,
+          "tie": 0.0095,
+          "win": 0.265
+        },
+        "loose": {
+          "ci95": 0.020353,
+          "equity": 0.323,
+          "tie": 0.012,
+          "win": 0.317
+        },
+        "tight": {
+          "ci95": 0.017751,
+          "equity": 0.20875,
+          "tie": 0.0045,
+          "win": 0.2065
+        }
+      },
+      "id": 129,
+      "label": "J4o",
+      "range_sensitivity": 0.27475
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021576,
+          "equity": 0.5195,
+          "tie": 0.029,
+          "win": 0.505
+        },
+        "balanced": {
+          "ci95": 0.020328,
+          "equity": 0.31975,
+          "tie": 0.0095,
+          "win": 0.315
+        },
+        "loose": {
+          "ci95": 0.021012,
+          "equity": 0.36575,
+          "tie": 0.0085,
+          "win": 0.3615
+        },
+        "tight": {
+          "ci95": 0.018811,
+          "equity": 0.2455,
+          "tie": 0.004,
+          "win": 0.2435
+        }
+      },
+      "id": 134,
+      "label": "J9o",
+      "range_sensitivity": 0.274
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021265,
+          "equity": 0.57875,
+          "tie": 0.0335,
+          "win": 0.562
+        },
+        "balanced": {
+          "ci95": 0.021036,
+          "equity": 0.3855,
+          "tie": 0.026,
+          "win": 0.3725
+        },
+        "loose": {
+          "ci95": 0.021223,
+          "equity": 0.443,
+          "tie": 0.049,
+          "win": 0.4185
+        },
+        "tight": {
+          "ci95": 0.019927,
+          "equity": 0.305,
+          "tie": 0.021,
+          "win": 0.2945
+        }
+      },
+      "id": 83,
+      "label": "A6s",
+      "range_sensitivity": 0.27375
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021381,
+          "equity": 0.5725,
+          "tie": 0.027,
+          "win": 0.559
+        },
+        "balanced": {
+          "ci95": 0.020781,
+          "equity": 0.36475,
+          "tie": 0.0275,
+          "win": 0.351
+        },
+        "loose": {
+          "ci95": 0.021428,
+          "equity": 0.43425,
+          "tie": 0.0265,
+          "win": 0.421
+        },
+        "tight": {
+          "ci95": 0.020001,
+          "equity": 0.29975,
+          "tie": 0.0065,
+          "win": 0.2965
+        }
+      },
+      "id": 57,
+      "label": "JTs",
+      "range_sensitivity": 0.27275
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021397,
+          "equity": 0.5435,
+          "tie": 0.039,
+          "win": 0.524
+        },
+        "balanced": {
+          "ci95": 0.020705,
+          "equity": 0.3465,
+          "tie": 0.013,
+          "win": 0.34
+        },
+        "loose": {
+          "ci95": 0.021246,
+          "equity": 0.3975,
+          "tie": 0.018,
+          "win": 0.3885
+        },
+        "tight": {
+          "ci95": 0.01938,
+          "equity": 0.27175,
+          "tie": 0.0095,
+          "win": 0.267
+        }
+      },
+      "id": 70,
+      "label": "K4s",
+      "range_sensitivity": 0.27175
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021264,
+          "equity": 0.566,
+          "tie": 0.041,
+          "win": 0.5455
+        },
+        "balanced": {
+          "ci95": 0.020961,
+          "equity": 0.3775,
+          "tie": 0.025,
+          "win": 0.365
+        },
+        "loose": {
+          "ci95": 0.020767,
+          "equity": 0.40725,
+          "tie": 0.0675,
+          "win": 0.3735
+        },
+        "tight": {
+          "ci95": 0.019738,
+          "equity": 0.29925,
+          "tie": 0.0275,
+          "win": 0.2855
+        }
+      },
+      "id": 79,
+      "label": "A2s",
+      "range_sensitivity": 0.26675
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021397,
+          "equity": 0.534,
+          "tie": 0.042,
+          "win": 0.513
+        },
+        "balanced": {
+          "ci95": 0.020345,
+          "equity": 0.32075,
+          "tie": 0.0095,
+          "win": 0.316
+        },
+        "loose": {
+          "ci95": 0.021152,
+          "equity": 0.3835,
+          "tie": 0.014,
+          "win": 0.3765
+        },
+        "tight": {
+          "ci95": 0.019396,
+          "equity": 0.27,
+          "tie": 0.005,
+          "win": 0.2675
+        }
+      },
+      "id": 62,
+      "label": "Q6s",
+      "range_sensitivity": 0.264
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.017709,
+          "equity": 0.7915,
+          "tie": 0.007,
+          "win": 0.788
+        },
+        "balanced": {
+          "ci95": 0.020467,
+          "equity": 0.6715,
+          "tie": 0.01,
+          "win": 0.6665
+        },
+        "loose": {
+          "ci95": 0.020035,
+          "equity": 0.695,
+          "tie": 0.012,
+          "win": 0.689
+        },
+        "tight": {
+          "ci95": 0.021631,
+          "equity": 0.53,
+          "tie": 0.022,
+          "win": 0.519
+        }
+      },
+      "id": 10,
+      "label": "QQ",
+      "range_sensitivity": 0.2615
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021464,
+          "equity": 0.56725,
+          "tie": 0.0225,
+          "win": 0.556
+        },
+        "balanced": {
+          "ci95": 0.020929,
+          "equity": 0.35825,
+          "tie": 0.0075,
+          "win": 0.3545
+        },
+        "loose": {
+          "ci95": 0.021434,
+          "equity": 0.41225,
+          "tie": 0.0125,
+          "win": 0.406
+        },
+        "tight": {
+          "ci95": 0.020125,
+          "equity": 0.306,
+          "tie": 0.006,
+          "win": 0.303
+        }
+      },
+      "id": 65,
+      "label": "Q9s",
+      "range_sensitivity": 0.26125
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021465,
+          "equity": 0.54475,
+          "tie": 0.0325,
+          "win": 0.5285
+        },
+        "balanced": {
+          "ci95": 0.021104,
+          "equity": 0.375,
+          "tie": 0.01,
+          "win": 0.37
+        },
+        "loose": {
+          "ci95": 0.021256,
+          "equity": 0.40175,
+          "tie": 0.0205,
+          "win": 0.3915
+        },
+        "tight": {
+          "ci95": 0.019702,
+          "equity": 0.284,
+          "tie": 0.005,
+          "win": 0.2815
+        }
+      },
+      "id": 48,
+      "label": "T9s",
+      "range_sensitivity": 0.26075
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021543,
+          "equity": 0.50275,
+          "tie": 0.0335,
+          "win": 0.486
+        },
+        "balanced": {
+          "ci95": 0.020477,
+          "equity": 0.32875,
+          "tie": 0.0095,
+          "win": 0.324
+        },
+        "loose": {
+          "ci95": 0.020976,
+          "equity": 0.367,
+          "tie": 0.013,
+          "win": 0.3605
+        },
+        "tight": {
+          "ci95": 0.018734,
+          "equity": 0.244,
+          "tie": 0.007,
+          "win": 0.2405
+        }
+      },
+      "id": 133,
+      "label": "J8o",
+      "range_sensitivity": 0.25875
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021409,
+          "equity": 0.49875,
+          "tie": 0.0455,
+          "win": 0.476
+        },
+        "balanced": {
+          "ci95": 0.02016,
+          "equity": 0.3105,
+          "tie": 0.01,
+          "win": 0.3055
+        },
+        "loose": {
+          "ci95": 0.021007,
+          "equity": 0.3725,
+          "tie": 0.016,
+          "win": 0.3645
+        },
+        "tight": {
+          "ci95": 0.018707,
+          "equity": 0.2425,
+          "tie": 0.006,
+          "win": 0.2395
+        }
+      },
+      "id": 125,
+      "label": "T8o",
+      "range_sensitivity": 0.25625
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021497,
+          "equity": 0.49325,
+          "tie": 0.0375,
+          "win": 0.4745
+        },
+        "balanced": {
+          "ci95": 0.020027,
+          "equity": 0.30425,
+          "tie": 0.0115,
+          "win": 0.2985
+        },
+        "loose": {
+          "ci95": 0.02091,
+          "equity": 0.359,
+          "tie": 0.01,
+          "win": 0.354
+        },
+        "tight": {
+          "ci95": 0.018667,
+          "equity": 0.24025,
+          "tie": 0.0045,
+          "win": 0.238
+        }
+      },
+      "id": 132,
+      "label": "J7o",
+      "range_sensitivity": 0.253
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021502,
+          "equity": 0.5075,
+          "tie": 0.037,
+          "win": 0.489
+        },
+        "balanced": {
+          "ci95": 0.019819,
+          "equity": 0.29475,
+          "tie": 0.0135,
+          "win": 0.288
+        },
+        "loose": {
+          "ci95": 0.020733,
+          "equity": 0.34975,
+          "tie": 0.0145,
+          "win": 0.3425
+        },
+        "tight": {
+          "ci95": 0.019014,
+          "equity": 0.25525,
+          "tie": 0.0075,
+          "win": 0.2515
+        }
+      },
+      "id": 140,
+      "label": "Q6o",
+      "range_sensitivity": 0.25225
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021436,
+          "equity": 0.528,
+          "tie": 0.04,
+          "win": 0.508
+        },
+        "balanced": {
+          "ci95": 0.02035,
+          "equity": 0.3235,
+          "tie": 0.013,
+          "win": 0.317
+        },
+        "loose": {
+          "ci95": 0.021061,
+          "equity": 0.37375,
+          "tie": 0.0125,
+          "win": 0.3675
+        },
+        "tight": {
+          "ci95": 0.019493,
+          "equity": 0.276,
+          "tie": 0.008,
+          "win": 0.272
+        }
+      },
+      "id": 69,
+      "label": "K3s",
+      "range_sensitivity": 0.252
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021515,
+          "equity": 0.5035,
+          "tie": 0.036,
+          "win": 0.4855
+        },
+        "balanced": {
+          "ci95": 0.020287,
+          "equity": 0.317,
+          "tie": 0.009,
+          "win": 0.3125
+        },
+        "loose": {
+          "ci95": 0.020735,
+          "equity": 0.347,
+          "tie": 0.011,
+          "win": 0.3415
+        },
+        "tight": {
+          "ci95": 0.01894,
+          "equity": 0.2515,
+          "tie": 0.006,
+          "win": 0.2485
+        }
+      },
+      "id": 53,
+      "label": "J6s",
+      "range_sensitivity": 0.252
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021394,
+          "equity": 0.47575,
+          "tie": 0.0445,
+          "win": 0.4535
+        },
+        "balanced": {
+          "ci95": 0.019721,
+          "equity": 0.289,
+          "tie": 0.012,
+          "win": 0.283
+        },
+        "loose": {
+          "ci95": 0.020542,
+          "equity": 0.334,
+          "tie": 0.011,
+          "win": 0.3285
+        },
+        "tight": {
+          "ci95": 0.018208,
+          "equity": 0.2245,
+          "tie": 0.006,
+          "win": 0.2215
+        }
+      },
+      "id": 138,
+      "label": "Q4o",
+      "range_sensitivity": 0.25125
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021337,
+          "equity": 0.485,
+          "tie": 0.051,
+          "win": 0.4595
+        },
+        "balanced": {
+          "ci95": 0.019988,
+          "equity": 0.3,
+          "tie": 0.008,
+          "win": 0.296
+        },
+        "loose": {
+          "ci95": 0.020424,
+          "equity": 0.328,
+          "tie": 0.013,
+          "win": 0.3215
+        },
+        "tight": {
+          "ci95": 0.018439,
+          "equity": 0.23425,
+          "tie": 0.0095,
+          "win": 0.2295
+        }
+      },
+      "id": 137,
+      "label": "Q3o",
+      "range_sensitivity": 0.25075
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021489,
+          "equity": 0.529,
+          "tie": 0.035,
+          "win": 0.5115
+        },
+        "balanced": {
+          "ci95": 0.020812,
+          "equity": 0.3525,
+          "tie": 0.011,
+          "win": 0.347
+        },
+        "loose": {
+          "ci95": 0.021443,
+          "equity": 0.4085,
+          "tie": 0.009,
+          "win": 0.404
+        },
+        "tight": {
+          "ci95": 0.019584,
+          "equity": 0.27875,
+          "tie": 0.0055,
+          "win": 0.276
+        }
+      },
+      "id": 47,
+      "label": "T8s",
+      "range_sensitivity": 0.25025
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02151,
+          "equity": 0.49775,
+          "tie": 0.0365,
+          "win": 0.4795
+        },
+        "balanced": {
+          "ci95": 0.02023,
+          "equity": 0.31475,
+          "tie": 0.0105,
+          "win": 0.3095
+        },
+        "loose": {
+          "ci95": 0.020746,
+          "equity": 0.3445,
+          "tie": 0.007,
+          "win": 0.341
+        },
+        "tight": {
+          "ci95": 0.018812,
+          "equity": 0.2475,
+          "tie": 0.008,
+          "win": 0.2435
+        }
+      },
+      "id": 59,
+      "label": "Q3s",
+      "range_sensitivity": 0.25025
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021427,
+          "equity": 0.527,
+          "tie": 0.041,
+          "win": 0.5065
+        },
+        "balanced": {
+          "ci95": 0.020419,
+          "equity": 0.32375,
+          "tie": 0.0075,
+          "win": 0.32
+        },
+        "loose": {
+          "ci95": 0.02113,
+          "equity": 0.3825,
+          "tie": 0.015,
+          "win": 0.375
+        },
+        "tight": {
+          "ci95": 0.019527,
+          "equity": 0.27725,
+          "tie": 0.0075,
+          "win": 0.2735
+        }
+      },
+      "id": 54,
+      "label": "J7s",
+      "range_sensitivity": 0.24975
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021454,
+          "equity": 0.537,
+          "tie": 0.036,
+          "win": 0.519
+        },
+        "balanced": {
+          "ci95": 0.02092,
+          "equity": 0.36025,
+          "tie": 0.0105,
+          "win": 0.355
+        },
+        "loose": {
+          "ci95": 0.02142,
+          "equity": 0.40775,
+          "tie": 0.0105,
+          "win": 0.4025
+        },
+        "tight": {
+          "ci95": 0.019787,
+          "equity": 0.2875,
+          "tie": 0.004,
+          "win": 0.2855
+        }
+      },
+      "id": 55,
+      "label": "J8s",
+      "range_sensitivity": 0.2495
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021397,
+          "equity": 0.47,
+          "tie": 0.043,
+          "win": 0.4485
+        },
+        "balanced": {
+          "ci95": 0.019366,
+          "equity": 0.2725,
+          "tie": 0.012,
+          "win": 0.2665
+        },
+        "loose": {
+          "ci95": 0.020429,
+          "equity": 0.332,
+          "tie": 0.018,
+          "win": 0.323
+        },
+        "tight": {
+          "ci95": 0.018066,
+          "equity": 0.22125,
+          "tie": 0.0095,
+          "win": 0.2165
+        }
+      },
+      "id": 130,
+      "label": "J5o",
+      "range_sensitivity": 0.24875
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021506,
+          "equity": 0.51825,
+          "tie": 0.0355,
+          "win": 0.5005
+        },
+        "balanced": {
+          "ci95": 0.020299,
+          "equity": 0.3205,
+          "tie": 0.013,
+          "win": 0.314
+        },
+        "loose": {
+          "ci95": 0.020865,
+          "equity": 0.35775,
+          "tie": 0.0125,
+          "win": 0.3515
+        },
+        "tight": {
+          "ci95": 0.019371,
+          "equity": 0.26975,
+          "tie": 0.0065,
+          "win": 0.2665
+        }
+      },
+      "id": 61,
+      "label": "Q5s",
+      "range_sensitivity": 0.2485
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021531,
+          "equity": 0.549,
+          "tie": 0.025,
+          "win": 0.5365
+        },
+        "balanced": {
+          "ci95": 0.020992,
+          "equity": 0.3655,
+          "tie": 0.01,
+          "win": 0.3605
+        },
+        "loose": {
+          "ci95": 0.021531,
+          "equity": 0.43,
+          "tie": 0.015,
+          "win": 0.4225
+        },
+        "tight": {
+          "ci95": 0.020055,
+          "equity": 0.301,
+          "tie": 0.004,
+          "win": 0.299
+        }
+      },
+      "id": 56,
+      "label": "J9s",
+      "range_sensitivity": 0.248
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021408,
+          "equity": 0.48325,
+          "tie": 0.0445,
+          "win": 0.461
+        },
+        "balanced": {
+          "ci95": 0.020595,
+          "equity": 0.33175,
+          "tie": 0.0035,
+          "win": 0.33
+        },
+        "loose": {
+          "ci95": 0.021024,
+          "equity": 0.38275,
+          "tie": 0.0245,
+          "win": 0.3705
+        },
+        "tight": {
+          "ci95": 0.018519,
+          "equity": 0.23575,
+          "tie": 0.0065,
+          "win": 0.2325
+        }
+      },
+      "id": 118,
+      "label": "98o",
+      "range_sensitivity": 0.2475
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021578,
+          "equity": 0.564,
+          "tie": 0.014,
+          "win": 0.557
+        },
+        "balanced": {
+          "ci95": 0.021417,
+          "equity": 0.399,
+          "tie": 0.004,
+          "win": 0.397
+        },
+        "loose": {
+          "ci95": 0.021666,
+          "equity": 0.44775,
+          "tie": 0.0115,
+          "win": 0.442
+        },
+        "tight": {
+          "ci95": 0.020288,
+          "equity": 0.31675,
+          "tie": 0.0085,
+          "win": 0.3125
+        }
+      },
+      "id": 2,
+      "label": "44",
+      "range_sensitivity": 0.24725
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021441,
+          "equity": 0.50675,
+          "tie": 0.0425,
+          "win": 0.4855
+        },
+        "balanced": {
+          "ci95": 0.020105,
+          "equity": 0.30975,
+          "tie": 0.0135,
+          "win": 0.303
+        },
+        "loose": {
+          "ci95": 0.020685,
+          "equity": 0.3435,
+          "tie": 0.011,
+          "win": 0.338
+        },
+        "tight": {
+          "ci95": 0.019184,
+          "equity": 0.26225,
+          "tie": 0.0075,
+          "win": 0.2585
+        }
+      },
+      "id": 58,
+      "label": "Q2s",
+      "range_sensitivity": 0.2445
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021414,
+          "equity": 0.47475,
+          "tie": 0.0425,
+          "win": 0.4535
+        },
+        "balanced": {
+          "ci95": 0.01975,
+          "equity": 0.291,
+          "tie": 0.013,
+          "win": 0.2845
+        },
+        "loose": {
+          "ci95": 0.020816,
+          "equity": 0.358,
+          "tie": 0.017,
+          "win": 0.3495
+        },
+        "tight": {
+          "ci95": 0.018407,
+          "equity": 0.231,
+          "tie": 0.005,
+          "win": 0.2285
+        }
+      },
+      "id": 124,
+      "label": "T7o",
+      "range_sensitivity": 0.24375
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021519,
+          "equity": 0.51725,
+          "tie": 0.0345,
+          "win": 0.5
+        },
+        "balanced": {
+          "ci95": 0.020471,
+          "equity": 0.3295,
+          "tie": 0.011,
+          "win": 0.324
+        },
+        "loose": {
+          "ci95": 0.021255,
+          "equity": 0.39425,
+          "tie": 0.0145,
+          "win": 0.387
+        },
+        "tight": {
+          "ci95": 0.01945,
+          "equity": 0.2735,
+          "tie": 0.007,
+          "win": 0.27
+        }
+      },
+      "id": 46,
+      "label": "T7s",
+      "range_sensitivity": 0.24375
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021398,
+          "equity": 0.46825,
+          "tie": 0.0425,
+          "win": 0.447
+        },
+        "balanced": {
+          "ci95": 0.019339,
+          "equity": 0.27325,
+          "tie": 0.0155,
+          "win": 0.2655
+        },
+        "loose": {
+          "ci95": 0.019932,
+          "equity": 0.29925,
+          "tie": 0.0115,
+          "win": 0.2935
+        },
+        "tight": {
+          "ci95": 0.018276,
+          "equity": 0.2255,
+          "tie": 0.003,
+          "win": 0.224
+        }
+      },
+      "id": 136,
+      "label": "Q2o",
+      "range_sensitivity": 0.24275
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021311,
+          "equity": 0.43725,
+          "tie": 0.0385,
+          "win": 0.418
+        },
+        "balanced": {
+          "ci95": 0.019438,
+          "equity": 0.27325,
+          "tie": 0.0075,
+          "win": 0.2695
+        },
+        "loose": {
+          "ci95": 0.019959,
+          "equity": 0.301,
+          "tie": 0.012,
+          "win": 0.295
+        },
+        "tight": {
+          "ci95": 0.01739,
+          "equity": 0.197,
+          "tie": 0.003,
+          "win": 0.1955
+        }
+      },
+      "id": 115,
+      "label": "95o",
+      "range_sensitivity": 0.24025
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02052,
+          "equity": 0.66325,
+          "tie": 0.0165,
+          "win": 0.655
+        },
+        "balanced": {
+          "ci95": 0.020655,
+          "equity": 0.586,
+          "tie": 0.082,
+          "win": 0.545
+        },
+        "loose": {
+          "ci95": 0.020971,
+          "equity": 0.5655,
+          "tie": 0.067,
+          "win": 0.532
+        },
+        "tight": {
+          "ci95": 0.0188,
+          "equity": 0.42675,
+          "tie": 0.2425,
+          "win": 0.3055
+        }
+      },
+      "id": 168,
+      "label": "AKo",
+      "range_sensitivity": 0.2365
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021393,
+          "equity": 0.51025,
+          "tie": 0.0465,
+          "win": 0.487
+        },
+        "balanced": {
+          "ci95": 0.020421,
+          "equity": 0.3235,
+          "tie": 0.007,
+          "win": 0.32
+        },
+        "loose": {
+          "ci95": 0.020924,
+          "equity": 0.36325,
+          "tie": 0.0135,
+          "win": 0.3565
+        },
+        "tight": {
+          "ci95": 0.019509,
+          "equity": 0.2745,
+          "tie": 0.004,
+          "win": 0.2725
+        }
+      },
+      "id": 52,
+      "label": "J5s",
+      "range_sensitivity": 0.23575
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021318,
+          "equity": 0.44975,
+          "tie": 0.0435,
+          "win": 0.428
+        },
+        "balanced": {
+          "ci95": 0.01934,
+          "equity": 0.27275,
+          "tie": 0.0145,
+          "win": 0.2655
+        },
+        "loose": {
+          "ci95": 0.020394,
+          "equity": 0.32225,
+          "tie": 0.0075,
+          "win": 0.3185
+        },
+        "tight": {
+          "ci95": 0.017935,
+          "equity": 0.21425,
+          "tie": 0.0035,
+          "win": 0.2125
+        }
+      },
+      "id": 128,
+      "label": "J3o",
+      "range_sensitivity": 0.2355
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021653,
+          "equity": 0.55025,
+          "tie": 0.0135,
+          "win": 0.5435
+        },
+        "balanced": {
+          "ci95": 0.021027,
+          "equity": 0.3665,
+          "tie": 0.008,
+          "win": 0.3625
+        },
+        "loose": {
+          "ci95": 0.02134,
+          "equity": 0.403,
+          "tie": 0.014,
+          "win": 0.396
+        },
+        "tight": {
+          "ci95": 0.020329,
+          "equity": 0.316,
+          "tie": 0.004,
+          "win": 0.314
+        }
+      },
+      "id": 1,
+      "label": "33",
+      "range_sensitivity": 0.23425
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020374,
+          "equity": 0.67325,
+          "tie": 0.0155,
+          "win": 0.6655
+        },
+        "balanced": {
+          "ci95": 0.020718,
+          "equity": 0.56825,
+          "tie": 0.0875,
+          "win": 0.5245
+        },
+        "loose": {
+          "ci95": 0.020921,
+          "equity": 0.58375,
+          "tie": 0.0605,
+          "win": 0.5535
+        },
+        "tight": {
+          "ci95": 0.019263,
+          "equity": 0.43925,
+          "tie": 0.2125,
+          "win": 0.333
+        }
+      },
+      "id": 90,
+      "label": "AKs",
+      "range_sensitivity": 0.234
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021353,
+          "equity": 0.50225,
+          "tie": 0.0505,
+          "win": 0.477
+        },
+        "balanced": {
+          "ci95": 0.021038,
+          "equity": 0.36325,
+          "tie": 0.0035,
+          "win": 0.3615
+        },
+        "loose": {
+          "ci95": 0.021303,
+          "equity": 0.40325,
+          "tie": 0.0175,
+          "win": 0.3945
+        },
+        "tight": {
+          "ci95": 0.019396,
+          "equity": 0.27,
+          "tie": 0.005,
+          "win": 0.2675
+        }
+      },
+      "id": 40,
+      "label": "98s",
+      "range_sensitivity": 0.23225
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021429,
+          "equity": 0.48275,
+          "tie": 0.0425,
+          "win": 0.4615
+        },
+        "balanced": {
+          "ci95": 0.019968,
+          "equity": 0.30175,
+          "tie": 0.0125,
+          "win": 0.2955
+        },
+        "loose": {
+          "ci95": 0.020459,
+          "equity": 0.328,
+          "tie": 0.01,
+          "win": 0.323
+        },
+        "tight": {
+          "ci95": 0.018965,
+          "equity": 0.251,
+          "tie": 0.003,
+          "win": 0.2495
+        }
+      },
+      "id": 49,
+      "label": "J2s",
+      "range_sensitivity": 0.23175
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021247,
+          "equity": 0.4455,
+          "tie": 0.048,
+          "win": 0.4215
+        },
+        "balanced": {
+          "ci95": 0.019262,
+          "equity": 0.26825,
+          "tie": 0.0125,
+          "win": 0.262
+        },
+        "loose": {
+          "ci95": 0.02055,
+          "equity": 0.3345,
+          "tie": 0.011,
+          "win": 0.329
+        },
+        "tight": {
+          "ci95": 0.017883,
+          "equity": 0.2145,
+          "tie": 0.008,
+          "win": 0.2105
+        }
+      },
+      "id": 123,
+      "label": "T6o",
+      "range_sensitivity": 0.231
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021454,
+          "equity": 0.47775,
+          "tie": 0.0395,
+          "win": 0.458
+        },
+        "balanced": {
+          "ci95": 0.020091,
+          "equity": 0.308,
+          "tie": 0.012,
+          "win": 0.302
+        },
+        "loose": {
+          "ci95": 0.020685,
+          "equity": 0.34875,
+          "tie": 0.0175,
+          "win": 0.34
+        },
+        "tight": {
+          "ci95": 0.018812,
+          "equity": 0.24775,
+          "tie": 0.0085,
+          "win": 0.2435
+        }
+      },
+      "id": 44,
+      "label": "T5s",
+      "range_sensitivity": 0.23
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021364,
+          "equity": 0.45525,
+          "tie": 0.0415,
+          "win": 0.4345
+        },
+        "balanced": {
+          "ci95": 0.019387,
+          "equity": 0.274,
+          "tie": 0.013,
+          "win": 0.2675
+        },
+        "loose": {
+          "ci95": 0.020843,
+          "equity": 0.35525,
+          "tie": 0.0115,
+          "win": 0.3495
+        },
+        "tight": {
+          "ci95": 0.018296,
+          "equity": 0.228,
+          "tie": 0.007,
+          "win": 0.2245
+        }
+      },
+      "id": 131,
+      "label": "J6o",
+      "range_sensitivity": 0.22725
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021345,
+          "equity": 0.4605,
+          "tie": 0.045,
+          "win": 0.438
+        },
+        "balanced": {
+          "ci95": 0.019978,
+          "equity": 0.297,
+          "tie": 0.004,
+          "win": 0.295
+        },
+        "loose": {
+          "ci95": 0.020595,
+          "equity": 0.34175,
+          "tie": 0.0165,
+          "win": 0.3335
+        },
+        "tight": {
+          "ci95": 0.018517,
+          "equity": 0.23425,
+          "tie": 0.0035,
+          "win": 0.2325
+        }
+      },
+      "id": 117,
+      "label": "97o",
+      "range_sensitivity": 0.22625
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021208,
+          "equity": 0.43325,
+          "tie": 0.0455,
+          "win": 0.4105
+        },
+        "balanced": {
+          "ci95": 0.019171,
+          "equity": 0.26225,
+          "tie": 0.0085,
+          "win": 0.258
+        },
+        "loose": {
+          "ci95": 0.020299,
+          "equity": 0.3205,
+          "tie": 0.013,
+          "win": 0.314
+        },
+        "tight": {
+          "ci95": 0.017666,
+          "equity": 0.208,
+          "tie": 0.009,
+          "win": 0.2035
+        }
+      },
+      "id": 122,
+      "label": "T5o",
+      "range_sensitivity": 0.22525
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021435,
+          "equity": 0.48725,
+          "tie": 0.0425,
+          "win": 0.466
+        },
+        "balanced": {
+          "ci95": 0.020179,
+          "equity": 0.31325,
+          "tie": 0.0125,
+          "win": 0.307
+        },
+        "loose": {
+          "ci95": 0.02121,
+          "equity": 0.388,
+          "tie": 0.013,
+          "win": 0.3815
+        },
+        "tight": {
+          "ci95": 0.019267,
+          "equity": 0.26525,
+          "tie": 0.0065,
+          "win": 0.262
+        }
+      },
+      "id": 45,
+      "label": "T6s",
+      "range_sensitivity": 0.222
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.0211,
+          "equity": 0.42525,
+          "tie": 0.0505,
+          "win": 0.4
+        },
+        "balanced": {
+          "ci95": 0.019751,
+          "equity": 0.29075,
+          "tie": 0.0125,
+          "win": 0.2845
+        },
+        "loose": {
+          "ci95": 0.020368,
+          "equity": 0.32425,
+          "tie": 0.0125,
+          "win": 0.318
+        },
+        "tight": {
+          "ci95": 0.017615,
+          "equity": 0.20575,
+          "tie": 0.0075,
+          "win": 0.202
+        }
+      },
+      "id": 121,
+      "label": "T4o",
+      "range_sensitivity": 0.2195
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021246,
+          "equity": 0.45,
+          "tie": 0.05,
+          "win": 0.425
+        },
+        "balanced": {
+          "ci95": 0.019695,
+          "equity": 0.28625,
+          "tie": 0.0095,
+          "win": 0.2815
+        },
+        "loose": {
+          "ci95": 0.020773,
+          "equity": 0.3505,
+          "tie": 0.012,
+          "win": 0.3445
+        },
+        "tight": {
+          "ci95": 0.01838,
+          "equity": 0.2305,
+          "tie": 0.006,
+          "win": 0.2275
+        }
+      },
+      "id": 35,
+      "label": "93s",
+      "range_sensitivity": 0.2195
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021372,
+          "equity": 0.47575,
+          "tie": 0.0465,
+          "win": 0.4525
+        },
+        "balanced": {
+          "ci95": 0.020138,
+          "equity": 0.31025,
+          "tie": 0.0115,
+          "win": 0.3045
+        },
+        "loose": {
+          "ci95": 0.020832,
+          "equity": 0.35525,
+          "tie": 0.0125,
+          "win": 0.349
+        },
+        "tight": {
+          "ci95": 0.019076,
+          "equity": 0.2565,
+          "tie": 0.005,
+          "win": 0.254
+        }
+      },
+      "id": 50,
+      "label": "J3s",
+      "range_sensitivity": 0.21925
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021441,
+          "equity": 0.4875,
+          "tie": 0.042,
+          "win": 0.4665
+        },
+        "balanced": {
+          "ci95": 0.020826,
+          "equity": 0.3485,
+          "tie": 0.005,
+          "win": 0.346
+        },
+        "loose": {
+          "ci95": 0.021087,
+          "equity": 0.3785,
+          "tie": 0.015,
+          "win": 0.371
+        },
+        "tight": {
+          "ci95": 0.019397,
+          "equity": 0.2695,
+          "tie": 0.004,
+          "win": 0.2675
+        }
+      },
+      "id": 39,
+      "label": "97s",
+      "range_sensitivity": 0.218
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021138,
+          "equity": 0.42925,
+          "tie": 0.0495,
+          "win": 0.4045
+        },
+        "balanced": {
+          "ci95": 0.019401,
+          "equity": 0.27325,
+          "tie": 0.0105,
+          "win": 0.268
+        },
+        "loose": {
+          "ci95": 0.020187,
+          "equity": 0.314,
+          "tie": 0.013,
+          "win": 0.3075
+        },
+        "tight": {
+          "ci95": 0.017859,
+          "equity": 0.212,
+          "tie": 0.004,
+          "win": 0.21
+        }
+      },
+      "id": 120,
+      "label": "T3o",
+      "range_sensitivity": 0.21725
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021284,
+          "equity": 0.44975,
+          "tie": 0.0465,
+          "win": 0.4265
+        },
+        "balanced": {
+          "ci95": 0.020016,
+          "equity": 0.29925,
+          "tie": 0.0045,
+          "win": 0.297
+        },
+        "loose": {
+          "ci95": 0.020387,
+          "equity": 0.325,
+          "tie": 0.012,
+          "win": 0.319
+        },
+        "tight": {
+          "ci95": 0.018544,
+          "equity": 0.23525,
+          "tie": 0.0035,
+          "win": 0.2335
+        }
+      },
+      "id": 36,
+      "label": "94s",
+      "range_sensitivity": 0.2145
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021265,
+          "equity": 0.45575,
+          "tie": 0.0505,
+          "win": 0.4305
+        },
+        "balanced": {
+          "ci95": 0.020158,
+          "equity": 0.30875,
+          "tie": 0.0075,
+          "win": 0.305
+        },
+        "loose": {
+          "ci95": 0.020654,
+          "equity": 0.347,
+          "tie": 0.018,
+          "win": 0.338
+        },
+        "tight": {
+          "ci95": 0.018732,
+          "equity": 0.2415,
+          "tie": 0.002,
+          "win": 0.2405
+        }
+      },
+      "id": 110,
+      "label": "86o",
+      "range_sensitivity": 0.21425
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02142,
+          "equity": 0.50275,
+          "tie": 0.0445,
+          "win": 0.4805
+        },
+        "balanced": {
+          "ci95": 0.020406,
+          "equity": 0.32725,
+          "tie": 0.0135,
+          "win": 0.3205
+        },
+        "loose": {
+          "ci95": 0.021121,
+          "equity": 0.3765,
+          "tie": 0.01,
+          "win": 0.3715
+        },
+        "tight": {
+          "ci95": 0.019782,
+          "equity": 0.289,
+          "tie": 0.007,
+          "win": 0.2855
+        }
+      },
+      "id": 60,
+      "label": "Q4s",
+      "range_sensitivity": 0.21375
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021016,
+          "equity": 0.41375,
+          "tie": 0.0505,
+          "win": 0.3885
+        },
+        "balanced": {
+          "ci95": 0.019037,
+          "equity": 0.25825,
+          "tie": 0.0115,
+          "win": 0.2525
+        },
+        "loose": {
+          "ci95": 0.020093,
+          "equity": 0.3075,
+          "tie": 0.011,
+          "win": 0.302
+        },
+        "tight": {
+          "ci95": 0.017425,
+          "equity": 0.20075,
+          "tie": 0.0095,
+          "win": 0.196
+        }
+      },
+      "id": 119,
+      "label": "T2o",
+      "range_sensitivity": 0.213
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021412,
+          "equity": 0.4765,
+          "tie": 0.043,
+          "win": 0.455
+        },
+        "balanced": {
+          "ci95": 0.020306,
+          "equity": 0.31575,
+          "tie": 0.0055,
+          "win": 0.313
+        },
+        "loose": {
+          "ci95": 0.020734,
+          "equity": 0.34325,
+          "tie": 0.0065,
+          "win": 0.34
+        },
+        "tight": {
+          "ci95": 0.019315,
+          "equity": 0.26675,
+          "tie": 0.0055,
+          "win": 0.264
+        }
+      },
+      "id": 51,
+      "label": "J4s",
+      "range_sensitivity": 0.20975
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.0213,
+          "equity": 0.447,
+          "tie": 0.044,
+          "win": 0.425
+        },
+        "balanced": {
+          "ci95": 0.019868,
+          "equity": 0.29475,
+          "tie": 0.0095,
+          "win": 0.29
+        },
+        "loose": {
+          "ci95": 0.020883,
+          "equity": 0.36275,
+          "tie": 0.0165,
+          "win": 0.3545
+        },
+        "tight": {
+          "ci95": 0.018652,
+          "equity": 0.23875,
+          "tie": 0.0025,
+          "win": 0.2375
+        }
+      },
+      "id": 116,
+      "label": "96o",
+      "range_sensitivity": 0.20825
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021275,
+          "equity": 0.45025,
+          "tie": 0.0475,
+          "win": 0.4265
+        },
+        "balanced": {
+          "ci95": 0.020009,
+          "equity": 0.303,
+          "tie": 0.011,
+          "win": 0.2975
+        },
+        "loose": {
+          "ci95": 0.020784,
+          "equity": 0.34925,
+          "tie": 0.0095,
+          "win": 0.3445
+        },
+        "tight": {
+          "ci95": 0.01872,
+          "equity": 0.24225,
+          "tie": 0.0045,
+          "win": 0.24
+        }
+      },
+      "id": 43,
+      "label": "T4s",
+      "range_sensitivity": 0.208
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021454,
+          "equity": 0.49725,
+          "tie": 0.0415,
+          "win": 0.4765
+        },
+        "balanced": {
+          "ci95": 0.021172,
+          "equity": 0.378,
+          "tie": 0.007,
+          "win": 0.3745
+        },
+        "loose": {
+          "ci95": 0.021197,
+          "equity": 0.40025,
+          "tie": 0.0245,
+          "win": 0.388
+        },
+        "tight": {
+          "ci95": 0.019867,
+          "equity": 0.292,
+          "tie": 0.005,
+          "win": 0.2895
+        }
+      },
+      "id": 33,
+      "label": "87s",
+      "range_sensitivity": 0.20525
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021417,
+          "equity": 0.4855,
+          "tie": 0.044,
+          "win": 0.4635
+        },
+        "balanced": {
+          "ci95": 0.020587,
+          "equity": 0.33275,
+          "tie": 0.0055,
+          "win": 0.33
+        },
+        "loose": {
+          "ci95": 0.021044,
+          "equity": 0.37525,
+          "tie": 0.0155,
+          "win": 0.3675
+        },
+        "tight": {
+          "ci95": 0.019686,
+          "equity": 0.2815,
+          "tie": 0.002,
+          "win": 0.2805
+        }
+      },
+      "id": 32,
+      "label": "86s",
+      "range_sensitivity": 0.204
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020974,
+          "equity": 0.40725,
+          "tie": 0.0495,
+          "win": 0.3825
+        },
+        "balanced": {
+          "ci95": 0.019428,
+          "equity": 0.27225,
+          "tie": 0.0065,
+          "win": 0.269
+        },
+        "loose": {
+          "ci95": 0.020234,
+          "equity": 0.316,
+          "tie": 0.012,
+          "win": 0.31
+        },
+        "tight": {
+          "ci95": 0.017606,
+          "equity": 0.204,
+          "tie": 0.004,
+          "win": 0.202
+        }
+      },
+      "id": 114,
+      "label": "94o",
+      "range_sensitivity": 0.20325
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021282,
+          "equity": 0.44675,
+          "tie": 0.0455,
+          "win": 0.424
+        },
+        "balanced": {
+          "ci95": 0.0197,
+          "equity": 0.288,
+          "tie": 0.012,
+          "win": 0.282
+        },
+        "loose": {
+          "ci95": 0.020493,
+          "equity": 0.33125,
+          "tie": 0.0115,
+          "win": 0.3255
+        },
+        "tight": {
+          "ci95": 0.018798,
+          "equity": 0.2445,
+          "tie": 0.003,
+          "win": 0.243
+        }
+      },
+      "id": 42,
+      "label": "T3s",
+      "range_sensitivity": 0.20225
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020937,
+          "equity": 0.40425,
+          "tie": 0.0505,
+          "win": 0.379
+        },
+        "balanced": {
+          "ci95": 0.019693,
+          "equity": 0.283,
+          "tie": 0.004,
+          "win": 0.281
+        },
+        "loose": {
+          "ci95": 0.020196,
+          "equity": 0.3125,
+          "tie": 0.01,
+          "win": 0.3075
+        },
+        "tight": {
+          "ci95": 0.017609,
+          "equity": 0.2045,
+          "tie": 0.005,
+          "win": 0.202
+        }
+      },
+      "id": 113,
+      "label": "93o",
+      "range_sensitivity": 0.19975
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021177,
+          "equity": 0.42325,
+          "tie": 0.0425,
+          "win": 0.402
+        },
+        "balanced": {
+          "ci95": 0.020336,
+          "equity": 0.3185,
+          "tie": 0.007,
+          "win": 0.315
+        },
+        "loose": {
+          "ci95": 0.020259,
+          "equity": 0.31575,
+          "tie": 0.0095,
+          "win": 0.311
+        },
+        "tight": {
+          "ci95": 0.018262,
+          "equity": 0.225,
+          "tie": 0.003,
+          "win": 0.2235
+        }
+      },
+      "id": 34,
+      "label": "92s",
+      "range_sensitivity": 0.19825
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021223,
+          "equity": 0.43975,
+          "tie": 0.0475,
+          "win": 0.416
+        },
+        "balanced": {
+          "ci95": 0.020212,
+          "equity": 0.31375,
+          "tie": 0.0105,
+          "win": 0.3085
+        },
+        "loose": {
+          "ci95": 0.020629,
+          "equity": 0.3405,
+          "tie": 0.012,
+          "win": 0.3345
+        },
+        "tight": {
+          "ci95": 0.018668,
+          "equity": 0.24175,
+          "tie": 0.0075,
+          "win": 0.238
+        }
+      },
+      "id": 41,
+      "label": "T2s",
+      "range_sensitivity": 0.198
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021115,
+          "equity": 0.42925,
+          "tie": 0.0515,
+          "win": 0.4035
+        },
+        "balanced": {
+          "ci95": 0.020406,
+          "equity": 0.32225,
+          "tie": 0.0065,
+          "win": 0.319
+        },
+        "loose": {
+          "ci95": 0.020601,
+          "equity": 0.34375,
+          "tie": 0.0185,
+          "win": 0.3345
+        },
+        "tight": {
+          "ci95": 0.018461,
+          "equity": 0.23225,
+          "tie": 0.0035,
+          "win": 0.2305
+        }
+      },
+      "id": 30,
+      "label": "84s",
+      "range_sensitivity": 0.197
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021329,
+          "equity": 0.45775,
+          "tie": 0.0455,
+          "win": 0.435
+        },
+        "balanced": {
+          "ci95": 0.020363,
+          "equity": 0.31975,
+          "tie": 0.0065,
+          "win": 0.3165
+        },
+        "loose": {
+          "ci95": 0.020803,
+          "equity": 0.36375,
+          "tie": 0.0245,
+          "win": 0.3515
+        },
+        "tight": {
+          "ci95": 0.019185,
+          "equity": 0.261,
+          "tie": 0.005,
+          "win": 0.2585
+        }
+      },
+      "id": 111,
+      "label": "87o",
+      "range_sensitivity": 0.19675
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021316,
+          "equity": 0.46725,
+          "tie": 0.0495,
+          "win": 0.4425
+        },
+        "balanced": {
+          "ci95": 0.020707,
+          "equity": 0.34225,
+          "tie": 0.0075,
+          "win": 0.3385
+        },
+        "loose": {
+          "ci95": 0.021174,
+          "equity": 0.3935,
+          "tie": 0.021,
+          "win": 0.383
+        },
+        "tight": {
+          "ci95": 0.019452,
+          "equity": 0.2725,
+          "tie": 0.005,
+          "win": 0.27
+        }
+      },
+      "id": 38,
+      "label": "96s",
+      "range_sensitivity": 0.19475
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021178,
+          "equity": 0.42175,
+          "tie": 0.0415,
+          "win": 0.401
+        },
+        "balanced": {
+          "ci95": 0.019471,
+          "equity": 0.275,
+          "tie": 0.008,
+          "win": 0.271
+        },
+        "loose": {
+          "ci95": 0.020152,
+          "equity": 0.30975,
+          "tie": 0.0095,
+          "win": 0.305
+        },
+        "tight": {
+          "ci95": 0.018322,
+          "equity": 0.228,
+          "tie": 0.005,
+          "win": 0.2255
+        }
+      },
+      "id": 127,
+      "label": "J2o",
+      "range_sensitivity": 0.19375
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021182,
+          "equity": 0.4395,
+          "tie": 0.051,
+          "win": 0.414
+        },
+        "balanced": {
+          "ci95": 0.020539,
+          "equity": 0.32825,
+          "tie": 0.0035,
+          "win": 0.3265
+        },
+        "loose": {
+          "ci95": 0.020703,
+          "equity": 0.34925,
+          "tie": 0.0165,
+          "win": 0.341
+        },
+        "tight": {
+          "ci95": 0.018863,
+          "equity": 0.24775,
+          "tie": 0.0045,
+          "win": 0.2455
+        }
+      },
+      "id": 31,
+      "label": "85s",
+      "range_sensitivity": 0.19175
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020693,
+          "equity": 0.389,
+          "tie": 0.059,
+          "win": 0.3595
+        },
+        "balanced": {
+          "ci95": 0.019496,
+          "equity": 0.275,
+          "tie": 0.006,
+          "win": 0.272
+        },
+        "loose": {
+          "ci95": 0.019721,
+          "equity": 0.292,
+          "tie": 0.017,
+          "win": 0.2835
+        },
+        "tight": {
+          "ci95": 0.017444,
+          "equity": 0.19925,
+          "tie": 0.0045,
+          "win": 0.197
+        }
+      },
+      "id": 112,
+      "label": "92o",
+      "range_sensitivity": 0.18975
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021359,
+          "equity": 0.44875,
+          "tie": 0.0395,
+          "win": 0.429
+        },
+        "balanced": {
+          "ci95": 0.020296,
+          "equity": 0.3155,
+          "tie": 0.006,
+          "win": 0.3125
+        },
+        "loose": {
+          "ci95": 0.021024,
+          "equity": 0.375,
+          "tie": 0.017,
+          "win": 0.3665
+        },
+        "tight": {
+          "ci95": 0.019186,
+          "equity": 0.26075,
+          "tie": 0.0045,
+          "win": 0.2585
+        }
+      },
+      "id": 37,
+      "label": "95s",
+      "range_sensitivity": 0.188
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020763,
+          "equity": 0.3925,
+          "tie": 0.056,
+          "win": 0.3645
+        },
+        "balanced": {
+          "ci95": 0.01921,
+          "equity": 0.26175,
+          "tie": 0.0045,
+          "win": 0.2595
+        },
+        "loose": {
+          "ci95": 0.019903,
+          "equity": 0.30025,
+          "tie": 0.0155,
+          "win": 0.2925
+        },
+        "tight": {
+          "ci95": 0.017799,
+          "equity": 0.2105,
+          "tie": 0.005,
+          "win": 0.208
+        }
+      },
+      "id": 108,
+      "label": "84o",
+      "range_sensitivity": 0.182
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021024,
+          "equity": 0.42575,
+          "tie": 0.0575,
+          "win": 0.397
+        },
+        "balanced": {
+          "ci95": 0.020431,
+          "equity": 0.32375,
+          "tie": 0.0065,
+          "win": 0.3205
+        },
+        "loose": {
+          "ci95": 0.020663,
+          "equity": 0.35475,
+          "tie": 0.0265,
+          "win": 0.3415
+        },
+        "tight": {
+          "ci95": 0.018837,
+          "equity": 0.2465,
+          "tie": 0.004,
+          "win": 0.2445
+        }
+      },
+      "id": 105,
+      "label": "76o",
+      "range_sensitivity": 0.17925
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020878,
+          "equity": 0.4035,
+          "tie": 0.055,
+          "win": 0.376
+        },
+        "balanced": {
+          "ci95": 0.019595,
+          "equity": 0.27925,
+          "tie": 0.0055,
+          "win": 0.2765
+        },
+        "loose": {
+          "ci95": 0.020209,
+          "equity": 0.31425,
+          "tie": 0.0115,
+          "win": 0.3085
+        },
+        "tight": {
+          "ci95": 0.018391,
+          "equity": 0.22975,
+          "tie": 0.0035,
+          "win": 0.228
+        }
+      },
+      "id": 109,
+      "label": "85o",
+      "range_sensitivity": 0.17375
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021053,
+          "equity": 0.412,
+          "tie": 0.046,
+          "win": 0.389
+        },
+        "balanced": {
+          "ci95": 0.020234,
+          "equity": 0.314,
+          "tie": 0.009,
+          "win": 0.3095
+        },
+        "loose": {
+          "ci95": 0.020335,
+          "equity": 0.324,
+          "tie": 0.015,
+          "win": 0.3165
+        },
+        "tight": {
+          "ci95": 0.018641,
+          "equity": 0.24025,
+          "tie": 0.0065,
+          "win": 0.237
+        }
+      },
+      "id": 28,
+      "label": "82s",
+      "range_sensitivity": 0.17175
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020501,
+          "equity": 0.37425,
+          "tie": 0.0615,
+          "win": 0.3435
+        },
+        "balanced": {
+          "ci95": 0.019494,
+          "equity": 0.27575,
+          "tie": 0.0075,
+          "win": 0.272
+        },
+        "loose": {
+          "ci95": 0.019583,
+          "equity": 0.28325,
+          "tie": 0.0135,
+          "win": 0.2765
+        },
+        "tight": {
+          "ci95": 0.017574,
+          "equity": 0.203,
+          "tie": 0.004,
+          "win": 0.201
+        }
+      },
+      "id": 106,
+      "label": "82o",
+      "range_sensitivity": 0.17125
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020996,
+          "equity": 0.42675,
+          "tie": 0.0605,
+          "win": 0.3965
+        },
+        "balanced": {
+          "ci95": 0.020581,
+          "equity": 0.3335,
+          "tie": 0.007,
+          "win": 0.33
+        },
+        "loose": {
+          "ci95": 0.020657,
+          "equity": 0.348,
+          "tie": 0.019,
+          "win": 0.3385
+        },
+        "tight": {
+          "ci95": 0.019113,
+          "equity": 0.2575,
+          "tie": 0.004,
+          "win": 0.2555
+        }
+      },
+      "id": 26,
+      "label": "75s",
+      "range_sensitivity": 0.16925
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021066,
+          "equity": 0.42525,
+          "tie": 0.0535,
+          "win": 0.3985
+        },
+        "balanced": {
+          "ci95": 0.019891,
+          "equity": 0.295,
+          "tie": 0.008,
+          "win": 0.291
+        },
+        "loose": {
+          "ci95": 0.020772,
+          "equity": 0.35425,
+          "tie": 0.0165,
+          "win": 0.346
+        },
+        "tight": {
+          "ci95": 0.019126,
+          "equity": 0.25775,
+          "tie": 0.0035,
+          "win": 0.256
+        }
+      },
+      "id": 24,
+      "label": "73s",
+      "range_sensitivity": 0.1675
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020951,
+          "equity": 0.41575,
+          "tie": 0.0575,
+          "win": 0.387
+        },
+        "balanced": {
+          "ci95": 0.020011,
+          "equity": 0.30275,
+          "tie": 0.0105,
+          "win": 0.2975
+        },
+        "loose": {
+          "ci95": 0.020253,
+          "equity": 0.3185,
+          "tie": 0.014,
+          "win": 0.3115
+        },
+        "tight": {
+          "ci95": 0.018889,
+          "equity": 0.24975,
+          "tie": 0.0065,
+          "win": 0.2465
+        }
+      },
+      "id": 29,
+      "label": "83s",
+      "range_sensitivity": 0.166
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021003,
+          "equity": 0.41,
+          "tie": 0.049,
+          "win": 0.3855
+        },
+        "balanced": {
+          "ci95": 0.019665,
+          "equity": 0.28425,
+          "tie": 0.0085,
+          "win": 0.28
+        },
+        "loose": {
+          "ci95": 0.020383,
+          "equity": 0.32875,
+          "tie": 0.0175,
+          "win": 0.32
+        },
+        "tight": {
+          "ci95": 0.018798,
+          "equity": 0.24475,
+          "tie": 0.0035,
+          "win": 0.243
+        }
+      },
+      "id": 104,
+      "label": "75o",
+      "range_sensitivity": 0.16525
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021323,
+          "equity": 0.46225,
+          "tie": 0.0475,
+          "win": 0.4385
+        },
+        "balanced": {
+          "ci95": 0.020606,
+          "equity": 0.33475,
+          "tie": 0.0065,
+          "win": 0.3315
+        },
+        "loose": {
+          "ci95": 0.021246,
+          "equity": 0.4025,
+          "tie": 0.022,
+          "win": 0.3915
+        },
+        "tight": {
+          "ci95": 0.02001,
+          "equity": 0.298,
+          "tie": 0.003,
+          "win": 0.2965
+        }
+      },
+      "id": 27,
+      "label": "76s",
+      "range_sensitivity": 0.16425
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.021657,
+          "equity": 0.48575,
+          "tie": 0.0225,
+          "win": 0.4745
+        },
+        "balanced": {
+          "ci95": 0.021296,
+          "equity": 0.391,
+          "tie": 0.008,
+          "win": 0.387
+        },
+        "loose": {
+          "ci95": 0.021175,
+          "equity": 0.39075,
+          "tie": 0.0185,
+          "win": 0.3815
+        },
+        "tight": {
+          "ci95": 0.020461,
+          "equity": 0.3245,
+          "tie": 0.005,
+          "win": 0.322
+        }
+      },
+      "id": 0,
+      "label": "22",
+      "range_sensitivity": 0.16125
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.0165,
+          "equity": 0.8275,
+          "tie": 0.004,
+          "win": 0.8255
+        },
+        "balanced": {
+          "ci95": 0.018964,
+          "equity": 0.74525,
+          "tie": 0.0105,
+          "win": 0.74
+        },
+        "loose": {
+          "ci95": 0.019112,
+          "equity": 0.74125,
+          "tie": 0.0065,
+          "win": 0.738
+        },
+        "tight": {
+          "ci95": 0.020232,
+          "equity": 0.667,
+          "tie": 0.036,
+          "win": 0.649
+        }
+      },
+      "id": 11,
+      "label": "KK",
+      "range_sensitivity": 0.1605
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020392,
+          "equity": 0.363,
+          "tie": 0.059,
+          "win": 0.3335
+        },
+        "balanced": {
+          "ci95": 0.01922,
+          "equity": 0.26325,
+          "tie": 0.0065,
+          "win": 0.26
+        },
+        "loose": {
+          "ci95": 0.01953,
+          "equity": 0.28425,
+          "tie": 0.0195,
+          "win": 0.2745
+        },
+        "tight": {
+          "ci95": 0.017687,
+          "equity": 0.2065,
+          "tie": 0.004,
+          "win": 0.2045
+        }
+      },
+      "id": 102,
+      "label": "73o",
+      "range_sensitivity": 0.1565
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.0205,
+          "equity": 0.366,
+          "tie": 0.053,
+          "win": 0.3395
+        },
+        "balanced": {
+          "ci95": 0.019256,
+          "equity": 0.26475,
+          "tie": 0.0065,
+          "win": 0.2615
+        },
+        "loose": {
+          "ci95": 0.019795,
+          "equity": 0.29475,
+          "tie": 0.0155,
+          "win": 0.287
+        },
+        "tight": {
+          "ci95": 0.017812,
+          "equity": 0.21025,
+          "tie": 0.0035,
+          "win": 0.2085
+        }
+      },
+      "id": 107,
+      "label": "83o",
+      "range_sensitivity": 0.15575
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02048,
+          "equity": 0.36675,
+          "tie": 0.0555,
+          "win": 0.339
+        },
+        "balanced": {
+          "ci95": 0.019014,
+          "equity": 0.256,
+          "tie": 0.009,
+          "win": 0.2515
+        },
+        "loose": {
+          "ci95": 0.019719,
+          "equity": 0.2925,
+          "tie": 0.018,
+          "win": 0.2835
+        },
+        "tight": {
+          "ci95": 0.017832,
+          "equity": 0.21175,
+          "tie": 0.0055,
+          "win": 0.209
+        }
+      },
+      "id": 101,
+      "label": "72o",
+      "range_sensitivity": 0.155
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020486,
+          "equity": 0.36625,
+          "tie": 0.0545,
+          "win": 0.339
+        },
+        "balanced": {
+          "ci95": 0.019516,
+          "equity": 0.2765,
+          "tie": 0.007,
+          "win": 0.273
+        },
+        "loose": {
+          "ci95": 0.019729,
+          "equity": 0.296,
+          "tie": 0.023,
+          "win": 0.2845
+        },
+        "tight": {
+          "ci95": 0.017873,
+          "equity": 0.212,
+          "tie": 0.003,
+          "win": 0.2105
+        }
+      },
+      "id": 98,
+      "label": "63o",
+      "range_sensitivity": 0.15425
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02103,
+          "equity": 0.4225,
+          "tie": 0.055,
+          "win": 0.395
+        },
+        "balanced": {
+          "ci95": 0.020782,
+          "equity": 0.34825,
+          "tie": 0.0085,
+          "win": 0.344
+        },
+        "loose": {
+          "ci95": 0.020823,
+          "equity": 0.36625,
+          "tie": 0.0255,
+          "win": 0.3535
+        },
+        "tight": {
+          "ci95": 0.01951,
+          "equity": 0.274,
+          "tie": 0.003,
+          "win": 0.2725
+        }
+      },
+      "id": 22,
+      "label": "65s",
+      "range_sensitivity": 0.1485
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020611,
+          "equity": 0.38075,
+          "tie": 0.0585,
+          "win": 0.3515
+        },
+        "balanced": {
+          "ci95": 0.019551,
+          "equity": 0.2775,
+          "tie": 0.006,
+          "win": 0.2745
+        },
+        "loose": {
+          "ci95": 0.020012,
+          "equity": 0.30925,
+          "tie": 0.0205,
+          "win": 0.299
+        },
+        "tight": {
+          "ci95": 0.018544,
+          "equity": 0.235,
+          "tie": 0.003,
+          "win": 0.2335
+        }
+      },
+      "id": 99,
+      "label": "64o",
+      "range_sensitivity": 0.14575
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020682,
+          "equity": 0.3825,
+          "tie": 0.054,
+          "win": 0.3555
+        },
+        "balanced": {
+          "ci95": 0.020134,
+          "equity": 0.30875,
+          "tie": 0.0095,
+          "win": 0.304
+        },
+        "loose": {
+          "ci95": 0.019999,
+          "equity": 0.30725,
+          "tie": 0.0185,
+          "win": 0.298
+        },
+        "tight": {
+          "ci95": 0.0186,
+          "equity": 0.2385,
+          "tie": 0.006,
+          "win": 0.2355
+        }
+      },
+      "id": 103,
+      "label": "74o",
+      "range_sensitivity": 0.144
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020771,
+          "equity": 0.40775,
+          "tie": 0.0675,
+          "win": 0.374
+        },
+        "balanced": {
+          "ci95": 0.019883,
+          "equity": 0.294,
+          "tie": 0.007,
+          "win": 0.2905
+        },
+        "loose": {
+          "ci95": 0.020587,
+          "equity": 0.34925,
+          "tie": 0.0265,
+          "win": 0.336
+        },
+        "tight": {
+          "ci95": 0.019351,
+          "equity": 0.2675,
+          "tie": 0.004,
+          "win": 0.2655
+        }
+      },
+      "id": 100,
+      "label": "65o",
+      "range_sensitivity": 0.14025
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020747,
+          "equity": 0.40625,
+          "tie": 0.0685,
+          "win": 0.372
+        },
+        "balanced": {
+          "ci95": 0.019952,
+          "equity": 0.3,
+          "tie": 0.011,
+          "win": 0.2945
+        },
+        "loose": {
+          "ci95": 0.020235,
+          "equity": 0.32475,
+          "tie": 0.0245,
+          "win": 0.3125
+        },
+        "tight": {
+          "ci95": 0.019362,
+          "equity": 0.26825,
+          "tie": 0.0045,
+          "win": 0.266
+        }
+      },
+      "id": 20,
+      "label": "63s",
+      "range_sensitivity": 0.138
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02062,
+          "equity": 0.38925,
+          "tie": 0.0655,
+          "win": 0.3565
+        },
+        "balanced": {
+          "ci95": 0.020068,
+          "equity": 0.3055,
+          "tie": 0.01,
+          "win": 0.3005
+        },
+        "loose": {
+          "ci95": 0.019772,
+          "equity": 0.29975,
+          "tie": 0.0255,
+          "win": 0.287
+        },
+        "tight": {
+          "ci95": 0.018977,
+          "equity": 0.252,
+          "tie": 0.004,
+          "win": 0.25
+        }
+      },
+      "id": 16,
+      "label": "52s",
+      "range_sensitivity": 0.13725
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020643,
+          "equity": 0.3875,
+          "tie": 0.062,
+          "win": 0.3565
+        },
+        "balanced": {
+          "ci95": 0.019716,
+          "equity": 0.287,
+          "tie": 0.009,
+          "win": 0.2825
+        },
+        "loose": {
+          "ci95": 0.019899,
+          "equity": 0.30575,
+          "tie": 0.0245,
+          "win": 0.2935
+        },
+        "tight": {
+          "ci95": 0.019027,
+          "equity": 0.2545,
+          "tie": 0.005,
+          "win": 0.252
+        }
+      },
+      "id": 96,
+      "label": "54o",
+      "range_sensitivity": 0.133
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020542,
+          "equity": 0.3675,
+          "tie": 0.051,
+          "win": 0.342
+        },
+        "balanced": {
+          "ci95": 0.020031,
+          "equity": 0.301,
+          "tie": 0.006,
+          "win": 0.298
+        },
+        "loose": {
+          "ci95": 0.019842,
+          "equity": 0.30025,
+          "tie": 0.0205,
+          "win": 0.29
+        },
+        "tight": {
+          "ci95": 0.018559,
+          "equity": 0.23625,
+          "tie": 0.0045,
+          "win": 0.234
+        }
+      },
+      "id": 23,
+      "label": "72s",
+      "range_sensitivity": 0.13125
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020969,
+          "equity": 0.4115,
+          "tie": 0.053,
+          "win": 0.385
+        },
+        "balanced": {
+          "ci95": 0.020507,
+          "equity": 0.3295,
+          "tie": 0.008,
+          "win": 0.3255
+        },
+        "loose": {
+          "ci95": 0.02035,
+          "equity": 0.33,
+          "tie": 0.022,
+          "win": 0.319
+        },
+        "tight": {
+          "ci95": 0.019626,
+          "equity": 0.281,
+          "tie": 0.006,
+          "win": 0.278
+        }
+      },
+      "id": 21,
+      "label": "64s",
+      "range_sensitivity": 0.1305
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020679,
+          "equity": 0.39275,
+          "tie": 0.0635,
+          "win": 0.361
+        },
+        "balanced": {
+          "ci95": 0.020606,
+          "equity": 0.33475,
+          "tie": 0.0065,
+          "win": 0.3315
+        },
+        "loose": {
+          "ci95": 0.020717,
+          "equity": 0.3515,
+          "tie": 0.018,
+          "win": 0.3425
+        },
+        "tight": {
+          "ci95": 0.019257,
+          "equity": 0.264,
+          "tie": 0.005,
+          "win": 0.2615
+        }
+      },
+      "id": 25,
+      "label": "74s",
+      "range_sensitivity": 0.12875
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020175,
+          "equity": 0.35175,
+          "tie": 0.0645,
+          "win": 0.3195
+        },
+        "balanced": {
+          "ci95": 0.019715,
+          "equity": 0.28375,
+          "tie": 0.0035,
+          "win": 0.282
+        },
+        "loose": {
+          "ci95": 0.019483,
+          "equity": 0.28375,
+          "tie": 0.0225,
+          "win": 0.2725
+        },
+        "tight": {
+          "ci95": 0.018207,
+          "equity": 0.22425,
+          "tie": 0.0055,
+          "win": 0.2215
+        }
+      },
+      "id": 95,
+      "label": "53o",
+      "range_sensitivity": 0.1275
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020169,
+          "equity": 0.346,
+          "tie": 0.058,
+          "win": 0.317
+        },
+        "balanced": {
+          "ci95": 0.019173,
+          "equity": 0.261,
+          "tie": 0.006,
+          "win": 0.258
+        },
+        "loose": {
+          "ci95": 0.019501,
+          "equity": 0.282,
+          "tie": 0.018,
+          "win": 0.273
+        },
+        "tight": {
+          "ci95": 0.018085,
+          "equity": 0.21875,
+          "tie": 0.0025,
+          "win": 0.2175
+        }
+      },
+      "id": 97,
+      "label": "62o",
+      "range_sensitivity": 0.12725
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02092,
+          "equity": 0.4375,
+          "tie": 0.073,
+          "win": 0.401
+        },
+        "balanced": {
+          "ci95": 0.020428,
+          "equity": 0.32575,
+          "tie": 0.0095,
+          "win": 0.321
+        },
+        "loose": {
+          "ci95": 0.020594,
+          "equity": 0.357,
+          "tie": 0.035,
+          "win": 0.3395
+        },
+        "tight": {
+          "ci95": 0.02022,
+          "equity": 0.3125,
+          "tie": 0.008,
+          "win": 0.3085
+        }
+      },
+      "id": 18,
+      "label": "54s",
+      "range_sensitivity": 0.125
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.02013,
+          "equity": 0.33825,
+          "tie": 0.0515,
+          "win": 0.3125
+        },
+        "balanced": {
+          "ci95": 0.019451,
+          "equity": 0.273,
+          "tie": 0.006,
+          "win": 0.27
+        },
+        "loose": {
+          "ci95": 0.019465,
+          "equity": 0.2815,
+          "tie": 0.02,
+          "win": 0.2715
+        },
+        "tight": {
+          "ci95": 0.01797,
+          "equity": 0.21625,
+          "tie": 0.0055,
+          "win": 0.2135
+        }
+      },
+      "id": 94,
+      "label": "52o",
+      "range_sensitivity": 0.122
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020726,
+          "equity": 0.38175,
+          "tie": 0.0495,
+          "win": 0.357
+        },
+        "balanced": {
+          "ci95": 0.020091,
+          "equity": 0.30575,
+          "tie": 0.0085,
+          "win": 0.3015
+        },
+        "loose": {
+          "ci95": 0.020288,
+          "equity": 0.32225,
+          "tie": 0.0165,
+          "win": 0.314
+        },
+        "tight": {
+          "ci95": 0.019174,
+          "equity": 0.26025,
+          "tie": 0.0045,
+          "win": 0.258
+        }
+      },
+      "id": 15,
+      "label": "43s",
+      "range_sensitivity": 0.1215
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020589,
+          "equity": 0.37275,
+          "tie": 0.0525,
+          "win": 0.3465
+        },
+        "balanced": {
+          "ci95": 0.020043,
+          "equity": 0.3035,
+          "tie": 0.009,
+          "win": 0.299
+        },
+        "loose": {
+          "ci95": 0.020425,
+          "equity": 0.3355,
+          "tie": 0.023,
+          "win": 0.324
+        },
+        "tight": {
+          "ci95": 0.019089,
+          "equity": 0.25625,
+          "tie": 0.0035,
+          "win": 0.2545
+        }
+      },
+      "id": 19,
+      "label": "62s",
+      "range_sensitivity": 0.1165
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.019652,
+          "equity": 0.322,
+          "tie": 0.069,
+          "win": 0.2875
+        },
+        "balanced": {
+          "ci95": 0.019136,
+          "equity": 0.2605,
+          "tie": 0.008,
+          "win": 0.2565
+        },
+        "loose": {
+          "ci95": 0.018937,
+          "equity": 0.25725,
+          "tie": 0.0175,
+          "win": 0.2485
+        },
+        "tight": {
+          "ci95": 0.017678,
+          "equity": 0.2075,
+          "tie": 0.007,
+          "win": 0.204
+        }
+      },
+      "id": 91,
+      "label": "32o",
+      "range_sensitivity": 0.1145
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020172,
+          "equity": 0.35075,
+          "tie": 0.0635,
+          "win": 0.319
+        },
+        "balanced": {
+          "ci95": 0.019383,
+          "equity": 0.27,
+          "tie": 0.006,
+          "win": 0.267
+        },
+        "loose": {
+          "ci95": 0.019819,
+          "equity": 0.3,
+          "tie": 0.022,
+          "win": 0.289
+        },
+        "tight": {
+          "ci95": 0.018559,
+          "equity": 0.2365,
+          "tie": 0.005,
+          "win": 0.234
+        }
+      },
+      "id": 93,
+      "label": "43o",
+      "range_sensitivity": 0.11425
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020507,
+          "equity": 0.3675,
+          "tie": 0.054,
+          "win": 0.3405
+        },
+        "balanced": {
+          "ci95": 0.020149,
+          "equity": 0.30825,
+          "tie": 0.0075,
+          "win": 0.3045
+        },
+        "loose": {
+          "ci95": 0.019922,
+          "equity": 0.30125,
+          "tie": 0.0155,
+          "win": 0.2935
+        },
+        "tight": {
+          "ci95": 0.019064,
+          "equity": 0.256,
+          "tie": 0.005,
+          "win": 0.2535
+        }
+      },
+      "id": 13,
+      "label": "32s",
+      "range_sensitivity": 0.1115
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020786,
+          "equity": 0.39425,
+          "tie": 0.0555,
+          "win": 0.3665
+        },
+        "balanced": {
+          "ci95": 0.020471,
+          "equity": 0.32475,
+          "tie": 0.0045,
+          "win": 0.3225
+        },
+        "loose": {
+          "ci95": 0.020232,
+          "equity": 0.32675,
+          "tie": 0.0275,
+          "win": 0.313
+        },
+        "tight": {
+          "ci95": 0.01973,
+          "equity": 0.2865,
+          "tie": 0.007,
+          "win": 0.283
+        }
+      },
+      "id": 17,
+      "label": "53s",
+      "range_sensitivity": 0.10775
+    },
+    {
+      "combos": 12,
+      "equity": {
+        "any-two": {
+          "ci95": 0.019787,
+          "equity": 0.32525,
+          "tie": 0.0625,
+          "win": 0.294
+        },
+        "balanced": {
+          "ci95": 0.019435,
+          "equity": 0.27475,
+          "tie": 0.0105,
+          "win": 0.2695
+        },
+        "loose": {
+          "ci95": 0.019654,
+          "equity": 0.2875,
+          "tie": 0.015,
+          "win": 0.28
+        },
+        "tight": {
+          "ci95": 0.018515,
+          "equity": 0.2335,
+          "tie": 0.002,
+          "win": 0.2325
+        }
+      },
+      "id": 92,
+      "label": "42o",
+      "range_sensitivity": 0.09175
+    },
+    {
+      "combos": 4,
+      "equity": {
+        "any-two": {
+          "ci95": 0.020283,
+          "equity": 0.354,
+          "tie": 0.058,
+          "win": 0.325
+        },
+        "balanced": {
+          "ci95": 0.02028,
+          "equity": 0.31625,
+          "tie": 0.0085,
+          "win": 0.312
+        },
+        "loose": {
+          "ci95": 0.019878,
+          "equity": 0.30275,
+          "tie": 0.0215,
+          "win": 0.292
+        },
+        "tight": {
+          "ci95": 0.019509,
+          "equity": 0.27475,
+          "tie": 0.0045,
+          "win": 0.2725
+        }
+      },
+      "id": 14,
+      "label": "42s",
+      "range_sensitivity": 0.07925
+    },
+    {
+      "combos": 6,
+      "equity": {
+        "any-two": {
+          "ci95": 0.014952,
+          "equity": 0.8645,
+          "tie": 0.003,
+          "win": 0.863
+        },
+        "balanced": {
+          "ci95": 0.015458,
+          "equity": 0.8505,
+          "tie": 0.011,
+          "win": 0.845
+        },
+        "loose": {
+          "ci95": 0.016495,
+          "equity": 0.8265,
+          "tie": 0.007,
+          "win": 0.823
+        },
+        "tight": {
+          "ci95": 0.015982,
+          "equity": 0.83075,
+          "tie": 0.0305,
+          "win": 0.8155
+        }
+      },
+      "id": 12,
+      "label": "AA",
+      "range_sensitivity": 0.038
+    }
+  ],
+  "model": "python-teaching-model-1",
+  "opponents": {
+    "any-two": "any two",
+    "balanced": "55+,A9s+,KTs+,QTs+,JTs,ATo+,KQo",
+    "loose": "22+,A2s+,K9s+,QTs+,JTs,T9s,98s,87s,76s,65s,54s,AJo+,KQo",
+    "tight": "TT+,AQs+,AKo"
+  },
+  "schemaVersion": 1,
+  "seed": 20261217,
+  "trials": 2000
+}

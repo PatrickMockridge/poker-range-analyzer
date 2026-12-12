@@ -115,6 +115,11 @@ low-likelihood hands down faster than a linear blend. The app's slider is a conv
 toward "no update," not a power transformation. Call it trust, not temperature, and do not
 expect the same curves.
 
+<figure class="screenshot">
+  <img src="../images/notebooks/bayes-sankey.png" alt="Sankey diagram of prior hand weights flowing to posterior weights, with the total mass shrinking" />
+  <figcaption>Prior to posterior at trust 0.8 for the toy river hands. Widths are unnormalized mass: prior times the trust-smoothed likelihood. The total shrinks from 22 effective combinations to 6.724 on purpose. Notebook model; not an analyzer run.</figcaption>
+</figure>
+
 ## Where the likelihood comes from
 
 The profile supplies `L(h)`. For a bet, the model multiplies two pieces:

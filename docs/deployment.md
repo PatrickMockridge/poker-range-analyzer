@@ -65,12 +65,21 @@ npm run book:check
 ```
 
 `book:check` verifies the generated example tables (the expected set is derived from
-`example-numbers.json`), eight screenshots, their dimensions/hashes, and
-`public/book/index.html`. The screenshot script refreshes the images:
+`example-numbers.json`), eight screenshots, their dimensions/hashes, the statistical notebook
+manifest/figures/HTML, and `public/book/index.html`. The screenshot script refreshes the images:
 
 ```bash
 npm run screenshots
 ```
+
+If Part XI changed, rebuild the notebook artifacts on the pinned Python stack before deploying;
+CI only checks the committed hashes:
+
+```bash
+npm run notebooks:check
+```
+
+See [Statistical notebooks](notebooks.md). Python is not required by `npm run verify` or CI.
 
 It requires `dist/index.html` (run `npm run build:all` first) and Chromium. Capturing uses a
 fixed viewport and scenario ids; equity/EV screenshots run the job before capturing, so their

@@ -9,6 +9,8 @@
 - Rust, `wasm32-unknown-unknown`, wasm-pack, and wasm-opt only when rebuilding the WASM
   package. The committed package is used by tests/build/deploy.
 - Chromium (or `CHROME_BIN`) for screenshot capture. The default is `/snap/bin/chromium`.
+- Python 3.12 plus `notebooks/requirements.txt` only for rebuilding the statistical notebooks
+  (Part XI). This is a local pre-release tool, not a CI requirement.
 
 ## Scripts
 
@@ -19,7 +21,12 @@
 | `npm run book`                    | Build mdBook into `public/book`                              |
 | `npm run book:serve`              | mdBook live preview on port 3001                             |
 | `npm run book:numbers`            | Regenerate the example number tables and JSON manifest       |
-| `npm run book:check`              | Run example/book checks plus `scripts/check-book.mjs`        |
+| `npm run book:check`              | Example/book checks, artifact check, and notebook manifest   |
+| `npm run notebooks:data`          | Rebuild the seeded Python datasets                           |
+| `npm run notebooks:test`          | Python parity/model tests                                    |
+| `npm run notebooks:fixtures`      | Regenerate the engine parity fixture                         |
+| `npm run notebooks:build`         | Build data, execute notebooks, publish book artifacts        |
+| `npm run notebooks:check`         | Build, test, and require no committed-artifact diff          |
 | `npm run screenshots`             | Capture the eight app screenshots                            |
 | `npm run sim:smoke`               | Headless Hold'em + draw simulator smoke (needs `build`)      |
 | `npm run build`                   | Typecheck and build the app into `dist` (no mdBook)          |

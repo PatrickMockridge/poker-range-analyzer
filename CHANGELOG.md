@@ -21,6 +21,13 @@
 - Preset labels now reflect the loaded BTN/BB ranges.
 - Added a PR verification workflow and a rollback runbook.
 
+### Notebooks
+
+- Added eight statistical notebooks as Part XI of the book, with a pure-Python teaching model,
+  seeded datasets, dark EV/confidence/Sankey figures, executed HTML, and downloadable sources.
+- Added a Node-only notebook manifest check to `book:check`; Python/Jupyter remain local
+  pre-release tools and are not required by CI.
+
 ### Known limits
 
 - Draw equity and EV remain postdraw-only; predraw pricing is documented as out of scope.

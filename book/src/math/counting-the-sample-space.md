@@ -51,6 +51,11 @@ The class count is `13 + 78 + 78 = 169`. The app paints classes and stores combi
 beliefs, which is why a class weight of 50% means "half of the six AA combinations," not "half
 of one hand."
 
+<figure class="screenshot">
+  <img src="../images/notebooks/class-combo-counts.png" alt="13 by 13 grid of hand classes annotated with 6, 4, or 12 combinations" />
+  <figcaption>The class grid with its concrete combination count. Pairs carry 6, suited non-pairs 4, offsuit non-pairs 12. Exact combinatorics from the statistical notebook; not an analyzer run.</figcaption>
+</figure>
+
 ## Card removal
 
 Every card you can see is unavailable to the opponent. Remove it before counting.

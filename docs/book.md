@@ -24,8 +24,10 @@ book/
   src/part-6-tiers/        Part X progression
   src/examples/            Part VIII worked-example chapters + generated/
   src/drills/              Part IX one-decision drills
+  src/notebooks/           Part XI notebook chapters + generated/html/files
   src/reference/
   src/images/app/          committed screenshots + manifest.json
+  src/images/notebooks/    committed notebook figures
 ```
 
 `book.toml` builds into `../public/book`, uses the `coal` theme, sets the nested Pages
@@ -131,6 +133,33 @@ block; the four fixed-hand examples carry a fixed-hand note instead of a flat gr
 semi-bluff and river second-pair fragments also carry a five-seed sweep. The footer distinguishes
 Hold'em expected fold equity from variant sampled fold equity. Prose should avoid inventing
 numbers that are not in the tables; label estimates as Monte Carlo.
+
+## Statistical notebooks
+
+Part XI is generated from eight clean Jupyter sources in `notebooks/`. The pure-Python teaching
+model, parity fixtures, seeded datasets, and pipeline are documented in
+[Statistical notebooks](notebooks.md).
+
+- Source notebooks: `notebooks/*.ipynb` (clean; no committed outputs).
+- Data: `notebooks/data/*.json`, built by `npm run notebooks:data`.
+- Figures: `book/src/images/notebooks/*.png`.
+- Findings tables: `book/src/notebooks/generated/<id>.md`; include them, never hand-edit.
+- Executed HTML: `book/src/notebooks/html/<id>.html`.
+- Downloadable clean sources: `book/src/notebooks/files/*.ipynb`.
+- Manifest: `notebooks/manifest.json`, written by `npm run notebooks:build`.
+- Authored chapters: `book/src/notebooks/index.md` and one page per notebook, listed in
+  `SUMMARY.md`. Each page carries the notebook-model provenance line, embeds its figures with
+  alt text, includes its generated findings, and links the executed HTML and source.
+- Checker: `scripts/check-notebooks.mjs` runs in `book:check`. It is Node-only; CI does not run
+  Python. Rebuild notebook artifacts locally with `npm run notebooks:build` or
+  `npm run notebooks:check`.
+
+Generated findings fragments contain tables and text only: no images and no app deep links,
+because `bookLinks` resolves images relative to the fragment file while mdBook resolves included
+content relative to the chapter. Figures live in the authored chapter pages.
+
+The notebooks are a separate teaching model. Every figure caption and findings footer says
+"notebook model; not an analyzer run." Do not present a Python number as an app result.
 
 ## Screenshots
 

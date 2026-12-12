@@ -25,6 +25,11 @@ size-dependent fold probability it does not model.
 The confidence interval covers only the first term. The sensitivity table is the tool for the
 second. The assumptions list is the tool for the third.
 
+<figure class="screenshot">
+  <img src="../images/notebooks/edge-variance-map.png" alt="Scatter of action edge against outcome standard deviation, colored by board family, with median quadrant lines" />
+  <figcaption>Action edge versus outcome variance across 54 simulated river spots. The upper-right quadrant is high edge and high variance; point size is model sensitivity. Quadrant lines are medians of this grid, not universal thresholds. Notebook simulation; not an analyzer run.</figcaption>
+</figure>
+
 ## The decision region
 
 Let `θ` be the assumptions: the profile, the trust, the range, the precision. For a candidate

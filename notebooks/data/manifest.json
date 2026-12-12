@@ -1,0 +1,12 @@
+{
+  "classTrials": 2000,
+  "files": [
+    "beliefs.json",
+    "classes.json",
+    "grid.json"
+  ],
+  "model": "python-teaching-model-1",
+  "schemaVersion": 1,
+  "seed": 20261217,
+  "spotTrials": 10000
+}

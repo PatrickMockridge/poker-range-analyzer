@@ -72,6 +72,11 @@ only when the fold branch dominates, because the called branch has low equity. T
 equity for a call is derived in
 [Probability, price, and the odds of improving](../math/probability-and-price.md).
 
+<figure class="screenshot">
+  <img src="../images/notebooks/ev-size-curve.png" alt="Three EV-versus-bet-size curves for tight, balanced, and lag profiles, with a check baseline" />
+  <figcaption>EV by size under three response profiles in one river spot. Fold probability is held constant across sizes, so the ranking is a pot-math and called-branch result, not a fold-frequency result. Notebook model; not an analyzer run.</figcaption>
+</figure>
+
 ## One street, no re-raises
 
 The EV model is deliberately narrow:

@@ -6,3 +6,10 @@ rust/target
 public/book
 book/src/images
 book/src/examples/generated
+book/src/notebooks/generated
+book/src/notebooks/html
+book/src/notebooks/files
+notebooks/data
+notebooks/out
+notebooks/manifest.json
+notebooks/tests/fixtures

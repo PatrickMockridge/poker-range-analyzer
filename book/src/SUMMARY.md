@@ -85,6 +85,18 @@
 - [Advanced to pro: exploitation, assumptions, and model risk](part-6-tiers/advanced-pro.md)
 - [One hand at four levels](part-6-tiers/one-hand-four-levels.md)
 
+# Part XI — Statistical notebooks
+
+- [Statistical notebooks: how to use them](notebooks/index.md)
+- [Combinations and the shape of equity](notebooks/01-combinations.md)
+- [Where range edge lives](notebooks/02-range-edge.md)
+- [Noise, significance, and power](notebooks/03-significance.md)
+- [Pot odds and EV trees](notebooks/04-ev-trees.md)
+- [Range advantage and equity realization](notebooks/05-range-advantage.md)
+- [Bayesian range updating](notebooks/06-bayes.md)
+- [Fold equity and sizing](notebooks/07-fold-equity.md)
+- [Variance, bankroll, and win-rate significance](notebooks/08-variance.md)
+
 # Refresher — the basics
 
 - [Refresher: a poker hand from deal to showdown](part-1-foundations/hand-anatomy.md)

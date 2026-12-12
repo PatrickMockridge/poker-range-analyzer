@@ -64,6 +64,14 @@ See [Hand simulator](simulator.md) for the policy design and review mapping.
   serialized into URLs. Simulated-hand reviews are loaded through the same compiled scenario
   path and are also not serialized into URLs.
 
+## Statistical notebooks
+
+Part XI is a separate pure-Python teaching model, not the app. It is Hold'em only, one-street,
+river-grid for EV, and uses equal-contribution multiway equity without side pots. It has no
+re-raises, future streets, ICM, or equilibrium. Its profile tables are ported from the app, but
+its Monte Carlo numbers, bucket-level Bayes flow, and figures are labelled "notebook model · not
+an analyzer run." See [Statistical notebooks](notebooks.md).
+
 ## Rules conventions
 
 - Supports 2–10 players.

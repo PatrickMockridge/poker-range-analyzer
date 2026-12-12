@@ -1,2 +1,8 @@
 *.wasm binary
 book/src/images/app/*.png binary
+book/src/images/notebooks/*.png binary
+book/src/notebooks/html/*.html -text
+book/src/notebooks/generated/*.md -text
+notebooks/data/*.json -text
+notebooks/manifest.json -text
+notebooks/tests/fixtures/*.json -text

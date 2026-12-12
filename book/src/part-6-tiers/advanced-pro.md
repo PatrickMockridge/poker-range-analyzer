@@ -100,6 +100,11 @@ The pro treats these limits as part of the decision, not as reasons to ignore th
 model is a local calculator. The pro supplies the multi-street plan and the opponent-specific
 adjustment.
 
+<figure class="screenshot">
+  <img src="../images/notebooks/bankroll-fan.png" alt="Fan chart of bootstrapped bankroll paths with a median line and 5th to 95th percentile band" />
+  <figcaption>Bootstrapped 1,000-hand paths from one spot's payoff distribution. The fan is resampling variability under the model, not a forecast; hand independence and the one-spot strategy are assumptions. Notebook model; not an analyzer run.</figcaption>
+</figure>
+
 ## The study loop
 
 A pro-level study loop:
