@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-4b4f73a2.js";
+            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-529379b5.js"></script>
+        <script src="../toc-40661822.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -259,6 +259,10 @@ raises a hand above its prior. A temperature with <code>β &gt; 1</code> can sha
 low-likelihood hands down faster than a linear blend. The app’s slider is a convex combination
 toward “no update,” not a power transformation. Call it trust, not temperature, and do not
 expect the same curves.</p>
+<figure class="screenshot">
+  <img src="../images/notebooks/bayes-sankey.png" alt="Sankey diagram of prior hand weights flowing to posterior weights, with the total mass shrinking" />
+  <figcaption>Prior to posterior at trust 0.8 for the toy river hands. Widths are unnormalized mass: prior times the trust-smoothed likelihood. The total shrinks from 22 effective combinations to 6.724 on purpose. Notebook model; not an analyzer run.</figcaption>
+</figure>
 <h2 id="where-the-likelihood-comes-from"><a class="header" href="#where-the-likelihood-comes-from">Where the likelihood comes from</a></h2>
 <p>The profile supplies <code>L(h)</code>. For a bet, the model multiplies two pieces:</p>
 <pre><code>L(h) = effectiveBetFrequency(profile, bucket(h)) × betSizeMix[bucket(h)][size]

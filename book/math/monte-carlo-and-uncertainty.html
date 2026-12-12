@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-4b4f73a2.js";
+            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-529379b5.js"></script>
+        <script src="../toc-40661822.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -209,6 +209,10 @@ the <strong>standard error</strong> is:</p>
 <p>The 1.96 is the 97.5th percentile of the standard normal distribution; the interval between the
 2.5th and 97.5th percentiles contains 95% of the sampling distribution. It is an approximation,
 and it is the one the app uses for equity, EV, and the pooled shard intervals.</p>
+<figure class="screenshot">
+  <img src="../images/notebooks/ci-convergence.png" alt="Running mean of the paired bet-minus-check difference with a narrowing 95 percent confidence band" />
+  <figcaption>A running paired estimate and its narrowing Wald band. One path is not a guarantee; the band is the normal approximation at each prefix, not a model-risk interval. Notebook simulation at the recorded seed and trial count; not an analyzer run.</figcaption>
+</figure>
 <h2 id="the-sample-size-arithmetic"><a class="header" href="#the-sample-size-arithmetic">The sample-size arithmetic</a></h2>
 <p>Suppose you want a half-width of 1 percentage point at <code>p = 0.5</code>, the worst case:</p>
 <pre><code>1.96 × sqrt(0.25 / n) = 0.01

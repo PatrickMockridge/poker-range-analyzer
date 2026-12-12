@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-4b4f73a2.js";
+            window.path_to_searchindex_js = "../searchindex-a3f1c7ca.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-529379b5.js"></script>
+        <script src="../toc-40661822.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -232,6 +232,10 @@ calls, your equity against the calling range is <code>E_called</code>, and the f
 <p>The first term is the fold branch. The second is the called branch. A semi-bluff is profitable
 when the two together are positive; a pure bluff is profitable when the first term is large
 enough to pay for the second.</p>
+<figure class="screenshot">
+  <img src="../images/notebooks/call-ev-curve.png" alt="Call EV lines for three bet sizes, crossing zero at their break-even equities" />
+  <figcaption>Call EV is linear in equity; each bet crosses zero at its own break-even price. Notebook model at the recorded seed and trial count; not an analyzer run.</figcaption>
+</figure>
 <h3 id="required-fold-equity"><a class="header" href="#required-fold-equity">Required fold equity</a></h3>
 <p>Set the bet EV to zero and solve for <code>F</code>:</p>
 <pre><code>F × P + (1 − F) × C = 0

@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-4b4f73a2.js";
+            window.path_to_searchindex_js = "searchindex-a3f1c7ca.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-529379b5.js"></script>
+        <script src="toc-40661822.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -319,13 +319,18 @@ format-specific strategy.</p>
 <p><a href="#worked-holdem-hands">Part VIII</a> contains eight worked hands with boards, action lines,
 hand arithmetic, and engine-generated numbers. <a href="#how-to-use-the-drills">Part IX</a> contains
 twelve one-decision drills. <a href="#the-intermediate-plateau-habits-and-a-practice-plan">Part X</a> is progression:
-the intermediate plateau, the advanced game, and one hand analyzed at four levels. The
+the intermediate plateau, the advanced game, and one hand analyzed at four levels.
+<a href="#statistical-notebooks-how-to-use-them">Part XI</a> is the statistical notebook extension: eight runnable notebooks
+that count combinations, map range edge and variance, and draw the EV, confidence, and Bayesian
+flows that the math chapters derive. The notebooks use a separate, parity-checked Python model;
+they are labelled as notebook simulations, not analyzer runs. The
 <a href="#refresher-a-poker-hand-from-deal-to-showdown">Refresher</a> and <a href="#range-notation-reference">Reference</a>
 collect the rules, notation, formulas, glossary, model assumptions, and a 30-day study plan.</p>
 <p>There are two reading paths. <strong>Math first</strong> (recommended) reads Part II before the manual; you
 will recognize each control as the instrument for a derivation you have already seen. <strong>App
 first</strong> reads Part III, then Part II; you will have buttons in mind when the notation arrives.
-Either way, the math part is where the reasons live.</p>
+Either way, the math part is where the reasons live. Use Part XI when you want to manipulate the
+sample space rather than read about it.</p>
 <p>Each worked example and drill has an <strong>Open this hand in the analyzer</strong> link. The link loads
 the exact scenario, and often opens the exact tab. You can then change a profile, move the
 trust slider, edit a range, or run equity and EV yourself.</p>
@@ -845,7 +850,9 @@ You will recognize each control as the instrument for a derivation you have alre
 notation arrives. The risk is that the app’s vocabulary arrives before the reasons; the math
 part is still the place where the reasons live.</p>
 <p>Either way, keep the analyzer open in a second tab. Each chapter ends with a hand to load and
-one thing to change.</p>
+one thing to change. If you want to change the sample space itself, the
+<a href="#statistical-notebooks-how-to-use-them">statistical notebooks</a> extend these derivations with runnable Python,
+plots, and Sankey flows; their numbers are labelled notebook simulations, not analyzer runs.</p>
 <blockquote>
 <p><strong>Fundamentals lens —</strong> A decision is a price and a belief. If you cannot state both, you are
 guessing.</p>
@@ -893,6 +900,10 @@ card has 4 suits and the second has 3 different suits.</li>
 <p>The class count is <code>13 + 78 + 78 = 169</code>. The app paints classes and stores combination-level
 beliefs, which is why a class weight of 50% means “half of the six AA combinations,” not “half
 of one hand.”</p>
+<figure class="screenshot">
+  <img src="images/notebooks/class-combo-counts.png" alt="13 by 13 grid of hand classes annotated with 6, 4, or 12 combinations" />
+  <figcaption>The class grid with its concrete combination count. Pairs carry 6, suited non-pairs 4, offsuit non-pairs 12. Exact combinatorics from the statistical notebook; not an analyzer run.</figcaption>
+</figure>
 <h2 id="card-removal"><a class="header" href="#card-removal">Card removal</a></h2>
 <p>Every card you can see is unavailable to the opponent. Remove it before counting.</p>
 <p>Suppose you hold <span class="card black">A♠</span> <span class="card red">K♦</span>. Consider
@@ -1193,6 +1204,10 @@ calls, your equity against the calling range is <code>E_called</code>, and the f
 <p>The first term is the fold branch. The second is the called branch. A semi-bluff is profitable
 when the two together are positive; a pure bluff is profitable when the first term is large
 enough to pay for the second.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/call-ev-curve.png" alt="Call EV lines for three bet sizes, crossing zero at their break-even equities" />
+  <figcaption>Call EV is linear in equity; each bet crosses zero at its own break-even price. Notebook model at the recorded seed and trial count; not an analyzer run.</figcaption>
+</figure>
 <h3 id="required-fold-equity"><a class="header" href="#required-fold-equity">Required fold equity</a></h3>
 <p>Set the bet EV to zero and solve for <code>F</code>:</p>
 <pre><code>F × P + (1 − F) × C = 0
@@ -1405,6 +1420,10 @@ raises a hand above its prior. A temperature with <code>β &gt; 1</code> can sha
 low-likelihood hands down faster than a linear blend. The app’s slider is a convex combination
 toward “no update,” not a power transformation. Call it trust, not temperature, and do not
 expect the same curves.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/bayes-sankey.png" alt="Sankey diagram of prior hand weights flowing to posterior weights, with the total mass shrinking" />
+  <figcaption>Prior to posterior at trust 0.8 for the toy river hands. Widths are unnormalized mass: prior times the trust-smoothed likelihood. The total shrinks from 22 effective combinations to 6.724 on purpose. Notebook model; not an analyzer run.</figcaption>
+</figure>
 <h2 id="where-the-likelihood-comes-from"><a class="header" href="#where-the-likelihood-comes-from">Where the likelihood comes from</a></h2>
 <p>The profile supplies <code>L(h)</code>. For a bet, the model multiplies two pieces:</p>
 <pre><code>L(h) = effectiveBetFrequency(profile, bucket(h)) × betSizeMix[bucket(h)][size]
@@ -1591,6 +1610,10 @@ This is board-specific: the same hand can be value on one board and medium on an
 <p>The percentile is a <strong>cumulative distribution</strong>. For a threshold <code>t</code>, the CDF <code>F(t)</code> is the
 share of the range with score at or below <code>t</code>. The complement <code>1 − F(t)</code> is the share above the
 threshold. Those two numbers are how the next section makes “range advantage” precise.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/range-cdf.png" alt="Cumulative distribution curves for tight and loose ranges on the same river board" />
+  <figcaption>Range CDFs on one complete board, with the top-tail mass annotated. Exact board enumeration; no sampling interval. The uncertainty is in the ranges and the board, not the count. Notebook model; not an analyzer run.</figcaption>
+</figure>
 <h2 id="range-advantage-and-nut-advantage"><a class="header" href="#range-advantage-and-nut-advantage">Range advantage and nut advantage</a></h2>
 <p><strong>Range advantage</strong> is not “my range is stronger on average” in the loose sense. It is a
 statement about the whole distribution. Range A has a range advantage over B if A’s CDF is at or
@@ -1745,6 +1768,10 @@ the <strong>standard error</strong> is:</p>
 <p>The 1.96 is the 97.5th percentile of the standard normal distribution; the interval between the
 2.5th and 97.5th percentiles contains 95% of the sampling distribution. It is an approximation,
 and it is the one the app uses for equity, EV, and the pooled shard intervals.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/ci-convergence.png" alt="Running mean of the paired bet-minus-check difference with a narrowing 95 percent confidence band" />
+  <figcaption>A running paired estimate and its narrowing Wald band. One path is not a guarantee; the band is the normal approximation at each prefix, not a model-risk interval. Notebook simulation at the recorded seed and trial count; not an analyzer run.</figcaption>
+</figure>
 <h2 id="the-sample-size-arithmetic"><a class="header" href="#the-sample-size-arithmetic">The sample-size arithmetic</a></h2>
 <p>Suppose you want a half-width of 1 percentage point at <code>p = 0.5</code>, the worst case:</p>
 <pre><code>1.96 × sqrt(0.25 / n) = 0.01
@@ -2035,6 +2062,10 @@ the model: the re-raise that the one-street tree omits, the future street it ign
 size-dependent fold probability it does not model.</p>
 <p>The confidence interval covers only the first term. The sensitivity table is the tool for the
 second. The assumptions list is the tool for the third.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/edge-variance-map.png" alt="Scatter of action edge against outcome standard deviation, colored by board family, with median quadrant lines" />
+  <figcaption>Action edge versus outcome variance across 54 simulated river spots. The upper-right quadrant is high edge and high variance; point size is model sensitivity. Quadrant lines are medians of this grid, not universal thresholds. Notebook simulation; not an analyzer run.</figcaption>
+</figure>
 <h2 id="the-decision-region"><a class="header" href="#the-decision-region">The decision region</a></h2>
 <p>Let <code>θ</code> be the assumptions: the profile, the trust, the range, the precision. For a candidate
 set <code>A</code>, the model’s choice is:</p>
@@ -3611,6 +3642,10 @@ profitable when the fold branch plus the called branch is positive. A pure bluff
 only when the fold branch dominates, because the called branch has low equity. The required
 equity for a call is derived in
 <a href="#probability-price-and-the-odds-of-improving">Probability, price, and the odds of improving</a>.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/ev-size-curve.png" alt="Three EV-versus-bet-size curves for tight, balanced, and lag profiles, with a check baseline" />
+  <figcaption>EV by size under three response profiles in one river spot. Fold probability is held constant across sizes, so the ranking is a pot-math and called-branch result, not a fold-frequency result. Notebook model; not an analyzer run.</figcaption>
+</figure>
 <h2 id="one-street-no-re-raises"><a class="header" href="#one-street-no-re-raises">One street, no re-raises</a></h2>
 <p>The EV model is deliberately narrow:</p>
 <ul>
@@ -7953,6 +7988,10 @@ equilibrium.</li>
 <p>The pro treats these limits as part of the decision, not as reasons to ignore the tool. The
 model is a local calculator. The pro supplies the multi-street plan and the opponent-specific
 adjustment.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/bankroll-fan.png" alt="Fan chart of bootstrapped bankroll paths with a median line and 5th to 95th percentile band" />
+  <figcaption>Bootstrapped 1,000-hand paths from one spot's payoff distribution. The fan is resampling variability under the model, not a forecast; hand independence and the one-spot strategy are assumptions. Notebook model; not an analyzer run.</figcaption>
+</figure>
 <h2 id="the-study-loop"><a class="header" href="#the-study-loop">The study loop</a></h2>
 <p>A pro-level study loop:</p>
 <ol>
@@ -8197,6 +8236,451 @@ model’s blind spot is your edge.</p>
 <ul>
 <li><a href="#holdem-drills">Combo draw facing a turn bet</a></li>
 </ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="statistical-notebooks-how-to-use-them"><a class="header" href="#statistical-notebooks-how-to-use-them">Statistical notebooks: how to use them</a></h1>
+<p>These eight notebooks are a computational extension of the book. They do not add new strategy rules. They let you manipulate the sample space, watch intervals converge, trace probability through a Bayes update, and see where a range edge is large enough to matter — and where it is only noise.</p>
+<p>There are two tracks:</p>
+<ol>
+<li><strong>Broad analysis</strong> — notebooks 01–03 count the space, map range edge across 54 river spots, and separate action edge from outcome, sampling, and model variance.</li>
+<li><strong>Teaching</strong> — notebooks 04–08 derive pot odds and EV trees, range advantage and realization limits, Bayesian updating, fold equity and sizing, and variance/bankroll arithmetic.</li>
+</ol>
+<h2 id="the-model-is-not-the-app"><a class="header" href="#the-model-is-not-the-app">The model is not the app</a></h2>
+<p>The notebooks compute Hold’em equity and EV in <strong>pure Python</strong>. They share the analyzer’s card/class encoding, river bucket rule, and six profile tables, and they are parity-checked against the analyzer engine at the evaluator, combination-count, range, feature, exact-equity, and profile boundaries.</p>
+<p>They are still a <strong>separate teaching model</strong>:</p>
+<ul>
+<li>Hold’em only; no Omaha or five-card draw.</li>
+<li>Monte Carlo equity; exact enumeration only on complete boards and small fixed matchups.</li>
+<li>One street; opponents fold or call; no re-raises, future streets, implied odds, ICM, or equilibrium.</li>
+<li>Fold probability is bucket-based and size-independent, matching the app’s documented limitation.</li>
+<li>Multiway equity uses equal contributions, not side pots.</li>
+<li>The profiles are behavioural assumptions, not GTO and not measurements of real players.</li>
+</ul>
+<p>Every notebook, figure caption, and generated findings table is labelled <strong>notebook model · not an analyzer run</strong>. No notebook number is presented as an app result. The app’s own assumptions are in <a href="#assumptions-and-limits">Assumptions and limits</a> and <a href="https://github.com/PatrickMockridge/poker-range-analyzer/blob/main/docs/limitations.md">Limitations</a>.</p>
+<h2 id="run-them-locally"><a class="header" href="#run-them-locally">Run them locally</a></h2>
+<p>The notebooks need Python 3.12 and the pinned requirements. From the repository root:</p>
+<pre><code class="language-bash">python3 -m venv notebooks/.venv
+notebooks/.venv/bin/pip install -r notebooks/requirements.txt
+notebooks/.venv/bin/python notebooks/pipelines/build_data.py
+notebooks/.venv/bin/jupyter lab notebooks/
+</code></pre>
+<p><code>build_data.py</code> writes the seeded datasets in <code>notebooks/data/</code>. The notebooks load those datasets for the broad sweeps; the teaching notebooks compute their small examples live. The build is deterministic for the pinned environment.</p>
+<p>To rebuild the book artifacts after editing a notebook:</p>
+<pre><code class="language-bash">notebooks/.venv/bin/python notebooks/pipelines/build.py
+npm run verify
+</code></pre>
+<p><code>build.py</code> executes clean copies of the notebooks, writes the dark figures and executed HTML into the book tree, and updates <code>notebooks/manifest.json</code>. The Node-only checker in <code>book:check</code> verifies the committed hashes, so CI catches a stale or hand-edited artifact without installing Python.</p>
+<h2 id="notebook-map"><a class="header" href="#notebook-map">Notebook map</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Notebook</th><th>Question</th><th>Book chapter</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#combinations-and-the-shape-of-equity">01 Combinations and the shape of equity</a></td><td>Which classes swing most when the opponent range changes?</td><td>Counting the sample space; Ranges as distributions</td></tr>
+<tr><td><a href="#where-range-edge-lives">02 Where range edge lives</a></td><td>Where are action edge, outcome variance, and model sensitivity large?</td><td>Turn and river; Model risk</td></tr>
+<tr><td><a href="#noise-significance-and-power">03 Noise, significance, and power</a></td><td>When is an EV difference distinguishable from sampling noise?</td><td>Monte Carlo and uncertainty</td></tr>
+<tr><td><a href="#pot-odds-and-ev-trees">04 Pot odds and EV trees</a></td><td>How do the call and bet trees produce the thresholds?</td><td>Expectation and decision trees</td></tr>
+<tr><td><a href="#range-advantage-and-equity-realization">05 Range advantage and equity realization</a></td><td>What do CDFs and nut advantage say, and why is realization absent?</td><td>Ranges as distributions</td></tr>
+<tr><td><a href="#bayesian-range-updating">06 Bayesian range updating</a></td><td>How do prior, likelihood, and trust change shape and mass?</td><td>Bayes and beliefs</td></tr>
+<tr><td><a href="#fold-equity-and-sizing">07 Fold equity and sizing</a></td><td>Why does EV(bet) depend on both branches, and when is a size ranking meaningful?</td><td>EV and fold equity</td></tr>
+<tr><td><a href="#variance-bankroll-and-win-rate-significance">08 Variance, bankroll, and win-rate significance</a></td><td>How wide are bankroll paths, and how many hands prove a win rate?</td><td>Advanced to pro; Model risk</td></tr>
+</tbody>
+</table>
+</div>
+<p>The figures also appear in the relevant mathematics chapters. The full executed notebooks are linked from each chapter; the downloadable <code>.ipynb</code> files are the clean sources.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="combinations-and-the-shape-of-equity"><a class="header" href="#combinations-and-the-shape-of-equity">Combinations and the shape of equity</a></h1>
+<p>The sample space is not a metaphor. Hold’em has 1,326 concrete two-card combinations and 169 editable classes. This notebook counts the space, shows which classes carry how many combinations, and maps how much each class’s equity moves when the opponent-range assumption changes.</p>
+<blockquote>
+<p><strong>Notebook model · not an analyzer run.</strong> Monte Carlo equity at the recorded seed and trial count, using the notebook’s pure-Python model. It is parity-checked against the analyzer engine at the evaluator, combination-count, and exact-equity boundaries. Equity is not EV: betting, position, fold equity, and future streets are absent. The opponent ranges are assumptions.</p>
+</blockquote>
+<figure class="screenshot">
+  <img src="images/notebooks/class-combo-counts.png" alt="13 by 13 grid of hand classes annotated with 6, 4, or 12 combinations" />
+  <figcaption>Pairs have 6 combinations, suited non-pairs 4, and offsuit non-pairs 12. A class weight is a fraction of that count, not a fraction of one hand. Exact combinatorics.</figcaption>
+</figure>
+<p>A half-weight offsuit class moves six times as many combinations as a half-weight suited class. That is why the app stores combination-level beliefs even though the grid is painted by class.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/equity-sensitivity.png" alt="13 by 13 heatmap of equity spread across tight, balanced, loose, and any-two opponent ranges" />
+  <figcaption>The equity spread across four opponent ranges. Large values mark classes whose equity is a statement about the opponent's range, not a property of the class alone. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Class</th><th style="text-align: right">Combos</th><th style="text-align: right">Tight</th><th style="text-align: right">Balanced</th><th style="text-align: right">Loose</th><th style="text-align: right">Any two</th><th style="text-align: right">Spread</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">TT</td><td style="text-align: right">6</td><td style="text-align: right">0.356</td><td style="text-align: right">0.570</td><td style="text-align: right">0.611</td><td style="text-align: right">0.757</td><td style="text-align: right">0.401</td></tr>
+<tr><td style="text-align: left">AJo</td><td style="text-align: right">12</td><td style="text-align: right">0.265</td><td style="text-align: right">0.468</td><td style="text-align: right">0.471</td><td style="text-align: right">0.641</td><td style="text-align: right">0.376</td></tr>
+<tr><td style="text-align: left">99</td><td style="text-align: right">6</td><td style="text-align: right">0.346</td><td style="text-align: right">0.530</td><td style="text-align: right">0.597</td><td style="text-align: right">0.722</td><td style="text-align: right">0.376</td></tr>
+<tr><td style="text-align: left">88</td><td style="text-align: right">6</td><td style="text-align: right">0.321</td><td style="text-align: right">0.489</td><td style="text-align: right">0.551</td><td style="text-align: right">0.697</td><td style="text-align: right">0.376</td></tr>
+<tr><td style="text-align: left">A7o</td><td style="text-align: right">12</td><td style="text-align: right">0.234</td><td style="text-align: right">0.359</td><td style="text-align: right">0.404</td><td style="text-align: right">0.607</td><td style="text-align: right">0.372</td></tr>
+<tr><td style="text-align: left">ATo</td><td style="text-align: right">12</td><td style="text-align: right">0.263</td><td style="text-align: right">0.426</td><td style="text-align: right">0.483</td><td style="text-align: right">0.627</td><td style="text-align: right">0.364</td></tr>
+<tr><td style="text-align: left">A9o</td><td style="text-align: right">12</td><td style="text-align: right">0.244</td><td style="text-align: right">0.382</td><td style="text-align: right">0.455</td><td style="text-align: right">0.604</td><td style="text-align: right">0.359</td></tr>
+<tr><td style="text-align: left">KTo</td><td style="text-align: right">12</td><td style="text-align: right">0.245</td><td style="text-align: right">0.341</td><td style="text-align: right">0.409</td><td style="text-align: right">0.602</td><td style="text-align: right">0.356</td></tr>
+<tr><td style="text-align: left">KJs</td><td style="text-align: right">4</td><td style="text-align: right">0.287</td><td style="text-align: right">0.396</td><td style="text-align: right">0.447</td><td style="text-align: right">0.637</td><td style="text-align: right">0.350</td></tr>
+<tr><td style="text-align: left">AQo</td><td style="text-align: right">12</td><td style="text-align: right">0.297</td><td style="text-align: right">0.534</td><td style="text-align: right">0.526</td><td style="text-align: right">0.646</td><td style="text-align: right">0.349</td></tr>
+</tbody>
+</table>
+</div>
+<p><em>Notebook model · seed 20261217 · 2,000 trials · parity-checked · not an analyzer run</em></p>
+<h2 id="what-this-does-not-show"><a class="header" href="#what-this-does-not-show">What this does not show</a></h2>
+<p>Equity is not EV. The ranges are four assumptions, not a distribution over players, and the grid does not solve a strategy. A one-point difference between classes can sit inside the Monte Carlo interval. The notebook is a map of where range reading can matter, not a chart of what to play.</p>
+<h2 id="read-and-run"><a class="header" href="#read-and-run">Read and run</a></h2>
+<ul>
+<li><a href="notebooks/html/01-combinations.html">Open the executed notebook</a> for the code and full table.</li>
+<li><a href="notebooks/files/01-combinations.ipynb">Download the notebook source</a>.</li>
+<li><a href="../?example=holdem-aa-vs-kk&amp;tab=equity&amp;setup=0">Open a fixed-hand preflop example in the analyzer</a>.</li>
+<li>Continue with <a href="#counting-the-sample-space">Counting the sample space</a> and <a href="#ranges-as-distributions">Ranges as distributions</a>.</li>
+</ul>
+<blockquote>
+<p><strong>Fundamentals lens —</strong> Count combinations before arguing about a percentage.</p>
+<p><strong>Intermediate lens —</strong> A class weight is a fraction of its combinations; offsuit classes carry more mass.</p>
+<p><strong>Advanced lens —</strong> Equity sensitivity across ranges is evidence about which read matters.</p>
+<p><strong>Pro lens —</strong> A range is a distribution; a single class equity is a marginal summary.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="where-range-edge-lives"><a class="header" href="#where-range-edge-lives">Where range edge lives</a></h1>
+<p>A large action edge and a swingy result are different things. This notebook measures 54 river spots — six boards, three hero range constructions, and three villain ranges — with paired trials at three bet sizes. It separates four things the word “variance” can mean and maps where range play creates a decision edge worth having.</p>
+<blockquote>
+<p><strong>Notebook model · not an analyzer run.</strong> Pure-Python teaching model: river only, one street, opponents fold or call. Fold probability is bucket-based and size-independent. The profiles are assumptions, not GTO. The grid is a designed simulation, not a sample of real players.</p>
+</blockquote>
+<figure class="screenshot">
+  <img src="images/notebooks/edge-variance-map.png" alt="Scatter of action edge against outcome standard deviation, colored by board family, with median quadrant lines" />
+  <figcaption>Action edge versus outcome variance. Points in the upper-right have both a large edge and noisy outcomes; point size is model sensitivity. Quadrant lines are medians of this grid, not universal thresholds. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<p>The four qualified meanings are:</p>
+<ul>
+<li><strong>outcome variance</strong> — the per-hand SD of the chosen action’s payoff;</li>
+<li><strong>sampling variance</strong> — the standard error of the Monte Carlo EV estimate;</li>
+<li><strong>model variance</strong> — how far the EV moves across the profile assumptions;</li>
+<li><strong>cross-combination dispersion</strong> — the spread of EV across hands in the hero’s range.</li>
+</ul>
+<p>A high-outcome-variance spot with no action edge is a trap: the noise is real, but there is no decision value to harvest.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/edge-by-board.png" alt="Heatmap of mean action edge by river board and hero construction versus villain range" />
+  <figcaption>Mean edge by board and range construction in this grid. The values are cells of a simulation design, not population estimates. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<p>Grid: 54 river spots; 10,000 paired trials per spot; seed 20261217.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Summary</th><th style="text-align: right">Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Spots with paired 95% CI excluding zero</td><td style="text-align: right">50 / 54</td></tr>
+<tr><td>Median action edge</td><td style="text-align: right">2.01 chips</td></tr>
+<tr><td>Median outcome SD</td><td style="text-align: right">70.0 chips</td></tr>
+<tr><td>High-edge / high-variance quadrant</td><td style="text-align: right">6 spots</td></tr>
+<tr><td>Largest model sensitivity</td><td style="text-align: right">17.13 chips</td></tr>
+<tr><td>Largest action edge</td><td style="text-align: right">37.49 chips</td></tr>
+</tbody>
+</table>
+</div>
+<p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
+<h2 id="what-this-does-not-show-1"><a class="header" href="#what-this-does-not-show-1">What this does not show</a></h2>
+<p>No future streets, no re-raises, no side pots, no ICM, and no real players. The quadrant lines are medians of 54 designed spots. Use the map to ask better questions, not to memorise “bet the upper-right.”</p>
+<h2 id="read-and-run-1"><a class="header" href="#read-and-run-1">Read and run</a></h2>
+<ul>
+<li><a href="notebooks/html/02-range-edge.html">Open the executed notebook</a> for the full grid and code.</li>
+<li><a href="notebooks/files/02-range-edge.ipynb">Download the notebook source</a>.</li>
+<li><a href="../?example=holdem-river-second-pair&amp;tab=ev&amp;setup=0">Open the river second-pair example in the analyzer</a>.</li>
+<li>Read <a href="#model-risk-and-decision-stability">Model risk and decision stability</a> and <a href="#turn-and-river-polarization-and-blockers">Turn and river</a>.</li>
+</ul>
+<blockquote>
+<p><strong>Fundamentals lens —</strong> Separate a swingy result from a valuable decision.</p>
+<p><strong>Intermediate lens —</strong> Edge is best action minus the alternative; variance is a different axis.</p>
+<p><strong>Advanced lens —</strong> Model sensitivity can be larger than sampling error; vary the profile before trusting a ranking.</p>
+<p><strong>Pro lens —</strong> A high-variance, low-edge spot is a trap, not an opportunity.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="noise-significance-and-power"><a class="header" href="#noise-significance-and-power">Noise, significance, and power</a></h1>
+<p>An EV difference is an estimate. This notebook asks when it is distinguishable from sampling noise, why paired trials are more precise than independent samples, and how many trials a smaller edge would need. The answer is a statement about the simulation, not about a live opponent.</p>
+<blockquote>
+<p><strong>Notebook model · not an analyzer run.</strong> Pure-Python teaching model; river spots; one street; fold/call responses only. Paired intervals share the same deals. Power curves use the normal approximation. The confidence interval covers sampling error only; it says nothing about a wrong range, profile, or omitted branch.</p>
+</blockquote>
+<figure class="screenshot">
+  <img src="images/notebooks/ci-convergence.png" alt="Running mean of the paired bet-minus-check difference with a narrowing 95 percent confidence band" />
+  <figcaption>The running paired difference and its narrowing Wald band. One path is not a guarantee; the band is a normal approximation at each prefix, not a model-risk interval. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<p>The standard error is <code>sd / sqrt(n)</code> and the 95% half-width is <code>1.96 × SE</code>. The estimate wanders inside the band as the sample grows. If the decision flips across seeds, it is inside the noise.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/paired-vs-independent.png" alt="Scatter comparing paired and independent confidence half-widths; points fall below the diagonal" />
+  <figcaption>Paired versus independent comparison intervals for every grid spot. Common random numbers make the paired interval narrower. The diagonal is equal precision. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<figure class="screenshot">
+  <img src="images/notebooks/power-curve.png" alt="Power curves for edge sizes of 2, 5, and 10 chips as trial count grows on a log axis" />
+  <figcaption>Approximate 80%-power sample sizes for the exemplar's paired SD. Planning arithmetic assumes the SD is known; it is an estimate. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<p>Exemplar: dry-ace-high-balanced-tight; 1,000 paired trials; seed 20261217.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Quantity</th><th style="text-align: right">Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Mean paired difference (bet 33 - check)</td><td style="text-align: right">16.21 chips</td></tr>
+<tr><td>Paired SD</td><td style="text-align: right">48.27 chips</td></tr>
+<tr><td>Paired 95% half-width</td><td style="text-align: right">2.99 chips</td></tr>
+<tr><td>Grid spots with paired CI excluding zero</td><td style="text-align: right">50 / 54</td></tr>
+<tr><td>80% power for 2 chips</td><td style="text-align: right">4,572 trials</td></tr>
+<tr><td>80% power for 5 chips</td><td style="text-align: right">732 trials</td></tr>
+<tr><td>80% power for 10 chips</td><td style="text-align: right">183 trials</td></tr>
+</tbody>
+</table>
+</div>
+<p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
+<h2 id="what-this-does-not-show-2"><a class="header" href="#what-this-does-not-show-2">What this does not show</a></h2>
+<p>The interval is sampling noise only. Looking at many spots and picking the smallest p-value is not a family-wise guarantee. The normal approximation is weakest at extreme probabilities. And none of this is evidence about a real player’s win rate.</p>
+<h2 id="read-and-run-2"><a class="header" href="#read-and-run-2">Read and run</a></h2>
+<ul>
+<li><a href="notebooks/html/03-significance.html">Open the executed notebook</a> for the running interval and power code.</li>
+<li><a href="notebooks/files/03-significance.ipynb">Download the notebook source</a>.</li>
+<li><a href="../?example=holdem-turn-semi-bluff&amp;tab=ev&amp;setup=0">Open the turn semi-bluff and use its seed sweep</a>.</li>
+<li>Read <a href="#monte-carlo-variance-and-confidence">Monte Carlo, variance, and confidence</a>.</li>
+</ul>
+<blockquote>
+<p><strong>Fundamentals lens —</strong> Read the interval before the decimal.</p>
+<p><strong>Intermediate lens —</strong> More trials narrow the interval; they do not fix a wrong assumption.</p>
+<p><strong>Advanced lens —</strong> Paired comparisons are more precise when the deals are shared.</p>
+<p><strong>Pro lens —</strong> A decision that flips across seeds is inside the noise.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="pot-odds-and-ev-trees"><a class="header" href="#pot-odds-and-ev-trees">Pot odds and EV trees</a></h1>
+<p>A bet is not one number. It is a fold branch and a called branch, each with its own probability and payoff. This notebook derives the call and bet trees, computes the two indifference thresholds, and shows how an illustrative river spot reconciles its expected fold equity with the sampled all-fold frequency.</p>
+<blockquote>
+<p><strong>Notebook model · not an analyzer run.</strong> The arithmetic is exact; the worked inputs come from the notebook’s own Python grid. The EV tree is one street, opponents fold or call, and profile probabilities are assumptions. The model is parity-checked against the analyzer engine at the evaluator, range, feature, and exact-equity boundaries, but its Monte Carlo numbers are its own.</p>
+</blockquote>
+<figure class="screenshot">
+  <img src="images/notebooks/call-ev-curve.png" alt="Call EV lines for three bet sizes, crossing zero at their break-even equities" />
+  <figcaption>Call EV is linear in equity. The dashed line is the break-even equity for a 93-chip call; every bet has its own threshold. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<p>The call tree gives <code>EV(call) = e(P + 2B) − B</code> and the break-even price <code>e* = B / (P + 2B)</code>. The bet tree gives <code>EV(bet) = F P + (1 − F) C</code>, where <code>C</code> is the called branch’s expected payoff. When <code>C &lt; 0</code>, the bet needs <code>F* = |C| / (P + |C|)</code> folds; when <code>C ≥ 0</code>, it needs none. The notebook keeps the expected fold probability and the sampled all-fold frequency separate, because the EV identity uses the sampled frequency while the threshold uses the expectation.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/bet-branch-bars.png" alt="Bar chart showing the fold-branch contribution, called-branch contribution, and total EV of a bet" />
+  <figcaption>The fold branch contributes most of this semi-bluff's EV; the called branch is positive but smaller. The total is the branch identity, not a second estimate. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Branch</th><th style="text-align: right">Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Pot <code>P</code></td><td style="text-align: right">100.0</td></tr>
+<tr><td>Bet <code>B</code></td><td style="text-align: right">33.0</td></tr>
+<tr><td>Expected fold equity <code>F</code></td><td style="text-align: right">0.4223</td></tr>
+<tr><td>Sampled all-fold frequency <code>q</code></td><td style="text-align: right">0.4170</td></tr>
+<tr><td>Called EV <code>C</code></td><td style="text-align: right">36.66</td></tr>
+<tr><td>Fold branch <code>q P</code></td><td style="text-align: right">41.70</td></tr>
+<tr><td>Called branch <code>(1-q) C</code></td><td style="text-align: right">21.37</td></tr>
+<tr><td>EV <code>q P + (1-q) C</code></td><td style="text-align: right">63.07</td></tr>
+<tr><td>Required fold equity <code>F*</code></td><td style="text-align: right">0.0000</td></tr>
+<tr><td>Break-even equity for call 93</td><td style="text-align: right">0.3252</td></tr>
+</tbody>
+</table>
+</div>
+<p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
+<h2 id="what-this-does-not-show-3"><a class="header" href="#what-this-does-not-show-3">What this does not show</a></h2>
+<p>The tree has no re-raise, no future street, and no size-dependent fold probability. A larger bet changes the pot math, not the opponent’s response probability. That is why a size ranking can look precise while resting on an assumption the model does not vary. The profile is an assumption, not a measured frequency.</p>
+<h2 id="read-and-run-3"><a class="header" href="#read-and-run-3">Read and run</a></h2>
+<ul>
+<li><a href="notebooks/html/04-ev-trees.html">Open the executed notebook</a> for the full derivations and code.</li>
+<li><a href="notebooks/files/04-ev-trees.ipynb">Download the notebook source</a> and run it locally.</li>
+<li><a href="../?example=holdem-turn-semi-bluff&amp;tab=ev&amp;setup=0">Open the turn semi-bluff in the analyzer</a> for a separate generated-table comparison.</li>
+<li>Extend the derivation in <a href="#expectation-and-the-decision-tree">Expectation and the decision tree</a>.</li>
+</ul>
+<blockquote>
+<p><strong>Fundamentals lens —</strong> Write the branches before comparing actions.</p>
+<p><strong>Intermediate lens —</strong> Separate the fold branch from the called branch; the source of EV changes how robust it is.</p>
+<p><strong>Advanced lens —</strong> Indifference gives the thresholds; derive <code>e*</code> and <code>F*</code> instead of guessing.</p>
+<p><strong>Pro lens —</strong> Know which omitted branch would change the decision.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="range-advantage-and-equity-realization"><a class="header" href="#range-advantage-and-equity-realization">Range advantage and equity realization</a></h1>
+<p>A range has a shape, not just a size. This notebook draws the cumulative distribution of board strength for two ranges, compares composition and the top tail, and shows how hero equity falls as the field grows. It also states the limit clearly: the notebook cannot turn equity into realized EV.</p>
+<blockquote>
+<p><strong>Notebook model · not an analyzer run.</strong> CDFs and composition are exact on the complete board. Multiway equity is Monte Carlo with equal contributions and tie splitting; side pots are out of scope. No future streets, position, or fold equity, so realization is not modeled.</p>
+</blockquote>
+<figure class="screenshot">
+  <img src="images/notebooks/range-cdf.png" alt="Cumulative distribution curves for tight and loose ranges on the same river board" />
+  <figcaption>A lower CDF means more mass at stronger percentiles. Exact enumeration on the complete board; no Monte Carlo interval. The uncertainty is in the range and board assumptions, not the count.</figcaption>
+</figure>
+<p><strong>Range advantage</strong> is a CDF comparison: one range has less mass at or below every relevant threshold. <strong>Nut advantage</strong> is the top tail: more mass above a high threshold. The two can disagree, which is why one board can favor a player for small bets and the other for large ones.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/multiway-equity.png" alt="Line chart of hero equity with confidence intervals for two through five players" />
+  <figcaption>Equal-contribution multiway Monte Carlo. Hero equity falls as the field grows, but the pot grows too; this is not a betting strategy. Side pots and future betting are out of scope. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<p>Board: dry-ace-high; exact CDF enumeration.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Range</th><th style="text-align: right">Value</th><th style="text-align: right">Medium</th><th style="text-align: right">Draw</th><th style="text-align: right">Air</th><th style="text-align: right">Top-tail mass</th></tr>
+</thead>
+<tbody>
+<tr><td>tight</td><td style="text-align: right">0.071</td><td style="text-align: right">0.929</td><td style="text-align: right">0.000</td><td style="text-align: right">0.000</td><td style="text-align: right">0.000</td></tr>
+<tr><td>loose</td><td style="text-align: right">0.217</td><td style="text-align: right">0.522</td><td style="text-align: right">0.000</td><td style="text-align: right">0.261</td><td style="text-align: right">0.071</td></tr>
+</tbody>
+</table>
+</div>
+<p>Multiway hero equity: 2.0 players 0.424, 3.0 players 0.350, 4.0 players 0.260, 5.0 players 0.205.</p>
+<p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
+<h2 id="why-realization-is-not-modeled"><a class="header" href="#why-realization-is-not-modeled">Why realization is not modeled</a></h2>
+<p>Equity assumes the hand reaches showdown with no more betting. Realization is the share of that equity a hand actually converts, given position, future streets, fold equity, and the opponent’s strategy. The app’s one-street model does not simulate future streets, and neither does this notebook. A high-equity hand out of position may realize less; a low-equity hand with fold equity may realize more through folds.</p>
+<h2 id="read-and-run-4"><a class="header" href="#read-and-run-4">Read and run</a></h2>
+<ul>
+<li><a href="notebooks/html/05-range-advantage.html">Open the executed notebook</a> for the CDF and multiway code.</li>
+<li><a href="notebooks/files/05-range-advantage.ipynb">Download the notebook source</a>.</li>
+<li><a href="../?example=drill-holdem-cbet-dry-king&amp;tab=composition&amp;setup=0">Open the dry-king c-bet drill on the Composition tab</a>.</li>
+<li>Read <a href="#ranges-as-distributions">Ranges as distributions</a>.</li>
+</ul>
+<blockquote>
+<p><strong>Fundamentals lens —</strong> A range has a shape, not just a size.</p>
+<p><strong>Intermediate lens —</strong> Composition is arithmetic; equity is sampled. Do not put a sampling interval on a composition bar.</p>
+<p><strong>Advanced lens —</strong> Range advantage is a CDF comparison; nut advantage is the top tail.</p>
+<p><strong>Pro lens —</strong> Equity is not realization; the future betting rounds decide what the equity is worth.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="bayesian-range-updating"><a class="header" href="#bayesian-range-updating">Bayesian range updating</a></h1>
+<p>The opponent bets the river. Before the bet their range was wide; after it, narrower and stronger. How much narrower, and by what rule? This notebook derives Bayes, applies the app’s trust blend, and draws the prior-to-posterior flow at bucket level.</p>
+<blockquote>
+<p><strong>Notebook model · not an analyzer run.</strong> The app’s likelihood is <code>(1 − t) + tL</code> and the posterior is deliberately not normalized. The shape is Bayes; the total mass is evidence, not a probability. Under the default policy context the likelihood is constant within a bucket, so the bucket flow is exact for the app model. The profile is an assumption, not a measured population.</p>
+</blockquote>
+<figure class="screenshot">
+  <img src="images/notebooks/bayes-sankey.png" alt="Sankey diagram of prior hand weights flowing to posterior weights, with the total mass shrinking" />
+  <figcaption>Widths are unnormalized mass: prior times the trust-smoothed likelihood. The total shrinks from 22 effective combinations to 6.724; the shares are what downstream sampling uses. Notebook model, not an analyzer run.</figcaption>
+</figure>
+<p>The trust slider is a linear blend toward no update, not a temperature. More trust applies more of the action model; it does not mean “more certain the hero is ahead.”</p>
+<figure class="screenshot">
+  <img src="images/notebooks/trust-path.png" alt="Two panels: posterior shares by hand versus trust, and retained total mass versus trust" />
+  <figcaption>Trust changes the shape and the mass. Shares are normalized within each step; retained mass is not. A real decision need not be monotone in trust because the price and the surviving hands also change. Notebook model, not an analyzer run.</figcaption>
+</figure>
+<p>Toy river: AA, KK, QQ, 98s; prior 6/6/6/4.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Hand</th><th>Bucket</th><th style="text-align: right">Prior</th><th style="text-align: right">Likelihood</th><th style="text-align: right">Posterior at t=0.8</th><th style="text-align: right">Share</th></tr>
+</thead>
+<tbody>
+<tr><td>AA</td><td>Value</td><td style="text-align: right">6</td><td style="text-align: right">0.1600</td><td style="text-align: right">1.968</td><td style="text-align: right">0.293</td></tr>
+<tr><td>KK</td><td>Value</td><td style="text-align: right">6</td><td style="text-align: right">0.1600</td><td style="text-align: right">1.968</td><td style="text-align: right">0.293</td></tr>
+<tr><td>QQ</td><td>Medium</td><td style="text-align: right">6</td><td style="text-align: right">0.1575</td><td style="text-align: right">1.956</td><td style="text-align: right">0.291</td></tr>
+<tr><td>98s</td><td>Air</td><td style="text-align: right">4</td><td style="text-align: right">0.0100</td><td style="text-align: right">0.832</td><td style="text-align: right">0.124</td></tr>
+</tbody>
+</table>
+</div>
+<p>Total mass: 22.000 before, 6.724 after. Standard Bayes shares equal app shares at trust 1.</p>
+<p><em>Notebook model · seed 20261217 · 0 trials · parity-checked · not an analyzer run</em></p>
+<h2 id="what-this-does-not-show-4"><a class="header" href="#what-this-does-not-show-4">What this does not show</a></h2>
+<p>The profile is not calibrated, the app does not solve a joint posterior over a full strategy, and the missing normalization is deliberate. Manual pins override the model. Trust is not confidence.</p>
+<h2 id="read-and-run-5"><a class="header" href="#read-and-run-5">Read and run</a></h2>
+<ul>
+<li><a href="notebooks/html/06-bayes.html">Open the executed notebook</a> for the Sankey and sequential update.</li>
+<li><a href="notebooks/files/06-bayes.ipynb">Download the notebook source</a>.</li>
+<li><a href="../?example=holdem-river-second-pair&amp;tab=range&amp;setup=0">Open the river second pair on the Range tab</a>.</li>
+<li>Read <a href="#bayes-likelihood-and-the-posterior-range">Bayes, likelihood, and the posterior range</a>.</li>
+</ul>
+<blockquote>
+<p><strong>Fundamentals lens —</strong> An action is evidence; ask how likely the hand is to take it.</p>
+<p><strong>Intermediate lens —</strong> Prior times likelihood, then compare shares. Track mass separately.</p>
+<p><strong>Advanced lens —</strong> Trust is a linear blend toward no update, not a temperature.</p>
+<p><strong>Pro lens —</strong> The posterior models the player, not the cards.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="fold-equity-and-sizing"><a class="header" href="#fold-equity-and-sizing">Fold equity and sizing</a></h1>
+<p>A bet is a fold branch plus a called branch. This notebook takes one river spot, varies the bet size, and separates the part of EV that comes from folds from the part that comes from the called branch. Because the model holds fold probability constant across sizes, the size ranking is a pot-math result, not evidence that larger bets earn more folds.</p>
+<blockquote>
+<p><strong>Notebook model · not an analyzer run.</strong> Pure-Python teaching model: one street, opponents fold or call; fold probability is bucket-based and size-independent. Profile tables are assumptions, not GTO. No re-raises, future streets, implied odds, or ICM.</p>
+</blockquote>
+<figure class="screenshot">
+  <img src="images/notebooks/ev-size-curve.png" alt="Three EV-versus-bet-size curves for tight, balanced, and lag profiles, with a check baseline" />
+  <figcaption>EV by size under three response profiles. Fold probability is identical across sizes; the curves show the pot-math effect and how the ranking depends on the called branch. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<p><code>EV(bet) = F P + (1 − F) C</code>, where <code>C</code> is the called branch’s expected payoff. If <code>C &lt; 0</code>, the bet needs <code>F* = |C| / (P + |C|)</code> folds; if <code>C ≥ 0</code>, it needs none. The threshold is an indifference calculation, not a prediction.</p>
+<figure class="screenshot">
+  <img src="images/notebooks/fold-equity-sankey.png" alt="Sankey diagram splitting a bet&#39;s probability into fold and called branches, then into their endpoints" />
+  <figcaption>Probability mass, not chips: fold versus called, then their endpoints. The branch labels carry the chip contributions. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<p>Spot: dry-ace-high-polarized-balanced; board [51, 25, 4, 10, 3]; pot 100.0.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: right">Size</th><th style="text-align: right">EV</th><th style="text-align: right">Expected fold equity</th><th style="text-align: right">Called EV</th><th style="text-align: right">Paired 95% half-width</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: right">33</td><td style="text-align: right">63.07</td><td style="text-align: right">0.422</td><td style="text-align: right">36.66</td><td style="text-align: right">0.92</td></tr>
+<tr><td style="text-align: right">75</td><td style="text-align: right">59.14</td><td style="text-align: right">0.422</td><td style="text-align: right">29.91</td><td style="text-align: right">1.38</td></tr>
+<tr><td style="text-align: right">125</td><td style="text-align: right">54.45</td><td style="text-align: right">0.422</td><td style="text-align: right">21.87</td><td style="text-align: right">2.04</td></tr>
+</tbody>
+</table>
+</div>
+<p>Best size: Bet 33 at 63.07 chips. Fold probability is identical across sizes; the ranking comes from the called branch and pot math.</p>
+<p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
+<h2 id="what-this-does-not-show-5"><a class="header" href="#what-this-does-not-show-5">What this does not show</a></h2>
+<p>No size-dependent folds, no re-raise, no future street. The called branch is an average, not one hand. A significant paired interval is not a strategy; it says the difference is distinguishable under this model.</p>
+<h2 id="read-and-run-6"><a class="header" href="#read-and-run-6">Read and run</a></h2>
+<ul>
+<li><a href="notebooks/html/07-fold-equity.html">Open the executed notebook</a> for the EV curves and threshold table.</li>
+<li><a href="notebooks/files/07-fold-equity.ipynb">Download the notebook source</a>.</li>
+<li><a href="../?example=drill-holdem-thin-value-river&amp;tab=ev&amp;setup=0">Open the thin-value river drill on the EV tab</a>.</li>
+<li>Read <a href="#ev-fold-equity-and-required-equity">EV, fold equity, and required equity</a> and <a href="#expectation-and-the-decision-tree">Expectation and the decision tree</a>.</li>
+</ul>
+<blockquote>
+<p><strong>Fundamentals lens —</strong> A bet is a fold branch plus a called branch.</p>
+<p><strong>Intermediate lens —</strong> Required fold equity is an indifference calculation, not a prediction.</p>
+<p><strong>Advanced lens —</strong> Equal fold probabilities flatten size rankings; know which assumption is doing the work.</p>
+<p><strong>Pro lens —</strong> A missing re-raise branch is a directional error, not a rounding error.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="variance-bankroll-and-win-rate-significance"><a class="header" href="#variance-bankroll-and-win-rate-significance">Variance, bankroll, and win-rate significance</a></h1>
+<p>A positive EV does not guarantee a smooth bankroll. This notebook looks at the per-hand payoff distribution of one river spot, bootstraps bankroll paths from it, and calculates how many hands are needed before a win rate is distinguishable from zero.</p>
+<blockquote>
+<p><strong>Notebook model · not an analyzer run.</strong> The samples come from one river spot in the pure-Python teaching model. Bootstrapping them describes that spot’s variability, not a full strategy or a real player. Hand-to-hand independence is assumed. Win-rate arithmetic uses a normal approximation and a known SD.</p>
+</blockquote>
+<figure class="screenshot">
+  <img src="images/notebooks/payoff-distribution.png" alt="Histogram of per-hand payoffs with the mean marked" />
+  <figcaption>The distribution is a mixture of fold and called branches, not a bell curve. The mean is the EV; the spread is the outcome variance behind bankroll swings. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<figure class="screenshot">
+  <img src="images/notebooks/bankroll-fan.png" alt="Fan chart of bootstrapped bankroll paths with a median line and 5th to 95th percentile band" />
+  <figcaption>Bootstrapped 1,000-hand paths from the spot's payoff distribution. The fan describes resampling variability, not a forecast. Hand independence and the one-spot strategy are assumptions. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<figure class="screenshot">
+  <img src="images/notebooks/winrate-ci.png" alt="Log-log chart of win-rate confidence half-width versus hands for one, two, and five big blinds per 100" />
+  <figcaption>The win-rate half-width falls as 1/sqrt(hands). The curves use one spot's per-hand SD and independent hands; they are planning arithmetic, not evidence about a real table. Notebook simulation, not an analyzer run.</figcaption>
+</figure>
+<p>Exemplar: dry-ace-high-balanced-tight; 1,000 sampled payoffs; seed 20261217.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Quantity</th><th style="text-align: right">Value</th></tr>
+</thead>
+<tbody>
+<tr><td>Mean payoff (EV)</td><td style="text-align: right">55.90 chips</td></tr>
+<tr><td>Per-hand SD</td><td style="text-align: right">104.81 chips</td></tr>
+<tr><td>Per-100-hand SD</td><td style="text-align: right">1048.10 chips</td></tr>
+<tr><td>Hands for 80% power at 2 bb/100</td><td style="text-align: right">53,888,397</td></tr>
+<tr><td>Hands for 80% power at 5 bb/100</td><td style="text-align: right">8,622,144</td></tr>
+<tr><td>5th percentile of 1,000-hand paths</td><td style="text-align: right">50372.5 chips</td></tr>
+<tr><td>Median 1,000-hand path</td><td style="text-align: right">55850.0 chips</td></tr>
+<tr><td>95th percentile of 1,000-hand paths</td><td style="text-align: right">61032.5 chips</td></tr>
+</tbody>
+</table>
+</div>
+<p><em>Notebook model · seed 20261217 · 10,000 trials · parity-checked · not an analyzer run</em></p>
+<h2 id="what-this-does-not-show-6"><a class="header" href="#what-this-does-not-show-6">What this does not show</a></h2>
+<p>The distribution is conditional on one spot and its ranges. Real sessions have correlated opponents, changing tables, and changing stack depths. The bootstrap is not a forecast, the normal approximation is approximate, and bankroll policy needs more than an EV and an SD.</p>
+<h2 id="read-and-run-7"><a class="header" href="#read-and-run-7">Read and run</a></h2>
+<ul>
+<li><a href="notebooks/html/08-variance.html">Open the executed notebook</a> for the bootstrap and power code.</li>
+<li><a href="notebooks/files/08-variance.ipynb">Download the notebook source</a>.</li>
+<li><a href="../?example=holdem-river-second-pair&amp;tab=ev&amp;setup=0">Open the river second pair on the EV tab</a>.</li>
+<li>Read <a href="#monte-carlo-variance-and-confidence">Monte Carlo, variance, and confidence</a> and <a href="#advanced-to-pro-exploitation-assumptions-and-model-risk">Advanced to pro</a>.</li>
+</ul>
+<blockquote>
+<p><strong>Fundamentals lens —</strong> A positive EV is an average, not a promise for the next hand.</p>
+<p><strong>Intermediate lens —</strong> The per-hand SD determines how wide the bankroll path is.</p>
+<p><strong>Advanced lens —</strong> Win-rate intervals shrink as 1/sqrt(hands); significant does not mean large.</p>
+<p><strong>Pro lens —</strong> A sample-size calculation is only as good as the SD and independence assumptions behind it.</p>
+</blockquote>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="refresher-a-poker-hand-from-deal-to-showdown"><a class="header" href="#refresher-a-poker-hand-from-deal-to-showdown">Refresher: a poker hand from deal to showdown</a></h1>
 <p>This is the rules refresher, not the front door. The rest of the book assumes you have table
