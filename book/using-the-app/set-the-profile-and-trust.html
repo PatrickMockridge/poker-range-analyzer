@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
+            window.path_to_searchindex_js = "../searchindex-752dd7b9.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-6fcfb742.js"></script>
@@ -198,11 +198,16 @@ At 0% the posterior follows the previous range; at 100% it follows the profile.<
 <li>Adjust the sixteen frequency sliders with
 <span class="ui" data-control="policy.frequency">Value / Medium / Draw / Air × Bet / Fold / Call / Raise</span>.
 Each slider changes how likely the profile is to take that action with that bucket.</li>
+<li>Watch the response chart above the table. Each bar is the profile frequency for one bucket and
+action; the marker is the weight retained at the current trust
+(<code>1 − trust + trust × frequency</code>). Moving trust moves every marker; moving a frequency slider
+moves its bar. Facing fold/call/raise frequencies are normalized, so one slider may adjust the
+other two.</li>
 <li>Read the profile description and the trust percentage beside the slider.</li>
 </ol>
 <figure class="screenshot">
-  <img src="../images/app/05-profile-tab.png" alt="The Profile tab showing the opponent profile, trust slider, and per-bucket frequency sliders." />
-  <figcaption>Profile and trust. The frequencies are per bucket and per facing action; trust controls how strongly the posterior follows them.</figcaption>
+  <img src="../images/app/05-profile-tab.png" alt="The Profile tab showing the opponent profile, trust slider, per-bucket frequency sliders, and the live response chart." />
+  <figcaption>Profile and trust. The bars are per bucket and facing action; the markers show the weight retained at the current trust. Both sliders update the chart in place.</figcaption>
 </figure>
 <h2 id="what-the-app-did"><a class="header" href="#what-the-app-did">What the app did</a></h2>
 <p>Changing a profile replaces that seat’s frequency table. Moving trust reweights the likelihood

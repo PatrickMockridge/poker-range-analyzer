@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-4d5589a3.js";
+            window.path_to_searchindex_js = "../searchindex-752dd7b9.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-6fcfb742.js"></script>
@@ -203,10 +203,11 @@ when you want a known chart instead of a blank range.</li>
 <ol>
 <li>Pick a brush weight with <span class="ui" data-control="analyzer.range.brush">0 / 25 / 50 / 75 / 100</span>,
 or drag <span class="ui" data-control="analyzer.range.brush-slider">Custom weight</span> for
-an in-between value.</li>
-<li>Click or drag across <span class="ui" data-control="range.grid.cell">a grid cell</span> to
-paint that weight. Right-click or press Backspace to erase. The 169 cells share one family;
-the same gesture works on every cell.</li>
+an in-between value. The swatch shows the color the brush will paint.</li>
+<li>Select a <span class="ui" data-control="range.grid.cell">grid cell</span> and the cell
+previews the brush weight immediately; the selected-cell readout shows its stored weight and
+the preview. Click or drag to commit that weight. Right-click or press Backspace to erase.
+The 169 cells share one family; the same gesture works on every cell.</li>
 </ol>
 <h3 id="choose-the-source-for-an-action"><a class="header" href="#choose-the-source-for-an-action">Choose the source for an action</a></h3>
 <ol>
@@ -248,8 +249,10 @@ reports the pattern’s combo count and disables Add when no hands match or the 
 broad.</li>
 <li>Set a pattern’s density with
 <span class="ui" data-control="variant.range.pattern-weight">pattern weight</span>. The slider
-updates the row in place: 0 turns the pattern off but keeps the row, so you can restore it.
-Remove a row or an exact-hand pin with
+updates the row in place and the starting chart above the rows: 0 turns the pattern off but
+keeps the row, so you can restore it. The chart shows the weighted rank shares (or pattern
+weights for a very large range), not just the row label. Remove a row or an exact-hand pin
+with
 <span class="ui" data-control="variant.range.remove-pattern">remove</span>.</li>
 <li>Choose <span class="ui" data-control="variant.range.source">Source</span> (Model, Carry, Chart,
 or Manual) and, for a chart, <span class="ui" data-control="variant.range.chart">Chart</span>.</li>
