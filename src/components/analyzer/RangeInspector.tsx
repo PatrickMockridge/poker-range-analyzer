@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { classAverageWeight } from '../../engine/belief/comboRange';
 import type { BeliefNode, SeatBeliefTimeline } from '../../engine/belief/conditioning';
 import type { ActionRecord, RangeSource } from '../../engine/hand/types';
 import { PRESETS, presetRange } from '../../engine/presets';
-import { weightedComboCount, type RangeWeights } from '../../engine/range';
+import { classLabel, weightedComboCount, type RangeWeights } from '../../engine/range';
+import { rangeCellColors } from '../../lib/colors';
 import type { AnalyzerSeatState, GridMode } from '../../state/analyzerReducer';
 import { HandNotationInput } from '../HandNotationInput';
 import { RangeGrid } from '../RangeGrid';
@@ -40,13 +41,16 @@ const SOURCE_LABELS: Record<string, string> = {
  * Range tab: prior/posterior grid, paint weights, source selection, and notation import.
  *
  * Design: the grid is editable only for the starting range or a manually pinned posterior;
- * otherwise it displays posterior inclusion weights read-only (`L-PROJ`). Painting dispatches
- * `PAINT_STARTING` or `PAINT_MANUAL`; source changes dispatch `SET_ACTION_SOURCE`.
+ * otherwise it displays posterior inclusion weights read-only (`L-PROJ`). The brush slider
+ * previews its weight on a selected cell without dispatching a paint; clicking or dragging
+ * commits `PAINT_STARTING` or `PAINT_MANUAL`. Source changes dispatch `SET_ACTION_SOURCE`.
+ * The selection is local (`U-LOCAL`) and reset when the seat, action, mode, or editability changes.
  *
- * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, L-PROJ, L-AID, U-LOCAL
+ * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, U-RESPONSE, L-PROJ, L-AID, U-LOCAL
  * @control analyzer.range.preset, analyzer.range.source, analyzer.range.chart,
  * analyzer.range.grid-mode, analyzer.range.brush, analyzer.range.brush-slider,
  * analyzer.range.grid, analyzer.range.combos, analyzer.range.brush-readout,
+ * analyzer.range.brush-preview, analyzer.range.selected-cell,
  * analyzer.range.readonly-note, analyzer.range.node-summary
  */
 export function RangeInspector({
@@ -84,6 +88,7 @@ export function RangeInspector({
   onPaintManual: (actionId: number, classIds: number[], weight: number) => void;
 }) {
   const starting = action === null;
+  const [selectedClassId, setSelectedClassId] = useState<number | null>(null);
 
   const displayWeights = useMemo<ArrayLike<number>>(() => {
     if (starting) return seat.startingRange;
@@ -100,6 +105,14 @@ export function RangeInspector({
 
   const source = action?.source ?? 'carry';
   const editable = starting || source === 'manual';
+  const brushColors = rangeCellColors(brush);
+  const selectedWeight =
+    selectedClassId === null ? 0 : Math.round(Number(displayWeights[selectedClassId] ?? 0));
+
+  useEffect(() => {
+    setSelectedClassId(null);
+  }, [seat.id, action?.id, starting, gridMode, editable]);
+
   const paint = (classIds: number[], weight: number): void => {
     if (starting) {
       onPaintStarting(seat.id, classIds, weight);
@@ -250,18 +263,55 @@ export function RangeInspector({
               step={5}
               value={brush}
               aria-label="Custom weight"
+              aria-controls="range-grid"
+              aria-describedby="range-brush-hint"
               data-control-id="analyzer.range.brush-slider"
               onChange={(event) => onBrush(Number(event.target.value))}
             />
-            <span className="brush-readout" data-output-id="analyzer.range.brush-readout">
+            <span
+              className="brush-preview"
+              data-output-id="analyzer.range.brush-preview"
+              data-weight={brush}
+              style={{ background: brushColors.background, color: brushColors.color }}
+              title={`Paint weight preview: ${brush}%`}
+              aria-label={`Paint weight preview: ${brush} percent`}
+            />
+            <span
+              className="brush-readout"
+              data-output-id="analyzer.range.brush-readout"
+              data-weight={brush}
+            >
               {brush}%
             </span>
           </div>
+          <span className="muted small" id="range-brush-hint">
+            {selectedClassId === null
+              ? 'Select a cell to preview this weight; click or drag the grid to paint.'
+              : `Previewing ${brush}% on ${classLabel(selectedClassId)}; click the cell to paint it.`}
+          </span>
+          {selectedClassId !== null && (
+            <span
+              className="brush-selected"
+              data-output-id="analyzer.range.selected-cell"
+              data-class-id={selectedClassId}
+              data-preview-weight={brush}
+            >
+              {classLabel(selectedClassId)}: {selectedWeight}% → {brush}%
+            </span>
+          )}
         </div>
       )}
 
-      <div data-control-id="analyzer.range.grid">
-        <RangeGrid weights={displayWeights} brush={brush} onPaint={paint} readOnly={!editable} />
+      <div id="range-grid" data-control-id="analyzer.range.grid">
+        <RangeGrid
+          weights={displayWeights}
+          brush={brush}
+          onPaint={paint}
+          readOnly={!editable}
+          selectedClassId={editable ? selectedClassId : null}
+          previewWeight={editable ? brush : undefined}
+          onSelect={editable ? setSelectedClassId : undefined}
+        />
       </div>
       {!editable && (
         <p className="muted small" data-output-id="analyzer.range.readonly-note">

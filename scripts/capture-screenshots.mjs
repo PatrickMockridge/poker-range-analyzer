@@ -44,7 +44,7 @@ const SHOTS = [
     example: 'holdem-turn-semi-bluff',
     tab: 'policy',
     setup: '0',
-    caption: 'Profile frequencies and the trust slider',
+    caption: 'Profile frequencies, the trust slider, and the live response chart',
   },
   {
     file: '06-equity-tab.png',

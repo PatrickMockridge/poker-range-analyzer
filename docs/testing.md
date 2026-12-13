@@ -18,7 +18,7 @@ thresholds are 85/80 for engine and simulator, 90/85 for state and workers, and 
 
 ## State specification and conformance
 
-[State management](state-management.md) defines 46 clauses (λ, simulator, π, UI/meta). The
+[State management](state-management.md) defines 47 clauses (λ, simulator, π, UI/meta). The
 registry in `src/spec/` is executable:
 
 - `clauses.ts` maps each clause to statements, invariants, and test locators;
@@ -66,7 +66,8 @@ Run `npm run test:spec` after changing state, a control, or a clause.
 - **UI controls:** every live slider, button, selector, display, and output family renders from
   a canonical fixture, asserts its projection, and dispatches the declared action/local
   transition (169 grid cells, 52 card buttons, 16 frequency sliders, draw counts 0–5, and the
-  variant pattern builder rows).
+  variant pattern builder rows). Every slider also has a `U-RESPONSE` witness: the test moves
+  the slider and asserts a rendered chart, grid, or readout change, not just a callback.
 
 ## Parity tests
 

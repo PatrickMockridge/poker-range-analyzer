@@ -8,18 +8,83 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+function SizingChart({
+  id,
+  outputId,
+  title,
+  additional,
+  maxAdditional,
+  remaining,
+  stack,
+  pot,
+}: {
+  id: string;
+  outputId: string;
+  title: string;
+  additional: number;
+  maxAdditional: number;
+  remaining: number;
+  stack: number;
+  pot: number;
+}) {
+  const amountPct = maxAdditional > 0 ? (additional / maxAdditional) * 100 : 0;
+  const stackPct = stack > 0 ? (remaining / stack) * 100 : 0;
+  const potPct = pot > 0 ? (additional / pot) * 100 : 0;
+  return (
+    <div className="sim-sizing-chart" id={id} data-output-id={outputId}>
+      <div className="sizing-row">
+        <span className="sizing-label">{title}</span>
+        <span
+          className="sizing-track"
+          role="img"
+          aria-label={`${title}: ${additional} chips, ${Math.round(potPct)} percent of the pot`}
+        >
+          <span
+            className="sizing-fill"
+            data-amount={additional}
+            data-pot-share={potPct.toFixed(1)}
+            style={{ width: `${Math.min(100, Math.max(0, amountPct)).toFixed(2)}%` }}
+          />
+        </span>
+        <span className="sizing-value">
+          {additional} chips · {Math.round(potPct)}% pot
+        </span>
+      </div>
+      <div className="sizing-row">
+        <span className="sizing-label">Stack after</span>
+        <span
+          className="sizing-track"
+          role="img"
+          aria-label={`${remaining} of ${stack} chips remaining after the action`}
+        >
+          <span
+            className="sizing-fill sizing-fill-stack"
+            data-remaining={remaining}
+            style={{ width: `${Math.min(100, Math.max(0, stackPct)).toFixed(2)}%` }}
+          />
+        </span>
+        <span className="sizing-value">
+          {remaining} of {stack} chips
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Hero action controls for the simulator.
  *
  * Design: legal actions come from `legalActionsAtNode`; every button emits exactly one
  * `APPLY_ACTION` choice. Bet/raise amounts are draft cells reset when the legal range or action
- * count changes. Spectate, non-hero turns, and auto-play render waiting states instead.
+ * count changes. Each draft drives a sizing chart in the same panel (`U-RESPONSE`). Spectate,
+ * non-hero turns, and auto-play render waiting states instead.
  *
- * @spec U-CONTROL, U-DISPATCH, U-DISABLED, U-LOCAL, S-REDUCE
+ * @spec U-CONTROL, U-DISPATCH, U-DISABLED, U-RESPONSE, U-LOCAL, S-REDUCE
  * @control sim.hero.fold, sim.hero.check, sim.hero.call, sim.hero.bet-slider,
- * sim.hero.bet-fraction, sim.hero.bet-allin, sim.hero.bet-confirm,
+ * sim.hero.bet-fraction, sim.hero.bet-allin, sim.hero.bet-confirm, sim.hero.bet-chart,
  * sim.hero.raise-slider, sim.hero.raise-fraction, sim.hero.raise-allin,
- * sim.hero.raise-confirm, sim.hero.badge, sim.hero.committed, sim.hero.waiting
+ * sim.hero.raise-confirm, sim.hero.raise-chart, sim.hero.badge, sim.hero.committed,
+ * sim.hero.waiting
  */
 export function SimHeroControls({
   hand,
@@ -103,6 +168,8 @@ export function SimHeroControls({
 
   const pot = replay.grossPot;
   const committed = replay.seats[heroId]?.committedStreet ?? 0;
+  const heroStack = replay.seats[heroId]?.stack ?? hand.seats[heroId].stack;
+  const raiseAdditional = Math.max(0, raiseAmount - committed);
   const quickBets = [1 / 3, 1 / 2, 3 / 4, 1];
   const quickRaise = [1 / 3, 1 / 2, 3 / 4, 1];
 
@@ -167,8 +234,19 @@ export function SimHeroControls({
               data-control-id="sim.hero.bet-slider"
               onChange={(event) => setBetAmount(Number(event.target.value))}
               aria-label="Bet amount"
+              aria-controls="sim-hero-bet-chart"
             />
           )}
+          <SizingChart
+            id="sim-hero-bet-chart"
+            outputId="sim.hero.bet-chart"
+            title="Bet size"
+            additional={betAmount}
+            maxAdditional={betAction.max}
+            remaining={Math.max(0, heroStack - betAmount)}
+            stack={heroStack}
+            pot={pot}
+          />
           <div className="head-actions">
             {quickBets.map((fraction) => {
               const amount = clamp(Math.round(pot * fraction), betAction.min, betAction.max);
@@ -223,8 +301,19 @@ export function SimHeroControls({
               data-control-id="sim.hero.raise-slider"
               onChange={(event) => setRaiseAmount(Number(event.target.value))}
               aria-label="Raise-to amount"
+              aria-controls="sim-hero-raise-chart"
             />
           )}
+          <SizingChart
+            id="sim-hero-raise-chart"
+            outputId="sim.hero.raise-chart"
+            title="Raise to"
+            additional={raiseAdditional}
+            maxAdditional={Math.max(1, raiseAction.maxRaiseTo - committed)}
+            remaining={Math.max(0, heroStack - raiseAdditional)}
+            stack={heroStack}
+            pot={pot}
+          />
           <div className="head-actions">
             {quickRaise.map((fraction) => {
               const target = clamp(

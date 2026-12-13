@@ -19,11 +19,16 @@ These are the two controls that decide what "the range" means in every tab.
 4. Adjust the sixteen frequency sliders with
    <span class="ui" data-control="policy.frequency">Value / Medium / Draw / Air × Bet / Fold / Call / Raise</span>.
    Each slider changes how likely the profile is to take that action with that bucket.
-5. Read the profile description and the trust percentage beside the slider.
+5. Watch the response chart above the table. Each bar is the profile frequency for one bucket and
+   action; the marker is the weight retained at the current trust
+   (`1 − trust + trust × frequency`). Moving trust moves every marker; moving a frequency slider
+   moves its bar. Facing fold/call/raise frequencies are normalized, so one slider may adjust the
+   other two.
+6. Read the profile description and the trust percentage beside the slider.
 
 <figure class="screenshot">
-  <img src="../images/app/05-profile-tab.png" alt="The Profile tab showing the opponent profile, trust slider, and per-bucket frequency sliders." />
-  <figcaption>Profile and trust. The frequencies are per bucket and per facing action; trust controls how strongly the posterior follows them.</figcaption>
+  <img src="../images/app/05-profile-tab.png" alt="The Profile tab showing the opponent profile, trust slider, per-bucket frequency sliders, and the live response chart." />
+  <figcaption>Profile and trust. The bars are per bucket and facing action; the markers show the weight retained at the current trust. Both sliders update the chart in place.</figcaption>
 </figure>
 
 ## What the app did

@@ -1,4 +1,4 @@
-// @spec T-DOC T-MANIFEST T-ACTIONS T-ORPHAN U-CONTROL U-OUTPUT U-DISPATCH U-LOCAL
+// @spec T-DOC T-MANIFEST T-ACTIONS T-ORPHAN U-CONTROL U-OUTPUT U-DISPATCH U-LOCAL U-RESPONSE
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -128,6 +128,58 @@ describe('spec traceability', () => {
         if (!CONTROL_IDS.has(match[1]!)) failures.push(`${file}: orphan id ${match[1]}`);
       }
     }
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+
+  it('U-RESPONSE every slider declares and tests a rendered response', () => {
+    const failures: string[] = [];
+    const byId = new Map(CONTROLS.map((control) => [control.id, control]));
+
+    for (const control of CONTROLS) {
+      const targets = control.response ?? [];
+      if (control.kind === 'slider' && targets.length === 0) {
+        failures.push(`${control.id}: slider has no response target`);
+        continue;
+      }
+      if (targets.length === 0) continue;
+
+      if (
+        !targets.some((target) => {
+          const entry = byId.get(target);
+          return entry?.kind === 'output' || entry?.kind === 'display';
+        })
+      ) {
+        failures.push(`${control.id}: response needs at least one output/display target`);
+      }
+      for (const target of targets) {
+        if (!CONTROL_IDS.has(target)) {
+          failures.push(`${control.id}: response target ${target} is not registered`);
+        }
+        if (target === control.id) {
+          failures.push(`${control.id}: response target must not be itself`);
+        }
+      }
+      if (new Set(targets).size !== targets.length) {
+        failures.push(`${control.id}: duplicate response target`);
+      }
+      if (control.kind === 'slider' && control.dispatches.length > 1) {
+        failures.push(`${control.id}: slider declares more than one transition`);
+      }
+
+      for (const locator of control.tests) {
+        if (!existsSync(join(ROOT, locator.file))) continue;
+        const text = read(locator.file);
+        if (!text.includes('U-RESPONSE')) {
+          failures.push(`${control.id}: ${locator.file} lacks a U-RESPONSE witness`);
+        }
+        for (const target of targets) {
+          if (!text.includes(`('${target}')`) && !text.includes(`("${target}")`)) {
+            failures.push(`${control.id}: ${locator.file} does not query response ${target}`);
+          }
+        }
+      }
+    }
+
     expect(failures, failures.join('\n')).toEqual([]);
   });
 

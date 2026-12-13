@@ -10,6 +10,7 @@ type Extra = {
   multiplicity?: string;
   localState?: string;
   components?: string[];
+  response?: readonly string[];
 };
 
 function testFile(component: string): string {
@@ -39,6 +40,7 @@ function spec(
     projection,
     dispatches,
     localState: extra.localState,
+    response: extra.response,
     clauses,
     tests: [{ file: testFile(files[0]!), contains: `control: ${id}` }],
   };
@@ -109,8 +111,9 @@ const HISTORY = 'src/components/sim/SimHistoryPanel.tsx';
  *
  * Design: one entry per stable family id. Multiplicity is rendered at runtime and tested by
  * loops (169 grid cells, 52 cards, 16 frequency sliders). `projection` names the state read;
- * `dispatches` names domain/job actions; `localState` names a declared draft or navigation cell.
- * The traceability audit checks ids, attributes, tests, and action coverage in both directions.
+ * `dispatches` names domain/job actions; `localState` names a declared draft or navigation cell;
+ * `response` names the visible targets a slider must change. The traceability audit checks ids,
+ * attributes, tests, response declarations, and action coverage in both directions.
  */
 export const CONTROLS: readonly ControlSpec[] = [
   // Shared header and review banner.
@@ -780,7 +783,14 @@ export const CONTROLS: readonly ControlSpec[] = [
     RANGE,
     'brush',
     ['SET_BRUSH'],
-    ['U-CONTROL', 'U-DISPATCH', 'L-UI'],
+    ['U-CONTROL', 'U-DISPATCH', 'U-RESPONSE', 'L-UI'],
+    {
+      response: [
+        'analyzer.range.brush-preview',
+        'analyzer.range.selected-cell',
+        'analyzer.range.brush-readout',
+      ],
+    },
   ),
   ctrl(
     'analyzer',
@@ -789,11 +799,21 @@ export const CONTROLS: readonly ControlSpec[] = [
     RANGE,
     'startingRange / manualRange',
     ['PAINT_STARTING', 'PAINT_MANUAL'],
-    ['U-CONTROL', 'U-DISPATCH'],
-    { components: [RANGE, GRID] },
+    ['U-CONTROL', 'U-DISPATCH', 'U-RESPONSE'],
+    { components: [RANGE, GRID], localState: 'RangeInspector.selectedClassId' },
   ),
   out('analyzer', 'analyzer.range.combos', RANGE, 'timeline.current combos', ['L-PROJ']),
   out('analyzer', 'analyzer.range.brush-readout', RANGE, 'brush', ['L-UI']),
+  out('analyzer', 'analyzer.range.brush-preview', RANGE, 'brush weight as a range-cell color', [
+    'L-UI',
+  ]),
+  out(
+    'analyzer',
+    'analyzer.range.selected-cell',
+    RANGE,
+    'selected class stored weight and preview weight',
+    ['L-UI'],
+  ),
   out('analyzer', 'analyzer.range.readonly-note', RANGE, 'editable'),
   out('analyzer', 'analyzer.range.node-summary', RANGE, 'selected node', ['L-PROJ']),
   ctrl(
@@ -867,7 +887,8 @@ export const CONTROLS: readonly ControlSpec[] = [
     POLICY,
     'trust',
     ['SET_TRUST'],
-    ['U-CONTROL', 'U-DISPATCH', 'L-UI'],
+    ['U-CONTROL', 'U-DISPATCH', 'U-RESPONSE', 'L-UI'],
+    { response: ['policy.response-chart', 'policy.trust-readout'] },
   ),
   ctrl(
     'shared',
@@ -876,10 +897,25 @@ export const CONTROLS: readonly ControlSpec[] = [
     POLICY,
     'profiles[..].betFreq/facingFreq',
     ['SET_PROFILE_FIELD'],
-    ['U-CONTROL', 'U-DISPATCH', 'L-PROFILE'],
-    { multiplicity: '16 frequency sliders' },
+    ['U-CONTROL', 'U-DISPATCH', 'U-RESPONSE', 'L-PROFILE'],
+    {
+      multiplicity: '16 frequency sliders',
+      response: ['policy.response-chart', 'policy.frequency-readout'],
+    },
   ),
   out('shared', 'policy.trust-readout', POLICY, 'trust', ['L-UI']),
+  out('shared', 'policy.response-chart', POLICY, 'profile frequencies and trust-retained factor', [
+    'L-PROFILE',
+    'L-UI',
+  ]),
+  out(
+    'shared',
+    'policy.frequency-readout',
+    POLICY,
+    'per-slider normalized frequency',
+    ['L-PROFILE'],
+    { multiplicity: '16 frequency readouts' },
+  ),
   out('shared', 'policy.description', POLICY, 'profile description', ['L-PROFILE']),
 
   // Composition, equity, EV, pots.
@@ -1229,8 +1265,11 @@ export const CONTROLS: readonly ControlSpec[] = [
     VRANGE,
     'seat.variantRange pattern/class entries',
     ['SET_VARIANT_RANGE'],
-    ['U-CONTROL', 'U-DISPATCH', 'L-VARIANT'],
-    { multiplicity: 'per visible pattern/class row' },
+    ['U-CONTROL', 'U-DISPATCH', 'U-RESPONSE', 'L-VARIANT'],
+    {
+      multiplicity: 'per visible pattern/class row',
+      response: ['variant.range.rank-shares', 'variant.range.combos'],
+    },
   ),
   ctrl(
     'variant',
@@ -1303,7 +1342,13 @@ export const CONTROLS: readonly ControlSpec[] = [
   out('variant', 'variant.range.pins', VRANGE, 'manual variant range', ['L-PROJ']),
   out('variant', 'variant.range.errors', VRANGE, 'local errors'),
   out('variant', 'variant.range.node-summary', VRANGE, 'selected node'),
-  out('variant', 'variant.range.rank-shares', VRANGE, 'rank shares', ['L-PROJ']),
+  out(
+    'variant',
+    'variant.range.rank-shares',
+    VRANGE,
+    'sparse rank shares (or starting pattern weights) and posterior rank shares',
+    ['L-PROJ'],
+  ),
   out('variant', 'variant.composition.empty', VCOMPOSITION, 'timeline'),
   out('variant', 'variant.composition.combos', VCOMPOSITION, 'composition combos', ['L-PROJ']),
   out('variant', 'variant.composition.bars', VCOMPOSITION, 'composition buckets', ['L-PROJ']),
@@ -1641,8 +1686,11 @@ export const CONTROLS: readonly ControlSpec[] = [
     SIM_HERO,
     'local betAmount',
     ['APPLY_ACTION'],
-    ['U-CONTROL', 'U-DISPATCH'],
-    { localState: 'SimHeroControls.betAmount' },
+    ['U-CONTROL', 'U-DISPATCH', 'U-RESPONSE'],
+    {
+      localState: 'SimHeroControls.betAmount',
+      response: ['sim.hero.bet-chart', 'sim.hero.bet-confirm'],
+    },
   ),
   ctrl(
     'simulator',
@@ -1681,8 +1729,11 @@ export const CONTROLS: readonly ControlSpec[] = [
     SIM_HERO,
     'local raiseAmount',
     ['APPLY_ACTION'],
-    ['U-CONTROL', 'U-DISPATCH'],
-    { localState: 'SimHeroControls.raiseAmount' },
+    ['U-CONTROL', 'U-DISPATCH', 'U-RESPONSE'],
+    {
+      localState: 'SimHeroControls.raiseAmount',
+      response: ['sim.hero.raise-chart', 'sim.hero.raise-confirm'],
+    },
   ),
   ctrl(
     'simulator',
@@ -1716,6 +1767,16 @@ export const CONTROLS: readonly ControlSpec[] = [
   ),
   out('simulator', 'sim.hero.badge', SIM_HERO, 'hero/actor'),
   out('simulator', 'sim.hero.committed', SIM_HERO, 'hero committed'),
+  out('simulator', 'sim.hero.bet-chart', SIM_HERO, 'draft bet versus pot and remaining stack', [
+    'U-LOCAL',
+  ]),
+  out(
+    'simulator',
+    'sim.hero.raise-chart',
+    SIM_HERO,
+    'draft raise-to versus pot and remaining stack',
+    ['U-LOCAL'],
+  ),
   out('simulator', 'sim.hero.waiting', SIM_HERO, 'phase/auto-play'),
   ctrl(
     'simulator',
@@ -1877,7 +1938,6 @@ export const INTERNAL_PROCESSES: readonly InternalProcess[] = [
 /** Components that exist but are unreachable; audited, not documented or tested. */
 export const LEGACY_UNUSED: readonly LegacyUnused[] = [
   { file: 'src/state/appReducer.ts', reason: 'legacy range checker reducer; no live importer' },
-  { file: 'src/components/PlayerPanel.tsx', reason: 'legacy range checker UI' },
   { file: 'src/components/SeatStrip.tsx', reason: 'legacy range checker UI' },
   { file: 'src/components/BoardPicker.tsx', reason: 'legacy range checker UI' },
   { file: 'src/components/MadeHandPanel.tsx', reason: 'legacy range checker UI' },

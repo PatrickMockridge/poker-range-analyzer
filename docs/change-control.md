@@ -18,6 +18,8 @@ are in [Improvement plan — poker-player review (December 2026)](improvement-pl
 - [CR-2026-017 — Statistical notebook extension](change-requests/CR-2026-017-notebook-extension.md)
   (Normal; Part XI notebooks, Python teaching model, Node-only manifest check; Revision 2 adds
   the Part I lab gateway and inline lab thread).
+- [CR-2026-018 — Live slider responses and U-RESPONSE](change-requests/CR-2026-018-slider-response.md)
+  (Normal; live slider previews/charts, spec clause and audit, legacy dead slider removed).
 
 ## Gates
 

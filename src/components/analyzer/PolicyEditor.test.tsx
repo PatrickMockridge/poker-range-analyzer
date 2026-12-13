@@ -1,10 +1,34 @@
-// @spec U-CONTROL U-DISPATCH U-DISABLED U-OUTPUT U-LOCAL
+// @spec U-CONTROL U-DISPATCH U-DISABLED U-OUTPUT U-LOCAL U-RESPONSE
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { BUCKET } from '../../engine/belief/buckets';
+import { analyzerReducer } from '../../state/analyzerReducer';
 import { analyzerState } from '../../test/fixtures/analyzer';
 import { control, controls, output } from '../../test/dom';
 import { PolicyEditor } from './PolicyEditor';
+
+function PolicyHarness() {
+  const [state, setState] = useState(() => analyzerState());
+  const seat = state.seats[0]!;
+  const profile = state.profiles[seat.profileId]!;
+  return (
+    <PolicyEditor
+      state={state}
+      seat={seat}
+      profile={profile}
+      onProfileChange={(seatId, profileId) =>
+        setState((prev) => analyzerReducer(prev, { type: 'SET_PROFILE', seatId, profileId }))
+      }
+      onProfileField={(profileId, bucket, field, value) =>
+        setState((prev) =>
+          analyzerReducer(prev, { type: 'SET_PROFILE_FIELD', profileId, bucket, field, value }),
+        )
+      }
+      onTrust={(trust) => setState((prev) => analyzerReducer(prev, { type: 'SET_TRUST', trust }))}
+    />
+  );
+}
 
 function renderPolicy() {
   const state = analyzerState();
@@ -70,6 +94,43 @@ describe('control: policy.frequency', () => {
       BUCKET.MEDIUM,
       'call',
       0.42,
+    );
+  });
+});
+
+describe('control: policy.response-chart', () => {
+  it('moves the frequency bar and trust marker with the sliders (U-RESPONSE)', () => {
+    render(<PolicyHarness />);
+    const chart = output('policy.response-chart');
+    const bar = () => chart.querySelector<HTMLElement>('[data-bucket="1"][data-field="bet"]')!;
+    const beforeRetained = bar().dataset.retained;
+
+    const trust = control('policy.trust') as HTMLInputElement;
+    expect(document.getElementById(trust.getAttribute('aria-controls')!)).toBe(chart);
+    fireEvent.change(trust, { target: { value: '20' } });
+    expect(bar().dataset.retained).not.toBe(beforeRetained);
+
+    const bet = controls('policy.frequency').find(
+      (candidate) =>
+        candidate.dataset.bucket === String(BUCKET.MEDIUM) && candidate.dataset.field === 'bet',
+    ) as HTMLInputElement;
+    expect(document.getElementById(bet.getAttribute('aria-controls')!)).toBe(chart);
+    fireEvent.change(bet, { target: { value: '42' } });
+
+    expect(bar().dataset.frequency).toBe('0.420');
+    expect(bar().querySelector('.policy-bar-fill')).toHaveStyle({ width: '42.00%' });
+    expect(
+      bet.closest('label')!.querySelector('[data-output-id="policy.frequency-readout"]'),
+    ).toHaveTextContent('42%');
+  });
+});
+
+describe('control: policy.frequency-readout', () => {
+  it('projects each slider frequency', () => {
+    renderPolicy();
+    expect(output('policy.frequency-readout')).toHaveTextContent('%');
+    expect(document.querySelectorAll('[data-output-id="policy.frequency-readout"]')).toHaveLength(
+      16,
     );
   });
 });

@@ -709,6 +709,31 @@ h3 {
   min-width: 36px;
 }
 
+.brush-preview {
+  display: inline-block;
+  width: 26px;
+  height: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+}
+
+.brush-selected {
+  font-size: 12px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rg-cell-selected {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+
+.rg-preview {
+  display: block;
+  font-size: 9px;
+  line-height: 1;
+}
+
 .range-grid-scroll {
   overflow-x: auto;
   padding-bottom: 4px;
@@ -2015,6 +2040,48 @@ h3 {
   color: var(--muted);
 }
 
+.policy-response-chart {
+  margin: 10px 0 14px;
+}
+
+.policy-response-grid {
+  display: grid;
+  grid-template-columns: 84px repeat(4, minmax(0, 1fr));
+  gap: 5px 8px;
+  align-items: center;
+  font-size: 11px;
+}
+
+.policy-response-head,
+.policy-response-row-label {
+  color: var(--muted);
+}
+
+.policy-bar {
+  position: relative;
+  display: block;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.policy-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  transition: width 120ms ease-out;
+}
+
+.policy-bar-retained {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+  transform: translateX(-1px);
+}
+
 /* Analysis tables --------------------------------------------------------- */
 
 .data-table {
@@ -2554,6 +2621,47 @@ h3 {
 .sim-sizing input[type='range'] {
   width: 100%;
   margin: 8px 0;
+}
+
+.sim-sizing-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 6px 0 8px;
+}
+
+.sizing-row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+}
+
+.sizing-label,
+.sizing-value {
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sizing-track {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.sizing-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: width 120ms ease-out;
+}
+
+.sizing-fill-stack {
+  background: color-mix(in srgb, var(--accent) 55%, var(--surface-2));
 }
 
 .sim-draw-grid {

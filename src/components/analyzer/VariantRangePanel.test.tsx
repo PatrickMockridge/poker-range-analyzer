@@ -1,4 +1,5 @@
-// @spec U-CONTROL U-DISPATCH U-DISABLED U-OUTPUT U-LOCAL L-VARIANT
+// @spec U-CONTROL U-DISPATCH U-DISABLED U-OUTPUT U-LOCAL U-RESPONSE L-VARIANT
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { conditionVariantHand } from '../../engine/belief/conditioningVariant';
@@ -64,6 +65,24 @@ function renderStarting(state: AnalyzerState = omahaStarting()) {
     <VariantRangePanel state={state} seat={state.seats[0]!} action={null} node={null} {...props} />,
   );
   return props;
+}
+
+function VariantHarness({ initial }: { initial: AnalyzerState }) {
+  const [state, setState] = useState(initial);
+  return (
+    <VariantRangePanel
+      state={state}
+      seat={state.seats[0]!}
+      action={null}
+      node={null}
+      onSetStartingRange={(seatId, range) =>
+        setState((prev) => apply(prev, { type: 'SET_VARIANT_RANGE', seatId, range }))
+      }
+      onApplyPreset={() => undefined}
+      onSetSource={() => undefined}
+      onSetManualRange={() => undefined}
+    />
+  );
 }
 
 function renderAction(actionOverride?: ActionRecord) {
@@ -159,6 +178,25 @@ describe('control: variant.range.pattern-weight', () => {
     const sliders = controls('variant.range.pattern-weight') as HTMLInputElement[];
     expect(sliders.map((slider) => Number(slider.dataset.entryIndex))).toEqual([0, 1]);
     expect(sliders[0]!.closest('.variant-class-row')).toHaveTextContent('KK**');
+  });
+});
+
+describe('control: variant.range.rank-shares', () => {
+  it('updates the starting rank chart with the pattern-weight slider (U-RESPONSE)', () => {
+    render(
+      <VariantHarness initial={omahaWith([{ kind: 'pattern', pattern: 'AA**', weight: 100 }])} />,
+    );
+    const chart = output('variant.range.rank-shares');
+    expect(chart).toHaveAttribute('data-mode', 'starting');
+    expect(chart.querySelectorAll('[data-rank-key]').length).toBeGreaterThan(0);
+    const slider = controls('variant.range.pattern-weight')[0] as HTMLInputElement;
+    expect(document.getElementById(slider.getAttribute('aria-controls')!)).toBe(chart);
+
+    fireEvent.change(slider, { target: { value: '0' } });
+
+    expect(chart.querySelectorAll('[data-rank-key]')).toHaveLength(0);
+    expect(chart).toHaveTextContent('No weighted hands');
+    expect(output('variant.range.combos')).toHaveTextContent('0.0');
   });
 });
 

@@ -76,10 +76,11 @@ function shapeDisplay(holeSize: number, shape: string): string {
  *
  * Design: the starting range is edited as pattern entries. Sliders update one entry in place
  * and keep zero-weight rows visible; adding or removing a row rewrites the entry list. All
- * starting edits dispatch `SET_VARIANT_RANGE`. Notation, builder drafts, errors, and preset
- * choice are local cells (`U-LOCAL`).
+ * starting edits dispatch `SET_VARIANT_RANGE`. The starting rank-share chart and the posterior
+ * rank-share chart share one output family but are distinguished by `data-mode`
+ * (`U-RESPONSE`). Notation, builder drafts, errors, and preset choice are local cells (`U-LOCAL`).
  *
- * @spec U-CONTROL, U-DISPATCH, U-LOCAL, L-VARIANT, L-PROFILE
+ * @spec U-CONTROL, U-DISPATCH, U-RESPONSE, U-LOCAL, L-VARIANT, L-PROFILE
  * @control variant.range.preset, variant.range.notation, variant.range.apply-notation,
  * variant.range.pattern-weight, variant.range.remove-pattern, variant.range.pattern-ranks,
  * variant.range.pattern-shape, variant.range.add-pattern, variant.range.source,
@@ -185,6 +186,7 @@ export function VariantRangePanel({
 
   const patternRows = rows.filter((row) => row.entry.kind !== 'combo');
   const pins = rows.filter((row) => row.entry.kind === 'combo');
+  const startingWeightRows = patternRows.filter((row) => row.entry.weight > 0).slice(0, 20);
   const activeRawCombos = patternRows
     .filter((row) => row.entry.weight > 0)
     .reduce((sum, row) => sum + (row.combos ?? 0), 0);
@@ -234,6 +236,10 @@ export function VariantRangePanel({
 
   const rankShares = useMemo(() => (node ? sparseRankShares(node.posterior) : []), [node]);
   const priorRankShares = useMemo(() => (node ? sparseRankShares(node.prior) : []), [node]);
+  const startingRankShares = useMemo(
+    () => (expanded && expanded.comboIds.length <= 20_000 ? sparseRankShares(expanded) : []),
+    [expanded],
+  );
 
   const applyNotation = (text: string, target: 'starting' | 'manual'): void => {
     const parsed = parseVariantRange(text, state.variant, holeSize, { mode: 'replace' });
@@ -438,6 +444,57 @@ export function VariantRangePanel({
           {builderError && <p className="notice error small">{builderError}</p>}
         </section>
 
+        <h4>
+          {startingRankShares.length > 0 ? 'Starting rank classes' : 'Starting pattern weights'}
+        </h4>
+        <div
+          className="variant-class-list"
+          id="variant-range-rank-shares"
+          data-output-id="variant.range.rank-shares"
+          data-mode={startingRankShares.length > 0 ? 'starting' : 'starting-weights'}
+        >
+          {startingRankShares.length > 0 ? (
+            startingRankShares.slice(0, 20).map((entry) => (
+              <div
+                className="variant-class-row variant-share-row"
+                key={entry.rankKey}
+                data-rank-key={entry.rankKey}
+                data-share={entry.share.toFixed(4)}
+              >
+                <span className="variant-class-label" title={entry.rankKey}>
+                  {entry.rankKey}
+                </span>
+                <span className="class-share-bar" aria-hidden="true">
+                  <span style={{ width: `${(entry.share * 100).toFixed(2)}%` }} />
+                </span>
+                <span className="muted small">{(entry.share * 100).toFixed(1)}%</span>
+              </div>
+            ))
+          ) : startingWeightRows.length > 0 ? (
+            startingWeightRows.map((row) => (
+              <div
+                className="variant-class-row variant-share-row"
+                key={row.index}
+                data-weight-key={row.index}
+                data-share={(row.entry.weight / 100).toFixed(4)}
+              >
+                <span className="variant-class-label" title={row.label}>
+                  {row.label}
+                </span>
+                <span className="class-share-bar" aria-hidden="true">
+                  <span style={{ width: `${row.entry.weight}%` }} />
+                </span>
+                <span className="muted small">{row.entry.weight}%</span>
+              </div>
+            ))
+          ) : (
+            <p className="muted small">No weighted hands in the starting range yet.</p>
+          )}
+        </div>
+        {startingRankShares.length > 20 && (
+          <p className="muted small">Top 20 rank classes shown.</p>
+        )}
+
         <h4>Range patterns</h4>
         {patternRows.length === 0 ? (
           <p className="muted small">
@@ -461,6 +518,7 @@ export function VariantRangePanel({
                   value={row.entry.weight}
                   aria-label={`${row.label} weight`}
                   aria-valuetext={`${row.entry.weight} out of 100`}
+                  aria-controls="variant-range-rank-shares"
                   data-control-id="variant.range.pattern-weight"
                   data-entry-index={row.index}
                   onChange={(event) => setRowWeight(row.index, Number(event.target.value))}
@@ -617,7 +675,11 @@ export function VariantRangePanel({
             ))}
           </div>
           <h4>Posterior rank classes</h4>
-          <div className="variant-class-list" data-output-id="variant.range.rank-shares">
+          <div
+            className="variant-class-list"
+            data-output-id="variant.range.rank-shares"
+            data-mode="posterior"
+          >
             {rankShares.slice(0, 40).map((entry) => {
               const before =
                 priorRankShares.find((prior) => prior.rankKey === entry.rankKey)?.share ?? 0;

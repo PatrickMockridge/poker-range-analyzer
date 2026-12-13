@@ -55,11 +55,13 @@ When it is your turn, the panel offers exactly the legal actions.
 2. For a bet, drag <span class="ui" data-control="sim.hero.bet-slider">the bet slider</span>,
    use <span class="ui" data-control="sim.hero.bet-fraction">33% / 50% / 75% / Pot</span>, or
    press <span class="ui" data-control="sim.hero.bet-allin">All-in</span>, then commit with
-   <span class="ui" data-control="sim.hero.bet-confirm">Bet N</span>.
+   <span class="ui" data-control="sim.hero.bet-confirm">Bet N</span>. The sizing chart under the
+   slider shows the chips added as a share of the pot and the stack left after the bet.
 3. For a raise, use <span class="ui" data-control="sim.hero.raise-slider">the raise slider</span>,
    <span class="ui" data-control="sim.hero.raise-fraction">raise fractions</span>, or
    <span class="ui" data-control="sim.hero.raise-allin">All-in</span>, then commit with
-   <span class="ui" data-control="sim.hero.raise-confirm">Raise to N</span>.
+   <span class="ui" data-control="sim.hero.raise-confirm">Raise to N</span>. The second sizing
+   chart uses the additional chips over what you already committed.
 
 ## The draw round
 

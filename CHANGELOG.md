@@ -14,6 +14,15 @@
 - Rewrote the thin-value sizing lesson to state the fixed-response caveat.
 - Added six-profile sensitivity grids and clarified that the sensitivity table is a book table.
 
+### User interface
+
+- Every slider now has a live visual response: the paint-weight slider previews the selected
+  grid cell, profile trust and frequencies drive a response chart, variant pattern weights drive
+  a starting rank-share chart, and simulator bet/raise sliders drive sizing bars.
+- Added the `U-RESPONSE` specification clause so a slider without a declared, tested response
+  fails the spec audit.
+- Removed the unreachable legacy range-panel component and its dead slider.
+
 ### Workflow
 
 - Added an optional random seed.

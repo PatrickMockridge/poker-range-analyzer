@@ -9,10 +9,11 @@ const GRID_RANKS = RANKS_DESC.map((rank) => RANK_CHARS[rank]);
  * 13x13 weighted range grid.
  *
  * Design: one button per class (169 cells). Painting emits `PAINT_STARTING` or `PAINT_MANUAL`
- * through `onPaint`; a read-only grid emits nothing. Painting state is refs, not state
- * (`U-DISABLED`, `U-LOCAL`).
+ * through `onPaint`; a read-only grid emits nothing. A selected cell can preview the current
+ * brush weight without changing the stored range. Painting state is refs, not state
+ * (`U-DISABLED`, `U-LOCAL`, `U-RESPONSE`).
  *
- * @spec U-CONTROL, U-DISPATCH, U-DISABLED, U-LOCAL
+ * @spec U-CONTROL, U-DISPATCH, U-DISABLED, U-LOCAL, U-RESPONSE
  * @control range.grid.cell, range.grid.weight
  */
 export function RangeGrid({
@@ -20,11 +21,17 @@ export function RangeGrid({
   brush,
   onPaint = () => undefined,
   readOnly = false,
+  selectedClassId = null,
+  previewWeight,
+  onSelect,
 }: {
   weights: ArrayLike<number>;
   brush: number;
   onPaint?: (classIds: number[], weight: number) => void;
   readOnly?: boolean;
+  selectedClassId?: number | null;
+  previewWeight?: number;
+  onSelect?: (classId: number) => void;
 }) {
   const painting = useRef(false);
   const erasing = useRef(false);
@@ -56,6 +63,7 @@ export function RangeGrid({
         role="grid"
         aria-label="Range grid"
         aria-readonly={readOnly}
+        data-selected-class-id={selectedClassId ?? undefined}
       >
         <div className="rg-row" role="row">
           <span className="rg-corner" />
@@ -75,20 +83,31 @@ export function RangeGrid({
               const weight = weights[id];
               const weightLabel = Math.round(weight);
               const label = classLabel(id);
-              const colors = rangeCellColors(weight);
+              const selected = selectedClassId === id;
+              const preview =
+                selected && previewWeight !== undefined ? Math.round(previewWeight) : null;
+              const shownWeight = preview ?? weight;
+              const colors = rangeCellColors(shownWeight);
+              const ariaLabel =
+                preview !== null && preview !== weightLabel
+                  ? `${label}, stored ${weightLabel} percent, preview ${preview} percent`
+                  : `${label}, ${weightLabel} percent`;
               return (
                 <button
                   type="button"
                   role="gridcell"
                   key={col}
                   id={`rg-${row}-${col}`}
-                  className="rg-cell"
+                  className={`rg-cell${selected ? ' rg-cell-selected' : ''}`}
                   style={{ background: colors.background, color: colors.color }}
-                  aria-label={`${label}, ${weightLabel} percent`}
+                  aria-label={ariaLabel}
+                  aria-selected={selected || undefined}
                   data-control-id="range.grid.cell"
                   data-class-id={id}
+                  data-preview-weight={preview ?? undefined}
                   onPointerDown={(event) => {
                     if (readOnly) return;
+                    onSelect?.(id);
                     if (event.button === 2) {
                       event.preventDefault();
                       erasing.current = true;
@@ -103,9 +122,15 @@ export function RangeGrid({
                   onPointerEnter={() => {
                     if (!readOnly && painting.current) apply(row, col, erasing.current);
                   }}
+                  onFocus={() => {
+                    if (!readOnly) onSelect?.(id);
+                  }}
                   onContextMenu={(event) => event.preventDefault()}
                   onClick={(event) => {
-                    if (!readOnly && event.detail === 0) apply(row, col, brush === 0);
+                    if (!readOnly && event.detail === 0) {
+                      onSelect?.(id);
+                      apply(row, col, brush === 0);
+                    }
                   }}
                   onKeyDown={(event) => {
                     let nextRow = row;
@@ -130,6 +155,9 @@ export function RangeGrid({
                     <span className="rg-weight" data-output-id="range.grid.weight">
                       {weightLabel}%
                     </span>
+                  )}
+                  {preview !== null && preview !== weightLabel && (
+                    <span className="rg-preview">→{preview}%</span>
                   )}
                 </button>
               );

@@ -25,10 +25,11 @@ at an action.
 
 1. Pick a brush weight with <span class="ui" data-control="analyzer.range.brush">0 / 25 / 50 / 75 / 100</span>,
    or drag <span class="ui" data-control="analyzer.range.brush-slider">Custom weight</span> for
-   an in-between value.
-2. Click or drag across <span class="ui" data-control="range.grid.cell">a grid cell</span> to
-   paint that weight. Right-click or press Backspace to erase. The 169 cells share one family;
-   the same gesture works on every cell.
+   an in-between value. The swatch shows the color the brush will paint.
+2. Select a <span class="ui" data-control="range.grid.cell">grid cell</span> and the cell
+   previews the brush weight immediately; the selected-cell readout shows its stored weight and
+   the preview. Click or drag to commit that weight. Right-click or press Backspace to erase.
+   The 169 cells share one family; the same gesture works on every cell.
 
 ### Choose the source for an action
 
@@ -71,8 +72,10 @@ low from the same hands; there is no separate low range.
    broad.
 3. Set a pattern's density with
    <span class="ui" data-control="variant.range.pattern-weight">pattern weight</span>. The slider
-   updates the row in place: 0 turns the pattern off but keeps the row, so you can restore it.
-   Remove a row or an exact-hand pin with
+   updates the row in place and the starting chart above the rows: 0 turns the pattern off but
+   keeps the row, so you can restore it. The chart shows the weighted rank shares (or pattern
+   weights for a very large range), not just the row label. Remove a row or an exact-hand pin
+   with
    <span class="ui" data-control="variant.range.remove-pattern">remove</span>.
 4. Choose <span class="ui" data-control="variant.range.source">Source</span> (Model, Carry, Chart,
    or Manual) and, for a chart, <span class="ui" data-control="variant.range.chart">Chart</span>.

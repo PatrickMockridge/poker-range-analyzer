@@ -22,6 +22,19 @@ describe('control: range.grid.cell', () => {
     expect(onPaint).toHaveBeenCalledWith([AA], 40);
   });
 
+  it('previews a selected cell without changing the stored weight', () => {
+    const weights = emptyRange();
+    weights[AA] = 30;
+    render(<RangeGrid weights={weights} brush={90} selectedClassId={AA} previewWeight={90} />);
+
+    const cell = controls('range.grid.cell')[0]!;
+    expect(cell).toHaveAttribute('aria-selected', 'true');
+    expect(cell).toHaveAttribute('data-preview-weight', '90');
+    expect(cell).toHaveAttribute('aria-label', 'AA, stored 30 percent, preview 90 percent');
+    expect(cell).toHaveTextContent('30%');
+    expect(cell).toHaveTextContent('→90%');
+  });
+
   it('erases on right click and disables painting when read-only', () => {
     const onPaint = vi.fn();
     const { unmount } = render(<RangeGrid weights={emptyRange()} brush={40} onPaint={onPaint} />);

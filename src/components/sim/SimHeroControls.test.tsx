@@ -1,4 +1,4 @@
-// @spec U-CONTROL U-DISPATCH U-DISABLED U-OUTPUT U-LOCAL S-REDUCE S-PHASE
+// @spec U-CONTROL U-DISPATCH U-DISABLED U-OUTPUT U-RESPONSE U-LOCAL S-REDUCE S-PHASE
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { appendAction, deriveReplay } from '../../sim/machine';
@@ -81,6 +81,26 @@ describe('control: sim.hero.bet-slider', () => {
   });
 });
 
+describe('control: sim.hero.bet-chart', () => {
+  it('grows the bet bar and shrinks the stack bar with the slider (U-RESPONSE)', () => {
+    renderHero(flopHeroHand());
+    const chart = output('sim.hero.bet-chart');
+    const amount = () => chart.querySelector('[data-amount]')!;
+    const remaining = () => chart.querySelector('[data-remaining]')!;
+    const beforeAmount = amount().getAttribute('data-amount');
+    const beforeRemaining = remaining().getAttribute('data-remaining');
+    const slider = control('sim.hero.bet-slider') as HTMLInputElement;
+    expect(document.getElementById(slider.getAttribute('aria-controls')!)).toBe(chart);
+
+    fireEvent.change(slider, { target: { value: '100' } });
+
+    expect(amount()).toHaveAttribute('data-amount', '100');
+    expect(amount()).not.toHaveAttribute('data-amount', beforeAmount!);
+    expect(remaining()).not.toHaveAttribute('data-remaining', beforeRemaining!);
+    expect(control('sim.hero.bet-confirm')).toHaveTextContent('Bet 100');
+  });
+});
+
 describe('control: sim.hero.bet-fraction', () => {
   it('sets a pot fraction and confirms that amount', () => {
     const props = renderHero(flopHeroHand());
@@ -119,6 +139,24 @@ describe('control: sim.hero.raise-slider', () => {
     expect(control('sim.hero.raise-confirm')).toHaveTextContent('Raise to 120');
     fireEvent.click(control('sim.hero.raise-confirm'));
     expect(props.onAction).toHaveBeenCalledWith({ kind: 'raise', raiseTo: 120 });
+  });
+});
+
+describe('control: sim.hero.raise-chart', () => {
+  it('updates the raise sizing bars with the slider (U-RESPONSE)', () => {
+    renderHero();
+    const chart = output('sim.hero.raise-chart');
+    const amount = () => chart.querySelector('[data-amount]')!;
+    const remaining = () => chart.querySelector('[data-remaining]')!;
+    const beforeRemaining = remaining().getAttribute('data-remaining');
+    const slider = control('sim.hero.raise-slider') as HTMLInputElement;
+    expect(document.getElementById(slider.getAttribute('aria-controls')!)).toBe(chart);
+
+    fireEvent.change(slider, { target: { value: '120' } });
+
+    expect(amount()).toHaveAttribute('data-amount', '110');
+    expect(remaining()).not.toHaveAttribute('data-remaining', beforeRemaining!);
+    expect(control('sim.hero.raise-confirm')).toHaveTextContent('Raise to 120');
   });
 });
 

@@ -387,6 +387,8 @@ owner, a reset rule, and a test. The accepted cells are:
   `scenarioNonce` effect and by `JOB_RESET`;
 - draft inputs that commit through one action (action amount and source, range notation text,
   simulator setup draft, pending hero cards, draw selection, card-picker visibility);
+- the range-grid selection (`RangeInspector.selectedClassId`), reset when the seat, action,
+  grid mode, or editability changes;
 - navigation/presentation state (`App.mode`, review context, simulator setup panel open), which
   is tested through the DOM integration test.
 
@@ -418,6 +420,14 @@ nothing. Alternate fixtures exercise both sides of each precondition.
 
 Every non-reducer cell (draft input, open popover, navigation) is declared in the manifest with an
 owner, reset rule, and a component test.
+
+### U-RESPONSE · Every slider changes what the user sees
+
+Every slider declares one or more response targets: registered output or control ids that must
+render a visible change when the slider moves. The audit checks that each target is registered,
+that at least one target is an output/display, and that the slider's witness test queries every
+declared target under a `U-RESPONSE` test. The slider's own transition remains exactly one
+declared transition; a response is a projection of the moved state, not a second dispatch.
 
 ### T-DOC · Document and registry agree
 
@@ -451,7 +461,7 @@ The registry lives in `src/spec/`:
 | File                   | Contents                                                                 |
 | ---------------------- | ------------------------------------------------------------------------ |
 | `types.ts`             | Clause, control, test-locator, internal-process, and legacy-unused types |
-| `clauses.ts`           | The 46 clauses, statements, invariants, and test locators                |
+| `clauses.ts`           | The 47 clauses, statements, invariants, and test locators                |
 | `controls.ts`          | Control/output families, internal processes, and the legacy allowlist    |
 | `traceability.test.ts` | Bidirectional audits (`T-DOC`, `T-MANIFEST`, `T-ACTIONS`, `T-ORPHAN`)    |
 | `docstrings.test.ts`   | `@spec`/`@control` and purity scan (`T-DOCSTRING`)                       |

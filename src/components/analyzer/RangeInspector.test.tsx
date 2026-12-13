@@ -1,4 +1,5 @@
-// @spec U-CONTROL U-DISPATCH U-DISABLED U-OUTPUT U-LOCAL
+// @spec U-CONTROL U-DISPATCH U-DISABLED U-OUTPUT U-LOCAL U-RESPONSE
+import { useState, type ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import type { ActionRecord } from '../../engine/hand/types';
@@ -6,6 +7,13 @@ import { PRESETS } from '../../engine/presets';
 import { analyzerState, derived, flopState } from '../../test/fixtures/analyzer';
 import { control, controls, output } from '../../test/dom';
 import { RangeInspector } from './RangeInspector';
+
+type RangeProps = ComponentProps<typeof RangeInspector>;
+
+function StartingHarness({ initialBrush, ...props }: RangeProps & { initialBrush: number }) {
+  const [brush, setBrush] = useState(initialBrush);
+  return <RangeInspector {...props} brush={brush} onBrush={setBrush} />;
+}
 
 function renderStarting(brush = 50) {
   const state = analyzerState();
@@ -25,6 +33,27 @@ function renderStarting(brush = 50) {
     onPaintManual: vi.fn(),
   };
   render(<RangeInspector {...props} />);
+  return props;
+}
+
+function renderStartingLive(initialBrush = 50) {
+  const state = analyzerState();
+  const props = {
+    seat: state.seats[0]!,
+    action: null,
+    node: null,
+    timeline: null,
+    gridMode: 'posterior' as const,
+    brush: initialBrush,
+    onBrush: vi.fn(),
+    onGridMode: vi.fn(),
+    onPaintStarting: vi.fn(),
+    onImportStarting: vi.fn(),
+    onApplyStartingPreset: vi.fn(),
+    onSetSource: vi.fn(),
+    onPaintManual: vi.fn(),
+  };
+  render(<StartingHarness {...props} initialBrush={initialBrush} />);
   return props;
 }
 
@@ -162,6 +191,52 @@ describe('control: analyzer.range.brush-slider', () => {
     expect(slider.value).toBe('50');
     fireEvent.change(slider, { target: { value: '35' } });
     expect(props.onBrush).toHaveBeenCalledWith(35);
+  });
+});
+
+describe('control: analyzer.range.brush-preview', () => {
+  it('changes the swatch and readout with the slider (U-RESPONSE)', () => {
+    renderStartingLive(50);
+    const slider = control('analyzer.range.brush-slider') as HTMLInputElement;
+    const preview = output('analyzer.range.brush-preview');
+    const beforeStyle = preview.getAttribute('style');
+    expect(preview).toHaveAttribute('data-weight', '50');
+    expect(document.getElementById(slider.getAttribute('aria-controls')!)).not.toBeNull();
+
+    fireEvent.change(slider, { target: { value: '90' } });
+
+    expect(preview).toHaveAttribute('data-weight', '90');
+    expect(preview.getAttribute('style')).not.toBe(beforeStyle);
+    expect(output('analyzer.range.brush-readout')).toHaveTextContent('90%');
+    expect(document.querySelector('[data-output-id="analyzer.range.selected-cell"]')).toBeNull();
+  });
+});
+
+describe('control: analyzer.range.selected-cell', () => {
+  it('previews the brush on the selected cell without dispatching paint (U-RESPONSE)', () => {
+    const props = renderStartingLive(50);
+    const slider = control('analyzer.range.brush-slider') as HTMLInputElement;
+    const cell = controls('range.grid.cell')[0]!;
+    const classId = Number(cell.dataset.classId);
+
+    fireEvent.pointerDown(cell, { button: 0 });
+    expect(cell).toHaveAttribute('aria-selected', 'true');
+    const beforeBackground = cell.style.background;
+    props.onPaintStarting.mockClear();
+
+    fireEvent.change(slider, { target: { value: '90' } });
+
+    const selected = output('analyzer.range.selected-cell');
+    expect(selected).toHaveAttribute('data-class-id', String(classId));
+    expect(selected).toHaveAttribute('data-preview-weight', '90');
+    expect(selected).toHaveTextContent('→ 90%');
+    expect(cell).toHaveAttribute('data-preview-weight', '90');
+    expect(cell.style.background).not.toBe(beforeBackground);
+    expect(cell.getAttribute('aria-label')).toContain('preview 90 percent');
+    expect(props.onPaintStarting).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(cell, { button: 0 });
+    expect(props.onPaintStarting).toHaveBeenLastCalledWith(props.seat.id, [classId], 90);
   });
 });
 

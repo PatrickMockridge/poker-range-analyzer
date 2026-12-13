@@ -21,7 +21,7 @@ const ENTRY_TEST = 'src/components/analyzer/ActionEntry.test.tsx';
 const analyzer = (id: string, contains = id): TestLocator => t(ANALYZER_LAWS, contains);
 
 /**
- * The 46 normative clauses.
+ * The 47 normative clauses.
  *
  * Design: each clause mirrors one `### <ID> · <title>` heading in `docs/state-management.md`.
  * The traceability audit compares the two sets in both directions, so a clause without prose or
@@ -406,6 +406,27 @@ export const CLAUSES: readonly SpecClause[] = [
     statement: 'Every non-reducer cell is declared with an owner, reset rule, and test.',
     invariants: ['manifest localState entries match source useState/useRef'],
     tests: [t(TRACE_TEST, 'U-LOCAL')],
+  },
+  {
+    id: 'U-RESPONSE',
+    calculus: 'ui',
+    title: 'Every slider changes what the user sees',
+    statement:
+      'Every slider declares at least one registered output/control it visibly changes, and its witness test moves the slider and queries that target.',
+    invariants: [
+      'sliders have a non-empty response list',
+      'every response target is a registered id',
+      'at least one response target is an output or display',
+      'the witness test queries every response target',
+      'a slider has exactly one declared transition',
+    ],
+    tests: [
+      t(TRACE_TEST, 'U-RESPONSE'),
+      t('src/components/analyzer/RangeInspector.test.tsx', 'U-RESPONSE'),
+      t('src/components/analyzer/PolicyEditor.test.tsx', 'U-RESPONSE'),
+      t('src/components/analyzer/VariantRangePanel.test.tsx', 'U-RESPONSE'),
+      t('src/components/sim/SimHeroControls.test.tsx', 'U-RESPONSE'),
+    ],
   },
   {
     id: 'T-DOC',

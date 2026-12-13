@@ -1,13 +1,13 @@
 {
-  "capturedAt": "2026-12-12T13:08:57.649Z",
-  "appTree": "35e86be5f4a2e4c0cb9dbf2b591c07d94076a7e6",
+  "capturedAt": "2026-12-13T21:32:29.681Z",
+  "appTree": "bb959c1057a0b28d44b68da4fd7c8df904dff5fc",
   "dirty": true,
   "viewport": {
     "width": 1440,
     "height": 1000,
     "deviceScaleFactor": 2
   },
-  "userAgent": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
   "shots": [
     {
       "file": "01-hand-setup.png",
@@ -17,7 +17,7 @@
       "caption": "Hand setup and the Book button",
       "width": 2880,
       "height": 2000,
-      "sha256": "3eb4dc84e390df807d07b18f431736295185e312154ef08c171a6644df6708fd"
+      "sha256": "4c16c06edeeb20ab0f8469d0fe019731063d7963dc9781cc9ea0e3aa43cc3277"
     },
     {
       "file": "02-seat-strip.png",
@@ -27,7 +27,7 @@
       "caption": "Seat strip, positions, and ranges",
       "width": 2880,
       "height": 2000,
-      "sha256": "1048af00b272267995a5745ccbaea6dfb6a244f2fac8b1133c921be6efda4742"
+      "sha256": "0456659e071ea4df4bd4f67824ea0592499b4c655fcec5dada7be5921ac32610"
     },
     {
       "file": "03-range-tab.png",
@@ -37,7 +37,7 @@
       "caption": "Hold’em range grid after the turn check",
       "width": 2880,
       "height": 2000,
-      "sha256": "07eccafca3948bad3b3a0d45347cf83032d096ac3eff9a0dfe64b47f1925f85f"
+      "sha256": "c8e264dd5854677e9d59ad649746557508e21ceef93282ee25b97b8819c2063e"
     },
     {
       "file": "04-composition-tab.png",
@@ -47,17 +47,17 @@
       "caption": "Bucket composition before and after an action",
       "width": 2880,
       "height": 2000,
-      "sha256": "150adb7441387ee6cff9ee3f8f1f7f5cbe490d6ef2ff60deac79f15faa9a5002"
+      "sha256": "97b371e635d1455e747dda6ae578355a2e48fd90306c62fcde26f84e6e9487bf"
     },
     {
       "file": "05-profile-tab.png",
       "example": "holdem-turn-semi-bluff",
       "tab": "policy",
       "setup": "0",
-      "caption": "Profile frequencies and the trust slider",
+      "caption": "Profile frequencies, the trust slider, and the live response chart",
       "width": 2880,
       "height": 2000,
-      "sha256": "aca484b0cc38babac34e01b0eb234d09231c5ff8c725cd99e4286fe531dff4d7"
+      "sha256": "d9bfe8a3c032cc95bec03ab7d797eee495d4133dbf321c839b8bb9fee1418480"
     },
     {
       "file": "06-equity-tab.png",
@@ -67,7 +67,7 @@
       "caption": "Equity and side-pot results after a run",
       "width": 2880,
       "height": 2000,
-      "sha256": "dce48c00319dd927ba9336473802eeb7e870fd13800b5d4773fc99752525abf3"
+      "sha256": "928ba684aeaacad8fb4514b9e348d66a48996d1fab4a75d2f1d3f240b82531fe"
     },
     {
       "file": "07-ev-tab.png",
@@ -77,7 +77,7 @@
       "caption": "EV candidates, fold equity, and required equity after a run",
       "width": 2880,
       "height": 2000,
-      "sha256": "4f760bd77d3d50813a3272cb8ff2a991d385d7677413e4f3219a03bd4d436340"
+      "sha256": "799df27f3cc0306efe4693612f185c9802b1994a84786f1a6420c36bcce7ed8f"
     },
     {
       "file": "08-pots-tab.png",
@@ -87,7 +87,7 @@
       "caption": "Main pot, side pot, and uncalled returns",
       "width": 2880,
       "height": 2000,
-      "sha256": "d9a3f1768822a3b7467268a37f672d36be23817453a24143e7b4d80ec7807c0d"
+      "sha256": "9904986313871ed465e97fb14f48ce75f4f637c59e58b0e19877a7d56759727a"
     }
   ]
 }

@@ -54,6 +54,8 @@ export interface ControlSpec {
   readonly projection: string;
   readonly dispatches: readonly string[];
   readonly localState?: string;
+  /** Sliders only: registered ids that must visibly change when this control moves. */
+  readonly response?: readonly string[];
   readonly clauses: readonly string[];
   readonly tests: readonly TestLocator[];
 }
