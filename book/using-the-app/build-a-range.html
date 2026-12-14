@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-9e247d7d.js";
+            window.path_to_searchindex_js = "../searchindex-6ea18425.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-da29c377.js"></script>
@@ -206,8 +206,9 @@ With Computed selected, set the role with
 <span class="ui" data-control="analyzer.range.display-mode">Frequency / Share</span>. A cell
 reading 100% means the class is always included; its share tells you how much of the range it
 is.</li>
-<li>Choose a starting baseline with <span class="ui" data-control="analyzer.range.preset">Chart</span>
-when you want a known chart instead of the computed baseline.</li>
+<li>Choose <strong>Chart</strong> as the source, then pick a starting baseline with
+<span class="ui" data-control="analyzer.range.preset">Chart</span>. The chart selector appears
+only in Chart mode; selecting a preset never silently changes the source.</li>
 </ol>
 <h3 id="paint-weights"><a class="header" href="#paint-weights">Paint weights</a></h3>
 <ol>
@@ -250,9 +251,10 @@ low from the same hands; there is no separate low range.</p>
 <span class="ui" data-control="variant.range.prior-kind">Computed / Chart / Manual</span>.
 <strong>Computed</strong> derives a frequency-weighted pattern range from the seat’s position, role, and
 stack; with Computed selected, set the role with
-<span class="ui" data-control="variant.range.prior-role">Preflop role</span>. Start from
-<span class="ui" data-control="variant.range.preset">Preset</span>, or use the
-advanced notation editor: type into
+<span class="ui" data-control="variant.range.prior-role">Preflop role</span>. Choose <strong>Chart</strong>
+as the source to reveal the preset selector
+<span class="ui" data-control="variant.range.preset">Preset</span>, or use the advanced
+notation editor: type into
 <span class="ui" data-control="variant.range.notation">Notation</span> and press
 <span class="ui" data-control="variant.range.apply-notation">Replace starting range</span>.</li>
 <li>Add a hand pattern by choosing the ranks with
@@ -287,8 +289,9 @@ frequency for every class. Classes above the band are 100, classes inside it are
 classes below it are 0. The summary reports the threshold, band, and full/mixed/off counts; the
 combo line reports the weighted combos and the share of all 1326 combos. Changing the role,
 button, stack, or blinds re-resolves the computed prior. Choosing <strong>Chart</strong> applies an exact
-baseline; painting or importing switches the source to <strong>Manual</strong> and keeps the computed range
-one click away.</p>
+baseline and reveals the chart selector; painting or importing switches the source to <strong>Manual</strong>
+and keeps the computed range one click away. The source buttons are the only switch: the chart
+selector is absent unless Chart is active.</p>
 <p>The grid’s percentage is an <strong>inclusion weight</strong>, not a share of the range. A cell reading 100%
 means the class is always included; the Share display shows how much of the range that class is.
 Painting a cell dispatches a weight change for that class at the selected node. Import parses the
