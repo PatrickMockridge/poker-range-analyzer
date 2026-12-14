@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-752dd7b9.js";
+            window.path_to_searchindex_js = "searchindex-9e247d7d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-6fcfb742.js"></script>
+        <script src="toc-da29c377.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -1791,6 +1791,11 @@ is not 1. This is the scale invariance from Chapter 4.</p>
 <p>and similarly for medium, draw, and air. The app computes composition directly from the belief
 weights. It is not a Monte Carlo estimate and it has no confidence interval. The equity is
 sampled; the composition is arithmetic. Do not read a sampling interval into a composition bar.</p>
+<p><strong>Coverage</strong> is the same arithmetic applied to a hypothetical next card. For each unseen card,
+the app adds it to the board, re-evaluates every weighted combo, and sums the mass that improves,
+makes two pair or better, makes a pair, or completes a draw. The shares are exact for Hold’em;
+Omaha and draw use a deterministic sample of the active range and say how many combos they used.
+Coverage is a per-card projection, not a CDF and not an equity interval.</p>
 <p>The bucket labels are the app’s coarse summary:</p>
 <div class="table-wrapper">
 <table>
@@ -2537,7 +2542,10 @@ the Range tab opens that seat’s starting range. There is no rename control.</l
 The profiles are descriptions, not solvers: balanced, tight, lag, passive, station, and
 bluffy.</li>
 <li>Open the same starting-range editor directly with
-<span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>.</li>
+<span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>. The starting-range
+column labels the source (<strong>Computed</strong>, <strong>Chart</strong>, or <strong>Manual</strong>). A newly added seat receives
+a computed prior for its assigned position; changing the button, stack, or blinds re-resolves
+computed priors, while manual and chart ranges keep their weights.</li>
 <li>Remove a seat with <span class="ui" data-control="analyzer.setup.remove-seat">Remove</span>, or
 add one with <span class="ui" data-control="analyzer.setup.add-seat">+ Add player</span>.</li>
 <li>In the seat strip above the table, select the acting or focused seat with
@@ -2617,8 +2625,18 @@ range before the selected action, or <span class="ui" data-control="analyzer.ran
 to see it after.</li>
 <li>The <span class="ui" data-control="analyzer.range.grid">grid</span> shows one weighted cell
 per starting hand class. The notation below it lists the combos behind the class.</li>
-<li>Choose a starting baseline with <span class="ui" data-control="analyzer.range.preset">Preset</span>
-when you want a known chart instead of a blank range.</li>
+<li>Choose the starting-range source with
+<span class="ui" data-control="analyzer.range.prior-kind">Computed / Chart / Manual</span>.
+<strong>Computed</strong> derives a frequency-weighted range from the seat’s position, preflop role, and
+stack; <strong>Chart</strong> applies one of the ten-handed baselines; <strong>Manual</strong> lets you paint or import.
+With Computed selected, set the role with
+<span class="ui" data-control="analyzer.range.prior-role">Preflop role</span>.</li>
+<li>Switch the grid between inclusion weight and share of range with
+<span class="ui" data-control="analyzer.range.display-mode">Frequency / Share</span>. A cell
+reading 100% means the class is always included; its share tells you how much of the range it
+is.</li>
+<li>Choose a starting baseline with <span class="ui" data-control="analyzer.range.preset">Chart</span>
+when you want a known chart instead of the computed baseline.</li>
 </ol>
 <h3 id="paint-weights"><a class="header" href="#paint-weights">Paint weights</a></h3>
 <ol>
@@ -2657,7 +2675,12 @@ weights are not shares, so 50 means half the normal density. The app reweights t
 by the recorded action and the Profile trust to make the posterior. Omaha Hi-Lo scores high and
 low from the same hands; there is no separate low range.</p>
 <ol>
-<li>Start from <span class="ui" data-control="variant.range.preset">Preset</span>, or use the
+<li>Choose the starting-range source with
+<span class="ui" data-control="variant.range.prior-kind">Computed / Chart / Manual</span>.
+<strong>Computed</strong> derives a frequency-weighted pattern range from the seat’s position, role, and
+stack; with Computed selected, set the role with
+<span class="ui" data-control="variant.range.prior-role">Preflop role</span>. Start from
+<span class="ui" data-control="variant.range.preset">Preset</span>, or use the
 advanced notation editor: type into
 <span class="ui" data-control="variant.range.notation">Notation</span> and press
 <span class="ui" data-control="variant.range.apply-notation">Replace starting range</span>.</li>
@@ -2687,8 +2710,18 @@ and commit it with <span class="ui" data-control="variant.range.apply-manual">Se
   <figcaption>The Range tab. Prior and Posterior show the range before and after the selected action; the grid, notation editor, and source controls all describe the same range.</figcaption>
 </figure>
 <h2 id="what-the-app-did-2"><a class="header" href="#what-the-app-did-2">What the app did</a></h2>
-<p>Painting a cell dispatches a weight change for that class at the selected node. Import parses
-the notation, reports errors without changing the range, and applies only a valid parse. The
+<p><strong>Computed</strong> is the default source. The app builds a chart-derived class order, uses the seat’s
+position, preflop role, and stack-in-big-blinds to set a threshold and a mix band, and writes a
+frequency for every class. Classes above the band are 100, classes inside it are partial, and
+classes below it are 0. The summary reports the threshold, band, and full/mixed/off counts; the
+combo line reports the weighted combos and the share of all 1326 combos. Changing the role,
+button, stack, or blinds re-resolves the computed prior. Choosing <strong>Chart</strong> applies an exact
+baseline; painting or importing switches the source to <strong>Manual</strong> and keeps the computed range
+one click away.</p>
+<p>The grid’s percentage is an <strong>inclusion weight</strong>, not a share of the range. A cell reading 100%
+means the class is always included; the Share display shows how much of the range that class is.
+Painting a cell dispatches a weight change for that class at the selected node. Import parses the
+notation, reports errors without changing the range, and applies only a valid parse. The posterior
 source switch does not rewrite weights: it changes which range the next action uses, so you can
 keep a manual pin and switch back to the model without losing either.</p>
 <p>Variant rows are stored as pattern entries. Adding a pattern that is already present updates
@@ -2702,12 +2735,18 @@ the likelihood of the action under the player’s profile and the trust level.</
 <li>Load the semi-bluff example on the Range tab.</li>
 <li>Select the flop bet in the timeline and compare Prior with Posterior.</li>
 <li>Set Source to Carry, then back to Model; watch the posterior change without painting anything.</li>
+<li>On the starting range, change the preflop role from Open to 3-bet and watch the combos and
+mixed classes fall. Switch the grid to Share and compare a class’s inclusion weight with its
+share of the range.</li>
 <li>Copy the notation, clear the range, and paste it back with Merge ticked.</li>
 </ol>
 <h2 id="common-mistakes-2"><a class="header" href="#common-mistakes-2">Common mistakes</a></h2>
 <ul>
-<li><strong>Painting while the grid is read-only.</strong> A Model or Carry source is computed; switch the
-source to Pinned or edit the starting range instead.</li>
+<li><strong>Reading 100% as “100% of hands”.</strong> A cell weight is the class’s inclusion frequency. Use the
+Share display or the combo line for the share of the range.</li>
+<li><strong>Painting while the grid is read-only.</strong> A Model or Carry posterior is computed; switch the
+posterior source to Pinned or edit the starting range instead. Painting a computed starting
+range intentionally converts it to Manual.</li>
 <li><strong>Expecting Merge to overwrite.</strong> Merge adds; Import replaces.</li>
 <li><strong>Confusing the two grids.</strong> Prior is the range entering the action; Posterior is the range
 leaving it.</li>
@@ -2815,7 +2854,7 @@ compare the Composition tab’s draw-count distribution.</li>
 <li><a href="#5-card-draw-predraw-draw-and-postdraw">5-card draw: predraw, draw, and postdraw</a></li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="read-the-range-and-composition-tabs"><a class="header" href="#read-the-range-and-composition-tabs">Read the Range and Composition tabs</a></h1>
+<h1 id="read-the-range-composition-and-coverage-tabs"><a class="header" href="#read-the-range-composition-and-coverage-tabs">Read the Range, Composition, and Coverage tabs</a></h1>
 <p>The Range tab shows which hands remain. The Composition tab rolls the same hands into four
 buckets so you can see the shape of a range at a glance: value, medium, draw, and air. Use them
 together: the grid gives detail, composition gives the summary.</p>
@@ -2824,8 +2863,8 @@ together: the grid gives detail, composition gives the summary.</p>
 <h2 id="do-this-4"><a class="header" href="#do-this-4">Do this</a></h2>
 <ol>
 <li>Choose an inspector tab with
-<span class="ui" data-control="analyzer.inspector.tab">Range / Composition / Profile / Equity / EV / Pots</span>.
-The variant analyzers use <span class="ui" data-control="variant.inspector.tab">the same six tabs</span>.</li>
+<span class="ui" data-control="analyzer.inspector.tab">Range / Composition / Profile / Equity / EV / Pots / Coverage</span>.
+The variant analyzers use <span class="ui" data-control="variant.inspector.tab">the same seven tabs</span>.</li>
 <li>Select an action in the timeline to set the node. Both tabs now describe the range at that
 point in the hand.</li>
 <li>On <strong>Range</strong>, read the combo count and the node badges. A node summary tells you how many
@@ -2835,6 +2874,13 @@ The assumption line names the profile and trust that produced the posterior.</li
 <li>Read the kept and dropped lists. They name the classes that gained or lost the most weight.</li>
 <li>Warnings call out degenerate assumptions, such as a range with no value hands or a board that
 removes most of a range.</li>
+<li>On <strong>Coverage</strong>, choose the question you want to ask with
+<span class="ui" data-control="coverage.metric">Metric</span>: how often the next card
+improves the range, makes two pair or better, makes a pair or better, or completes a draw.
+Hold’em and Omaha show a 13×4 card grid for the next board card; draw shows replacement cards.
+The table repeats the exact shares, and a sampled Omaha or draw run states how many combos it
+used. A running job can be stopped with
+<span class="ui" data-control="coverage.cancel">Cancel</span>.</li>
 </ol>
 <figure class="screenshot">
   <img src="images/app/04-composition-tab.png" alt="The Composition tab showing value, medium, draw, and air bars before and after an action." />
@@ -2848,10 +2894,20 @@ changes the buckets. Painting the grid changes the prior, and the next action’
 computed from it.</p>
 <p>For Omaha the four buckets split high and low. For draw the draw tab also shows the public
 draw-count distribution, so you can compare the hands that drew zero, one, two, or three cards.</p>
+<p>Coverage is a second projection of the same range. For each unseen card, the app re-evaluates
+every weighted combo with that card added and sums the mass that improves, makes a strong hand,
+makes a pair, or completes a draw. The board-connection row answers the reverse question: how
+much of the range already holds each board rank and suit. Draw has no public board, so its
+Coverage tab asks which replacement card improves the range. Omaha is stride-sampled and says so.</p>
+<figure class="screenshot">
+  <img src="images/app/09-coverage-tab.png" alt="The Coverage tab showing a 13-by-4 grid of next cards coloured by how often they improve the range." />
+  <figcaption>Coverage. Each of the 52 cards shows the share of the current range that improves, makes a strong hand, or connects with the board; the table repeats the exact numbers.</figcaption>
+</figure>
 <p>The four bucket shares are <strong>not</strong> a CDF. Range advantage is a first-order stochastic dominance
 statement and nut advantage is mass in the top tail; both are defined in
 <a href="#ranges-as-distributions">Ranges as distributions</a>. The app shows bucket shares as a
-coarse proxy and does not display a CDF or a threshold selector.</p>
+coarse proxy and does not display a CDF or a threshold selector. Coverage is a per-card share,
+not a CDF.</p>
 <h2 id="try-it-4"><a class="header" href="#try-it-4">Try it</a></h2>
 <ol>
 <li>Open the example on Composition and note which bucket dominates.</li>
@@ -3379,6 +3435,22 @@ after the evidence. The analyzer’s entire value comes from making that sentenc
 </div>
 <p>The default for preflop, predraw, and the draw round is <strong>Carry</strong>. The default for postflop
 streets is <strong>Model</strong>. You can switch any action’s source in the Range tab.</p>
+<h3 id="where-the-prior-comes-from"><a class="header" href="#where-the-prior-comes-from">Where the prior comes from</a></h3>
+<p>The default starting range is <strong>computed</strong>, not painted. The app orders the 169 classes by how
+often the baseline charts include them, with the preflop strength percentile as a small
+tie-breaker. Position, preflop role (open, defend, 3-bet), and stack depth then set a threshold
+and a mix band:</p>
+<pre><code>frequency(class) = smoothstep((orderPosition − threshold) / band + 0.5)
+</code></pre>
+<p>Strong classes receive 100, boundary classes receive a partial frequency, and weak classes
+receive 0. Each source chart calibrates the threshold so the computed range has the same breadth
+as the chart at 100 big blinds; stack depth shifts the threshold and band slightly. This is a
+transparent baseline, not a solver, and the Range tab labels it <code>model v1</code> and shows the
+threshold, band, full/mixed/off counts, combos, and share of all 1326 combos.</p>
+<p>The Chart source still applies an exact baseline. Manual editing (painting or notation) switches
+the seat to a manual prior and leaves the computed model one click away. Changes to the button,
+stack, blinds, seat count, or variant re-resolve computed priors; manual, chart, and scenario
+priors keep the weights you gave them. That is the <code>L-PRIOR</code> guarantee.</p>
 <p>Charts are useful because they encode a baseline. If the button opens with a known range, the
 action line can use that chart instead of asking the model to infer it. Manual pins are the
 escape hatch: you can paste notation or paint classes after watching the player for an hour.
@@ -3475,7 +3547,9 @@ see which conclusions survive. A conclusion that only holds at trust 100% and ag
 specific profile is fragile. A conclusion that survives a range of assumptions is robust.</p>
 <h2 id="a-practical-workflow"><a class="header" href="#a-practical-workflow">A practical workflow</a></h2>
 <ol>
-<li>Start with a credible prior: a preset chart or a range you have observed.</li>
+<li>Start with a credible prior: the computed opening range, a preset chart, or a range you have
+observed. The computed prior is frequency-weighted; check its role, stack, and mixed classes
+before trusting it.</li>
 <li>Record the action line, using Carry for early streets and Model for postflop actions.</li>
 <li>Read the Range tab: what is left? Is it wider or narrower than you expected?</li>
 <li>Read the Composition tab: is the range value-heavy, draw-heavy, or air-heavy?</li>
@@ -10069,7 +10143,12 @@ blend, not a temperature.</p>
 the assumptions and limits that matter most for the book’s conclusions.</p>
 <h2 id="ranges"><a class="header" href="#ranges">Ranges</a></h2>
 <ul>
-<li>A starting range is a prior. It is supplied by a preset, a chart, or the user.</li>
+<li>A starting range is a prior. The default is a chart-calibrated, frequency-weighted computation
+from position, role, and stack depth. A preset chart, a manual range, or a scenario range can
+replace it. The computed model is a transparent baseline, not a solver.</li>
+<li>Coverage is a projection of the current range onto the next card. Hold’em is exact; Omaha and
+draw stride-sample the active range and report the sample size. Draw has no public board, so
+its coverage is a replacement-card improvement view.</li>
 <li>The posterior is conditioned on the recorded actions and the selected profiles.</li>
 <li>Each seat is conditioned on its own actions and the public cards. Beliefs are updated
 independently, not as a strategic equilibrium.</li>

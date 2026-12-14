@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-752dd7b9.js";
+            window.path_to_searchindex_js = "../searchindex-9e247d7d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6fcfb742.js"></script>
+        <script src="../toc-da29c377.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -211,6 +211,11 @@ is not 1. This is the scale invariance from Chapter 4.</p>
 <p>and similarly for medium, draw, and air. The app computes composition directly from the belief
 weights. It is not a Monte Carlo estimate and it has no confidence interval. The equity is
 sampled; the composition is arithmetic. Do not read a sampling interval into a composition bar.</p>
+<p><strong>Coverage</strong> is the same arithmetic applied to a hypothetical next card. For each unseen card,
+the app adds it to the board, re-evaluates every weighted combo, and sums the mass that improves,
+makes two pair or better, makes a pair, or completes a draw. The shares are exact for Hold’em;
+Omaha and draw use a deterministic sample of the active range and say how many combos they used.
+Coverage is a per-card projection, not a CDF and not an equity interval.</p>
 <p>The bucket labels are the app’s coarse summary:</p>
 <div class="table-wrapper">
 <table>

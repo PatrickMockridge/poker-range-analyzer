@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Read the Range and Composition tabs - Ranges Are Beliefs: A Poker Strategy Companion</title>
+        <title>Read the Range, Composition, and Coverage tabs - Ranges Are Beliefs: A Poker Strategy Companion</title>
 
 
         <!-- Custom HTML head -->
@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-752dd7b9.js";
+            window.path_to_searchindex_js = "../searchindex-9e247d7d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6fcfb742.js"></script>
+        <script src="../toc-da29c377.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -181,7 +181,7 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="read-the-range-and-composition-tabs"><a class="header" href="#read-the-range-and-composition-tabs">Read the Range and Composition tabs</a></h1>
+                        <h1 id="read-the-range-composition-and-coverage-tabs"><a class="header" href="#read-the-range-composition-and-coverage-tabs">Read the Range, Composition, and Coverage tabs</a></h1>
 <p>The Range tab shows which hands remain. The Composition tab rolls the same hands into four
 buckets so you can see the shape of a range at a glance: value, medium, draw, and air. Use them
 together: the grid gives detail, composition gives the summary.</p>
@@ -190,8 +190,8 @@ together: the grid gives detail, composition gives the summary.</p>
 <h2 id="do-this"><a class="header" href="#do-this">Do this</a></h2>
 <ol>
 <li>Choose an inspector tab with
-<span class="ui" data-control="analyzer.inspector.tab">Range / Composition / Profile / Equity / EV / Pots</span>.
-The variant analyzers use <span class="ui" data-control="variant.inspector.tab">the same six tabs</span>.</li>
+<span class="ui" data-control="analyzer.inspector.tab">Range / Composition / Profile / Equity / EV / Pots / Coverage</span>.
+The variant analyzers use <span class="ui" data-control="variant.inspector.tab">the same seven tabs</span>.</li>
 <li>Select an action in the timeline to set the node. Both tabs now describe the range at that
 point in the hand.</li>
 <li>On <strong>Range</strong>, read the combo count and the node badges. A node summary tells you how many
@@ -201,6 +201,13 @@ The assumption line names the profile and trust that produced the posterior.</li
 <li>Read the kept and dropped lists. They name the classes that gained or lost the most weight.</li>
 <li>Warnings call out degenerate assumptions, such as a range with no value hands or a board that
 removes most of a range.</li>
+<li>On <strong>Coverage</strong>, choose the question you want to ask with
+<span class="ui" data-control="coverage.metric">Metric</span>: how often the next card
+improves the range, makes two pair or better, makes a pair or better, or completes a draw.
+Hold’em and Omaha show a 13×4 card grid for the next board card; draw shows replacement cards.
+The table repeats the exact shares, and a sampled Omaha or draw run states how many combos it
+used. A running job can be stopped with
+<span class="ui" data-control="coverage.cancel">Cancel</span>.</li>
 </ol>
 <figure class="screenshot">
   <img src="../images/app/04-composition-tab.png" alt="The Composition tab showing value, medium, draw, and air bars before and after an action." />
@@ -214,10 +221,20 @@ changes the buckets. Painting the grid changes the prior, and the next action’
 computed from it.</p>
 <p>For Omaha the four buckets split high and low. For draw the draw tab also shows the public
 draw-count distribution, so you can compare the hands that drew zero, one, two, or three cards.</p>
+<p>Coverage is a second projection of the same range. For each unseen card, the app re-evaluates
+every weighted combo with that card added and sums the mass that improves, makes a strong hand,
+makes a pair, or completes a draw. The board-connection row answers the reverse question: how
+much of the range already holds each board rank and suit. Draw has no public board, so its
+Coverage tab asks which replacement card improves the range. Omaha is stride-sampled and says so.</p>
+<figure class="screenshot">
+  <img src="../images/app/09-coverage-tab.png" alt="The Coverage tab showing a 13-by-4 grid of next cards coloured by how often they improve the range." />
+  <figcaption>Coverage. Each of the 52 cards shows the share of the current range that improves, makes a strong hand, or connects with the board; the table repeats the exact numbers.</figcaption>
+</figure>
 <p>The four bucket shares are <strong>not</strong> a CDF. Range advantage is a first-order stochastic dominance
 statement and nut advantage is mass in the top tail; both are defined in
 <a href="../math/ranges-as-distributions.html">Ranges as distributions</a>. The app shows bucket shares as a
-coarse proxy and does not display a CDF or a threshold selector.</p>
+coarse proxy and does not display a CDF or a threshold selector. Coverage is a per-card share,
+not a CDF.</p>
 <h2 id="try-it"><a class="header" href="#try-it">Try it</a></h2>
 <ol>
 <li>Open the example on Composition and note which bucket dominates.</li>

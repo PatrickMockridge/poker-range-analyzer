@@ -36,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-752dd7b9.js";
+            window.path_to_searchindex_js = "../searchindex-9e247d7d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-6fcfb742.js"></script>
+        <script src="../toc-da29c377.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -186,7 +186,12 @@
 the assumptions and limits that matter most for the book’s conclusions.</p>
 <h2 id="ranges"><a class="header" href="#ranges">Ranges</a></h2>
 <ul>
-<li>A starting range is a prior. It is supplied by a preset, a chart, or the user.</li>
+<li>A starting range is a prior. The default is a chart-calibrated, frequency-weighted computation
+from position, role, and stack depth. A preset chart, a manual range, or a scenario range can
+replace it. The computed model is a transparent baseline, not a solver.</li>
+<li>Coverage is a projection of the current range onto the next card. Hold’em is exact; Omaha and
+draw stride-sample the active range and report the sample size. Draw has no public board, so
+its coverage is a replacement-card improvement view.</li>
 <li>The posterior is conditioned on the recorded actions and the selected profiles.</li>
 <li>Each seat is conditioned on its own actions and the public cards. Beliefs are updated
 independently, not as a strategic equilibrium.</li>
