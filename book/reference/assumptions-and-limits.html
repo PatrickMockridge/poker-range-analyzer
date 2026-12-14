@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-6ea18425.js";
+            window.path_to_searchindex_js = "../searchindex-c1ed43e3.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-da29c377.js"></script>
@@ -187,11 +187,15 @@ the assumptions and limits that matter most for the book’s conclusions.</p>
 <h2 id="ranges"><a class="header" href="#ranges">Ranges</a></h2>
 <ul>
 <li>A starting range is a prior. The default is a chart-calibrated, frequency-weighted computation
-from position, role, and stack depth. A preset chart, a manual range, or a scenario range can
-replace it. The computed model is a transparent baseline, not a solver.</li>
-<li>Coverage is a projection of the current range onto the next card. Hold’em is exact; Omaha and
-draw stride-sample the active range and report the sample size. Draw has no public board, so
-its coverage is a replacement-card improvement view.</li>
+from position, role, and stack depth. A chart basis derives a frequency-weighted tapered range
+from the chart’s exact support; a manual range or a scenario range can also supply the prior.
+The computed model is a transparent baseline, not a solver.</li>
+<li>Coverage is a projection of one range onto the next card. The range is the selected action
+node’s posterior when an action is selected, otherwise the current range. All three games use
+one background coverage job. Hold’em is exact; Omaha and draw stride-sample the active range and
+report the sample size. Draw has no public board, so its coverage is a replacement-card
+improvement view. A seat’s known fixed hand blocks candidate cards but is not removed from its
+own range.</li>
 <li>The posterior is conditioned on the recorded actions and the selected profiles.</li>
 <li>Each seat is conditioned on its own actions and the public cards. Beliefs are updated
 independently, not as a strategic equilibrium.</li>

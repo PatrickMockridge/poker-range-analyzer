@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-6ea18425.js";
+            window.path_to_searchindex_js = "../searchindex-c1ed43e3.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-da29c377.js"></script>
@@ -218,8 +218,8 @@ profiles, and the selected tab, and it increments the scenario nonce so any in-f
 EV result from the previous hand is ignored.</p>
 <p>The URL changes to the example query (plus any presentation overrides from the link), so a
 reload reproduces the same hand.</p>
-<h2 id="the-six-inspector-tabs"><a class="header" href="#the-six-inspector-tabs">The six inspector tabs</a></h2>
-<p>The right column answers six different questions about the same hand.</p>
+<h2 id="the-seven-inspector-tabs"><a class="header" href="#the-seven-inspector-tabs">The seven inspector tabs</a></h2>
+<p>The right column answers seven different questions about the same hand.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -232,6 +232,7 @@ reload reproduces the same hand.</p>
 <tr><td>Equity</td><td>How often does each player win, and how does the pot settle?</td></tr>
 <tr><td>EV</td><td>What is each legal action worth on this street?</td></tr>
 <tr><td>Pots</td><td>How are contributions, side pots, and returns built?</td></tr>
+<tr><td>Coverage</td><td>Which cards improve or connect with the selected range?</td></tr>
 </tbody>
 </table>
 </div>
@@ -245,8 +246,8 @@ Then change the appearance and confirm the data colors and card faces stay legib
 <ul>
 <li><strong>Typing an example id into the page path.</strong> Examples are selected by the <code>example</code> query
 parameter or the picker, not by a file path.</li>
-<li><strong>Expecting a slow job to survive a new hand.</strong> Loading a scenario cancels equity and EV work
-from the previous scenario by generation.</li>
+<li><strong>Expecting a slow job to survive a new hand.</strong> Loading a scenario cancels equity, EV, and
+coverage work from the previous scenario by generation.</li>
 <li><strong>Changing precision after a run.</strong> The result already on screen was produced at the old
 precision; rerun to apply the new one.</li>
 </ul>

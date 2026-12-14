@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-6ea18425.js";
+            window.path_to_searchindex_js = "../searchindex-c1ed43e3.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-da29c377.js"></script>
@@ -217,9 +217,9 @@ and session reproduce the same cards.</li>
 engine act for you, or leave it off and act yourself.</li>
 <li>Control the pace with <span class="ui" data-control="sim.toolbar.speed">Speed</span>.</li>
 <li>Toggle opponent cards with <span class="ui" data-control="sim.toolbar.show-hands">Show cards / Hide cards</span>.</li>
-<li>Use <span class="ui" data-control="sim.toolbar.next">Next hand</span> after a result, or
-<span class="ui" data-control="sim.toolbar.new-session">New session</span> to reset the
-stacks and seat settings.</li>
+<li>Use <span class="ui" data-control="sim.next-hand">Next hand</span> after a result, or
+<span class="ui" data-control="sim.setup.toggle">New session</span> to reset the stacks and
+seat settings.</li>
 <li>If a session error appears, read it and press
 <span class="ui" data-control="sim.toolbar.dismiss-error">Dismiss</span>.</li>
 </ol>
@@ -257,8 +257,8 @@ the hand in the analyzer with opponent cards hidden. This is the default and the
 review.</li>
 <li>Press <span class="ui" data-control="sim.result.review-revealed">Review revealed</span> to
 open the same hand with the opponent cards shown as display-only cards.</li>
-<li>Use <span class="ui" data-control="sim.result.next">Next hand</span> or
-<span class="ui" data-control="sim.result.new-session">New session</span>.</li>
+<li>Use <span class="ui" data-control="sim.next-hand">Next hand</span> or
+<span class="ui" data-control="sim.setup.toggle">New session</span>.</li>
 </ol>
 <h2 id="history"><a class="header" href="#history">History</a></h2>
 <ol>
@@ -282,7 +282,9 @@ do for a book scenario. The difference is that you built the hand by playing it.
 <p>The simulator is a second reducer over a seeded session. It deals from the seed, asks the
 engine for each opponent’s action, and converts the completed hand into a validated review
 scenario. The review path compiles that scenario and loads it like any other example, so the
-analyzer never needs a second state model.</p>
+analyzer never needs a second state model. Each simulated hand starts every seat from the
+computed model prior for its variant and position; simulator hands do not use hand-painted,
+chart, or saved manual prior overrides.</p>
 <p>The hidden review is the teaching mode: you see the action line, the board, and the ranges, but
 not the cards. Reveal is a separate display-only state that the equity and belief engines ignore.</p>
 <h2 id="try-it"><a class="header" href="#try-it">Try it</a></h2>

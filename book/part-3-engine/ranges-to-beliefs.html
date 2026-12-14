@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-6ea18425.js";
+            window.path_to_searchindex_js = "../searchindex-c1ed43e3.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-da29c377.js"></script>
@@ -213,10 +213,13 @@ receive 0. Each source chart calibrates the threshold so the computed range has 
 as the chart at 100 big blinds; stack depth shifts the threshold and band slightly. This is a
 transparent baseline, not a solver, and the Range tab labels it <code>model v1</code> and shows the
 threshold, band, full/mixed/off counts, combos, and share of all 1326 combos.</p>
-<p>The Chart source still applies an exact baseline. Manual editing (painting or notation) switches
-the seat to a manual prior and leaves the computed model one click away. Changes to the button,
-stack, blinds, seat count, or variant re-resolve computed priors; manual, chart, and scenario
-priors keep the weights you gave them. That is the <code>L-PRIOR</code> guarantee.</p>
+<p>The Chart basis is analogue too: it keeps the chart’s exact support, preserves authored <code>:NN</code>
+weights, and applies a boundary taper so the strongest supported classes are full and the edge
+of the support is partial. There is no binary 100/0 Chart range. Manual editing (painting or
+notation) switches the seat to a manual prior while keeping the role, versus, chart id, and
+manual weights in the same <code>PriorState</code> record, so switching back restores them. Changes to the
+button, stack, blinds, seat count, or variant re-derive the range from the current inputs rather
+than rewriting stored copies. That is the <code>L-PRIOR</code> and <code>L-ONE</code> guarantee.</p>
 <p>Charts are useful because they encode a baseline. If the button opens with a known range, the
 action line can use that chart instead of asking the model to infer it. Manual pins are the
 escape hatch: you can paste notation or paint classes after watching the player for an hour.

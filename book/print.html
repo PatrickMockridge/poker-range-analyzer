@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "coal";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-6ea18425.js";
+            window.path_to_searchindex_js = "searchindex-c1ed43e3.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-da29c377.js"></script>
@@ -277,7 +277,7 @@ the shape of the distribution: strong hands, medium hands, draws, and air.</p>
 frequency. Each action then changes the mix of buckets that remains. That is the engine of
 everything in this book.</p>
 <h2 id="what-the-analyzer-shows"><a class="header" href="#what-the-analyzer-shows">What the analyzer shows</a></h2>
-<p>The app has six inspector tabs. They answer six different questions:</p>
+<p>The app has seven inspector tabs. They answer seven different questions:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -290,6 +290,7 @@ everything in this book.</p>
 <tr><td>Equity</td><td>If the ranges went to showdown, how often does each player win and how does the pot settle?</td></tr>
 <tr><td>EV</td><td>What is each legal action worth on this street, including fold equity?</td></tr>
 <tr><td>Pots</td><td>Where did the chips go: main pot, side pots, returns, and dead money?</td></tr>
+<tr><td>Coverage</td><td>Which next or replacement cards improve or connect with this range?</td></tr>
 </tbody>
 </table>
 </div>
@@ -2473,8 +2474,8 @@ profiles, and the selected tab, and it increments the scenario nonce so any in-f
 EV result from the previous hand is ignored.</p>
 <p>The URL changes to the example query (plus any presentation overrides from the link), so a
 reload reproduces the same hand.</p>
-<h2 id="the-six-inspector-tabs"><a class="header" href="#the-six-inspector-tabs">The six inspector tabs</a></h2>
-<p>The right column answers six different questions about the same hand.</p>
+<h2 id="the-seven-inspector-tabs"><a class="header" href="#the-seven-inspector-tabs">The seven inspector tabs</a></h2>
+<p>The right column answers seven different questions about the same hand.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -2487,6 +2488,7 @@ reload reproduces the same hand.</p>
 <tr><td>Equity</td><td>How often does each player win, and how does the pot settle?</td></tr>
 <tr><td>EV</td><td>What is each legal action worth on this street?</td></tr>
 <tr><td>Pots</td><td>How are contributions, side pots, and returns built?</td></tr>
+<tr><td>Coverage</td><td>Which cards improve or connect with the selected range?</td></tr>
 </tbody>
 </table>
 </div>
@@ -2500,8 +2502,8 @@ Then change the appearance and confirm the data colors and card faces stay legib
 <ul>
 <li><strong>Typing an example id into the page path.</strong> Examples are selected by the <code>example</code> query
 parameter or the picker, not by a file path.</li>
-<li><strong>Expecting a slow job to survive a new hand.</strong> Loading a scenario cancels equity and EV work
-from the previous scenario by generation.</li>
+<li><strong>Expecting a slow job to survive a new hand.</strong> Loading a scenario cancels equity, EV, and
+coverage work from the previous scenario by generation.</li>
 <li><strong>Changing precision after a run.</strong> The result already on screen was produced at the old
 precision; rerun to apply the new one.</li>
 </ul>
@@ -2535,17 +2537,17 @@ and choose who has the button with <span class="ui" data-control="analyzer.setup
 </ol>
 <h3 id="build-the-seats"><a class="header" href="#build-the-seats">Build the seats</a></h3>
 <ol>
-<li>Select a player with <span class="ui" data-control="analyzer.setup.edit-seat">Player</span>;
-the Range tab opens that seat’s starting range. There is no rename control.</li>
 <li>Change a stack with <span class="ui" data-control="analyzer.setup.stack">Stack</span>.</li>
 <li>Choose an opponent model with <span class="ui" data-control="analyzer.setup.profile">Profile</span>.
 The profiles are descriptions, not solvers: balanced, tight, lag, passive, station, and
-bluffy.</li>
-<li>Open the same starting-range editor directly with
+bluffy. Profile assignment lives here once; the Profile tab shows the assigned profile and
+edits its frequencies.</li>
+<li>Open a seat’s starting-range editor with
 <span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>. The starting-range
-column labels the source (<strong>Computed</strong>, <strong>Chart</strong>, or <strong>Manual</strong>). A newly added seat receives
-a computed prior for its assigned position; changing the button, stack, or blinds re-resolves
-computed priors, while manual and chart ranges keep their weights.</li>
+column labels the source (<strong>Computed</strong>, <strong>Chart</strong>, <strong>Manual</strong>, or <strong>Scenario</strong>). A newly added
+seat receives a computed prior for its assigned position; changing the button, stack, or
+blinds re-derives computed priors, while manual, chart, and scenario inputs are preserved in
+the single prior state.</li>
 <li>Remove a seat with <span class="ui" data-control="analyzer.setup.remove-seat">Remove</span>, or
 add one with <span class="ui" data-control="analyzer.setup.add-seat">+ Add player</span>.</li>
 <li>In the seat strip above the table, select the acting or focused seat with
@@ -2569,12 +2571,15 @@ JSON; import validates the spot before replacing the table.</li>
 loaded scenario may pin the hero’s hand; press <span class="ui" data-control="hero.unlock">Unlock</span>
 to edit it, and <span class="ui" data-control="hero.remove-card">remove</span> a card you no
 longer want.</li>
-<li>The card popover opens from <span class="ui" data-control="card-picker.trigger">a card slot</span>.
-Choose any of the 52 cards with <span class="ui" data-control="card-picker.card">card</span>.
-Cards already used elsewhere are disabled.</li>
+<li>The card popover opens from the slot trigger. Choose any of the 52 cards with
+<span class="ui" data-control="hero.choose-card">card</span> while completing an empty hand;
+when a partially locked hand still has empty slots, choosing a card uses
+<span class="ui" data-control="hero.replace-card">replace card</span>. Cards already used
+elsewhere are disabled.</li>
 <li>Deal the board with <span class="ui" data-control="analyzer.board.add-flop">Add flop</span>,
 <span class="ui" data-control="analyzer.board.add-turn">Add turn</span>, and
-<span class="ui" data-control="analyzer.board.add-river">Add river</span>. Remove a card with
+<span class="ui" data-control="analyzer.board.add-river">Add river</span>. Choose a board card
+with <span class="ui" data-control="analyzer.board.choose-card">card</span>, remove one with
 <span class="ui" data-control="analyzer.board.remove-card">remove card</span>, or clear the
 board with <span class="ui" data-control="analyzer.board.clear">Clear</span>.</li>
 </ol>
@@ -2623,12 +2628,13 @@ at an action.</p>
 <li>Choose <span class="ui" data-control="analyzer.range.grid-mode">Prior</span> to see the
 range before the selected action, or <span class="ui" data-control="analyzer.range.grid-mode">Posterior</span>
 to see it after.</li>
-<li>The <span class="ui" data-control="analyzer.range.grid">grid</span> shows one weighted cell
+<li>The <span class="ui" data-control="range.grid.manual-cell">grid</span> shows one weighted cell
 per starting hand class. The notation below it lists the combos behind the class.</li>
 <li>Choose the starting-range source with
 <span class="ui" data-control="analyzer.range.prior-kind">Computed / Chart / Manual</span>.
 <strong>Computed</strong> derives a frequency-weighted range from the seat’s position, preflop role, and
-stack; <strong>Chart</strong> applies one of the ten-handed baselines; <strong>Manual</strong> lets you paint or import.
+stack; <strong>Chart</strong> derives a frequency-weighted range from one of the ten-handed baselines’
+exact support with a boundary taper; <strong>Manual</strong> lets you paint or import.
 With Computed selected, set the role with
 <span class="ui" data-control="analyzer.range.prior-role">Preflop role</span>.</li>
 <li>Switch the grid between inclusion weight and share of range with
@@ -2656,7 +2662,8 @@ The 169 cells share one family; the same gesture works on every cell.</li>
 <strong>Model</strong> reweights by the profile, <strong>Carry</strong> keeps the previous range, <strong>Chart</strong> applies a
 preset, and <strong>Pinned range</strong> keeps a manual edit.</li>
 <li>When the source is Chart, choose the chart with
-<span class="ui" data-control="analyzer.range.chart">Chart</span>.</li>
+<span class="ui" data-control="analyzer.range.chart">Chart</span>. Chart widths are
+frequency-weighted from the chart support with a boundary taper, not binary 100/0.</li>
 </ol>
 <h3 id="import-and-export-notation"><a class="header" href="#import-and-export-notation">Import and export notation</a></h3>
 <ol>
@@ -2717,10 +2724,12 @@ position, preflop role, and stack-in-big-blinds to set a threshold and a mix ban
 frequency for every class. Classes above the band are 100, classes inside it are partial, and
 classes below it are 0. The summary reports the threshold, band, and full/mixed/off counts; the
 combo line reports the weighted combos and the share of all 1326 combos. Changing the role,
-button, stack, or blinds re-resolves the computed prior. Choosing <strong>Chart</strong> applies an exact
-baseline and reveals the chart selector; painting or importing switches the source to <strong>Manual</strong>
-and keeps the computed range one click away. The source buttons are the only switch: the chart
-selector is absent unless Chart is active.</p>
+button, stack, or blinds re-derives the computed prior without rewriting stored inputs. Choosing
+<strong>Chart</strong> reveals the chart selector and derives a frequency-weighted range from the chosen
+baseline’s support with the same taper as Computed (authored <code>:NN</code> weights are preserved), so
+Chart is analogue too. Painting or importing switches the source to <strong>Manual</strong> while keeping the
+role, versus, chart id, and manual range in the one prior state; switching back restores them.
+The source buttons are the only switch: the chart selector is absent unless Chart is active.</p>
 <p>The grid’s percentage is an <strong>inclusion weight</strong>, not a share of the range. A cell reading 100%
 means the class is always included; the Share display shows how much of the range that class is.
 Painting a cell dispatches a weight change for that class at the selected node. Import parses the
@@ -2821,7 +2830,10 @@ or one of <span class="ui" data-control="variant.entry.draw-count">Draw 1 … Dr
 <li>For a draw with known cards, toggle the discards with
 <span class="ui" data-control="variant.entry.discard-toggle">card toggles</span>, choose each
 replacement with <span class="ui" data-control="variant.entry.replacement-pick">Replacement N</span>,
-and commit with <span class="ui" data-control="variant.entry.draw-exact">Draw N with exact cards</span>.</li>
+choose the card with <span class="ui" data-control="variant.entry.choose-card">card</span>,
+remove a staged replacement with
+<span class="ui" data-control="variant.entry.remove-replacement">remove</span>, and commit with
+<span class="ui" data-control="variant.entry.draw-exact">Draw N with exact cards</span>.</li>
 <li>To record the draw without naming the replacements, use
 <span class="ui" data-control="variant.entry.draw-hidden">Draw N with hidden replacements</span>.
 The range then reflects the draw-count likelihood for the unknown cards instead of a known
@@ -2878,11 +2890,13 @@ The assumption line names the profile and trust that produced the posterior.</li
 <li>Warnings call out degenerate assumptions, such as a range with no value hands or a board that
 removes most of a range.</li>
 <li>On <strong>Coverage</strong>, choose the question you want to ask with
-<span class="ui" data-control="coverage.metric">Metric</span>: how often the next card
-improves the range, makes two pair or better, makes a pair or better, or completes a draw.
-Hold’em and Omaha show a 13×4 card grid for the next board card; draw shows replacement cards.
-The table repeats the exact shares, and a sampled Omaha or draw run states how many combos it
-used. A running job can be stopped with
+<span class="ui" data-control="coverage.metric">Metric</span>. Hold’em offers Improve, Two
+pair+, Pair+, and Strong draw; Omaha offers High two pair+, High pair+, Two-way, Low made,
+and High/low draw; draw offers Improve, Two pair+, Pair+, and Complete draw. Hold’em and Omaha
+show the 52 cards as four suit rows by thirteen rank columns for the next board card; draw
+shows replacement cards. Coverage uses the selected action node when one is selected, otherwise
+the current range. The table repeats the exact shares with one column per metric, and a sampled
+run states how many combos it used. A running job in any game can be stopped with
 <span class="ui" data-control="coverage.cancel">Cancel</span>.</li>
 </ol>
 <figure class="screenshot">
@@ -2897,13 +2911,15 @@ changes the buckets. Painting the grid changes the prior, and the next action’
 computed from it.</p>
 <p>For Omaha the four buckets split high and low. For draw the draw tab also shows the public
 draw-count distribution, so you can compare the hands that drew zero, one, two, or three cards.</p>
-<p>Coverage is a second projection of the same range. For each unseen card, the app re-evaluates
-every weighted combo with that card added and sums the mass that improves, makes a strong hand,
-makes a pair, or completes a draw. The board-connection row answers the reverse question: how
-much of the range already holds each board rank and suit. Draw has no public board, so its
-Coverage tab asks which replacement card improves the range. Omaha is stride-sampled and says so.</p>
+<p>Coverage is a second projection of the selected range node. For each unseen candidate card, the
+app re-evaluates every weighted combo with that card added and sums the mass that improves,
+makes a strong hand, makes a pair, or improves a draw (Hold’em/Omaha) or completes the draw
+(5-card draw). The board-connection row answers the reverse question: how much of the range
+already holds each board rank and suit, shown as explicit text. Draw has no public board, so its
+Coverage tab asks which replacement card improves the range. Omaha is stride-sampled and says so.
+All three games use the same background coverage job, so Cancel behaves the same everywhere.</p>
 <figure class="screenshot">
-  <img src="images/app/09-coverage-tab.png" alt="The Coverage tab showing a 13-by-4 grid of next cards coloured by how often they improve the range." />
+  <img src="images/app/09-coverage-tab.png" alt="The Coverage tab showing the 52 next cards in four suit rows by thirteen rank columns, coloured by how often they improve the range." />
   <figcaption>Coverage. Each of the 52 cards shows the share of the current range that improves, makes a strong hand, or connects with the board; the table repeats the exact numbers.</figcaption>
 </figure>
 <p>The four bucket shares are <strong>not</strong> a CDF. Range advantage is a first-order stochastic dominance
@@ -2947,9 +2963,9 @@ These are the two controls that decide what “the range” means in every tab.<
 <h2 id="do-this-5"><a class="header" href="#do-this-5">Do this</a></h2>
 <ol>
 <li>Open the <strong>Profile</strong> tab.</li>
-<li>Choose a built-in profile for each seat with
-<span class="ui" data-control="policy.profile">Profile</span>. The app ships balanced, tight,
-lag, passive, station, and bluffy.</li>
+<li>The Profile tab shows the profile assigned to the selected seat. Change it once per seat in
+Hand setup with <span class="ui" data-control="analyzer.setup.profile">Profile</span>. The app
+ships balanced, tight, lag, passive, station, and bluffy.</li>
 <li>Move <span class="ui" data-control="policy.trust">Trust the model</span> from 0% to 100%.
 At 0% the posterior follows the previous range; at 100% it follows the profile.</li>
 <li>Adjust the sixteen frequency sliders with
@@ -3208,9 +3224,9 @@ and session reproduce the same cards.</li>
 engine act for you, or leave it off and act yourself.</li>
 <li>Control the pace with <span class="ui" data-control="sim.toolbar.speed">Speed</span>.</li>
 <li>Toggle opponent cards with <span class="ui" data-control="sim.toolbar.show-hands">Show cards / Hide cards</span>.</li>
-<li>Use <span class="ui" data-control="sim.toolbar.next">Next hand</span> after a result, or
-<span class="ui" data-control="sim.toolbar.new-session">New session</span> to reset the
-stacks and seat settings.</li>
+<li>Use <span class="ui" data-control="sim.next-hand">Next hand</span> after a result, or
+<span class="ui" data-control="sim.setup.toggle">New session</span> to reset the stacks and
+seat settings.</li>
 <li>If a session error appears, read it and press
 <span class="ui" data-control="sim.toolbar.dismiss-error">Dismiss</span>.</li>
 </ol>
@@ -3248,8 +3264,8 @@ the hand in the analyzer with opponent cards hidden. This is the default and the
 review.</li>
 <li>Press <span class="ui" data-control="sim.result.review-revealed">Review revealed</span> to
 open the same hand with the opponent cards shown as display-only cards.</li>
-<li>Use <span class="ui" data-control="sim.result.next">Next hand</span> or
-<span class="ui" data-control="sim.result.new-session">New session</span>.</li>
+<li>Use <span class="ui" data-control="sim.next-hand">Next hand</span> or
+<span class="ui" data-control="sim.setup.toggle">New session</span>.</li>
 </ol>
 <h2 id="history"><a class="header" href="#history">History</a></h2>
 <ol>
@@ -3273,7 +3289,9 @@ do for a book scenario. The difference is that you built the hand by playing it.
 <p>The simulator is a second reducer over a seeded session. It deals from the seed, asks the
 engine for each opponent’s action, and converts the completed hand into a validated review
 scenario. The review path compiles that scenario and loads it like any other example, so the
-analyzer never needs a second state model.</p>
+analyzer never needs a second state model. Each simulated hand starts every seat from the
+computed model prior for its variant and position; simulator hands do not use hand-painted,
+chart, or saved manual prior overrides.</p>
 <p>The hidden review is the teaching mode: you see the action line, the board, and the ranges, but
 not the cards. Reveal is a separate display-only state that the equity and belief engines ignore.</p>
 <h2 id="try-it-9"><a class="header" href="#try-it-9">Try it</a></h2>
@@ -3450,10 +3468,13 @@ receive 0. Each source chart calibrates the threshold so the computed range has 
 as the chart at 100 big blinds; stack depth shifts the threshold and band slightly. This is a
 transparent baseline, not a solver, and the Range tab labels it <code>model v1</code> and shows the
 threshold, band, full/mixed/off counts, combos, and share of all 1326 combos.</p>
-<p>The Chart source still applies an exact baseline. Manual editing (painting or notation) switches
-the seat to a manual prior and leaves the computed model one click away. Changes to the button,
-stack, blinds, seat count, or variant re-resolve computed priors; manual, chart, and scenario
-priors keep the weights you gave them. That is the <code>L-PRIOR</code> guarantee.</p>
+<p>The Chart basis is analogue too: it keeps the chart’s exact support, preserves authored <code>:NN</code>
+weights, and applies a boundary taper so the strongest supported classes are full and the edge
+of the support is partial. There is no binary 100/0 Chart range. Manual editing (painting or
+notation) switches the seat to a manual prior while keeping the role, versus, chart id, and
+manual weights in the same <code>PriorState</code> record, so switching back restores them. Changes to the
+button, stack, blinds, seat count, or variant re-derive the range from the current inputs rather
+than rewriting stored copies. That is the <code>L-PRIOR</code> and <code>L-ONE</code> guarantee.</p>
 <p>Charts are useful because they encode a baseline. If the button opens with a known range, the
 action line can use that chart instead of asking the model to infer it. Manual pins are the
 escape hatch: you can paste notation or paint classes after watching the player for an hour.
@@ -10147,11 +10168,15 @@ the assumptions and limits that matter most for the book’s conclusions.</p>
 <h2 id="ranges"><a class="header" href="#ranges">Ranges</a></h2>
 <ul>
 <li>A starting range is a prior. The default is a chart-calibrated, frequency-weighted computation
-from position, role, and stack depth. A preset chart, a manual range, or a scenario range can
-replace it. The computed model is a transparent baseline, not a solver.</li>
-<li>Coverage is a projection of the current range onto the next card. Hold’em is exact; Omaha and
-draw stride-sample the active range and report the sample size. Draw has no public board, so
-its coverage is a replacement-card improvement view.</li>
+from position, role, and stack depth. A chart basis derives a frequency-weighted tapered range
+from the chart’s exact support; a manual range or a scenario range can also supply the prior.
+The computed model is a transparent baseline, not a solver.</li>
+<li>Coverage is a projection of one range onto the next card. The range is the selected action
+node’s posterior when an action is selected, otherwise the current range. All three games use
+one background coverage job. Hold’em is exact; Omaha and draw stride-sample the active range and
+report the sample size. Draw has no public board, so its coverage is a replacement-card
+improvement view. A seat’s known fixed hand blocks candidate cards but is not removed from its
+own range.</li>
 <li>The posterior is conditioned on the recorded actions and the selected profiles.</li>
 <li>Each seat is conditioned on its own actions and the public cards. Beliefs are updated
 independently, not as a strategic equilibrium.</li>
