@@ -97,7 +97,7 @@ describe('control: variant.inspector.tab', () => {
 
   it('keeps the range panel mounted for the default tab', () => {
     renderInspector();
-    expect(control('variant.range.preset')).toBeInTheDocument();
+    expect(control('variant.range.prior-kind')).toBeInTheDocument();
   });
 
   it('moves between tabs with the arrow keys and wires the tabpanel', () => {

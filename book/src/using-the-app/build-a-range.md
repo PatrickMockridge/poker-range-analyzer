@@ -28,8 +28,9 @@ at an action.
    <span class="ui" data-control="analyzer.range.display-mode">Frequency / Share</span>. A cell
    reading 100% means the class is always included; its share tells you how much of the range it
    is.
-5. Choose a starting baseline with <span class="ui" data-control="analyzer.range.preset">Chart</span>
-   when you want a known chart instead of the computed baseline.
+5. Choose **Chart** as the source, then pick a starting baseline with
+   <span class="ui" data-control="analyzer.range.preset">Chart</span>. The chart selector appears
+   only in Chart mode; selecting a preset never silently changes the source.
 
 ### Paint weights
 
@@ -73,9 +74,10 @@ low from the same hands; there is no separate low range.
    <span class="ui" data-control="variant.range.prior-kind">Computed / Chart / Manual</span>.
    **Computed** derives a frequency-weighted pattern range from the seat's position, role, and
    stack; with Computed selected, set the role with
-   <span class="ui" data-control="variant.range.prior-role">Preflop role</span>. Start from
-   <span class="ui" data-control="variant.range.preset">Preset</span>, or use the
-   advanced notation editor: type into
+   <span class="ui" data-control="variant.range.prior-role">Preflop role</span>. Choose **Chart**
+   as the source to reveal the preset selector
+   <span class="ui" data-control="variant.range.preset">Preset</span>, or use the advanced
+   notation editor: type into
    <span class="ui" data-control="variant.range.notation">Notation</span> and press
    <span class="ui" data-control="variant.range.apply-notation">Replace starting range</span>.
 2. Add a hand pattern by choosing the ranks with
@@ -112,8 +114,9 @@ frequency for every class. Classes above the band are 100, classes inside it are
 classes below it are 0. The summary reports the threshold, band, and full/mixed/off counts; the
 combo line reports the weighted combos and the share of all 1326 combos. Changing the role,
 button, stack, or blinds re-resolves the computed prior. Choosing **Chart** applies an exact
-baseline; painting or importing switches the source to **Manual** and keeps the computed range
-one click away.
+baseline and reveals the chart selector; painting or importing switches the source to **Manual**
+and keeps the computed range one click away. The source buttons are the only switch: the chart
+selector is absent unless Chart is active.
 
 The grid's percentage is an **inclusion weight**, not a share of the range. A cell reading 100%
 means the class is always included; the Share display shows how much of the range that class is.

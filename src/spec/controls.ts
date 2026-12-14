@@ -740,7 +740,6 @@ export const CONTROLS: readonly ControlSpec[] = [
     'seat.startingRange',
     ['APPLY_STARTING_PRESET'],
     ['U-CONTROL', 'U-DISPATCH', 'L-PROFILE'],
-    { localState: 'RangeInspector.presetChoice' },
   ),
   ctrl(
     'analyzer',
@@ -1251,7 +1250,6 @@ export const CONTROLS: readonly ControlSpec[] = [
     'seat.variantRange',
     ['SET_VARIANT_RANGE'],
     ['U-CONTROL', 'U-DISPATCH', 'L-VARIANT'],
-    { localState: 'VariantRangePanel.presetChoice' },
   ),
   ctrl(
     'variant',

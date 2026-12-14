@@ -3,7 +3,7 @@ import { useState, type ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import type { ActionRecord } from '../../engine/hand/types';
-import { PRESETS } from '../../engine/presets';
+import { PRESETS, presetRange } from '../../engine/presets';
 import { analyzerState, derived, flopState } from '../../test/fixtures/analyzer';
 import { control, controls, output } from '../../test/dom';
 import { RangeInspector } from './RangeInspector';
@@ -86,34 +86,31 @@ function renderAction(overrides: Partial<ActionRecord> = {}) {
   return { ...props, node };
 }
 
+function chartSeat(startingRange = presetRange('BTN_open')) {
+  const state = analyzerState();
+  return {
+    ...state.seats[0]!,
+    prior: { kind: 'chart' as const, presetId: 'BTN_open' },
+    startingRange,
+  };
+}
+
 describe('control: analyzer.range.preset', () => {
-  it('reflects the computed range and dispatches the chosen starting preset', () => {
-    const props = renderStarting();
+  it('is hidden unless the Chart source is selected', () => {
+    renderStarting();
+    expect(controls('analyzer.range.preset')).toHaveLength(0);
+  });
+
+  it('shows the active chart and dispatches a new one', () => {
+    const props = renderStarting(50, { seat: chartSeat() });
     const select = control('analyzer.range.preset') as HTMLSelectElement;
-    expect(select.value).toBe('');
+    expect(select.value).toBe('BTN_open');
     fireEvent.change(select, { target: { value: PRESETS[0]!.id } });
     expect(props.onApplyStartingPreset).toHaveBeenCalledWith(props.seat.id, PRESETS[0]!.id);
   });
 
-  it('shows Custom only when the starting range does not match a preset', () => {
-    const state = analyzerState();
-    state.seats[0]!.startingRange = new Uint8Array(169);
-    const props = {
-      seat: state.seats[0]!,
-      action: null,
-      node: null,
-      timeline: null,
-      gridMode: 'posterior' as const,
-      brush: 50,
-      onBrush: vi.fn(),
-      onGridMode: vi.fn(),
-      onPaintStarting: vi.fn(),
-      onImportStarting: vi.fn(),
-      onApplyStartingPreset: vi.fn(),
-      onSetSource: vi.fn(),
-      onPaintManual: vi.fn(),
-    };
-    render(<RangeInspector {...props} />);
+  it('shows Custom when the chart source does not match a preset', () => {
+    renderStarting(50, { seat: chartSeat(new Uint8Array(169)) });
     expect((control('analyzer.range.preset') as HTMLSelectElement).value).toBe('');
   });
 });

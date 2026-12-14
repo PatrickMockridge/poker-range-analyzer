@@ -6,7 +6,7 @@ import { conditionVariantHand } from '../../engine/belief/conditioningVariant';
 import type { ActionRecord } from '../../engine/hand/types';
 import { replayHand } from '../../engine/hand/replay';
 import { formatVariantRange } from '../../engine/variant/notation';
-import { variantPresetsFor } from '../../engine/variant/presets';
+import { variantPresetAsRange, variantPresetsFor } from '../../engine/variant/presets';
 import type { VariantRangeEntry } from '../../engine/variant/types';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 import { toHandState } from '../../state/analyzerReducer';
@@ -139,20 +139,39 @@ function renderAction(actionOverride?: ActionRecord) {
   return { ...view, action, ...props };
 }
 
+function omahaChart(): AnalyzerState {
+  const preset = PRESETS[0]!;
+  return apply(omahaStarting(), {
+    type: 'SET_VARIANT_RANGE',
+    seatId: 0,
+    range: variantPresetAsRange(preset),
+    presetId: preset.id,
+  });
+}
+
 describe('control: variant.range.preset', () => {
+  it('is hidden unless the Chart source is selected', () => {
+    renderStarting();
+    expect(controls('variant.range.preset')).toHaveLength(0);
+  });
+
   it('applies the chosen starting preset for the selected seat', () => {
-    const props = renderStarting();
+    const props = renderStarting(omahaChart());
     const preset = control('variant.range.preset') as HTMLSelectElement;
-    expect(preset.value).toBe('');
-    fireEvent.change(preset, { target: { value: PRESETS[0]!.id } });
-    expect(props.onApplyPreset).toHaveBeenCalledWith(0, PRESETS[0]!.id);
+    expect(preset.value).toBe(PRESETS[0]!.id);
+    fireEvent.change(preset, { target: { value: PRESETS[1]!.id } });
+    expect(props.onApplyPreset).toHaveBeenCalledWith(0, PRESETS[1]!.id);
   });
 });
 
 describe('control: variant.range.preset-note', () => {
-  it('explains the current baseline and that a preset replaces it', () => {
+  it('explains the source choice for a computed range', () => {
     renderStarting();
-    expect(output('variant.range.preset-note')).toHaveTextContent('position baseline');
+    expect(output('variant.range.preset-note')).toHaveTextContent('source buttons');
+  });
+
+  it('explains that a preset replaces the range in Chart mode', () => {
+    renderStarting(omahaChart());
     expect(output('variant.range.preset-note')).toHaveTextContent('replaces the current range');
   });
 });

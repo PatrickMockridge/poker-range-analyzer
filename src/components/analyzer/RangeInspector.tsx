@@ -242,25 +242,27 @@ export function RangeInspector({
             </label>
           )}
           <div className="range-toolbar">
-            <label className="field">
-              <span className="field-label">Chart</span>
-              <select
-                className="select"
-                data-control-id="analyzer.range.preset"
-                value={matchingPreset(seat.startingRange)}
-                onChange={(event) => {
-                  const presetId = event.target.value;
-                  if (presetId) onApplyStartingPreset(seat.id, presetId);
-                }}
-              >
-                <option value="">Custom / choose a 10-handed baseline…</option>
-                {PRESETS.map((preset) => (
-                  <option key={preset.id} value={preset.id}>
-                    {preset.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {seat.prior.kind === 'chart' && (
+              <label className="field">
+                <span className="field-label">Chart</span>
+                <select
+                  className="select"
+                  data-control-id="analyzer.range.preset"
+                  value={matchingPreset(seat.startingRange)}
+                  onChange={(event) => {
+                    const presetId = event.target.value;
+                    if (presetId) onApplyStartingPreset(seat.id, presetId);
+                  }}
+                >
+                  <option value="">Custom / choose a 10-handed baseline…</option>
+                  {PRESETS.map((preset) => (
+                    <option key={preset.id} value={preset.id}>
+                      {preset.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <span className="muted small" data-output-id="analyzer.range.combos">
               {startingStats.combos.toFixed(1)} combos
             </span>

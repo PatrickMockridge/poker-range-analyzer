@@ -81,7 +81,7 @@ function shapeDisplay(holeSize: number, shape: string): string {
  * and keep zero-weight rows visible; adding or removing a row rewrites the entry list. All
  * starting edits dispatch `SET_VARIANT_RANGE`. The starting rank-share chart and the posterior
  * rank-share chart share one output family but are distinguished by `data-mode`
- * (`U-RESPONSE`). Notation, builder drafts, errors, and preset choice are local cells (`U-LOCAL`).
+ * (`U-RESPONSE`). Notation, builder drafts, and errors are local cells (`U-LOCAL`).
  *
  * @spec U-CONTROL, U-DISPATCH, U-RESPONSE, U-LOCAL, L-VARIANT, L-PROFILE, L-PRIOR
  * @control variant.range.prior-kind, variant.range.prior-role,
@@ -136,7 +136,6 @@ export function VariantRangePanel({
     [state.variant, seat, position, bigBlind, players],
   );
   const stackBb = Math.round(seat.stack / Math.max(1, bigBlind));
-  const [presetChoice, setPresetChoice] = useState('');
   const [notation, setNotation] = useState('');
   const [manualNotation, setManualNotation] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
@@ -145,7 +144,6 @@ export function VariantRangePanel({
   const [builderError, setBuilderError] = useState('');
 
   useEffect(() => {
-    setPresetChoice('');
     setErrors([]);
     setManualNotation('');
     setBuilderRanks(defaultBuilderRanks(holeSize));
@@ -269,7 +267,6 @@ export function VariantRangePanel({
     }
     setErrors([]);
     if (target === 'starting') {
-      setPresetChoice('');
       onSetStartingRange(seat.id, parsed.range);
     } else if (action) {
       onSetManualRange(action.id, parsed.range);
@@ -281,14 +278,12 @@ export function VariantRangePanel({
     const entries: VariantRangeEntry[] = seat.variantRange.entries.map((entry, rowIndex) =>
       rowIndex === index ? { ...entry, weight } : entry,
     );
-    setPresetChoice('');
     onSetStartingRange(seat.id, { variant: seat.variantRange.variant, entries });
   };
 
   const removeRow = (index: number): void => {
     if (!seat.variantRange) return;
     const entries = seat.variantRange.entries.filter((_, rowIndex) => rowIndex !== index);
-    setPresetChoice('');
     onSetStartingRange(seat.id, { variant: seat.variantRange.variant, entries });
   };
 
@@ -317,7 +312,6 @@ export function VariantRangePanel({
       return;
     }
     setBuilderError('');
-    setPresetChoice('');
     onSetStartingRange(seat.id, next);
   };
 
@@ -427,33 +421,35 @@ export function VariantRangePanel({
         </div>
 
         <div className="range-toolbar">
-          <label className="field">
-            <span className="field-label">Preset</span>
-            <select
-              className="select"
-              data-control-id="variant.range.preset"
-              value={presetChoice}
-              onChange={(event) => {
-                const presetId = event.target.value;
-                setPresetChoice(presetId);
-                if (presetId) onApplyPreset(seat.id, presetId);
-              }}
-            >
-              <option value="">Current range (position baseline or your edits)</option>
-              {presets.map((preset) => (
-                <option key={preset.id} value={preset.id}>
-                  {preset.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          {seat.prior.kind === 'chart' && (
+            <label className="field">
+              <span className="field-label">Preset</span>
+              <select
+                className="select"
+                data-control-id="variant.range.preset"
+                value={seat.prior.kind === 'chart' ? seat.prior.presetId : ''}
+                onChange={(event) => {
+                  const presetId = event.target.value;
+                  if (presetId) onApplyPreset(seat.id, presetId);
+                }}
+              >
+                <option value="">Current range (position baseline or your edits)</option>
+                {presets.map((preset) => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <span className="muted small" data-output-id="variant.range.pins">
             {pins.length} exact pin{pins.length === 1 ? '' : 's'}
           </span>
         </div>
         <p className="muted small" data-output-id="variant.range.preset-note">
-          A new seat starts from its position baseline. Choosing a preset replaces the current
-          range; editing a row below also makes it custom.
+          {seat.prior.kind === 'chart'
+            ? 'Choosing a preset replaces the current range; editing a row below makes it manual.'
+            : 'The source buttons choose between a computed baseline, an exact chart, and your manual edits.'}
         </p>
 
         <section className="pattern-builder">
