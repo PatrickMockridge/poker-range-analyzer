@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { INITIAL_JOB_STATE, jobReducer, type JobKind } from '../state/jobReducer';
 import type {
+  SerializedCoverageConfig,
   SerializedEquityConfig,
   SerializedEvConfig,
   SerializedOutsConfig,
@@ -19,7 +20,8 @@ type WorkerJobRequest =
   | { type: 'sidepot-equity'; config: SerializedSidePotConfig }
   | { type: 'ev'; config: SerializedEvConfig }
   | { type: 'variant-equity'; config: SerializedVariantEquityConfig }
-  | { type: 'variant-ev'; config: SerializedVariantEvConfig };
+  | { type: 'variant-ev'; config: SerializedVariantEvConfig }
+  | { type: 'coverage'; config: SerializedCoverageConfig };
 
 /** Optional test seam: supply a client (real or fake) instead of constructing one. */
 export interface UseEquityWorkerOptions {
@@ -114,6 +116,11 @@ export function useEquityWorker(options: UseEquityWorkerOptions = {}) {
       start('variant-ev', { type: 'variant-ev', config }, signature),
     [start],
   );
+  const runCoverage = useCallback(
+    (config: SerializedCoverageConfig, signature: string) =>
+      start('coverage', { type: 'coverage', config }, signature),
+    [start],
+  );
 
   const cancel = useCallback(() => getClient().cancel(), [getClient]);
 
@@ -130,6 +137,7 @@ export function useEquityWorker(options: UseEquityWorkerOptions = {}) {
     runEv,
     runVariantEquity,
     runVariantEv,
+    runCoverage,
     cancel,
     reset,
   };

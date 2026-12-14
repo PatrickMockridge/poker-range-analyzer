@@ -36,6 +36,14 @@ function renderInspector(overrides: Partial<Parameters<typeof VariantInspector>[
     onApplyStartingPreset: vi.fn(),
     onSetSource: vi.fn(),
     onSetManualRange: vi.fn(),
+    onPriorKind: vi.fn(),
+    onPriorRole: vi.fn(),
+    coverage: null,
+    coverageStatus: 'idle' as const,
+    coverageProgress: null,
+    coverageError: null,
+    onCoverageMetric: vi.fn(),
+    onCoverageCancel: vi.fn(),
     onProfileChange: vi.fn(),
     onProfileField: vi.fn(),
     onTrust: vi.fn(),
@@ -50,10 +58,10 @@ function renderInspector(overrides: Partial<Parameters<typeof VariantInspector>[
 }
 
 describe('control: variant.inspector.tab', () => {
-  it('renders the six tabs with the current tab selected', () => {
+  it('renders the seven tabs with the current tab selected', () => {
     renderInspector();
     const tabs = controls('variant.inspector.tab');
-    expect(tabs).toHaveLength(6);
+    expect(tabs).toHaveLength(7);
     expect(tabs.map((tab) => tab.textContent)).toEqual([
       'Range',
       'Composition',
@@ -61,6 +69,7 @@ describe('control: variant.inspector.tab', () => {
       'Equity',
       'EV',
       'Pots',
+      'Coverage',
     ]);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     expect(tabs[1]).toHaveAttribute('aria-selected', 'false');

@@ -29,7 +29,9 @@ import type {
 import { formatRange } from '../engine/notation';
 import { formatVariantRange } from '../engine/variant/notation';
 import { variantSpec } from '../engine/variant/registry';
-import { holdemRangeFor, variantRangeFor } from '../state/rangeDefaults';
+import { deriveHoldemPrior, deriveVariantPrior } from '../engine/range/priorModel';
+import { defaultPriorFor } from '../state/prior';
+import { holdemRangeFor } from '../state/rangeDefaults';
 import { dealHand, deriveHandSeed, drawReplacements } from './deal';
 import { SimError } from './errors';
 import type {
@@ -605,9 +607,20 @@ export function startHand(
   const positions = assignPositions(seats.length, buttonSeatId);
   const deal = dealHand(table, handNumber, buttonSeatId);
   const handSeats: SimHandSeat[] = seats.map((seat, id) => {
-    const position = positions[id];
-    const startingRange = holdemRangeFor(position);
-    const variantRange = variantRangeFor(table.variant, position);
+    const position = positions[id]!;
+    const role = defaultPriorFor(position);
+    const stackBb = seat.stack / Math.max(1, table.bigBlind);
+    const inputs = {
+      variant: table.variant,
+      position,
+      action: role.kind === 'computed' ? role.action : ('open' as const),
+      vs: role.kind === 'computed' ? role.vs : undefined,
+      stackBb,
+      players: seats.length,
+    };
+    const startingRange =
+      table.variant === 'holdem' ? deriveHoldemPrior(inputs).weights : holdemRangeFor(position);
+    const variantRange = table.variant === 'holdem' ? null : deriveVariantPrior(inputs).range;
     const rangeNotation =
       table.variant === 'holdem'
         ? formatRange(startingRange)

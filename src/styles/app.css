@@ -740,7 +740,7 @@ h3 {
 }
 
 .range-grid {
-  min-width: 640px;
+  min-width: 540px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2923,4 +2923,140 @@ h3 {
   .timeline-row-main .badge {
     white-space: normal;
   }
+}
+
+/* Computed priors and coverage ------------------------------------------- */
+
+.range-prior {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 8px 0 10px;
+}
+
+.range-prior .range-toolbar {
+  flex: 1 1 100%;
+}
+
+.prior-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.badge.source-computed {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.range-display-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.coverage-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.coverage-progress {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.coverage-table-scroll {
+  overflow-x: auto;
+}
+
+.coverage-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-x: auto;
+}
+
+.coverage-row {
+  display: grid;
+  grid-template-columns: 28px repeat(13, minmax(32px, 1fr));
+  gap: 2px;
+}
+
+.coverage-corner {
+  min-height: 30px;
+}
+
+.coverage-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.coverage-suit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.coverage-suit.suit-0 {
+  color: var(--suit-clubs-ui);
+}
+.coverage-suit.suit-1 {
+  color: var(--suit-diamonds-ui);
+}
+.coverage-suit.suit-2 {
+  color: var(--suit-hearts-ui);
+}
+.coverage-suit.suit-3 {
+  color: var(--suit-spades-ui);
+}
+
+.coverage-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+.coverage-card.unavailable {
+  background: var(--surface-2);
+  color: var(--muted);
+  opacity: 0.35;
+}
+
+.coverage-rank {
+  font-weight: 600;
+}
+
+.coverage-value {
+  font-size: 10px;
+  opacity: 0.9;
+}
+
+.coverage-board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.prior-source {
+  display: block;
+  margin-top: 2px;
 }

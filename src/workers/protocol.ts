@@ -20,6 +20,7 @@ import type {
   VariantEvReport,
   VariantHeroCandidate,
 } from '../engine/ev/variantCandidateEv';
+import type { CoverageJobConfig, CoverageResult } from '../engine/coverage/types';
 import type { SparseBelief, VariantId } from '../engine/variant/types';
 
 export interface SerializedPlayer {
@@ -128,13 +129,27 @@ export interface SerializedVariantEvConfig {
   seed: number;
 }
 
+export interface SerializedCoverageConfig {
+  variant: VariantId;
+  board: number[];
+  dead: number[];
+  /** Dense Hold'em belief. */
+  belief?: number[];
+  /** Sparse Omaha/draw belief. */
+  sparse?: { comboIds: number[]; weights: number[]; holeSize: number };
+  sampleLimit: number;
+  trials: number;
+  seed: number;
+}
+
 export type JobRequest =
   | { type: 'equity'; config: SerializedEquityConfig }
   | { type: 'outs'; config: SerializedOutsConfig }
   | { type: 'sidepot-equity'; config: SerializedSidePotConfig }
   | { type: 'ev'; config: SerializedEvConfig }
   | { type: 'variant-equity'; config: SerializedVariantEquityConfig }
-  | { type: 'variant-ev'; config: SerializedVariantEvConfig };
+  | { type: 'variant-ev'; config: SerializedVariantEvConfig }
+  | { type: 'coverage'; config: SerializedCoverageConfig };
 
 export type WorkerRequest = (JobRequest & { jobId: number }) | { type: 'cancel'; jobId: number };
 
@@ -159,7 +174,8 @@ export interface WorkerResult {
     | SidePotEquityResult
     | CandidateEvReport
     | VariantEquityResult
-    | VariantEvReport;
+    | VariantEvReport
+    | CoverageResult;
 }
 
 export interface WorkerCancelled {
@@ -191,6 +207,28 @@ export function deserializePlayers(players: SerializedPlayer[]): PlayerSpec[] {
     weights: player.weights,
     fixedHand: player.fixedHand as readonly [Card, Card] | undefined,
   }));
+}
+
+/**
+ * Convert the serialized coverage request into the engine config.
+ *
+ * @spec U-COVERAGE, P-SYNTAX
+ */
+export function toCoverageConfig(config: SerializedCoverageConfig): CoverageJobConfig {
+  return {
+    variant: config.variant,
+    board: config.board as Card[],
+    dead: config.dead as Card[],
+    dense: config.belief ? Float32Array.from(config.belief) : undefined,
+    sparse: config.sparse
+      ? {
+          holeSize: config.sparse.holeSize,
+          comboIds: Uint32Array.from(config.sparse.comboIds),
+          weights: Float32Array.from(config.sparse.weights),
+        }
+      : undefined,
+    sampleLimit: config.sampleLimit,
+  };
 }
 
 /**

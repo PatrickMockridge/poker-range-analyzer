@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { DrawBeliefNode } from '../../engine/belief/conditioningDraw';
 import type { VariantBeliefNode } from '../../engine/belief/conditioningVariant';
 import { formatCard, RANK_CHARS } from '../../engine/cards';
-import type { ActionRecord, RangeSource } from '../../engine/hand/types';
+import type { ActionRecord, Position, RangeSource } from '../../engine/hand/types';
+import type { PriorAction } from '../../engine/range/priorModel';
 import { comboCardsOf, comboCountFor } from '../../engine/variant/combinadics';
 import {
   canonicalRankPattern,
@@ -30,6 +31,8 @@ import {
   type VariantRangeEntry,
 } from '../../engine/variant/types';
 import type { AnalyzerSeatState, AnalyzerState } from '../../state/analyzerReducer';
+import { seatPriorMeta } from '../../state/rangeDefaults';
+import { PRIOR_KINDS, ROLE_OPTIONS, positionLabel, roleLabel, roleValue } from './priorOptions';
 
 type AnyNode = VariantBeliefNode | DrawBeliefNode;
 
@@ -80,8 +83,10 @@ function shapeDisplay(holeSize: number, shape: string): string {
  * rank-share chart share one output family but are distinguished by `data-mode`
  * (`U-RESPONSE`). Notation, builder drafts, errors, and preset choice are local cells (`U-LOCAL`).
  *
- * @spec U-CONTROL, U-DISPATCH, U-RESPONSE, U-LOCAL, L-VARIANT, L-PROFILE
- * @control variant.range.preset, variant.range.notation, variant.range.apply-notation,
+ * @spec U-CONTROL, U-DISPATCH, U-RESPONSE, U-LOCAL, L-VARIANT, L-PROFILE, L-PRIOR
+ * @control variant.range.prior-kind, variant.range.prior-role,
+ * variant.range.prior-summary, variant.range.prior-mix,
+ * variant.range.preset, variant.range.notation, variant.range.apply-notation,
  * variant.range.pattern-weight, variant.range.remove-pattern, variant.range.pattern-ranks,
  * variant.range.pattern-shape, variant.range.add-pattern, variant.range.source,
  * variant.range.chart, variant.range.pin, variant.range.clear-pin,
@@ -98,6 +103,11 @@ export function VariantRangePanel({
   onApplyPreset,
   onSetSource,
   onSetManualRange,
+  position = 'BTN',
+  bigBlind = 20,
+  players = 2,
+  onPriorKind = () => undefined,
+  onPriorRole = () => undefined,
 }: {
   state: AnalyzerState;
   seat: AnalyzerSeatState;
@@ -112,10 +122,20 @@ export function VariantRangePanel({
     range?: VariantRange,
   ) => void;
   onSetManualRange: (actionId: number, range: VariantRange | undefined) => void;
+  position?: Position;
+  bigBlind?: number;
+  players?: number;
+  onPriorKind?: (seatId: number, kind: 'computed' | 'chart' | 'manual') => void;
+  onPriorRole?: (seatId: number, action: PriorAction, vs?: Position) => void;
 }) {
   const starting = action === null;
   const presets = variantPresetsFor(state.variant);
   const holeSize = holeSizeFor(state);
+  const priorMeta = useMemo(
+    () => seatPriorMeta({ variant: state.variant, seat, position, bigBlind, players }),
+    [state.variant, seat, position, bigBlind, players],
+  );
+  const stackBb = Math.round(seat.stack / Math.max(1, bigBlind));
   const [presetChoice, setPresetChoice] = useState('');
   const [notation, setNotation] = useState('');
   const [manualNotation, setManualNotation] = useState('');
@@ -350,6 +370,61 @@ export function VariantRangePanel({
             ? ' Omaha Hi-Lo scores high and low from these same hands; there is no separate low range.'
             : ''}
         </p>
+
+        <div className="range-prior">
+          <div className="segmented" role="group" aria-label="Starting range source">
+            {PRIOR_KINDS.map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                className={seat.prior.kind === kind ? 'active' : ''}
+                aria-pressed={seat.prior.kind === kind}
+                data-control-id="variant.range.prior-kind"
+                data-kind={kind}
+                onClick={() => onPriorKind(seat.id, kind)}
+              >
+                {kind === 'computed' ? 'Computed' : kind === 'chart' ? 'Chart' : 'Manual'}
+              </button>
+            ))}
+          </div>
+          {seat.prior.kind === 'computed' && (
+            <label className="field">
+              <span className="field-label">Preflop role</span>
+              <select
+                className="select compact"
+                data-control-id="variant.range.prior-role"
+                value={roleValue(seat.prior)}
+                onChange={(event) => {
+                  const option = ROLE_OPTIONS.find((entry) => entry.value === event.target.value);
+                  if (option) onPriorRole(seat.id, option.action, option.vs);
+                }}
+              >
+                {ROLE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {seat.prior.kind === 'computed' && priorMeta && (
+            <div className="prior-summary">
+              <span className="badge source-computed" data-output-id="variant.range.prior-summary">
+                Computed · {positionLabel(position)} {roleLabel(seat.prior)} · {stackBb} BB · model
+                v1
+              </span>
+              <span className="muted small" data-output-id="variant.range.prior-mix">
+                threshold {priorMeta.threshold.toFixed(2)} · band {priorMeta.band.toFixed(2)} ·{' '}
+                {priorMeta.mixed} mixed patterns
+              </span>
+            </div>
+          )}
+          {seat.prior.kind === 'scenario' && (
+            <p className="muted small" data-output-id="variant.range.prior-summary">
+              Scenario range: explicit pattern weights from the loaded example.
+            </p>
+          )}
+        </div>
 
         <div className="range-toolbar">
           <label className="field">

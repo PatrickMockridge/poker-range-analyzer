@@ -2,9 +2,9 @@ import { CLASS_COUNT, getClassRanks } from '../cards';
 import { bucketForPreflopPercentile, type Bucket } from './buckets';
 
 /**
- * Heuristic preflop strength ordering. Preflop model conditioning is off by
- * default (position charts and manual ranges are the primary source), so this
- * only needs a sensible, deterministic ordering rather than exact equity.
+ * Heuristic preflop strength ordering. It feeds the computed opening-range model as a small
+ * tie-breaker on top of chart inclusion, and the preflop feature buckets; it only needs a
+ * sensible, deterministic ordering rather than exact equity.
  */
 function classScore(id: number): number {
   const { hi, lo, suited, pair } = getClassRanks(id);

@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { RANKS_DESC, RANK_CHARS } from '../engine/cards';
 import { classLabel, gridCellToClassId } from '../engine/range';
+import type { RangeDisplayMode } from '../state/analyzerReducer';
 import { rangeCellColors } from '../lib/colors';
 
 const GRID_RANKS = RANKS_DESC.map((rank) => RANK_CHARS[rank]);
+
+function formatShare(percent: number): string {
+  if (percent <= 0) return '0%';
+  if (percent < 1) return `${percent.toFixed(1)}%`;
+  return `${percent.toFixed(1)}%`;
+}
 
 /**
  * 13x13 weighted range grid.
@@ -14,7 +21,7 @@ const GRID_RANKS = RANKS_DESC.map((rank) => RANK_CHARS[rank]);
  * (`U-DISABLED`, `U-LOCAL`, `U-RESPONSE`).
  *
  * @spec U-CONTROL, U-DISPATCH, U-DISABLED, U-LOCAL, U-RESPONSE
- * @control range.grid.cell, range.grid.weight
+ * @control range.grid.cell, range.grid.weight, range.grid.share
  */
 export function RangeGrid({
   weights,
@@ -24,6 +31,8 @@ export function RangeGrid({
   selectedClassId = null,
   previewWeight,
   onSelect,
+  shares,
+  displayMode = 'frequency',
 }: {
   weights: ArrayLike<number>;
   brush: number;
@@ -32,7 +41,17 @@ export function RangeGrid({
   selectedClassId?: number | null;
   previewWeight?: number;
   onSelect?: (classId: number) => void;
+  /** Share of range mass per class, 0..1. */
+  shares?: ArrayLike<number>;
+  displayMode?: RangeDisplayMode;
 }) {
+  let maxShare = 0;
+  if (shares) {
+    for (let id = 0; id < weights.length; id++) {
+      if ((shares[id] ?? 0) > maxShare) maxShare = shares[id] ?? 0;
+    }
+  }
+  const shareMode = displayMode === 'share' && shares !== undefined;
   const painting = useRef(false);
   const erasing = useRef(false);
 
@@ -82,16 +101,24 @@ export function RangeGrid({
               const id = gridCellToClassId(row, col);
               const weight = weights[id];
               const weightLabel = Math.round(weight);
+              const share = shares?.[id] ?? 0;
+              const sharePercent = share * 100;
+              const shareColor = maxShare > 0 ? (share / maxShare) * 100 : 0;
               const label = classLabel(id);
               const selected = selectedClassId === id;
               const preview =
                 selected && previewWeight !== undefined ? Math.round(previewWeight) : null;
               const shownWeight = preview ?? weight;
-              const colors = rangeCellColors(shownWeight);
+              const colors = rangeCellColors(
+                shareMode && preview === null ? shareColor : shownWeight,
+              );
+              const sharePart = shares ? `, ${sharePercent.toFixed(1)} percent of range` : '';
               const ariaLabel =
                 preview !== null && preview !== weightLabel
-                  ? `${label}, stored ${weightLabel} percent, preview ${preview} percent`
-                  : `${label}, ${weightLabel} percent`;
+                  ? `${label}, stored ${weightLabel} percent${sharePart}, preview ${preview} percent`
+                  : `${label}, ${weightLabel} percent${sharePart}`;
+              const outputValue = shareMode ? sharePercent : weightLabel;
+              const hasOutput = shareMode ? share > 0 : weight > 0;
               return (
                 <button
                   type="button"
@@ -151,9 +178,13 @@ export function RangeGrid({
                   }}
                 >
                   <span className="rg-label">{label}</span>
-                  {weight > 0 && (
-                    <span className="rg-weight" data-output-id="range.grid.weight">
-                      {weightLabel}%
+                  {hasOutput && (
+                    <span
+                      className="rg-weight"
+                      data-output-id={shareMode ? 'range.grid.share' : 'range.grid.weight'}
+                      data-share={shareMode ? share.toFixed(4) : undefined}
+                    >
+                      {shareMode ? formatShare(outputValue) : `${weightLabel}%`}
                     </span>
                   )}
                   {preview !== null && preview !== weightLabel && (

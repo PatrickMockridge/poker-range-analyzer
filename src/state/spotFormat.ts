@@ -5,9 +5,10 @@ import { isVariantId, variantSpec } from '../engine/variant/registry';
 import type { FixedLimitConfig, VariantRange } from '../engine/variant/types';
 import type { AnalyzerSeatState, AnalyzerState, Precision } from './analyzerReducer';
 import { createInitialAnalyzerState, toHandState } from './analyzerReducer';
+import { isPriorSpec, type PriorSpec } from './prior';
 
 const FORMAT = 'poker-range-analyzer-spot';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 const BUCKETS = [0, 1, 2, 3] as const;
 
 type SpotSeat = Omit<AnalyzerSeatState, 'startingRange'> & { startingRange: number[] };
@@ -240,9 +241,10 @@ export function parseSpot(text: string): AnalyzerState {
     fail('The file is not valid JSON.');
   }
   if (!isRecord(raw) || raw.format !== FORMAT) fail('This is not a Poker Range Analyzer spot.');
-  if (raw.schemaVersion !== SCHEMA_VERSION) {
+  if (raw.schemaVersion !== 1 && raw.schemaVersion !== SCHEMA_VERSION) {
     fail(`Unsupported spot schema version: ${String(raw.schemaVersion)}.`);
   }
+  const version = raw.schemaVersion;
   if (!isVariantId(raw.variant)) fail('The spot has an unknown game variant.');
   const variant = raw.variant;
   const spec = variantSpec(variant);
@@ -280,10 +282,19 @@ export function parseSpot(text: string): AnalyzerState {
     }
     const profileId = typeof entry.profileId === 'string' ? entry.profileId : 'balanced';
     if (!base.profiles[profileId]) fail(`seat ${index} has an unknown profile`);
+    let prior: PriorSpec;
+    if (version === 1 || entry.prior === undefined) {
+      prior = { kind: 'manual' };
+    } else if (isPriorSpec(entry.prior)) {
+      prior = entry.prior;
+    } else {
+      fail(`seat ${index} has an invalid prior`);
+    }
     return {
       id: index,
       label: entry.label,
       stack: integer(entry.stack, `seat ${index} stack`),
+      prior,
       startingRange: new Uint8Array(starting as number[]),
       variantRange: variantRange(entry.variantRange, variant),
       profileId,

@@ -4,6 +4,7 @@ import { VariantEquityError } from '../engine/equity/variantEquity';
 import { EvError } from '../engine/ev/candidateEv';
 import { VariantEvError } from '../engine/ev/variantCandidateEv';
 import {
+  runCoverageJob,
   runEquityJob,
   runEvJob,
   runOutsJob,
@@ -15,6 +16,7 @@ import {
 import { loadCore } from '../wasm/core';
 import {
   deserializePlayers,
+  toCoverageConfig,
   toEquityConfig,
   toEvConfig,
   toSidePotEquityConfig,
@@ -115,6 +117,12 @@ async function handle(request: WorkerRequest): Promise<void> {
     } else if (request.type === 'variant-ev') {
       const result = await runVariantEvJob(toVariantEvConfig(request.config), {
         onProgress: makeProgress('ev'),
+        isCancelled,
+      });
+      postIfCurrent(jobId, { type: 'result', jobId, result });
+    } else if (request.type === 'coverage') {
+      const result = await runCoverageJob(toCoverageConfig(request.config), {
+        onProgress: makeProgress('finalizing'),
         isCancelled,
       });
       postIfCurrent(jobId, { type: 'result', jobId, result });

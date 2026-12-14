@@ -145,6 +145,6 @@ export function variantPresetsFor(variant: VariantId): readonly VariantPreset[] 
 
 export function variantPresetAsRange(preset: VariantPreset): VariantRange {
   const holeSize = preset.variant === 'omaha-hilo' ? 4 : 5;
-  const parsed = parseVariantRange(preset.notation, preset.variant, holeSize);
+  const parsed = parseVariantRange(preset.notation, preset.variant, holeSize, { trusted: true });
   return parsed.range;
 }

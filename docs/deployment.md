@@ -65,7 +65,7 @@ npm run book:check
 ```
 
 `book:check` verifies the generated example tables (the expected set is derived from
-`example-numbers.json`), eight screenshots, their dimensions/hashes, the statistical notebook
+`example-numbers.json`), nine screenshots, their dimensions/hashes, the statistical notebook
 manifest/figures/HTML, and `public/book/index.html`. The screenshot script refreshes the images:
 
 ```bash

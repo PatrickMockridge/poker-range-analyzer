@@ -74,6 +74,16 @@ the public draw count, and sampled hidden replacements. Shared feature caches li
 The model update is documented in the book's
 [How ranges become beliefs](https://patrickmockridge.github.io/poker-range-analyzer/book/part-3-engine/ranges-to-beliefs.html).
 
+## Coverage
+
+- `src/engine/coverage/holdem.ts` — exact next-card coverage over the 1326-combo feature table.
+- `src/engine/coverage/omaha.ts` — sampled Omaha Hi-Lo coverage via `OmahaFeatureCache`.
+- `src/engine/coverage/draw.ts` — replacement-card improvement coverage for 5-card draw.
+- `src/components/analyzer/CoveragePanel.tsx` — the Coverage tab, a pure projection of the
+  selected seat's current range, board, and dead cards.
+- Hold'em computes synchronously; Omaha/draw use the `coverage` worker job
+  (`src/engine/runJobs.ts` → `src/workers/equity.worker.ts`).
+
 ## Equity and EV
 
 - `src/engine/equity/sidePotEquity.ts` — Hold'em and side-pot equity.

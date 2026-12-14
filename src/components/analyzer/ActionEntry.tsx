@@ -7,6 +7,7 @@ import type { ActionKind, LegalAction, RangeSource, Replay, Street } from '../..
 import { PRESETS } from '../../engine/presets';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 import { toHandState } from '../../state/analyzerReducer';
+import { presetIdForPosition } from '../../state/prior';
 
 const SIZE_FRACTIONS = [
   { label: '⅓', value: 1 / 3 },
@@ -58,15 +59,27 @@ export function ActionEntry({
   const [source, setSource] = useState<RangeSource>(
     replay.street === 'preflop' ? 'carry' : 'model',
   );
-  const [presetId, setPresetId] = useState(PRESETS[0].id);
+  const [presetId, setPresetId] = useState(() =>
+    presetIdForPosition(replay.seats[replay.toAct ?? 0]?.position ?? 'BTN'),
+  );
   const [amount, setAmount] = useState(0);
   const [raiseTo, setRaiseTo] = useState(0);
 
   const anticipatedStreet: Street =
     replay.roundClosed && replay.street !== 'river' ? nextStreetOf(replay.street) : replay.street;
+  const anticipatedSeatId =
+    replay.roundClosed && replay.street !== 'river'
+      ? firstToActOnNewStreet(replay, state.buttonSeatId)
+      : replay.toAct;
+  const requestedPreset = presetIdForPosition(
+    replay.seats[anticipatedSeatId ?? 0]?.position ?? 'BTN',
+  );
   useEffect(() => {
     setSource(anticipatedStreet === 'preflop' ? 'carry' : 'model');
   }, [anticipatedStreet]);
+  useEffect(() => {
+    setPresetId(requestedPreset);
+  }, [requestedPreset]);
 
   if (replay.errors.length > 0) {
     return (

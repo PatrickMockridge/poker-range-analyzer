@@ -5,7 +5,7 @@ import { analyzerState, derived, jobState } from '../../test/fixtures/analyzer';
 import { controls, output } from '../../test/dom';
 import { Inspector } from './Inspector';
 
-const TABS = ['range', 'composition', 'policy', 'equity', 'ev', 'pots'] as const;
+const TABS = ['range', 'composition', 'policy', 'equity', 'ev', 'pots', 'coverage'] as const;
 
 function renderInspector() {
   const state = analyzerState();
@@ -30,6 +30,15 @@ function renderInspector() {
     onApplyStartingPreset: vi.fn(),
     onSetSource: vi.fn(),
     onPaintManual: vi.fn(),
+    onPriorKind: vi.fn(),
+    onPriorRole: vi.fn(),
+    onDisplayMode: vi.fn(),
+    coverage: null,
+    coverageStatus: 'idle' as const,
+    coverageProgress: null,
+    coverageError: null,
+    onCoverageMetric: vi.fn(),
+    onCoverageCancel: vi.fn(),
     onProfileChange: vi.fn(),
     onProfileField: vi.fn(),
     onTrust: vi.fn(),
@@ -43,10 +52,10 @@ function renderInspector() {
 }
 
 describe('control: analyzer.inspector.tab', () => {
-  it('renders six tabs and marks the selected tab', () => {
+  it('renders seven tabs and marks the selected tab', () => {
     renderInspector();
     const tabs = controls('analyzer.inspector.tab');
-    expect(tabs).toHaveLength(6);
+    expect(tabs).toHaveLength(7);
     expect(tabs.map((tab) => tab.dataset.tab)).toEqual([...TABS]);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     expect(tabs[1]).toHaveAttribute('aria-selected', 'false');

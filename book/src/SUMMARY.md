@@ -28,7 +28,7 @@
 - [Set up the table, board, and hole cards](using-the-app/set-up-the-table.md)
 - [Build and edit a range](using-the-app/build-a-range.md)
 - [Record and repair the action line](using-the-app/record-the-action-line.md)
-- [Read the Range and Composition tabs](using-the-app/read-range-and-composition.md)
+- [Read the Range, Composition, and Coverage tabs](using-the-app/read-range-and-composition.md)
 - [Set the profile and trust](using-the-app/set-the-profile-and-trust.md)
 - [Run equity and read side pots](using-the-app/run-equity.md)
 - [Run EV and compare candidate actions](using-the-app/run-ev.md)

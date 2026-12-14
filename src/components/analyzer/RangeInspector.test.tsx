@@ -15,9 +15,9 @@ function StartingHarness({ initialBrush, ...props }: RangeProps & { initialBrush
   return <RangeInspector {...props} brush={brush} onBrush={setBrush} />;
 }
 
-function renderStarting(brush = 50) {
+function renderStarting(brush = 50, overrides: Partial<RangeProps> = {}) {
   const state = analyzerState();
-  const props = {
+  const props: RangeProps = {
     seat: state.seats[0]!,
     action: null,
     node: null,
@@ -31,6 +31,10 @@ function renderStarting(brush = 50) {
     onApplyStartingPreset: vi.fn(),
     onSetSource: vi.fn(),
     onPaintManual: vi.fn(),
+    onPriorKind: vi.fn(),
+    onPriorRole: vi.fn(),
+    onDisplayMode: vi.fn(),
+    ...overrides,
   };
   render(<RangeInspector {...props} />);
   return props;
@@ -83,10 +87,10 @@ function renderAction(overrides: Partial<ActionRecord> = {}) {
 }
 
 describe('control: analyzer.range.preset', () => {
-  it('projects the loaded preset and dispatches the chosen starting preset', () => {
+  it('reflects the computed range and dispatches the chosen starting preset', () => {
     const props = renderStarting();
     const select = control('analyzer.range.preset') as HTMLSelectElement;
-    expect(select.value).toBe('BTN_open');
+    expect(select.value).toBe('');
     fireEvent.change(select, { target: { value: PRESETS[0]!.id } });
     expect(props.onApplyStartingPreset).toHaveBeenCalledWith(props.seat.id, PRESETS[0]!.id);
   });
@@ -114,6 +118,63 @@ describe('control: analyzer.range.preset', () => {
   });
 });
 
+describe('control: analyzer.range.prior-kind', () => {
+  it('switches the starting range source', () => {
+    const props = renderStarting();
+    const buttons = controls('analyzer.range.prior-kind');
+    expect(buttons.map((button) => button.dataset.kind)).toEqual(['computed', 'chart', 'manual']);
+    expect(buttons[0]).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(buttons[1]!);
+    expect(props.onPriorKind).toHaveBeenCalledWith(props.seat.id, 'chart');
+    fireEvent.click(buttons[2]!);
+    expect(props.onPriorKind).toHaveBeenCalledWith(props.seat.id, 'manual');
+  });
+});
+
+describe('control: analyzer.range.prior-role', () => {
+  it('projects the computed role and dispatches a role change', () => {
+    const props = renderStarting();
+    const select = control('analyzer.range.prior-role') as HTMLSelectElement;
+    expect(select.value).toBe('open');
+    fireEvent.change(select, { target: { value: '3bet:BTN' } });
+    expect(props.onPriorRole).toHaveBeenCalledWith(props.seat.id, '3bet', 'BTN');
+  });
+});
+
+describe('control: analyzer.range.display-mode', () => {
+  it('switches the grid between frequency and share', () => {
+    const props = renderStarting();
+    const buttons = controls('analyzer.range.display-mode');
+    expect(buttons.map((button) => button.dataset.mode)).toEqual(['frequency', 'share']);
+    fireEvent.click(buttons[1]!);
+    expect(props.onDisplayMode).toHaveBeenCalledWith('share');
+  });
+});
+
+describe('control: analyzer.range.prior-summary', () => {
+  it('renders the computed model inputs and version', () => {
+    renderStarting();
+    expect(output('analyzer.range.prior-summary')).toHaveTextContent('Computed');
+    expect(output('analyzer.range.prior-summary')).toHaveTextContent('BTN Open');
+  });
+});
+
+describe('control: analyzer.range.prior-mix', () => {
+  it('renders the threshold, band, and weight counts', () => {
+    renderStarting();
+    expect(output('analyzer.range.prior-mix')).toHaveTextContent('threshold');
+    expect(output('analyzer.range.prior-mix')).toHaveTextContent('mixed');
+  });
+});
+
+describe('control: analyzer.range.share', () => {
+  it('renders combos and share of all combos', () => {
+    renderStarting();
+    expect(output('analyzer.range.share')).toHaveTextContent('combos');
+    expect(output('analyzer.range.share')).toHaveTextContent('% of all combos');
+  });
+});
+
 describe('control: analyzer.range.source', () => {
   it('projects the action source and dispatches model and preset choices', () => {
     const props = renderAction();
@@ -125,7 +186,7 @@ describe('control: analyzer.range.source', () => {
     expect(props.onSetSource).toHaveBeenCalledWith(
       props.action.id,
       'preset',
-      props.action.presetId ?? PRESETS[0]!.id,
+      props.action.presetId ?? 'BTN_open',
     );
   });
 

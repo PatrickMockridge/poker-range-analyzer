@@ -18,6 +18,11 @@ export interface VariantParseOptions {
   mode?: 'replace' | 'merge';
   base?: VariantRange;
   maxCombos?: number;
+  /**
+   * Skip per-token expansion checks. Only for bundled, already-audited charts; user input must
+   * keep the full validation path.
+   */
+  trusted?: boolean;
 }
 
 export interface VariantParseResult {
@@ -240,8 +245,8 @@ export function parseVariantRange(
       const key = patternEntryKey(pattern, shape);
       if (seen.has(key)) continue;
       seen.add(key);
-      const size = expandPattern(pattern, shape).length;
-      if (size === 0) {
+      const size = options.trusted ? 0 : expandPattern(pattern, shape).length;
+      if (!options.trusted && size === 0) {
         errors.push({
           token: rawToken,
           message: `Pattern '${pattern}' matches no hands${shape ? ' with that suit shape' : ''}`,
@@ -249,7 +254,7 @@ export function parseVariantRange(
         aborted = true;
         break;
       }
-      if (comboBudget + tokenCombos + size > maxCombos) {
+      if (!options.trusted && comboBudget + tokenCombos + size > maxCombos) {
         errors.push({
           token: rawToken,
           message: `Token expands past the ${maxCombos}-combo limit; narrow it. The cap is below a full Omaha (270,725) or draw (2,598,960) range.`,

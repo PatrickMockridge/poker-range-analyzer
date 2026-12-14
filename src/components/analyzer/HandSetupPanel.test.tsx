@@ -282,3 +282,13 @@ describe('control: analyzer.setup.position', () => {
     expect(positions.map((node) => node.textContent)).toEqual(['BTN', 'BB']);
   });
 });
+
+describe('control: analyzer.setup.prior-source', () => {
+  it('labels each seat’s computed prior source', () => {
+    renderPanel();
+    const sources = outputs('analyzer.setup.prior-source');
+    expect(sources).toHaveLength(2);
+    expect(sources[0]).toHaveTextContent('Computed · open');
+    expect(sources[1]).toHaveTextContent('Computed · defend vs BTN');
+  });
+});

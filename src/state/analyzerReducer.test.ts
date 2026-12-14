@@ -236,6 +236,10 @@ describe('analyzer reducer', () => {
     expect(state.trust).toBe(0);
     state = analyzerReducer(state, { type: 'SET_BRUSH', brush: 250 });
     expect(state.brush).toBe(100);
+    state = analyzerReducer(state, { type: 'SET_RANGE_DISPLAY_MODE', mode: 'share' });
+    expect(state.ui.rangeDisplayMode).toBe('share');
+    state = analyzerReducer(state, { type: 'SET_COVERAGE_METRIC', metric: 'strong' });
+    expect(state.ui.coverageMetric).toBe('strong');
   });
 
   it('changes seats, profiles, stacks, blinds, button, and fixed hands', () => {

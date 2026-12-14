@@ -48,6 +48,8 @@ function callbacks() {
     onApplyPreset: vi.fn(),
     onSetSource: vi.fn(),
     onSetManualRange: vi.fn(),
+    onPriorKind: vi.fn(),
+    onPriorRole: vi.fn(),
   };
 }
 
@@ -66,6 +68,42 @@ function renderStarting(state: AnalyzerState = omahaStarting()) {
   );
   return props;
 }
+
+describe('control: variant.range.prior-kind', () => {
+  it('switches the computed variant prior source', () => {
+    const props = renderStarting();
+    const buttons = controls('variant.range.prior-kind');
+    expect(buttons.map((button) => button.dataset.kind)).toEqual(['computed', 'chart', 'manual']);
+    fireEvent.click(buttons[1]!);
+    expect(props.onPriorKind).toHaveBeenCalledWith(0, 'chart');
+  });
+});
+
+describe('control: variant.range.prior-role', () => {
+  it('dispatches a computed role change', () => {
+    const props = renderStarting();
+    const select = control('variant.range.prior-role') as HTMLSelectElement;
+    expect(select.value).toBe('open');
+    fireEvent.change(select, { target: { value: '3bet:BTN' } });
+    expect(props.onPriorRole).toHaveBeenCalledWith(0, '3bet', 'BTN');
+  });
+});
+
+describe('control: variant.range.prior-summary', () => {
+  it('renders the computed variant model', () => {
+    renderStarting();
+    expect(output('variant.range.prior-summary')).toHaveTextContent('Computed');
+    expect(output('variant.range.prior-summary')).toHaveTextContent('BTN Open');
+  });
+});
+
+describe('control: variant.range.prior-mix', () => {
+  it('renders threshold, band, and mixed patterns', () => {
+    renderStarting();
+    expect(output('variant.range.prior-mix')).toHaveTextContent('threshold');
+    expect(output('variant.range.prior-mix')).toHaveTextContent('mixed patterns');
+  });
+});
 
 function VariantHarness({ initial }: { initial: AnalyzerState }) {
   const [state, setState] = useState(initial);

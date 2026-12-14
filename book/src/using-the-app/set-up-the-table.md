@@ -33,7 +33,10 @@ the board, and the hero's cards. Everything here changes the state the rest of t
    The profiles are descriptions, not solvers: balanced, tight, lag, passive, station, and
    bluffy.
 4. Open the same starting-range editor directly with
-   <span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>.
+   <span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>. The starting-range
+   column labels the source (**Computed**, **Chart**, or **Manual**). A newly added seat receives
+   a computed prior for its assigned position; changing the button, stack, or blinds re-resolves
+   computed priors, while manual and chart ranges keep their weights.
 5. Remove a seat with <span class="ui" data-control="analyzer.setup.remove-seat">Remove</span>, or
    add one with <span class="ui" data-control="analyzer.setup.add-seat">+ Add player</span>.
 6. In the seat strip above the table, select the acting or focused seat with

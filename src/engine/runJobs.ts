@@ -29,6 +29,11 @@ import {
   type EquityResult,
   type PlayerSpec,
 } from './equity';
+import { drawCoverage } from './coverage/draw';
+import { holdemCoverage } from './coverage/holdem';
+import { omahaCoverage } from './coverage/omaha';
+import type { CoverageJobConfig, CoverageResult } from './coverage/types';
+import { UsedCards } from './sampling';
 import { getCore } from '../wasm/core';
 import { WasmEquityEngine } from './wasm/equityAdapter';
 import { WasmEvEngine } from './wasm/evAdapter';
@@ -267,6 +272,42 @@ export async function runVariantEvJob(
     await yieldToEventLoop();
   }
   return engine.result();
+}
+
+/**
+ * Coverage is an exact projection over the sampled range, so progress is coarse (start/end).
+ *
+ * @spec U-COVERAGE
+ */
+export async function runCoverageJob(
+  config: CoverageJobConfig,
+  hooks: JobHooks = {},
+): Promise<CoverageResult> {
+  const started = Date.now();
+  hooks.onProgress?.({ done: 0, total: 1, elapsedMs: 0 });
+  if (hooks.isCancelled?.()) throw new CancelledError();
+  const dead = new UsedCards();
+  for (const card of config.dead) dead.add(card);
+  let result: CoverageResult;
+  if (config.variant === 'holdem') {
+    result = holdemCoverage(config.dense ?? new Float32Array(1326), config.board, dead);
+  } else if (config.variant === 'omaha-hilo') {
+    result = omahaCoverage(
+      config.sparse ?? { holeSize: 4, comboIds: new Uint32Array(), weights: new Float32Array() },
+      config.board,
+      dead,
+      config.sampleLimit,
+    );
+  } else {
+    result = drawCoverage(
+      config.sparse ?? { holeSize: 5, comboIds: new Uint32Array(), weights: new Float32Array() },
+      dead,
+      config.sampleLimit,
+    );
+  }
+  if (hooks.isCancelled?.()) throw new CancelledError();
+  hooks.onProgress?.({ done: 1, total: 1, elapsedMs: Date.now() - started });
+  return result;
 }
 
 /** Outs-vs-field is sampled and budgeted; progress is coarse (start/end). */

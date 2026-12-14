@@ -18,8 +18,18 @@ at an action.
    to see it after.
 2. The <span class="ui" data-control="analyzer.range.grid">grid</span> shows one weighted cell
    per starting hand class. The notation below it lists the combos behind the class.
-3. Choose a starting baseline with <span class="ui" data-control="analyzer.range.preset">Preset</span>
-   when you want a known chart instead of a blank range.
+3. Choose the starting-range source with
+   <span class="ui" data-control="analyzer.range.prior-kind">Computed / Chart / Manual</span>.
+   **Computed** derives a frequency-weighted range from the seat's position, preflop role, and
+   stack; **Chart** applies one of the ten-handed baselines; **Manual** lets you paint or import.
+   With Computed selected, set the role with
+   <span class="ui" data-control="analyzer.range.prior-role">Preflop role</span>.
+4. Switch the grid between inclusion weight and share of range with
+   <span class="ui" data-control="analyzer.range.display-mode">Frequency / Share</span>. A cell
+   reading 100% means the class is always included; its share tells you how much of the range it
+   is.
+5. Choose a starting baseline with <span class="ui" data-control="analyzer.range.preset">Chart</span>
+   when you want a known chart instead of the computed baseline.
 
 ### Paint weights
 
@@ -59,7 +69,12 @@ weights are not shares, so 50 means half the normal density. The app reweights t
 by the recorded action and the Profile trust to make the posterior. Omaha Hi-Lo scores high and
 low from the same hands; there is no separate low range.
 
-1. Start from <span class="ui" data-control="variant.range.preset">Preset</span>, or use the
+1. Choose the starting-range source with
+   <span class="ui" data-control="variant.range.prior-kind">Computed / Chart / Manual</span>.
+   **Computed** derives a frequency-weighted pattern range from the seat's position, role, and
+   stack; with Computed selected, set the role with
+   <span class="ui" data-control="variant.range.prior-role">Preflop role</span>. Start from
+   <span class="ui" data-control="variant.range.preset">Preset</span>, or use the
    advanced notation editor: type into
    <span class="ui" data-control="variant.range.notation">Notation</span> and press
    <span class="ui" data-control="variant.range.apply-notation">Replace starting range</span>.
@@ -91,8 +106,19 @@ low from the same hands; there is no separate low range.
 
 ## What the app did
 
-Painting a cell dispatches a weight change for that class at the selected node. Import parses
-the notation, reports errors without changing the range, and applies only a valid parse. The
+**Computed** is the default source. The app builds a chart-derived class order, uses the seat's
+position, preflop role, and stack-in-big-blinds to set a threshold and a mix band, and writes a
+frequency for every class. Classes above the band are 100, classes inside it are partial, and
+classes below it are 0. The summary reports the threshold, band, and full/mixed/off counts; the
+combo line reports the weighted combos and the share of all 1326 combos. Changing the role,
+button, stack, or blinds re-resolves the computed prior. Choosing **Chart** applies an exact
+baseline; painting or importing switches the source to **Manual** and keeps the computed range
+one click away.
+
+The grid's percentage is an **inclusion weight**, not a share of the range. A cell reading 100%
+means the class is always included; the Share display shows how much of the range that class is.
+Painting a cell dispatches a weight change for that class at the selected node. Import parses the
+notation, reports errors without changing the range, and applies only a valid parse. The posterior
 source switch does not rewrite weights: it changes which range the next action uses, so you can
 keep a manual pin and switch back to the model without losing either.
 
@@ -109,12 +135,18 @@ the likelihood of the action under the player's profile and the trust level.
 1. Load the semi-bluff example on the Range tab.
 2. Select the flop bet in the timeline and compare Prior with Posterior.
 3. Set Source to Carry, then back to Model; watch the posterior change without painting anything.
-4. Copy the notation, clear the range, and paste it back with Merge ticked.
+4. On the starting range, change the preflop role from Open to 3-bet and watch the combos and
+   mixed classes fall. Switch the grid to Share and compare a class's inclusion weight with its
+   share of the range.
+5. Copy the notation, clear the range, and paste it back with Merge ticked.
 
 ## Common mistakes
 
-- **Painting while the grid is read-only.** A Model or Carry source is computed; switch the
-  source to Pinned or edit the starting range instead.
+- **Reading 100% as "100% of hands".** A cell weight is the class's inclusion frequency. Use the
+  Share display or the combo line for the share of the range.
+- **Painting while the grid is read-only.** A Model or Carry posterior is computed; switch the
+  posterior source to Pinned or edit the starting range instead. Painting a computed starting
+  range intentionally converts it to Manual.
 - **Expecting Merge to overwrite.** Merge adds; Import replaces.
 - **Confusing the two grids.** Prior is the range entering the action; Posterior is the range
   leaving it.

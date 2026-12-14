@@ -1,3 +1,4 @@
+import type { CoverageResult } from '../engine/coverage/types';
 import type { OutsVsFieldReport } from '../engine/draws';
 import { isExactEligible, type EquityResult } from '../engine/equity';
 import type { SidePotEquityResult } from '../engine/equity/sidePotEquity';
@@ -20,7 +21,8 @@ export type JobResult =
   | SidePotEquityResult
   | CandidateEvReport
   | VariantEquityResult
-  | VariantEvReport;
+  | VariantEvReport
+  | CoverageResult;
 
 export interface JobError {
   code: string;

@@ -85,6 +85,7 @@ const GRID = 'src/components/RangeGrid.tsx';
 const NOTATION = 'src/components/HandNotationInput.tsx';
 const POLICY = 'src/components/analyzer/PolicyEditor.tsx';
 const COMPOSITION = 'src/components/analyzer/CompositionPanel.tsx';
+const COVERAGE = 'src/components/analyzer/CoveragePanel.tsx';
 const EQUITY = 'src/components/analyzer/EquityPanel.tsx';
 const EV = 'src/components/analyzer/EvPanel.tsx';
 const POTS = 'src/components/analyzer/PotBreakdownPanel.tsx';
@@ -381,6 +382,9 @@ export const CONTROLS: readonly ControlSpec[] = [
     ['U-CONTROL', 'U-DISPATCH', 'L-SEAT', 'U-DISABLED'],
   ),
   out('analyzer', 'analyzer.setup.position', SETUP, 'seat.position', ['L-SEAT'], {
+    multiplicity: 'per seat',
+  }),
+  out('analyzer', 'analyzer.setup.prior-source', SETUP, 'seat.prior source label', ['L-PRIOR'], {
     multiplicity: 'per seat',
   }),
 
@@ -768,6 +772,35 @@ export const CONTROLS: readonly ControlSpec[] = [
   ),
   ctrl(
     'analyzer',
+    'analyzer.range.prior-kind',
+    'button',
+    RANGE,
+    'seat.prior.kind',
+    ['SET_PRIOR_KIND'],
+    ['U-CONTROL', 'U-DISPATCH', 'L-PRIOR'],
+    { multiplicity: '3 sources' },
+  ),
+  ctrl(
+    'analyzer',
+    'analyzer.range.prior-role',
+    'select',
+    RANGE,
+    'seat.prior action and versus position',
+    ['SET_PRIOR_ROLE'],
+    ['U-CONTROL', 'U-DISPATCH', 'L-PRIOR'],
+  ),
+  ctrl(
+    'analyzer',
+    'analyzer.range.display-mode',
+    'button',
+    RANGE,
+    'ui.rangeDisplayMode',
+    ['SET_RANGE_DISPLAY_MODE'],
+    ['U-CONTROL', 'U-DISPATCH', 'L-PRIOR'],
+    { multiplicity: '2 modes' },
+  ),
+  ctrl(
+    'analyzer',
     'analyzer.range.brush',
     'button',
     RANGE,
@@ -802,7 +835,16 @@ export const CONTROLS: readonly ControlSpec[] = [
     ['U-CONTROL', 'U-DISPATCH', 'U-RESPONSE'],
     { components: [RANGE, GRID], localState: 'RangeInspector.selectedClassId' },
   ),
-  out('analyzer', 'analyzer.range.combos', RANGE, 'timeline.current combos', ['L-PROJ']),
+  out('analyzer', 'analyzer.range.combos', RANGE, 'starting range combos', ['L-PROJ']),
+  out('analyzer', 'analyzer.range.prior-summary', RANGE, 'computed prior inputs and model', [
+    'L-PRIOR',
+  ]),
+  out('analyzer', 'analyzer.range.prior-mix', RANGE, 'prior threshold, band, and weight counts', [
+    'L-PRIOR',
+  ]),
+  out('analyzer', 'analyzer.range.share', RANGE, 'displayed range combos and share of 1326', [
+    'L-PRIOR',
+  ]),
   out('analyzer', 'analyzer.range.brush-readout', RANGE, 'brush', ['L-UI']),
   out('analyzer', 'analyzer.range.brush-preview', RANGE, 'brush weight as a range-cell color', [
     'L-UI',
@@ -827,6 +869,9 @@ export const CONTROLS: readonly ControlSpec[] = [
     { multiplicity: '169 cells' },
   ),
   out('shared', 'range.grid.weight', GRID, 'cell weight', [], { multiplicity: '169 cells' }),
+  out('shared', 'range.grid.share', GRID, 'class share of range mass', ['L-PRIOR'], {
+    multiplicity: '169 cells',
+  }),
   ctrl(
     'shared',
     'notation.text',
@@ -1210,6 +1255,25 @@ export const CONTROLS: readonly ControlSpec[] = [
   ),
   ctrl(
     'variant',
+    'variant.range.prior-kind',
+    'button',
+    VRANGE,
+    'seat.prior.kind',
+    ['SET_PRIOR_KIND'],
+    ['U-CONTROL', 'U-DISPATCH', 'L-PRIOR'],
+    { multiplicity: '3 sources' },
+  ),
+  ctrl(
+    'variant',
+    'variant.range.prior-role',
+    'select',
+    VRANGE,
+    'seat.prior action and versus position',
+    ['SET_PRIOR_ROLE'],
+    ['U-CONTROL', 'U-DISPATCH', 'L-PRIOR'],
+  ),
+  ctrl(
+    'variant',
     'variant.range.notation',
     'text',
     VRANGE,
@@ -1337,6 +1401,12 @@ export const CONTROLS: readonly ControlSpec[] = [
     ['U-CONTROL', 'U-DISPATCH', 'U-DISABLED'],
     { localState: 'VariantRangePanel.manualNotation' },
   ),
+  out('variant', 'variant.range.prior-summary', VRANGE, 'computed prior inputs and model', [
+    'L-PRIOR',
+  ]),
+  out('variant', 'variant.range.prior-mix', VRANGE, 'prior threshold, band, and mixed patterns', [
+    'L-PRIOR',
+  ]),
   out('variant', 'variant.range.combos', VRANGE, 'sparse equivalent combos and share', ['L-PROJ']),
   out('variant', 'variant.range.preset-note', VRANGE, 'preset explanation'),
   out('variant', 'variant.range.pins', VRANGE, 'manual variant range', ['L-PROJ']),
@@ -1896,6 +1966,41 @@ export const CONTROLS: readonly ControlSpec[] = [
   ),
   out('simulator', 'sim.history.empty', HISTORY, 'history.length', ['S-HISTORY']),
   out('simulator', 'sim.history.rows', HISTORY, 'history', ['S-HISTORY']),
+
+  // Coverage tab (Hold'em, Omaha, and draw).
+  ctrl(
+    'shared',
+    'coverage.metric',
+    'select',
+    COVERAGE,
+    'ui.coverageMetric',
+    ['SET_COVERAGE_METRIC'],
+    ['U-CONTROL', 'U-DISPATCH', 'U-COVERAGE'],
+  ),
+  ctrl(
+    'shared',
+    'coverage.cancel',
+    'button',
+    COVERAGE,
+    'coverage job status',
+    ['JOB_CANCELLED'],
+    ['U-CONTROL', 'U-DISPATCH', 'P-CANCEL', 'U-COVERAGE'],
+  ),
+  out('shared', 'coverage.grid', COVERAGE, 'coverage cells', ['U-COVERAGE']),
+  out('shared', 'coverage.card', COVERAGE, 'card coverage shares', ['U-COVERAGE'], {
+    multiplicity: '52 cards',
+  }),
+  out('shared', 'coverage.summary', COVERAGE, 'range label, card count, and metric', [
+    'U-COVERAGE',
+  ]),
+  out('shared', 'coverage.legend', COVERAGE, 'chart legend', ['U-COVERAGE']),
+  out('shared', 'coverage.table', COVERAGE, 'top cards and exact shares', ['U-COVERAGE']),
+  out('shared', 'coverage.current-board', COVERAGE, 'board card rank/suit match', ['U-COVERAGE']),
+  out('shared', 'coverage.sampled', COVERAGE, 'sample used and total combos', ['U-COVERAGE']),
+  out('shared', 'coverage.progress', COVERAGE, 'coverage job progress', ['U-COVERAGE', 'P-REIFY']),
+  out('shared', 'coverage.error', COVERAGE, 'coverage job error', ['U-COVERAGE', 'P-TERM']),
+  out('shared', 'coverage.empty', COVERAGE, 'empty or warning state', ['U-COVERAGE']),
+  out('shared', 'coverage.draw-note', COVERAGE, 'draw has no public board', ['U-COVERAGE']),
 
   // Analyzer footer.
   out('analyzer', 'analyzer.replay-error', 'src/App.tsx', 'replay.errors', ['L-PROJ'], {

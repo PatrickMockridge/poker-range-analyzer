@@ -59,6 +59,11 @@ export function classShares(weights: Float32Array): Float32Array {
   return mass;
 }
 
+/** Share of total belief mass for a 169-class starting range. */
+export function classSharesFromWeights(range: RangeWeights): Float32Array {
+  return classShares(classWeightsToComboWeights(range));
+}
+
 /** Average weight per combo in each class, on the 0..100 scale. */
 export function classAverageWeight(weights: Float32Array): Float32Array {
   const mass = classMass(weights);

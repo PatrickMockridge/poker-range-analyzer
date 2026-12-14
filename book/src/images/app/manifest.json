@@ -1,7 +1,7 @@
 {
-  "capturedAt": "2026-12-13T21:32:29.681Z",
-  "appTree": "bb959c1057a0b28d44b68da4fd7c8df904dff5fc",
-  "dirty": true,
+  "capturedAt": "2026-12-14T08:56:16.664Z",
+  "appTree": "655ef44b330c20e82d353609bceef844ce52a8a4",
+  "dirty": false,
   "viewport": {
     "width": 1440,
     "height": 1000,
@@ -17,7 +17,7 @@
       "caption": "Hand setup and the Book button",
       "width": 2880,
       "height": 2000,
-      "sha256": "4c16c06edeeb20ab0f8469d0fe019731063d7963dc9781cc9ea0e3aa43cc3277"
+      "sha256": "dbf43870f55ee14814ffdf98d604c459eb8692bef1f704e3759290569d9d1271"
     },
     {
       "file": "02-seat-strip.png",
@@ -27,7 +27,7 @@
       "caption": "Seat strip, positions, and ranges",
       "width": 2880,
       "height": 2000,
-      "sha256": "0456659e071ea4df4bd4f67824ea0592499b4c655fcec5dada7be5921ac32610"
+      "sha256": "3bb59dbab7e6ea8e5793f1f76991c3262e59bd68af95b18bef1b88caaf87b3cb"
     },
     {
       "file": "03-range-tab.png",
@@ -37,7 +37,7 @@
       "caption": "Hold’em range grid after the turn check",
       "width": 2880,
       "height": 2000,
-      "sha256": "c8e264dd5854677e9d59ad649746557508e21ceef93282ee25b97b8819c2063e"
+      "sha256": "32710de0d052edfc88bf18d9ad573bdaa8f732289a159aef1f9e5a6a40b04ac2"
     },
     {
       "file": "04-composition-tab.png",
@@ -47,7 +47,7 @@
       "caption": "Bucket composition before and after an action",
       "width": 2880,
       "height": 2000,
-      "sha256": "97b371e635d1455e747dda6ae578355a2e48fd90306c62fcde26f84e6e9487bf"
+      "sha256": "dd3175d10c5b5dddb49efbc4b4b6a912f066faa54f56dd9640c2b4d3d8b153aa"
     },
     {
       "file": "05-profile-tab.png",
@@ -57,7 +57,7 @@
       "caption": "Profile frequencies, the trust slider, and the live response chart",
       "width": 2880,
       "height": 2000,
-      "sha256": "d9bfe8a3c032cc95bec03ab7d797eee495d4133dbf321c839b8bb9fee1418480"
+      "sha256": "68081c47abd9b16b6ae8630d462bcd4d13763a4f5c871f8933084f00f5cd3477"
     },
     {
       "file": "06-equity-tab.png",
@@ -67,7 +67,7 @@
       "caption": "Equity and side-pot results after a run",
       "width": 2880,
       "height": 2000,
-      "sha256": "928ba684aeaacad8fb4514b9e348d66a48996d1fab4a75d2f1d3f240b82531fe"
+      "sha256": "5d531842a598b5ef27f45c4a0648739b88feafd83682012b3232efa4891de76c"
     },
     {
       "file": "07-ev-tab.png",
@@ -77,7 +77,7 @@
       "caption": "EV candidates, fold equity, and required equity after a run",
       "width": 2880,
       "height": 2000,
-      "sha256": "799df27f3cc0306efe4693612f185c9802b1994a84786f1a6420c36bcce7ed8f"
+      "sha256": "20418b65363ad74997a76cff35bdc1187d6bc9c060ac23e0cda63cc44b0b82e4"
     },
     {
       "file": "08-pots-tab.png",
@@ -87,7 +87,17 @@
       "caption": "Main pot, side pot, and uncalled returns",
       "width": 2880,
       "height": 2000,
-      "sha256": "9904986313871ed465e97fb14f48ce75f4f637c59e58b0e19877a7d56759727a"
+      "sha256": "e86595d2ccff1f1fff7278dfe752700fdf22c5d5ca321786b4c0b51c80fe3d55"
+    },
+    {
+      "file": "09-coverage-tab.png",
+      "example": "holdem-turn-semi-bluff",
+      "tab": "coverage",
+      "setup": "0",
+      "caption": "Coverage: how the range connects with the next card",
+      "width": 2880,
+      "height": 2000,
+      "sha256": "f42dbac4d4e19010cee9584bf5d98cbce02830965273e1caf1b7ef6d6db639a3"
     }
   ]
 }

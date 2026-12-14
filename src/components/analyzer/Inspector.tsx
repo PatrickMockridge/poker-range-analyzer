@@ -6,7 +6,7 @@ import type {
   SeatBeliefTimeline,
 } from '../../engine/belief/conditioning';
 import type { PolicyProfile } from '../../engine/belief/policy';
-import type { ActionRecord, RangeSource, Replay } from '../../engine/hand/types';
+import type { ActionRecord, Position, RangeSource, Replay } from '../../engine/hand/types';
 import type { RangeWeights } from '../../engine/range';
 import type { WorkerJobState } from '../../hooks/useEquityWorker';
 import type {
@@ -14,9 +14,12 @@ import type {
   AnalyzerState,
   AnalyzerTab,
   GridMode,
+  RangeDisplayMode,
 } from '../../state/analyzerReducer';
 import type { SerializedEvConfig, SerializedSidePotConfig } from '../../workers/protocol';
+import type { CoverageResult } from '../../engine/coverage/types';
 import { CompositionPanel } from './CompositionPanel';
+import { CoveragePanel } from './CoveragePanel';
 import { EquityPanel } from './EquityPanel';
 import { EvPanel } from './EvPanel';
 import { PolicyEditor } from './PolicyEditor';
@@ -30,6 +33,7 @@ const TABS: Array<{ id: AnalyzerTab; label: string }> = [
   { id: 'equity', label: 'Equity' },
   { id: 'ev', label: 'EV' },
   { id: 'pots', label: 'Pots' },
+  { id: 'coverage', label: 'Coverage' },
 ];
 
 const TAB_QUESTIONS: Record<AnalyzerTab, string> = {
@@ -39,6 +43,7 @@ const TAB_QUESTIONS: Record<AnalyzerTab, string> = {
   equity: 'How often does each player win, and how is the pot split?',
   ev: 'What is each legal action worth on this street?',
   pots: 'Where did the chips go?',
+  coverage: 'How does this range connect with the next card?',
 };
 
 const tabId = (tab: AnalyzerTab): string => `inspector-tab-${tab}`;
@@ -73,6 +78,15 @@ export function Inspector({
   onApplyStartingPreset,
   onSetSource,
   onPaintManual,
+  onPriorKind,
+  onPriorRole,
+  onDisplayMode,
+  coverage,
+  coverageStatus,
+  coverageProgress,
+  coverageError,
+  onCoverageMetric,
+  onCoverageCancel,
   onProfileChange,
   onProfileField,
   onTrust,
@@ -105,6 +119,17 @@ export function Inspector({
     manualRange?: Float32Array,
   ) => void;
   onPaintManual: (actionId: number, classIds: number[], weight: number) => void;
+  onPriorKind: (seatId: number, kind: 'computed' | 'chart' | 'manual') => void;
+  onPriorRole: (seatId: number, action: 'open' | 'defend' | '3bet', vs?: Position) => void;
+  onDisplayMode: (mode: RangeDisplayMode) => void;
+  coverage: CoverageResult | null;
+  coverageStatus: 'idle' | 'running' | 'done' | 'error' | 'cancelled';
+  coverageProgress: { done: number; total: number } | null;
+  coverageError: string | null;
+  onCoverageMetric: (
+    metric: 'improve' | 'strong' | 'pairPlus' | 'draw' | 'twoWay' | 'lowMade',
+  ) => void;
+  onCoverageCancel: () => void;
   onProfileChange: (seatId: number, profileId: string) => void;
   onProfileField: (
     profileId: string,
@@ -186,6 +211,14 @@ export function Inspector({
             onApplyStartingPreset={onApplyStartingPreset}
             onSetSource={onSetSource}
             onPaintManual={onPaintManual}
+            variant={state.variant}
+            position={replay.seats[seat.id]?.position ?? 'BTN'}
+            bigBlind={state.bigBlind}
+            players={state.seats.length}
+            displayMode={state.ui.rangeDisplayMode}
+            onPriorKind={onPriorKind}
+            onPriorRole={onPriorRole}
+            onDisplayMode={onDisplayMode}
           />
         )}
         {state.ui.tab === 'composition' && (
@@ -224,6 +257,19 @@ export function Inspector({
           />
         )}
         {state.ui.tab === 'pots' && <PotBreakdownPanel state={state} replay={replay} />}
+        {state.ui.tab === 'coverage' && (
+          <CoveragePanel
+            variant={state.variant}
+            coverage={coverage}
+            status={coverageStatus}
+            progress={coverageProgress}
+            error={coverageError}
+            metric={state.ui.coverageMetric}
+            onMetric={onCoverageMetric}
+            onCancel={onCoverageCancel}
+            rangeLabel={`${seat.label} · current range`}
+          />
+        )}
       </div>
     </section>
   );

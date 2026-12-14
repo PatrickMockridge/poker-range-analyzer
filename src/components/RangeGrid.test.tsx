@@ -54,6 +54,24 @@ describe('control: range.grid.cell', () => {
   });
 });
 
+describe('control: range.grid.share', () => {
+  it('shows each class share of the range in share mode', () => {
+    const weights = emptyRange();
+    weights[AA] = 100;
+    const shares = new Float32Array(169);
+    shares[AA] = 0.15;
+    render(<RangeGrid weights={weights} brush={100} shares={shares} displayMode="share" />);
+
+    const labels = outputs('range.grid.share');
+    expect(labels).toHaveLength(1);
+    expect(labels[0]).toHaveTextContent('15.0%');
+    expect(controls('range.grid.cell')[0]).toHaveAttribute(
+      'aria-label',
+      'AA, 100 percent, 15.0 percent of range',
+    );
+  });
+});
+
 describe('control: range.grid.weight', () => {
   it('shows the weight only for non-empty classes', () => {
     const weights = emptyRange();

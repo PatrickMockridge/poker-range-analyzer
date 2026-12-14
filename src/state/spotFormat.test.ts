@@ -17,6 +17,8 @@ describe('spot format', () => {
     expect(parsed.ui.precision).toBe('fast');
     expect(parsed.trust).toBeCloseTo(0.6);
     expect(parsed.seats[0]!.startingRange).toEqual(state.seats[0]!.startingRange);
+    expect(parsed.seats[0]!.prior).toEqual(state.seats[0]!.prior);
+    expect(parsed.seats[1]!.prior).toEqual(state.seats[1]!.prior);
 
     const zero = flopState();
     zero.trust = 0;
@@ -24,6 +26,28 @@ describe('spot format', () => {
     const parsedZero = parseSpot(serializeSpot(zero));
     expect(parsedZero.trust).toBe(0);
     expect(parsedZero.brush).toBe(0);
+  });
+
+  it('loads a v1 spot as a manual prior', () => {
+    const state = flopState();
+    const file = JSON.parse(serializeSpot(state)) as {
+      schemaVersion: number;
+      seats: Array<Record<string, unknown>>;
+    };
+    file.schemaVersion = 1;
+    for (const seat of file.seats) delete seat.prior;
+    const parsed = parseSpot(JSON.stringify(file));
+    expect(parsed.seats[0]!.prior).toEqual({ kind: 'manual' });
+    expect(parsed.seats[0]!.startingRange).toEqual(state.seats[0]!.startingRange);
+  });
+
+  it('rejects an invalid v2 prior', () => {
+    const state = flopState();
+    const file = JSON.parse(serializeSpot(state)) as {
+      seats: Array<Record<string, unknown>>;
+    };
+    file.seats[0]!.prior = { kind: 'bogus' };
+    expect(() => parseSpot(JSON.stringify(file))).toThrow('invalid prior');
   });
 
   it('rejects malformed JSON and unknown schema versions', () => {

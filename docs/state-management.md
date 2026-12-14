@@ -45,10 +45,11 @@ S = Variant × Betting × FixedLimit × Seat[2..10] × ButtonSeatId
   × ProfileMap × Trust × UI × NextActionId × Brush
   × SetupOpen × LoadedExample × ScenarioNonce
 
-Seat  = Id × Label × Stack × Range169 × VariantRange? × ProfileId
+Seat  = Id × Label × Stack × Prior × Range169 × VariantRange? × ProfileId
       × FixedHand? × RevealedHand?
+Prior = {computed, action, vs?} | {chart, presetId} | manual | scenario
 Board = Flop[≤3] × Turn? × River?        (Turn ⇒ |Flop| = 3; River ⇒ Turn ≠ null)
-UI    = SeatId × ActionId? × Tab × GridMode × Precision
+UI    = SeatId × ActionId? × Tab × GridMode × RangeDisplayMode × CoverageMetric × Precision
 ```
 
 The simulator state has the same shape around `SimSession = SessionId × Config × SeatRuntime*
@@ -168,13 +169,25 @@ clears the selection only when it pointed at that record. `RESET_ACTIONS` clears
 
 Selecting a seat clears the action selection. Selecting an action selects its seat. Trust is
 clamped to `[0, 1]`; brush is rounded and clamped to `[0, 100]`; profile frequencies are clamped
-and normalized. UI actions never change belief-relevant fields.
+and normalized. `SET_RANGE_DISPLAY_MODE` selects the grid's inclusion-weight or share projection,
+and `SET_COVERAGE_METRIC` selects the Coverage tab's metric; neither changes belief-relevant
+fields. UI actions never change belief-relevant fields.
 
 ### L-PROFILE · Profile normalization
 
 `SET_PROFILE_FIELD` clamps the edited field, then normalizes the bucket's facing frequencies to
 sum to one. `SET_PROFILE` requires an existing seat and an existing profile id. Editing a profile
 does not rewrite existing action sources; it changes how the same line is conditioned.
+
+### L-PRIOR · Computed starting ranges
+
+Every seat carries an explicit prior source: `computed`, `chart`, `manual`, or `scenario`.
+`computed` priors are a pure function of variant, position, preflop role, versus-position, and
+stack-in-BB; they never read a clock or randomness. Adding or removing a seat, changing the
+button, changing the stack or blinds, or switching variant re-resolves every `computed` seat.
+`manual`, `chart`, and `scenario` priors keep their stored weights across those edits. Added
+seats are position-aware. Painting or importing a starting range converts it to `manual`;
+applying a chart converts it to `chart`.
 
 ### L-VARIANT · Variant replacement
 
@@ -421,6 +434,14 @@ nothing. Alternate fixtures exercise both sides of each precondition.
 Every non-reducer cell (draft input, open popover, navigation) is declared in the manifest with an
 owner, reset rule, and a component test.
 
+### U-COVERAGE · Coverage is a projection of range and board
+
+The Coverage tab is a pure projection of the selected seat's current range, the board, and the
+known dead cards. Every candidate card carries its exact shares in its accessible label and in a
+table view; colour is a secondary encoding. Hold'em and Omaha cover the next board card; draw
+covers each replacement card and never claims a public board. Sampled Omaha/draw results state
+both the used and total active-combo counts.
+
 ### U-RESPONSE · Every slider changes what the user sees
 
 Every slider declares one or more response targets: registered output or control ids that must
@@ -461,7 +482,7 @@ The registry lives in `src/spec/`:
 | File                   | Contents                                                                 |
 | ---------------------- | ------------------------------------------------------------------------ |
 | `types.ts`             | Clause, control, test-locator, internal-process, and legacy-unused types |
-| `clauses.ts`           | The 47 clauses, statements, invariants, and test locators                |
+| `clauses.ts`           | The 49 clauses, statements, invariants, and test locators                |
 | `controls.ts`          | Control/output families, internal processes, and the legacy allowlist    |
 | `traceability.test.ts` | Bidirectional audits (`T-DOC`, `T-MANIFEST`, `T-ACTIONS`, `T-ORPHAN`)    |
 | `docstrings.test.ts`   | `@spec`/`@control` and purity scan (`T-DOCSTRING`)                       |

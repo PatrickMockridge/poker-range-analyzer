@@ -18,7 +18,7 @@ thresholds are 85/80 for engine and simulator, 90/85 for state and workers, and 
 
 ## State specification and conformance
 
-[State management](state-management.md) defines 47 clauses (λ, simulator, π, UI/meta). The
+[State management](state-management.md) defines 49 clauses (λ, simulator, π, UI/meta). The
 registry in `src/spec/` is executable:
 
 - `clauses.ts` maps each clause to statements, invariants, and test locators;
@@ -110,10 +110,10 @@ required, and the pinned worked-example numbers match.
 - `SUMMARY.md` lists every chapter (except generated snippets), including the nine `math/`
   chapters and the formula sheet;
 - every control citation uses a known `src/spec/controls.ts` id and `class="ui"`;
-- all 156 interactive control families are cited in `book/src/using-the-app/`;
+- all 166 interactive control families are cited in `book/src/using-the-app/`;
 - deep links carry a valid tab/setup/mode and mirror them in the static href, with no seed.
 
-`scripts/check-book.mjs` verifies the eight screenshots, their dimensions/hashes, the generated
+`scripts/check-book.mjs` verifies the nine screenshots, their dimensions/hashes, the generated
 tables (expected set derived from `example-numbers.json`), and `public/book/index.html`. It warns
 when the screenshot manifest's `appTree` differs from `git rev-parse HEAD:src` or `src` is
 dirty. `scripts/check-docs.mjs` verifies README/docs relative links and maps every deployed book

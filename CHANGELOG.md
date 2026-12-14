@@ -16,6 +16,15 @@
 
 ### User interface
 
+- The opening range is now computed by default: a chart-calibrated, frequency-weighted prior
+  from position, preflop role, and stack depth, with mixed boundary frequencies.
+- Added Computed / Chart / Manual starting-range sources, a preflop-role selector, a
+  full/mixed/off summary, and a Frequency / Share grid display that distinguishes inclusion
+  weight from share of range.
+- Added the Coverage tab for all three games: exact next-card coverage for Hold'em, sampled
+  board coverage for Omaha, and replacement-card improvement coverage for draw, with a table
+  view and honest sample counts.
+- Added the `L-PRIOR` and `U-COVERAGE` specification clauses.
 - Every slider now has a live visual response: the paint-weight slider previews the selected
   grid cell, profile trust and frequencies drive a response chart, variant pattern weights drive
   a starting rank-share chart, and simulator bet/raise sliders drive sizing bars.

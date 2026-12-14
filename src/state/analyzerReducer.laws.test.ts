@@ -181,7 +181,7 @@ describe('analyzer reducer laws', () => {
 
   it('L-ACTION exposes every constructor once', () => {
     expect(new Set(ANALYZER_ACTION_TYPES).size).toBe(ANALYZER_ACTION_TYPES.length);
-    expect(ANALYZER_ACTION_TYPES).toHaveLength(39);
+    expect(ANALYZER_ACTION_TYPES).toHaveLength(43);
   });
 
   it('L-REDUCE is deterministic and does not mutate its input', () => {

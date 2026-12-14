@@ -3,6 +3,8 @@ import { compositionOf } from './engine/belief/conditioning';
 import { BoardFeatureCache } from './engine/belief/features';
 import { defaultProfile } from './engine/belief/policy';
 import type { Card } from './engine/cards';
+import { holdemCoverage } from './engine/coverage/holdem';
+import { UsedCards } from './engine/sampling';
 import { replayHand } from './engine/hand/replay';
 import { useEquityWorker } from './hooks/useEquityWorker';
 import type { AnalyzerAction, AnalyzerState } from './state/analyzerReducer';
@@ -247,6 +249,15 @@ function HoldemApp({
   );
 
   const seat = state.seats[state.ui.selectedSeatId];
+
+  const coverage = useMemo(() => {
+    if (!seat || state.ui.tab !== 'coverage') return null;
+    const timeline = conditioning.seats[seat.id];
+    if (!timeline) return null;
+    const dead = new UsedCards();
+    for (const card of used) dead.add(card);
+    return holdemCoverage(timeline.current, boardCards, dead);
+  }, [seat, state.ui.tab, conditioning, boardCards, used]);
   const timeline = selectSelectedTimeline(state, conditioning);
   const node = selectSelectedNode(state, conditioning);
   const action =
@@ -390,6 +401,17 @@ function HoldemApp({
               onPaintManual={(actionId, classIds, weight) =>
                 dispatch({ type: 'PAINT_MANUAL', actionId, classIds, weight })
               }
+              onPriorKind={(seatId, kind) => dispatch({ type: 'SET_PRIOR_KIND', seatId, kind })}
+              onPriorRole={(seatId, role, vs) =>
+                dispatch({ type: 'SET_PRIOR_ROLE', seatId, action: role, vs })
+              }
+              onDisplayMode={(mode) => dispatch({ type: 'SET_RANGE_DISPLAY_MODE', mode })}
+              coverage={coverage}
+              coverageStatus={coverage ? 'done' : 'idle'}
+              coverageProgress={null}
+              coverageError={null}
+              onCoverageMetric={(metric) => dispatch({ type: 'SET_COVERAGE_METRIC', metric })}
+              onCoverageCancel={() => undefined}
               onProfileChange={(seatId, profileId) =>
                 dispatch({ type: 'SET_PROFILE', seatId, profileId })
               }

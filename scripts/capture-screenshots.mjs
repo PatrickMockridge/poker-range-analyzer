@@ -69,6 +69,13 @@ const SHOTS = [
     setup: '0',
     caption: 'Main pot, side pot, and uncalled returns',
   },
+  {
+    file: '09-coverage-tab.png',
+    example: 'holdem-turn-semi-bluff',
+    tab: 'coverage',
+    setup: '0',
+    caption: 'Coverage: how the range connects with the next card',
+  },
 ];
 
 const sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms));

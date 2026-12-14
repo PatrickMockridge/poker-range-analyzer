@@ -17,11 +17,12 @@ const PARITY_TEST = 'src/spec/parity.test.ts';
 const TRACE_TEST = 'src/spec/traceability.test.ts';
 const DOCSTRING_TEST = 'src/spec/docstrings.test.ts';
 const ENTRY_TEST = 'src/components/analyzer/ActionEntry.test.tsx';
+const PRIOR_LAWS = 'src/state/computedPrior.laws.test.ts';
 
 const analyzer = (id: string, contains = id): TestLocator => t(ANALYZER_LAWS, contains);
 
 /**
- * The 47 normative clauses.
+ * The 49 normative clauses.
  *
  * Design: each clause mirrors one `### <ID> · <title>` heading in `docs/state-management.md`.
  * The traceability audit compares the two sets in both directions, so a clause without prose or
@@ -169,6 +170,20 @@ export const CLAUSES: readonly SpecClause[] = [
     statement: 'Profile edits clamp and normalize facing frequencies and require known targets.',
     invariants: ['facing frequencies sum to 1', 'unknown profile is identity'],
     tests: [analyzer('L-PROFILE')],
+  },
+  {
+    id: 'L-PRIOR',
+    calculus: 'lambda',
+    title: 'Computed starting ranges',
+    statement:
+      'Every seat carries an explicit prior source; computed priors are pure position/role/stack functions and re-resolve on structural edits, while manual, chart, and scenario priors are preserved.',
+    invariants: [
+      'computed prior is deterministic',
+      'add/remove seat, button, stack, blinds, and variant re-resolve computed priors',
+      'manual, chart, and scenario priors are preserved',
+      'added seats are position-aware',
+    ],
+    tests: [t(PRIOR_LAWS, 'L-PRIOR')],
   },
   {
     id: 'L-VARIANT',
@@ -426,6 +441,24 @@ export const CLAUSES: readonly SpecClause[] = [
       t('src/components/analyzer/PolicyEditor.test.tsx', 'U-RESPONSE'),
       t('src/components/analyzer/VariantRangePanel.test.tsx', 'U-RESPONSE'),
       t('src/components/sim/SimHeroControls.test.tsx', 'U-RESPONSE'),
+    ],
+  },
+  {
+    id: 'U-COVERAGE',
+    calculus: 'ui',
+    title: 'Coverage is a projection of range and board',
+    statement:
+      'Every candidate card exposes its coverage shares in text and in a table; sampled results declare their sample size, and draw never claims a public board.',
+    invariants: [
+      'every card cell has an accessible label',
+      'a table view repeats the exact shares',
+      'sampled results state used and total combos',
+      'draw coverage is a replacement-card view',
+      'colour is never the only encoding',
+    ],
+    tests: [
+      t('src/components/analyzer/CoveragePanel.test.tsx', 'U-COVERAGE'),
+      t('src/engine/coverage/coverage.test.ts', 'U-COVERAGE'),
     ],
   },
   {

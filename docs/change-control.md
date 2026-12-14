@@ -20,6 +20,9 @@ are in [Improvement plan — poker-player review (December 2026)](improvement-pl
   the Part I lab gateway and inline lab thread).
 - [CR-2026-018 — Live slider responses and U-RESPONSE](change-requests/CR-2026-018-slider-response.md)
   (Normal; live slider previews/charts, spec clause and audit, legacy dead slider removed).
+- [CR-2026-019 — Computed ranges and coverage](change-requests/CR-2026-019-computed-ranges-coverage.md)
+  (Major; chart-calibrated frequency-weighted priors, prior provenance, Frequency/Share display,
+  Coverage tab for Hold'em/Omaha/draw, coverage worker job, 9th screenshot).
 
 ## Gates
 

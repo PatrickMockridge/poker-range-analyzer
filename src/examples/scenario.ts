@@ -7,7 +7,12 @@ import { emptyRange } from '../engine/range';
 import { parseVariantRange } from '../engine/variant/notation';
 import { variantSpec } from '../engine/variant/registry';
 import type { FixedLimitConfig, VariantRange } from '../engine/variant/types';
-import type { AnalyzerState, AnalyzerTab, Precision } from '../state/analyzerReducer';
+import type {
+  AnalyzerSeatState,
+  AnalyzerState,
+  AnalyzerTab,
+  Precision,
+} from '../state/analyzerReducer';
 import { toHandState } from '../state/analyzerReducer';
 import type { ScenarioDefinition, ScenarioSeat } from './types';
 
@@ -34,6 +39,7 @@ export const ANALYZER_TABS: readonly AnalyzerTab[] = [
   'equity',
   'ev',
   'pots',
+  'coverage',
 ];
 const PRECISIONS: readonly Precision[] = ['fast', 'standard', 'precise'];
 
@@ -153,7 +159,7 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
     if (board.river !== null) addCard(board.river, 'board river');
   }
 
-  const seats = def.seats.map((seat, index) => {
+  const seats: AnalyzerSeatState[] = def.seats.map((seat, index) => {
     const parsedRange = parseSeatRange(seat, def.variant, spec.holeCards, errors, warnings, index);
     if (!DEFAULT_PROFILES.has(seat.profileId)) {
       errors.push(`seat ${index + 1}: unknown profile "${seat.profileId}"`);
@@ -201,6 +207,7 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
       id: index,
       label: seat.label ?? (index === 0 ? 'You' : `Opponent ${index}`),
       stack: Math.max(0, Math.floor(seat.stack)),
+      prior: { kind: 'scenario' },
       startingRange: parsedRange.startingRange,
       variantRange: parsedRange.variantRange,
       profileId: seat.profileId,
@@ -318,6 +325,8 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
       selectedActionId,
       tab: focus?.tab ?? 'range',
       gridMode: focus?.gridMode ?? 'posterior',
+      rangeDisplayMode: 'frequency',
+      coverageMetric: 'improve',
       precision: def.precision ?? 'standard',
       seed: null,
     },

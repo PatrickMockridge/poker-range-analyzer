@@ -67,6 +67,32 @@ The absolute likelihood scale is preserved. Dead cards are removed before sampli
 stores prior, posterior, likelihood, composition before/after, kept/dropped classes, and
 warnings. Manual overrides are node-local.
 
+## Computed priors
+
+The default starting range is computed, not painted. `src/engine/range/priorModel.ts` builds a
+chart-derived class order (`0.85 × chart inclusion + 0.15 × preflop percentile`), then position,
+preflop role, and stack depth set a threshold and a smooth mix band. Strong classes are 100,
+boundary classes receive partial weights, and weak classes are 0. Each source chart calibrates
+the threshold so the computed breadth matches the existing chart at 100 BB. Stack depth shifts the
+threshold and band slightly. The model is deterministic and labelled `model v1` in the UI; it is
+a transparent baseline, not a solver. The Chart source remains available, and painting switches
+the seat to Manual.
+
+Every seat stores a `PriorSpec` (`computed`, `chart`, `manual`, or `scenario`) next to the
+resolved weights. Adding/removing a seat, changing the button, stack, or blinds, or switching
+variant re-resolves computed priors only; manual, chart, and scenario priors keep their weights.
+This is clause `L-PRIOR`.
+
+## Coverage
+
+`src/engine/coverage/` projects the current range onto the next card. Hold'em evaluates all 1326
+combos against each unseen card with the existing feature table and reports improve, two pair+,
+pair+, strong draw, and air shares. Omaha uses the Omaha feature model with deterministic stride
+sampling and reports high strong, high pair+, two-way, low made, and draw shares. Draw has no
+public board; its coverage is the share of the range improved by each replacement card. The
+Coverage tab is a pure projection of the range, board, and known dead cards; sampled runs state
+their sample size.
+
 ## Profiles
 
 `src/engine/belief/policy.ts` defines six profiles (`balanced`, `tight`, `lag`, `passive`,
@@ -85,8 +111,8 @@ the strategy discussion, see
 - Omaha and draw: 28 namespaced presets in `src/engine/variant/presets.ts`
   (`omaha_*`, `draw_*`), covering the same positions and open/defend/3-bet actions.
 
-Presets are playable baselines, not solved ranges. They feed the Chart source and the
-starting-range editor.
+Presets are playable baselines, not solved ranges. They feed the Chart source, calibrate the
+computed prior model, and remain available as an explicit starting-range choice.
 
 ## Blockers
 

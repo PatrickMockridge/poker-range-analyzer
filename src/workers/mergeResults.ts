@@ -15,7 +15,7 @@ import type { JobResult } from './workerClient';
  * @spec P-MERGE, P-SEED
  */
 export function shardCountFor(type: JobRequest['type'], trials: number): number {
-  if (type === 'outs') return 1;
+  if (type === 'outs' || type === 'coverage') return 1;
   const perShard =
     type === 'equity' || type === 'sidepot-equity'
       ? 1000

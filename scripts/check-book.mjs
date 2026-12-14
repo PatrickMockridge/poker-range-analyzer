@@ -8,8 +8,8 @@ const problems = [];
 
 const manifestPath = resolve(root, 'book/src/images/app/manifest.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-if (!Array.isArray(manifest.shots) || manifest.shots.length !== 8) {
-  problems.push(`expected 8 screenshots, found ${manifest.shots?.length ?? 0}`);
+if (!Array.isArray(manifest.shots) || manifest.shots.length !== 9) {
+  problems.push(`expected 9 screenshots, found ${manifest.shots?.length ?? 0}`);
 }
 
 for (const shot of manifest.shots ?? []) {
@@ -77,6 +77,6 @@ if (problems.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `Book check passed: 8 screenshots, ${actual.length} generated tables, and public/book are present.`,
+    `Book check passed: 9 screenshots, ${actual.length} generated tables, and public/book are present.`,
   );
 }

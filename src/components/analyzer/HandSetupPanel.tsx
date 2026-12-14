@@ -3,6 +3,7 @@ import type { BettingStructure, VariantId } from '../../engine/variant/types';
 import { VARIANT_LIST, variantSpec } from '../../engine/variant/registry';
 import { SpotControls } from './SpotControls';
 import type { AnalyzerState } from '../../state/analyzerReducer';
+import { priorSourceLabel } from '../../state/prior';
 
 const GAME_LABELS: Record<VariantId, string> = {
   holdem: "Hold'em",
@@ -22,7 +23,8 @@ const GAME_LABELS: Record<VariantId, string> = {
  * analyzer.setup.variant, analyzer.setup.betting, analyzer.setup.fixed-limit,
  * analyzer.setup.blinds, analyzer.setup.button, analyzer.setup.edit-seat,
  * analyzer.setup.stack, analyzer.setup.profile, analyzer.setup.edit-range,
- * analyzer.setup.remove-seat, analyzer.setup.add-seat, analyzer.setup.position
+ * analyzer.setup.remove-seat, analyzer.setup.add-seat, analyzer.setup.position,
+ * analyzer.setup.prior-source
  */
 export function HandSetupPanel({
   state,
@@ -306,6 +308,13 @@ export function HandSetupPanel({
                     >
                       Edit range
                     </button>
+                    <span
+                      className="muted small prior-source"
+                      data-output-id="analyzer.setup.prior-source"
+                      data-seat-id={seat.id}
+                    >
+                      {priorSourceLabel(seat.prior)}
+                    </span>
                   </td>
                   <td>
                     {index > 0 && (

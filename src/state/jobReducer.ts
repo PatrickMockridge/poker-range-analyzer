@@ -1,6 +1,7 @@
 import type { JobError, JobResult } from '../workers/workerClient';
 
-export type JobKind = 'equity' | 'outs' | 'sidepot' | 'ev' | 'variant-equity' | 'variant-ev';
+export type JobKind =
+  'equity' | 'outs' | 'sidepot' | 'ev' | 'variant-equity' | 'variant-ev' | 'coverage';
 export type JobStatus = 'idle' | 'running' | 'done' | 'error' | 'cancelled';
 
 export interface ProgressState {

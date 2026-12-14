@@ -17,6 +17,28 @@ Every action in the action line has a **range source**:
 The default for preflop, predraw, and the draw round is **Carry**. The default for postflop
 streets is **Model**. You can switch any action's source in the Range tab.
 
+### Where the prior comes from
+
+The default starting range is **computed**, not painted. The app orders the 169 classes by how
+often the baseline charts include them, with the preflop strength percentile as a small
+tie-breaker. Position, preflop role (open, defend, 3-bet), and stack depth then set a threshold
+and a mix band:
+
+```
+frequency(class) = smoothstep((orderPosition − threshold) / band + 0.5)
+```
+
+Strong classes receive 100, boundary classes receive a partial frequency, and weak classes
+receive 0. Each source chart calibrates the threshold so the computed range has the same breadth
+as the chart at 100 big blinds; stack depth shifts the threshold and band slightly. This is a
+transparent baseline, not a solver, and the Range tab labels it `model v1` and shows the
+threshold, band, full/mixed/off counts, combos, and share of all 1326 combos.
+
+The Chart source still applies an exact baseline. Manual editing (painting or notation) switches
+the seat to a manual prior and leaves the computed model one click away. Changes to the button,
+stack, blinds, seat count, or variant re-resolve computed priors; manual, chart, and scenario
+priors keep the weights you gave them. That is the `L-PRIOR` guarantee.
+
 Charts are useful because they encode a baseline. If the button opens with a known range, the
 action line can use that chart instead of asking the model to infer it. Manual pins are the
 escape hatch: you can paste notation or paint classes after watching the player for an hour.
@@ -136,7 +158,9 @@ specific profile is fragile. A conclusion that survives a range of assumptions i
 
 ## A practical workflow
 
-1. Start with a credible prior: a preset chart or a range you have observed.
+1. Start with a credible prior: the computed opening range, a preset chart, or a range you have
+   observed. The computed prior is frequency-weighted; check its role, stack, and mixed classes
+   before trusting it.
 2. Record the action line, using Carry for early streets and Model for postflop actions.
 3. Read the Range tab: what is left? Is it wider or narrower than you expected?
 4. Read the Composition tab: is the range value-heavy, draw-heavy, or air-heavy?

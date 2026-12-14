@@ -48,6 +48,12 @@ and similarly for medium, draw, and air. The app computes composition directly f
 weights. It is not a Monte Carlo estimate and it has no confidence interval. The equity is
 sampled; the composition is arithmetic. Do not read a sampling interval into a composition bar.
 
+**Coverage** is the same arithmetic applied to a hypothetical next card. For each unseen card,
+the app adds it to the board, re-evaluates every weighted combo, and sums the mass that improves,
+makes two pair or better, makes a pair, or completes a draw. The shares are exact for Hold'em;
+Omaha and draw use a deterministic sample of the active range and say how many combos they used.
+Coverage is a per-card projection, not a CDF and not an equity interval.
+
 The bucket labels are the app's coarse summary:
 
 | Bucket     | Postflop rule                                                            |

@@ -1,13 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
-import { classAverageWeight } from '../../engine/belief/comboRange';
+import {
+  classAverageWeight,
+  classShares,
+  classSharesFromWeights,
+} from '../../engine/belief/comboRange';
 import type { BeliefNode, SeatBeliefTimeline } from '../../engine/belief/conditioning';
-import type { ActionRecord, RangeSource } from '../../engine/hand/types';
+import type { ActionRecord, Position, RangeSource } from '../../engine/hand/types';
+import type { PriorAction } from '../../engine/range/priorModel';
 import { PRESETS, presetRange } from '../../engine/presets';
 import { classLabel, weightedComboCount, type RangeWeights } from '../../engine/range';
+import type { VariantId } from '../../engine/variant/types';
 import { rangeCellColors } from '../../lib/colors';
-import type { AnalyzerSeatState, GridMode } from '../../state/analyzerReducer';
+import type { AnalyzerSeatState, GridMode, RangeDisplayMode } from '../../state/analyzerReducer';
+import { presetIdForPosition } from '../../state/prior';
+import { seatPriorMeta } from '../../state/rangeDefaults';
 import { HandNotationInput } from '../HandNotationInput';
 import { RangeGrid } from '../RangeGrid';
+import { PRIOR_KINDS, ROLE_OPTIONS, positionLabel, roleLabel, roleValue } from './priorOptions';
 
 const BRUSHES = [0, 25, 50, 75, 100];
 const PRESET_WEIGHTS = PRESETS.map((preset) => ({
@@ -46,10 +55,12 @@ const SOURCE_LABELS: Record<string, string> = {
  * commits `PAINT_STARTING` or `PAINT_MANUAL`. Source changes dispatch `SET_ACTION_SOURCE`.
  * The selection is local (`U-LOCAL`) and reset when the seat, action, mode, or editability changes.
  *
- * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, U-RESPONSE, L-PROJ, L-AID, U-LOCAL
- * @control analyzer.range.preset, analyzer.range.source, analyzer.range.chart,
+ * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, U-RESPONSE, L-PROJ, L-AID, L-PRIOR, U-LOCAL
+ * @control analyzer.range.prior-kind, analyzer.range.prior-role, analyzer.range.display-mode,
+ * analyzer.range.preset, analyzer.range.source, analyzer.range.chart,
  * analyzer.range.grid-mode, analyzer.range.brush, analyzer.range.brush-slider,
- * analyzer.range.grid, analyzer.range.combos, analyzer.range.brush-readout,
+ * analyzer.range.grid, analyzer.range.combos, analyzer.range.prior-summary,
+ * analyzer.range.prior-mix, analyzer.range.share, analyzer.range.brush-readout,
  * analyzer.range.brush-preview, analyzer.range.selected-cell,
  * analyzer.range.readonly-note, analyzer.range.node-summary
  */
@@ -67,6 +78,14 @@ export function RangeInspector({
   onApplyStartingPreset,
   onSetSource,
   onPaintManual,
+  variant = 'holdem',
+  position = 'BTN',
+  bigBlind = 20,
+  players = 2,
+  displayMode = 'frequency',
+  onPriorKind = () => undefined,
+  onPriorRole = () => undefined,
+  onDisplayMode = () => undefined,
 }: {
   seat: AnalyzerSeatState;
   action: ActionRecord | null;
@@ -86,6 +105,14 @@ export function RangeInspector({
     manualRange?: Float32Array,
   ) => void;
   onPaintManual: (actionId: number, classIds: number[], weight: number) => void;
+  variant?: VariantId;
+  position?: Position;
+  bigBlind?: number;
+  players?: number;
+  displayMode?: RangeDisplayMode;
+  onPriorKind?: (seatId: number, kind: 'computed' | 'chart' | 'manual') => void;
+  onPriorRole?: (seatId: number, action: PriorAction, vs?: Position) => void;
+  onDisplayMode?: (mode: RangeDisplayMode) => void;
 }) {
   const starting = action === null;
   const [selectedClassId, setSelectedClassId] = useState<number | null>(null);
@@ -103,11 +130,44 @@ export function RangeInspector({
     return scaled;
   }, [starting, seat.startingRange, node, gridMode]);
 
+  const displayShares = useMemo<Float32Array>(() => {
+    if (starting || !node) return classSharesFromWeights(seat.startingRange);
+    return classShares(gridMode === 'prior' ? node.prior : node.posterior);
+  }, [starting, seat.startingRange, node, gridMode]);
+
+  const meta = useMemo(
+    () => seatPriorMeta({ variant, seat, position, bigBlind, players }),
+    [variant, seat, position, bigBlind, players],
+  );
+
+  const startingStats = useMemo(() => {
+    let full = 0;
+    let mixed = 0;
+    let off = 0;
+    for (let id = 0; id < seat.startingRange.length; id++) {
+      const weight = seat.startingRange[id]!;
+      if (weight === 100) full += 1;
+      else if (weight > 0) mixed += 1;
+      else off += 1;
+    }
+    return { full, mixed, off, combos: weightedComboCount(seat.startingRange) };
+  }, [seat.startingRange]);
+
+  const rangeCombos = starting
+    ? startingStats.combos
+    : node
+      ? gridMode === 'prior'
+        ? node.compositionBefore.equivalentCombos
+        : node.compositionAfter.equivalentCombos
+      : 0;
+
   const source = action?.source ?? 'carry';
   const editable = starting || source === 'manual';
   const brushColors = rangeCellColors(brush);
   const selectedWeight =
     selectedClassId === null ? 0 : Math.round(Number(displayWeights[selectedClassId] ?? 0));
+  const selectedShare = selectedClassId === null ? 0 : Number(displayShares[selectedClassId] ?? 0);
+  const stackBb = Math.round(seat.stack / Math.max(1, bigBlind));
 
   useEffect(() => {
     setSelectedClassId(null);
@@ -145,29 +205,89 @@ export function RangeInspector({
       )}
 
       {starting && (
-        <div className="range-toolbar">
-          <label className="field">
-            <span className="field-label">Preset</span>
-            <select
-              className="select"
-              data-control-id="analyzer.range.preset"
-              value={matchingPreset(seat.startingRange)}
-              onChange={(event) => {
-                const presetId = event.target.value;
-                if (presetId) onApplyStartingPreset(seat.id, presetId);
-              }}
-            >
-              <option value="">Custom / choose a 10-handed baseline…</option>
-              {PRESETS.map((preset) => (
-                <option key={preset.id} value={preset.id}>
-                  {preset.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <span className="muted small" data-output-id="analyzer.range.combos">
-            {weightedComboCount(seat.startingRange).toFixed(1)} combos
-          </span>
+        <div className="range-prior">
+          <div className="segmented" role="group" aria-label="Starting range source">
+            {PRIOR_KINDS.map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                className={seat.prior.kind === kind ? 'active' : ''}
+                aria-pressed={seat.prior.kind === kind}
+                data-control-id="analyzer.range.prior-kind"
+                data-kind={kind}
+                onClick={() => onPriorKind(seat.id, kind)}
+              >
+                {kind === 'computed' ? 'Computed' : kind === 'chart' ? 'Chart' : 'Manual'}
+              </button>
+            ))}
+          </div>
+          {seat.prior.kind === 'computed' && (
+            <label className="field">
+              <span className="field-label">Preflop role</span>
+              <select
+                className="select compact"
+                data-control-id="analyzer.range.prior-role"
+                value={roleValue(seat.prior)}
+                onChange={(event) => {
+                  const option = ROLE_OPTIONS.find((entry) => entry.value === event.target.value);
+                  if (option) onPriorRole(seat.id, option.action, option.vs);
+                }}
+              >
+                {ROLE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div className="range-toolbar">
+            <label className="field">
+              <span className="field-label">Chart</span>
+              <select
+                className="select"
+                data-control-id="analyzer.range.preset"
+                value={matchingPreset(seat.startingRange)}
+                onChange={(event) => {
+                  const presetId = event.target.value;
+                  if (presetId) onApplyStartingPreset(seat.id, presetId);
+                }}
+              >
+                <option value="">Custom / choose a 10-handed baseline…</option>
+                {PRESETS.map((preset) => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <span className="muted small" data-output-id="analyzer.range.combos">
+              {startingStats.combos.toFixed(1)} combos
+            </span>
+          </div>
+          {seat.prior.kind === 'computed' && meta && (
+            <div className="prior-summary">
+              <span className="badge source-computed" data-output-id="analyzer.range.prior-summary">
+                Computed · {positionLabel(position)} {roleLabel(seat.prior)} · {stackBb} BB · model
+                v1
+              </span>
+              <span className="muted small" data-output-id="analyzer.range.prior-mix">
+                threshold {meta.threshold.toFixed(2)} · band {meta.band.toFixed(2)} ·{' '}
+                {startingStats.full} full / {startingStats.mixed} mixed / {startingStats.off} off
+              </span>
+            </div>
+          )}
+          {seat.prior.kind === 'scenario' && (
+            <p className="muted small" data-output-id="analyzer.range.prior-summary">
+              Scenario range: explicit weights from the loaded example.
+            </p>
+          )}
+          {seat.prior.kind === 'manual' && (
+            <p className="muted small">
+              Manual range. Paint the grid or import notation; the computed baseline is still
+              available from the source buttons above.
+            </p>
+          )}
         </div>
       )}
 
@@ -185,7 +305,11 @@ export function RangeInspector({
                 if (next === 'manual' && node) {
                   onSetSource(action.id, 'manual', undefined, new Float32Array(node.posterior));
                 } else if (next === 'preset') {
-                  onSetSource(action.id, 'preset', action.presetId ?? PRESETS[0].id);
+                  onSetSource(
+                    action.id,
+                    'preset',
+                    action.presetId ?? presetIdForPosition(position),
+                  );
                 } else {
                   onSetSource(action.id, next);
                 }
@@ -203,7 +327,7 @@ export function RangeInspector({
               <select
                 className="select compact"
                 data-control-id="analyzer.range.chart"
-                value={action?.presetId ?? PRESETS[0].id}
+                value={action?.presetId ?? presetIdForPosition(position)}
                 onChange={(event) => {
                   if (action) onSetSource(action.id, 'preset', event.target.value);
                 }}
@@ -295,13 +419,36 @@ export function RangeInspector({
               data-output-id="analyzer.range.selected-cell"
               data-class-id={selectedClassId}
               data-preview-weight={brush}
+              data-share={selectedShare.toFixed(4)}
             >
-              {classLabel(selectedClassId)}: {selectedWeight}% → {brush}%
+              {classLabel(selectedClassId)}: {selectedWeight}% freq ·{' '}
+              {(selectedShare * 100).toFixed(1)}% of range → {brush}%
             </span>
           )}
         </div>
       )}
 
+      <div className="range-display-mode">
+        <span className="field-label">Grid value</span>
+        <div className="segmented" role="group" aria-label="Grid value">
+          {(['frequency', 'share'] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={displayMode === mode ? 'active' : ''}
+              aria-pressed={displayMode === mode}
+              data-control-id="analyzer.range.display-mode"
+              data-mode={mode}
+              onClick={() => onDisplayMode(mode)}
+            >
+              {mode === 'frequency' ? 'Frequency' : 'Share'}
+            </button>
+          ))}
+        </div>
+        <span className="muted small" data-output-id="analyzer.range.share">
+          {rangeCombos.toFixed(1)} combos · {((rangeCombos / 1326) * 100).toFixed(1)}% of all combos
+        </span>
+      </div>
       <div id="range-grid" data-control-id="analyzer.range.grid">
         <RangeGrid
           weights={displayWeights}
@@ -311,6 +458,8 @@ export function RangeInspector({
           selectedClassId={editable ? selectedClassId : null}
           previewWeight={editable ? brush : undefined}
           onSelect={editable ? setSelectedClassId : undefined}
+          shares={displayShares}
+          displayMode={displayMode}
         />
       </div>
       {!editable && (

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type Dispatch } from 'react';
+import { useEffect, useMemo, useRef, useState, type Dispatch } from 'react';
 import { conditionDrawHand, drawCompositionOf } from '../../engine/belief/conditioningDraw';
 import {
   conditionVariantHand,
@@ -15,6 +15,10 @@ import type { DrawComposition } from '../../engine/belief/conditioningDraw';
 import { defaultProfile } from '../../engine/belief/policy';
 import type { Card } from '../../engine/cards';
 import { nextActorContext, replayHand } from '../../engine/hand/replay';
+import { UsedCards } from '../../engine/sampling';
+import { drawCoverage } from '../../engine/coverage/draw';
+import { omahaCoverage } from '../../engine/coverage/omaha';
+import type { CoverageResult } from '../../engine/coverage/types';
 import { variantPresetAsRange, variantPresetById } from '../../engine/variant/presets';
 import { variantSpec } from '../../engine/variant/registry';
 import type { SparseBelief } from '../../engine/variant/types';
@@ -100,13 +104,19 @@ export function VariantApp({
   const [liveMessage, setLiveMessage] = useState('');
   const equityWorker = useEquityWorker();
   const evWorker = useEquityWorker();
+  const coverageWorker = useEquityWorker();
   const equityReset = equityWorker.reset;
   const evReset = evWorker.reset;
+  const coverageReset = coverageWorker.reset;
+  const lastNonceRef = useRef(state.scenarioNonce);
 
   useEffect(() => {
+    if (lastNonceRef.current === state.scenarioNonce) return;
+    lastNonceRef.current = state.scenarioNonce;
     equityReset();
     evReset();
-  }, [state.scenarioNonce, equityReset, evReset]);
+    coverageReset();
+  }, [state.scenarioNonce, equityReset, evReset, coverageReset]);
 
   const hand = useMemo(() => toHandState(state), [state]);
   const { replay, errors } = useMemo(() => replayHand(hand), [hand]);
@@ -239,6 +249,109 @@ export function VariantApp({
   const selectedSeat = state.seats[state.ui.selectedSeatId];
   const timelines = omahaConditioning?.seats ?? drawConditioning?.seats ?? [];
   const timeline = timelines.find((entry) => entry.seatId === state.ui.selectedSeatId) ?? null;
+
+  const coverageRun = coverageWorker.runCoverage;
+  const coverageCancel = coverageWorker.cancel;
+  const [coverageFallback, setCoverageFallback] = useState<CoverageResult | null>(null);
+  const coverageWorkerResult = coverageWorker.state.result as CoverageResult | null;
+  const coverageSignature = useMemo(() => {
+    if (!selectedSeat || state.ui.tab !== 'coverage') return '';
+    const belief = beliefs[selectedSeat.id];
+    return JSON.stringify({
+      variant: state.variant,
+      nonce: state.scenarioNonce,
+      board,
+      comboIds: belief ? Array.from(belief.comboIds) : [],
+      weights: belief ? Array.from(belief.weights) : [],
+      dead: [...used],
+    });
+  }, [selectedSeat, state.ui.tab, state.variant, state.scenarioNonce, board, beliefs, used]);
+  const coverageKeyRef = useRef('');
+  useEffect(() => {
+    if (!selectedSeat || state.ui.tab !== 'coverage' || coverageSignature === '') return;
+    if (coverageKeyRef.current === coverageSignature) return;
+    const belief = beliefs[selectedSeat.id];
+    if (!belief) return;
+    coverageKeyRef.current = coverageSignature;
+    setCoverageFallback(null);
+    coverageRun(
+      {
+        variant: state.variant,
+        board,
+        dead: [...used],
+        sparse: {
+          comboIds: Array.from(belief.comboIds),
+          weights: Array.from(belief.weights),
+          holeSize: belief.holeSize,
+        },
+        sampleLimit: 2000,
+        trials: 1,
+        seed: 0,
+      },
+      coverageSignature,
+    );
+  }, [
+    selectedSeat,
+    state.ui.tab,
+    state.variant,
+    state.scenarioNonce,
+    board,
+    used,
+    beliefs,
+    coverageSignature,
+    coverageRun,
+  ]);
+  // The fallback keeps the Coverage tab usable when a worker is slow or unavailable. It runs
+  // after a short grace period and uses a smaller deterministic sample.
+  useEffect(() => {
+    if (state.ui.tab !== 'coverage' || !selectedSeat) return;
+    if (coverageFallback || coverageWorkerResult) return;
+    if (coverageWorker.state.status !== 'running') return;
+    const belief = beliefs[selectedSeat.id];
+    if (!belief) return;
+    const beliefCopy = {
+      holeSize: belief.holeSize,
+      comboIds: belief.comboIds.slice(),
+      weights: belief.weights.slice(),
+    };
+    const boardCopy = board.slice();
+    const dead = new UsedCards();
+    for (const card of used) dead.add(card);
+    const timer = window.setTimeout(() => {
+      setCoverageFallback(
+        state.variant === 'omaha-hilo'
+          ? omahaCoverage(beliefCopy, boardCopy, dead, 500)
+          : drawCoverage(beliefCopy, dead, 500),
+      );
+      coverageCancel();
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [
+    state.ui.tab,
+    selectedSeat,
+    beliefs,
+    board,
+    used,
+    state.variant,
+    coverageFallback,
+    coverageWorkerResult,
+    coverageWorker.state.status,
+    coverageCancel,
+  ]);
+  const coverageResult = coverageWorkerResult ?? coverageFallback;
+  const coverageStatus = coverageResult ? ('done' as const) : coverageWorker.state.status;
+  const coverageProgress =
+    coverageResult || !coverageWorker.state.progress
+      ? null
+      : {
+          done: coverageWorker.state.progress.done,
+          total: coverageWorker.state.progress.total,
+        };
+  const coverageError = coverageResult ? null : (coverageWorker.state.error?.message ?? null);
+  const cancelCoverage = (): void => {
+    setCoverageFallback(null);
+    coverageCancel();
+  };
   const node: VariantBeliefNode | DrawBeliefNode | null = timeline
     ? state.ui.selectedActionId === null
       ? (timeline.nodes[0] ?? null)
@@ -389,6 +502,7 @@ export function VariantApp({
                     type: 'SET_VARIANT_RANGE',
                     seatId,
                     range: variantPresetAsRange(preset),
+                    presetId,
                   });
                 }
               }}
@@ -398,6 +512,16 @@ export function VariantApp({
               onSetManualRange={(actionId, range) =>
                 dispatch({ type: 'SET_ACTION_MANUAL_VARIANT_RANGE', actionId, range })
               }
+              onPriorKind={(seatId, kind) => dispatch({ type: 'SET_PRIOR_KIND', seatId, kind })}
+              onPriorRole={(seatId, role, vs) =>
+                dispatch({ type: 'SET_PRIOR_ROLE', seatId, action: role, vs })
+              }
+              coverage={coverageResult}
+              coverageStatus={coverageStatus}
+              coverageProgress={coverageProgress}
+              coverageError={coverageError}
+              onCoverageMetric={(metric) => dispatch({ type: 'SET_COVERAGE_METRIC', metric })}
+              onCoverageCancel={cancelCoverage}
               onProfileChange={(seatId, profileId) =>
                 dispatch({ type: 'SET_PROFILE', seatId, profileId })
               }
