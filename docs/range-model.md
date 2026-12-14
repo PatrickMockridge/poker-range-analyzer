@@ -54,7 +54,7 @@ distribution.
 
 - **carry:** no reweighting;
 - **model:** reweight by profile likelihood;
-- **preset/chart:** replace with a positional preset;
+- **preset/chart:** replace with a frequency-weighted chart support (same taper as the Chart prior, scaled by the seat's stack-in-BB);
 - **manual:** use a pinned posterior.
 
 The model update is:
@@ -75,23 +75,31 @@ preflop role, and stack depth set a threshold and a smooth mix band. Strong clas
 boundary classes receive partial weights, and weak classes are 0. Each source chart calibrates
 the threshold so the computed breadth matches the existing chart at 100 BB. Stack depth shifts the
 threshold and band slightly. The model is deterministic and labelled `model v1` in the UI; it is
-a transparent baseline, not a solver. The Chart source remains available, and painting switches
-the seat to Manual.
+a transparent baseline, not a solver.
 
-Every seat stores a `PriorSpec` (`computed`, `chart`, `manual`, or `scenario`) next to the
-resolved weights. Adding/removing a seat, changing the button, stack, or blinds, or switching
-variant re-resolves computed priors only; manual, chart, and scenario priors keep their weights.
-This is clause `L-PRIOR`.
+Every seat stores one `PriorState` (`basis` in `model`, `chart`, `manual`, or `scenario`, plus
+`action`, optional `vs`, `chartId`, and one `RangeValue` used only for manual/scenario).
+Resolved weights are derived by `resolvePriorRange`; they are never stored next to the state.
+The Chart basis is not a binary copy of notation: `deriveChartPrior` keeps the chart's exact
+support, preserves authored `:NN` weights, and applies the same boundary taper as the model
+(strongest classes full, weakest supported classes partial). Action-range Chart sources use the
+same chart derivation. There is no binary Chart path. Changing basis preserves role, versus,
+chart id, and manual weights in the single record; changing button, stack, blinds, or variant
+re-derives the range without rewriting those inputs. Adding a seat receives a default computed
+prior for its position. This is clause `L-PRIOR` and `L-ONE`.
 
 ## Coverage
 
-`src/engine/coverage/` projects the current range onto the next card. Hold'em evaluates all 1326
-combos against each unseen card with the existing feature table and reports improve, two pair+,
-pair+, strong draw, and air shares. Omaha uses the Omaha feature model with deterministic stride
-sampling and reports high strong, high pair+, two-way, low made, and draw shares. Draw has no
-public board; its coverage is the share of the range improved by each replacement card. The
-Coverage tab is a pure projection of the range, board, and known dead cards; sampled runs state
-their sample size.
+`src/engine/coverage/` projects one range onto the next card through a single worker job for all
+three games. The range is the selected action node's posterior when an action is selected, and
+falls back to the current range otherwise. Hold'em evaluates all 1326 combos against each unseen
+card with the existing feature table and reports improve, two pair+, pair+, strong draw, and air
+shares. Omaha uses the Omaha feature model with deterministic stride sampling and reports high
+two pair+, high pair+, two-way, low made, and high/low draw shares. Draw has no public board; its
+coverage is the share of the range improved by each replacement card. Dead cards are split into
+candidate blockers and range blockers, so the selected seat's known fixed hand is excluded from
+candidate cards but does not zero its own range cells. The Coverage tab is a pure projection of
+that one job result; sampled runs state their sample size.
 
 ## Profiles
 
@@ -111,8 +119,9 @@ the strategy discussion, see
 - Omaha and draw: 28 namespaced presets in `src/engine/variant/presets.ts`
   (`omaha_*`, `draw_*`), covering the same positions and open/defend/3-bet actions.
 
-Presets are playable baselines, not solved ranges. They feed the Chart source, calibrate the
-computed prior model, and remain available as an explicit starting-range choice.
+Presets are playable baselines, not solved ranges. They supply the exact support and authored
+weights for both the computed prior calibration and the frequency-weighted Chart source, and
+remain available as an explicit starting-range choice.
 
 ## Blockers
 

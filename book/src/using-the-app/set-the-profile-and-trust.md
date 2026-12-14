@@ -11,9 +11,9 @@ These are the two controls that decide what "the range" means in every tab.
 ## Do this
 
 1. Open the **Profile** tab.
-2. Choose a built-in profile for each seat with
-   <span class="ui" data-control="policy.profile">Profile</span>. The app ships balanced, tight,
-   lag, passive, station, and bluffy.
+2. The Profile tab shows the profile assigned to the selected seat. Change it once per seat in
+   Hand setup with <span class="ui" data-control="analyzer.setup.profile">Profile</span>. The app
+   ships balanced, tight, lag, passive, station, and bluffy.
 3. Move <span class="ui" data-control="policy.trust">Trust the model</span> from 0% to 100%.
    At 0% the posterior follows the previous range; at 100% it follows the profile.
 4. Adjust the sixteen frequency sliders with

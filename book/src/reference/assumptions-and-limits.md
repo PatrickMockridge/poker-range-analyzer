@@ -6,11 +6,15 @@ the assumptions and limits that matter most for the book's conclusions.
 ## Ranges
 
 - A starting range is a prior. The default is a chart-calibrated, frequency-weighted computation
-  from position, role, and stack depth. A preset chart, a manual range, or a scenario range can
-  replace it. The computed model is a transparent baseline, not a solver.
-- Coverage is a projection of the current range onto the next card. Hold'em is exact; Omaha and
-  draw stride-sample the active range and report the sample size. Draw has no public board, so
-  its coverage is a replacement-card improvement view.
+  from position, role, and stack depth. A chart basis derives a frequency-weighted tapered range
+  from the chart's exact support; a manual range or a scenario range can also supply the prior.
+  The computed model is a transparent baseline, not a solver.
+- Coverage is a projection of one range onto the next card. The range is the selected action
+  node's posterior when an action is selected, otherwise the current range. All three games use
+  one background coverage job. Hold'em is exact; Omaha and draw stride-sample the active range and
+  report the sample size. Draw has no public board, so its coverage is a replacement-card
+  improvement view. A seat's known fixed hand blocks candidate cards but is not removed from its
+  own range.
 - The posterior is conditioned on the recorded actions and the selected profiles.
 - Each seat is conditioned on its own actions and the public cards. Beliefs are updated
   independently, not as a strategic equilibrium.

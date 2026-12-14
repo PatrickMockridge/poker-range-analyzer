@@ -43,8 +43,7 @@ describe('control: analyzer.entry.preset', () => {
       kind: 'call',
       amount: 10,
       raiseTo: undefined,
-      source: 'preset',
-      presetId: PRESETS[1]!.id,
+      range: { kind: 'chart', presetId: PRESETS[1]!.id },
     });
   });
 });
@@ -61,8 +60,7 @@ describe('control: analyzer.entry.check', () => {
       kind: 'check',
       amount: undefined,
       raiseTo: undefined,
-      source: 'model',
-      presetId: undefined,
+      range: { kind: 'model' },
     });
   });
 });
@@ -79,8 +77,7 @@ describe('control: analyzer.entry.call', () => {
       kind: 'call',
       amount: 10,
       raiseTo: undefined,
-      source: 'carry',
-      presetId: undefined,
+      range: { kind: 'carry' },
     });
   });
 });
@@ -95,8 +92,7 @@ describe('control: analyzer.entry.fold', () => {
       kind: 'fold',
       amount: undefined,
       raiseTo: undefined,
-      source: 'carry',
-      presetId: undefined,
+      range: { kind: 'carry' },
     });
   });
 });
@@ -126,8 +122,7 @@ describe('control: analyzer.entry.bet-input', () => {
       kind: 'bet',
       amount: 120,
       raiseTo: undefined,
-      source: 'model',
-      presetId: undefined,
+      range: { kind: 'model' },
     });
   });
 });
@@ -146,8 +141,7 @@ describe('control: analyzer.entry.bet-confirm', () => {
       kind: 'bet',
       amount: 40,
       raiseTo: undefined,
-      source: 'model',
-      presetId: undefined,
+      range: { kind: 'model' },
     });
   });
 });
@@ -176,8 +170,7 @@ describe('control: analyzer.entry.raise-input', () => {
       kind: 'raise',
       amount: undefined,
       raiseTo: 120,
-      source: 'carry',
-      presetId: undefined,
+      range: { kind: 'carry' },
     });
   });
 });
@@ -193,8 +186,7 @@ describe('control: analyzer.entry.raise-confirm', () => {
       kind: 'raise',
       amount: undefined,
       raiseTo: 40,
-      source: 'carry',
-      presetId: undefined,
+      range: { kind: 'carry' },
     });
   });
 });
@@ -209,8 +201,7 @@ describe('control: analyzer.entry.all-in', () => {
       kind: 'bet',
       amount: 980,
       raiseTo: undefined,
-      source: 'model',
-      presetId: undefined,
+      range: { kind: 'model' },
     });
   });
 });

@@ -64,7 +64,10 @@ Omaha Hi-Lo and 5-card draw add their own shapes.
 5. For a draw with known cards, toggle the discards with
    <span class="ui" data-control="variant.entry.discard-toggle">card toggles</span>, choose each
    replacement with <span class="ui" data-control="variant.entry.replacement-pick">Replacement N</span>,
-   and commit with <span class="ui" data-control="variant.entry.draw-exact">Draw N with exact cards</span>.
+   choose the card with <span class="ui" data-control="variant.entry.choose-card">card</span>,
+   remove a staged replacement with
+   <span class="ui" data-control="variant.entry.remove-replacement">remove</span>, and commit with
+   <span class="ui" data-control="variant.entry.draw-exact">Draw N with exact cards</span>.
 6. To record the draw without naming the replacements, use
    <span class="ui" data-control="variant.entry.draw-hidden">Draw N with hidden replacements</span>.
    The range then reflects the draw-count likelihood for the unknown cards instead of a known

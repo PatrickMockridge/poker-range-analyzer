@@ -37,7 +37,7 @@ const act = (
   seatId,
   kind,
   amount: 0,
-  source: 'carry',
+  range: { kind: 'carry' },
   ...fields,
 });
 

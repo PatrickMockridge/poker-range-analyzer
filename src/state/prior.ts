@@ -1,22 +1,33 @@
-import type { Position } from '../engine/hand/types';
+import type { Position, RangeValue } from '../engine/hand/types';
+import { PRESETS_BY_ID } from '../engine/presets';
 import type { PriorAction } from '../engine/range/priorModel';
+import { variantPresetById } from '../engine/variant/presets';
 import type { VariantId } from '../engine/variant/types';
 
-export type { PriorAction };
+export type { PriorAction, RangeValue };
+
+export type PriorBasis = 'model' | 'chart' | 'manual' | 'scenario';
 
 /**
- * Where a seat's starting range came from.
+ * The single prior state for a seat.
  *
- * Design: the resolved weights stay on the seat; this provenance decides whether structural
- * edits recompute the range or preserve a user override (`L-PRIOR`).
+ * Design: `basis` selects which canonical input drives the prior; the inputs are fields of the
+ * same record, not snapshots or caches. Weights are derived by `resolvePriorRange` and are only
+ * stored in `weights` for manual/scenario. Switching basis never discards the other inputs
+ * (`L-ONE`, `L-PRIOR`).
  *
- * @spec L-PRIOR
+ * @spec L-ONE, L-PRIOR
  */
-export type PriorSpec =
-  | { kind: 'computed'; action: PriorAction; vs?: Position }
-  | { kind: 'chart'; presetId: string }
-  | { kind: 'manual' }
-  | { kind: 'scenario' };
+export interface PriorState {
+  basis: PriorBasis;
+  /** Preflop role input; always present and preserved across basis changes. */
+  action: PriorAction;
+  vs?: Position;
+  /** Selected chart; always present and preserved across basis changes. */
+  chartId: string | null;
+  /** Sole stored range value; used only when basis is manual or scenario. */
+  weights: RangeValue | null;
+}
 
 /** Canonical position order used by the prior UI and validation. @spec L-PRIOR */
 export const POSITIONS: readonly Position[] = [
@@ -32,17 +43,36 @@ export const POSITIONS: readonly Position[] = [
   'BB',
 ];
 
+/** The canonical prior bases in display order. @spec L-ONE, L-PRIOR */
+export const PRIOR_BASES: readonly PriorBasis[] = ['model', 'chart', 'manual', 'scenario'];
+
 /**
- * Default preflop role for a seat entering the hand.
- *
- * Design: blinds defend, everyone else opens. This matches the existing chart defaults while
- * making the role explicit and editable.
+ * Position-based default role.
  *
  * @spec L-PRIOR
  */
-export function defaultPriorFor(position: Position): PriorSpec {
-  if (position === 'BB') return { kind: 'computed', action: 'defend', vs: 'BTN' };
-  return { kind: 'computed', action: 'open' };
+export function defaultActionFor(position: Position): {
+  action: PriorAction;
+  vs?: Position;
+} {
+  if (position === 'BB') return { action: 'defend', vs: 'BTN' };
+  return { action: 'open' };
+}
+
+/**
+ * Default prior state for a seat entering a hand.
+ *
+ * @spec L-PRIOR
+ */
+export function defaultPriorFor(variant: VariantId, position: Position): PriorState {
+  const role = defaultActionFor(position);
+  return {
+    basis: 'model',
+    action: role.action,
+    ...(role.vs ? { vs: role.vs } : {}),
+    chartId: chartPresetIdFor(variant, position),
+    weights: null,
+  };
 }
 
 /**
@@ -68,6 +98,17 @@ export function chartPresetIdFor(variant: VariantId, position: Position): string
   return `${prefix}_${base}`;
 }
 
+/**
+ * Whether a chart id belongs to the active variant.
+ *
+ * @spec L-PRIOR
+ */
+export function isChartIdFor(variant: VariantId, chartId: string): boolean {
+  if (variant === 'holdem') return PRESETS_BY_ID.has(chartId);
+  const preset = variantPresetById(chartId);
+  return preset !== undefined && preset.variant === variant;
+}
+
 function isPosition(value: unknown): value is Position {
   return typeof value === 'string' && (POSITIONS as readonly string[]).includes(value);
 }
@@ -77,30 +118,51 @@ function isPosition(value: unknown): value is Position {
  *
  * @spec L-PRIOR
  */
-export function priorSourceLabel(prior: PriorSpec): string {
-  if (prior.kind === 'computed') {
+export function priorSourceLabel(prior: PriorState): string {
+  if (prior.basis === 'model') {
     return prior.action === 'open'
       ? 'Computed · open'
       : `Computed · ${prior.action} vs ${prior.vs ?? 'BTN'}`;
   }
-  if (prior.kind === 'chart') return `Chart · ${prior.presetId}`;
-  if (prior.kind === 'scenario') return 'Scenario';
+  if (prior.basis === 'chart') return `Chart · ${prior.chartId ?? 'default'}`;
+  if (prior.basis === 'scenario') return 'Scenario';
   return 'Manual';
 }
 
 /**
- * Validate a serialized prior spec.
+ * Validate a serialized or in-memory prior state shape.
  *
- * @spec L-PRIOR, L-LOAD
+ * Design: the caller (spotFormat) converts serialized range arrays into typed values; this guard
+ * checks the structural invariant used by the state and tests.
+ *
+ * @spec L-ONE, L-PRIOR, L-LOAD
  */
-export function isPriorSpec(value: unknown): value is PriorSpec {
+export function isPriorState(value: unknown): value is PriorState {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const record = value as Record<string, unknown>;
-  if (record.kind === 'manual' || record.kind === 'scenario') return true;
-  if (record.kind === 'chart') return typeof record.presetId === 'string';
-  if (record.kind !== 'computed') return false;
+  if (
+    record.basis !== 'model' &&
+    record.basis !== 'chart' &&
+    record.basis !== 'manual' &&
+    record.basis !== 'scenario'
+  ) {
+    return false;
+  }
   if (record.action !== 'open' && record.action !== 'defend' && record.action !== '3bet') {
     return false;
   }
-  return record.vs === undefined || isPosition(record.vs);
+  if (record.vs !== undefined && !isPosition(record.vs)) return false;
+  if (record.chartId !== null && typeof record.chartId !== 'string') return false;
+  if (record.weights !== null) {
+    if (typeof record.weights !== 'object' || record.weights === null) return false;
+    const rangeValue = record.weights as Record<string, unknown>;
+    if (
+      rangeValue.variant !== 'holdem' &&
+      rangeValue.variant !== 'omaha-hilo' &&
+      rangeValue.variant !== 'five-card-draw'
+    ) {
+      return false;
+    }
+  }
+  return true;
 }

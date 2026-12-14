@@ -21,10 +21,9 @@ const GAME_LABELS: Record<VariantId, string> = {
  * @spec U-CONTROL, U-DISPATCH, L-SEAT, L-VARIANT, L-PROFILE
  * @control analyzer.setup.toggle, analyzer.setup.clear-actions, analyzer.setup.reset,
  * analyzer.setup.variant, analyzer.setup.betting, analyzer.setup.fixed-limit,
- * analyzer.setup.blinds, analyzer.setup.button, analyzer.setup.edit-seat,
- * analyzer.setup.stack, analyzer.setup.profile, analyzer.setup.edit-range,
- * analyzer.setup.remove-seat, analyzer.setup.add-seat, analyzer.setup.position,
- * analyzer.setup.prior-source
+ * analyzer.setup.blinds, analyzer.setup.button, analyzer.setup.stack,
+ * analyzer.setup.profile, analyzer.setup.edit-range, analyzer.setup.remove-seat,
+ * analyzer.setup.add-seat, analyzer.setup.position, analyzer.setup.prior-source
  */
 export function HandSetupPanel({
   state,
@@ -253,15 +252,9 @@ export function HandSetupPanel({
               {state.seats.map((seat, index) => (
                 <tr key={seat.id}>
                   <td>
-                    <button
-                      type="button"
-                      className="link-button"
-                      data-control-id="analyzer.setup.edit-seat"
-                      data-seat-id={seat.id}
-                      onClick={() => onEditStartingRange(seat.id)}
-                    >
+                    <span className="seat-name" data-seat-id={seat.id}>
                       {seat.label}
-                    </button>
+                    </span>
                   </td>
                   <td>
                     <span

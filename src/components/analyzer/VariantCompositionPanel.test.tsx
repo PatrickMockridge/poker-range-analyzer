@@ -19,7 +19,14 @@ function omahaActionNode(): VariantBeliefNode {
   const state = apply(
     analyzerState(),
     { type: 'SET_VARIANT', variant: 'omaha-hilo' },
-    { type: 'ADD_ACTION', street: 'preflop', seatId: 0, kind: 'call', amount: 10, source: 'carry' },
+    {
+      type: 'ADD_ACTION',
+      street: 'preflop',
+      seatId: 0,
+      kind: 'call',
+      amount: 10,
+      range: { kind: 'carry' },
+    },
   );
   const hand = toHandState(state);
   const { replay } = replayHand(hand);
@@ -44,7 +51,7 @@ function drawNode(): DrawBeliefNode {
       seatId: 1,
       kind: 'draw',
       amount: 0,
-      source: 'carry',
+      range: { kind: 'carry' },
       draw: { discardCount: 1 },
     },
   ];

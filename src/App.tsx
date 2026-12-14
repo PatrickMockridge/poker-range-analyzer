@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useReducer, useState, type Dispatch } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState, type Dispatch } from 'react';
 import { compositionOf } from './engine/belief/conditioning';
 import { BoardFeatureCache } from './engine/belief/features';
 import { defaultProfile } from './engine/belief/policy';
 import type { Card } from './engine/cards';
-import { holdemCoverage } from './engine/coverage/holdem';
-import { UsedCards } from './engine/sampling';
+import type { CoverageResult } from './engine/coverage/types';
 import { replayHand } from './engine/hand/replay';
 import { useEquityWorker } from './hooks/useEquityWorker';
 import type { AnalyzerAction, AnalyzerState } from './state/analyzerReducer';
 import { analyzerReducer, createInitialAnalyzerState, toHandState } from './state/analyzerReducer';
 import {
   selectConditioning,
+  selectCoverageLabel,
+  selectCoverageNode,
   selectSelectedNode,
   selectSelectedTimeline,
 } from './state/analyzerSelectors';
@@ -184,13 +185,16 @@ function HoldemApp({
   const featureCache = useMemo(() => new BoardFeatureCache(), []);
   const equityWorker = useEquityWorker();
   const evWorker = useEquityWorker();
+  const coverageWorker = useEquityWorker();
   const equityReset = equityWorker.reset;
   const evReset = evWorker.reset;
+  const coverageReset = coverageWorker.reset;
 
   useEffect(() => {
     equityReset();
     evReset();
-  }, [state.scenarioNonce, equityReset, evReset]);
+    coverageReset();
+  }, [state.scenarioNonce, equityReset, evReset, coverageReset]);
 
   const hand = useMemo(() => toHandState(state), [state]);
   const { replay, errors } = useMemo(() => replayHand(hand), [hand]);
@@ -230,36 +234,89 @@ function HoldemApp({
   const signature = useMemo(
     () =>
       JSON.stringify({
-        actions: state.actions.map((action) => ({
+        actions: state.actions.map(({ range, ...action }) => ({
           ...action,
-          manualRange: action.manualRange ? Array.from(action.manualRange) : null,
+          range:
+            range.kind === 'manual' && range.value.kind === 'holdem'
+              ? {
+                  kind: 'manual',
+                  value: { kind: 'holdem', combos: Array.from(range.value.combos) },
+                }
+              : range,
         })),
         board: state.board,
-        seats: state.seats.map((seat) => ({
+        seats: hand.seats.map((seat, index) => ({
           range: Array.from(seat.startingRange),
-          fixed: seat.fixedHand,
-          revealed: seat.revealedHand,
+          variantRange: seat.variantRange ?? null,
+          prior: state.seats[index]?.prior,
+          fixed: state.seats[index]?.fixedHand,
+          revealed: state.seats[index]?.revealedHand,
           profile: seat.profileId,
           stack: seat.stack,
         })),
         trust: state.trust,
         profiles: state.profiles,
       }),
-    [state],
+    [state, hand],
   );
 
   const seat = state.seats[state.ui.selectedSeatId];
-
-  const coverage = useMemo(() => {
-    if (!seat || state.ui.tab !== 'coverage') return null;
-    const timeline = conditioning.seats[seat.id];
-    if (!timeline) return null;
-    const dead = new UsedCards();
-    for (const card of used) dead.add(card);
-    return holdemCoverage(timeline.current, boardCards, dead);
-  }, [seat, state.ui.tab, conditioning, boardCards, used]);
   const timeline = selectSelectedTimeline(state, conditioning);
   const node = selectSelectedNode(state, conditioning);
+  const selectedCoverageNode = selectCoverageNode(state, timeline);
+  const coverageBelief =
+    selectedCoverageNode?.posterior ?? timeline?.current ?? new Float32Array(1326);
+  const coverageRangeLabel = selectCoverageLabel(state, timeline, seat?.label ?? 'Seat');
+  const coverageRun = coverageWorker.runCoverage;
+  const coverageSignature = useMemo(() => {
+    if (!seat || state.ui.tab !== 'coverage') return '';
+    return JSON.stringify({
+      variant: state.variant,
+      nonce: state.scenarioNonce,
+      board: boardCards,
+      belief: Array.from(coverageBelief),
+      dead: [...used],
+      self: seat.fixedHand ?? [],
+      action: selectedCoverageNode?.actionId ?? null,
+    });
+  }, [
+    seat,
+    state.ui.tab,
+    state.variant,
+    state.scenarioNonce,
+    boardCards,
+    coverageBelief,
+    used,
+    selectedCoverageNode,
+  ]);
+  const coverageKeyRef = useRef('');
+  useEffect(() => {
+    if (!seat || state.ui.tab !== 'coverage' || coverageSignature === '') return;
+    if (coverageKeyRef.current === coverageSignature) return;
+    coverageKeyRef.current = coverageSignature;
+    coverageRun(
+      {
+        variant: state.variant,
+        board: boardCards,
+        dead: [...used],
+        selfCards: seat.fixedHand ?? [],
+        belief: Array.from(coverageBelief),
+        sampleLimit: 2000,
+        trials: 1,
+        seed: 0,
+      },
+      coverageSignature,
+    );
+  }, [
+    seat,
+    state.ui.tab,
+    state.variant,
+    boardCards,
+    used,
+    coverageBelief,
+    coverageSignature,
+    coverageRun,
+  ]);
   const action =
     state.ui.selectedActionId === null
       ? null
@@ -274,8 +331,7 @@ function HoldemApp({
       kind: added.kind,
       amount: added.amount,
       raiseTo: added.raiseTo,
-      source: added.source,
-      presetId: added.presetId,
+      range: added.range,
     });
   };
 
@@ -393,28 +449,33 @@ function HoldemApp({
                 dispatch({ type: 'SET_STARTING_RANGE', seatId, weights })
               }
               onApplyStartingPreset={(seatId, presetId) =>
-                dispatch({ type: 'APPLY_STARTING_PRESET', seatId, presetId })
+                dispatch({ type: 'SET_PRIOR_CHART', seatId, chartId: presetId })
               }
-              onSetSource={(actionId, source, presetId, manualRange) =>
-                dispatch({ type: 'SET_ACTION_SOURCE', actionId, source, presetId, manualRange })
+              onSetRange={(actionId, range) =>
+                dispatch({ type: 'SET_ACTION_RANGE', actionId, range })
               }
               onPaintManual={(actionId, classIds, weight) =>
                 dispatch({ type: 'PAINT_MANUAL', actionId, classIds, weight })
               }
-              onPriorKind={(seatId, kind) => dispatch({ type: 'SET_PRIOR_KIND', seatId, kind })}
+              onPriorKind={(seatId, basis) => dispatch({ type: 'SET_PRIOR_BASIS', seatId, basis })}
               onPriorRole={(seatId, role, vs) =>
                 dispatch({ type: 'SET_PRIOR_ROLE', seatId, action: role, vs })
               }
               onDisplayMode={(mode) => dispatch({ type: 'SET_RANGE_DISPLAY_MODE', mode })}
-              coverage={coverage}
-              coverageStatus={coverage ? 'done' : 'idle'}
-              coverageProgress={null}
-              coverageError={null}
-              onCoverageMetric={(metric) => dispatch({ type: 'SET_COVERAGE_METRIC', metric })}
-              onCoverageCancel={() => undefined}
-              onProfileChange={(seatId, profileId) =>
-                dispatch({ type: 'SET_PROFILE', seatId, profileId })
+              coverage={coverageWorker.state.result as CoverageResult | null}
+              coverageRangeLabel={coverageRangeLabel}
+              coverageStatus={coverageWorker.state.status}
+              coverageProgress={
+                coverageWorker.state.progress
+                  ? {
+                      done: coverageWorker.state.progress.done,
+                      total: coverageWorker.state.progress.total,
+                    }
+                  : null
               }
+              coverageError={coverageWorker.state.error?.message ?? null}
+              onCoverageMetric={(metric) => dispatch({ type: 'SET_COVERAGE_METRIC', metric })}
+              onCoverageCancel={coverageWorker.cancel}
               onProfileField={(profileId, bucket, field, value) =>
                 dispatch({ type: 'SET_PROFILE_FIELD', profileId, bucket, field, value })
               }

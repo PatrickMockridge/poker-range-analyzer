@@ -26,12 +26,10 @@ import type {
   Seat,
   Street,
 } from '../engine/hand/types';
-import { formatRange } from '../engine/notation';
-import { formatVariantRange } from '../engine/variant/notation';
+import { emptyRange } from '../engine/range';
 import { variantSpec } from '../engine/variant/registry';
-import { deriveHoldemPrior, deriveVariantPrior } from '../engine/range/priorModel';
 import { defaultPriorFor } from '../state/prior';
-import { holdemRangeFor } from '../state/rangeDefaults';
+import { resolvePriorRange } from '../state/rangeDefaults';
 import { dealHand, deriveHandSeed, drawReplacements } from './deal';
 import { SimError } from './errors';
 import type {
@@ -142,8 +140,8 @@ export function toHandState(hand: SimHand, view: HandView = FULL_VIEW): HandStat
       id: seat.id,
       label: seat.label,
       stack: seat.stack,
-      startingRange: seat.startingRange,
-      variantRange: seat.variantRange ?? undefined,
+      startingRange: seat.range.variant === 'holdem' ? seat.range.weights : emptyRange(),
+      variantRange: seat.range.variant === 'holdem' ? undefined : seat.range.range,
       profileId: seat.style,
       fixedHand,
     };
@@ -364,7 +362,7 @@ function actionRecordFor(
     street,
     seatId,
     amount: 0,
-    source: choice.kind === 'draw' ? ('carry' as const) : ('model' as const),
+    range: choice.kind === 'draw' ? ({ kind: 'carry' } as const) : ({ kind: 'model' } as const),
   };
   switch (choice.kind) {
     case 'fold':
@@ -608,32 +606,19 @@ export function startHand(
   const deal = dealHand(table, handNumber, buttonSeatId);
   const handSeats: SimHandSeat[] = seats.map((seat, id) => {
     const position = positions[id]!;
-    const role = defaultPriorFor(position);
-    const stackBb = seat.stack / Math.max(1, table.bigBlind);
-    const inputs = {
+    const prior = defaultPriorFor(table.variant, position);
+    const range = resolvePriorRange({
       variant: table.variant,
+      prior,
       position,
-      action: role.kind === 'computed' ? role.action : ('open' as const),
-      vs: role.kind === 'computed' ? role.vs : undefined,
-      stackBb,
-      players: seats.length,
-    };
-    const startingRange =
-      table.variant === 'holdem' ? deriveHoldemPrior(inputs).weights : holdemRangeFor(position);
-    const variantRange = table.variant === 'holdem' ? null : deriveVariantPrior(inputs).range;
-    const rangeNotation =
-      table.variant === 'holdem'
-        ? formatRange(startingRange)
-        : variantRange
-          ? formatVariantRange(variantRange)
-          : '';
+      stack: seat.stack,
+      bigBlind: table.bigBlind,
+    });
     return {
       ...seat,
       position,
       stack: seat.stack,
-      startingRange,
-      variantRange,
-      rangeNotation,
+      range,
     };
   });
 

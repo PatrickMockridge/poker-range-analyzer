@@ -56,7 +56,7 @@ function drawPendingState(): AnalyzerState {
       seatId: 1,
       kind: 'draw',
       amount: 0,
-      source: 'carry',
+      range: { kind: 'carry' },
       draw: { discardCount: 0 },
     },
     {
@@ -65,7 +65,7 @@ function drawPendingState(): AnalyzerState {
       seatId: 0,
       kind: 'draw',
       amount: 0,
-      source: 'carry',
+      range: { kind: 'carry' },
       draw: { discardCount: 0 },
     },
   ) as AnalyzerState;

@@ -1,11 +1,11 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useMemo, useRef, type KeyboardEvent } from 'react';
 import type { Bucket } from '../../engine/belief/buckets';
 import type { DrawBeliefNode } from '../../engine/belief/conditioningDraw';
 import type { VariantBeliefNode } from '../../engine/belief/conditioningVariant';
 import type { PolicyProfile } from '../../engine/belief/policy';
 import { nextActorContext } from '../../engine/hand/replay';
 import type { CoverageResult } from '../../engine/coverage/types';
-import type { ActionRecord, Position, RangeSource, Replay } from '../../engine/hand/types';
+import type { ActionRangeState, ActionRecord, Position, Replay } from '../../engine/hand/types';
 import { variantSpec } from '../../engine/variant/registry';
 import type { VariantRange } from '../../engine/variant/types';
 import type { WorkerJobState } from '../../hooks/useEquityWorker';
@@ -15,6 +15,7 @@ import type {
   AnalyzerTab,
   CoverageMetric,
 } from '../../state/analyzerReducer';
+import { resolvePriorRange } from '../../state/rangeDefaults';
 import type {
   SerializedVariantEquityConfig,
   SerializedVariantEvConfig,
@@ -76,17 +77,16 @@ export function VariantInspector({
   onTab,
   onSetStartingRange,
   onApplyStartingPreset,
-  onSetSource,
-  onSetManualRange,
+  onSetRange,
   onPriorKind,
   onPriorRole,
   coverage,
+  coverageRangeLabel,
   coverageStatus,
   coverageProgress,
   coverageError,
   onCoverageMetric,
   onCoverageCancel,
-  onProfileChange,
   onProfileField,
   onTrust,
   onRunEquity,
@@ -107,17 +107,16 @@ export function VariantInspector({
   onTab: (tab: AnalyzerTab) => void;
   onSetStartingRange: (seatId: number, range: VariantRange) => void;
   onApplyStartingPreset: (seatId: number, presetId: string) => void;
-  onSetSource: (actionId: number, source: RangeSource, presetId?: string) => void;
-  onSetManualRange: (actionId: number, range: VariantRange | undefined) => void;
-  onPriorKind: (seatId: number, kind: 'computed' | 'chart' | 'manual') => void;
+  onSetRange: (actionId: number, range: ActionRangeState) => void;
+  onPriorKind: (seatId: number, basis: 'model' | 'chart' | 'manual') => void;
   onPriorRole: (seatId: number, action: 'open' | 'defend' | '3bet', vs?: Position) => void;
   coverage: CoverageResult | null;
+  coverageRangeLabel?: string;
   coverageStatus: 'idle' | 'running' | 'done' | 'error' | 'cancelled';
   coverageProgress: { done: number; total: number } | null;
   coverageError: string | null;
   onCoverageMetric: (metric: CoverageMetric) => void;
   onCoverageCancel: () => void;
-  onProfileChange: (seatId: number, profileId: string) => void;
   onProfileField: (
     profileId: string,
     bucket: Bucket,
@@ -132,6 +131,17 @@ export function VariantInspector({
 }) {
   const next = nextActorContext(variantSpec(state.variant), replay, state.buttonSeatId);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const position = replay.seats[seat.id]?.position ?? 'BTN';
+  const variantRange = useMemo(() => {
+    const value = resolvePriorRange({
+      variant: state.variant,
+      prior: seat.prior,
+      position,
+      stack: seat.stack,
+      bigBlind: state.bigBlind,
+    });
+    return value.variant === 'holdem' ? null : value.range;
+  }, [state.variant, seat.prior, seat.stack, position, state.bigBlind]);
   const tabRef =
     (index: number) =>
     (node: HTMLButtonElement | null): void => {
@@ -194,15 +204,14 @@ export function VariantInspector({
           <VariantRangePanel
             state={state}
             seat={seat}
+            variantRange={variantRange}
             action={action}
             node={node}
             onSetStartingRange={onSetStartingRange}
             onApplyPreset={onApplyStartingPreset}
-            onSetSource={onSetSource}
-            onSetManualRange={onSetManualRange}
-            position={replay.seats[seat.id]?.position ?? 'BTN'}
+            onSetRange={onSetRange}
+            position={position}
             bigBlind={state.bigBlind}
-            players={state.seats.length}
             onPriorKind={onPriorKind}
             onPriorRole={onPriorRole}
           />
@@ -220,7 +229,6 @@ export function VariantInspector({
             state={state}
             seat={seat}
             profile={profile}
-            onProfileChange={onProfileChange}
             onProfileField={onProfileField}
             onTrust={onTrust}
           />
@@ -258,7 +266,7 @@ export function VariantInspector({
             metric={state.ui.coverageMetric}
             onMetric={onCoverageMetric}
             onCancel={onCoverageCancel}
-            rangeLabel={`${seat.label} · current range`}
+            rangeLabel={coverageRangeLabel ?? `${seat.label} · current range`}
           />
         )}
       </div>

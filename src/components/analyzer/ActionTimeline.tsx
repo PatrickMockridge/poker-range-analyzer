@@ -1,4 +1,5 @@
 import type { BeliefNode, ConditioningResult } from '../../engine/belief/conditioning';
+import { rangeSourceOf } from '../../engine/hand/actionRange';
 import type { ActionRecord, Replay, Street } from '../../engine/hand/types';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 import { compositionColor, seatColor } from '../../lib/colors';
@@ -161,8 +162,8 @@ export function ActionTimeline({
                     />
                     <span className="timeline-seat">{seatLabel}</span>
                     <span className="timeline-action">{actionText(action)}</span>
-                    <span className={`badge tiny source-${action.source}`}>
-                      {SOURCE_LABEL[action.source] ?? action.source}
+                    <span className={`badge tiny source-${rangeSourceOf(action.range)}`}>
+                      {SOURCE_LABEL[rangeSourceOf(action.range)] ?? rangeSourceOf(action.range)}
                     </span>
                     {potAfter !== undefined && <span className="timeline-pot">pot {potAfter}</span>}
                     {composition && (

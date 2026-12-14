@@ -3,8 +3,9 @@ import { useState, type ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import type { ActionRecord } from '../../engine/hand/types';
-import { PRESETS, presetRange } from '../../engine/presets';
-import { analyzerState, derived, flopState } from '../../test/fixtures/analyzer';
+import { PRESETS } from '../../engine/presets';
+import { toHandState } from '../../state/analyzerReducer';
+import { analyzerState, apply, derived, flopState } from '../../test/fixtures/analyzer';
 import { control, controls, output } from '../../test/dom';
 import { RangeInspector } from './RangeInspector';
 
@@ -15,10 +16,15 @@ function StartingHarness({ initialBrush, ...props }: RangeProps & { initialBrush
   return <RangeInspector {...props} brush={brush} onBrush={setBrush} />;
 }
 
-function renderStarting(brush = 50, overrides: Partial<RangeProps> = {}) {
-  const state = analyzerState();
-  const props: RangeProps = {
+function startingProps(
+  state: ReturnType<typeof analyzerState>,
+  brush = 50,
+  overrides: Partial<RangeProps> = {},
+): RangeProps {
+  const hand = toHandState(state);
+  return {
     seat: state.seats[0]!,
+    startingRange: hand.seats[0]!.startingRange,
     action: null,
     node: null,
     timeline: null,
@@ -29,34 +35,33 @@ function renderStarting(brush = 50, overrides: Partial<RangeProps> = {}) {
     onPaintStarting: vi.fn(),
     onImportStarting: vi.fn(),
     onApplyStartingPreset: vi.fn(),
-    onSetSource: vi.fn(),
+    onSetRange: vi.fn(),
     onPaintManual: vi.fn(),
     onPriorKind: vi.fn(),
     onPriorRole: vi.fn(),
     onDisplayMode: vi.fn(),
     ...overrides,
   };
+}
+
+function renderStarting(brush = 50, overrides: Partial<RangeProps> = {}) {
+  const props = startingProps(analyzerState(), brush, overrides);
+  render(<RangeInspector {...props} />);
+  return props;
+}
+
+function renderStartingState(
+  state: ReturnType<typeof analyzerState>,
+  overrides: Partial<RangeProps> = {},
+) {
+  const props = startingProps(state, 50, overrides);
   render(<RangeInspector {...props} />);
   return props;
 }
 
 function renderStartingLive(initialBrush = 50) {
   const state = analyzerState();
-  const props = {
-    seat: state.seats[0]!,
-    action: null,
-    node: null,
-    timeline: null,
-    gridMode: 'posterior' as const,
-    brush: initialBrush,
-    onBrush: vi.fn(),
-    onGridMode: vi.fn(),
-    onPaintStarting: vi.fn(),
-    onImportStarting: vi.fn(),
-    onApplyStartingPreset: vi.fn(),
-    onSetSource: vi.fn(),
-    onPaintManual: vi.fn(),
-  };
+  const props = startingProps(state, initialBrush);
   render(<StartingHarness {...props} initialBrush={initialBrush} />);
   return props;
 }
@@ -67,8 +72,10 @@ function renderAction(overrides: Partial<ActionRecord> = {}) {
   const timeline = conditioning.seats[0]!;
   const node = timeline.nodes[0]!;
   const action: ActionRecord = { ...state.actions[0]!, ...overrides };
+  const hand = toHandState(state);
   const props = {
     seat: state.seats[0]!,
+    startingRange: hand.seats[0]!.startingRange,
     action,
     node,
     timeline,
@@ -79,20 +86,23 @@ function renderAction(overrides: Partial<ActionRecord> = {}) {
     onPaintStarting: vi.fn(),
     onImportStarting: vi.fn(),
     onApplyStartingPreset: vi.fn(),
-    onSetSource: vi.fn(),
+    onSetRange: vi.fn(),
     onPaintManual: vi.fn(),
   };
   render(<RangeInspector {...props} />);
   return { ...props, node };
 }
 
-function chartSeat(startingRange = presetRange('BTN_open')) {
-  const state = analyzerState();
-  return {
-    ...state.seats[0]!,
-    prior: { kind: 'chart' as const, presetId: 'BTN_open' },
-    startingRange,
-  };
+function chartState(chartId?: string) {
+  let state = apply(analyzerState(), {
+    type: 'SET_PRIOR_BASIS',
+    seatId: 0,
+    basis: 'chart',
+  });
+  if (chartId) {
+    state = apply(state, { type: 'SET_PRIOR_CHART', seatId: 0, chartId });
+  }
+  return state;
 }
 
 describe('control: analyzer.range.preset', () => {
@@ -101,17 +111,18 @@ describe('control: analyzer.range.preset', () => {
     expect(controls('analyzer.range.preset')).toHaveLength(0);
   });
 
-  it('shows the active chart and dispatches a new one', () => {
-    const props = renderStarting(50, { seat: chartSeat() });
+  it('shows the stored chart and dispatches a new one', () => {
+    const props = renderStartingState(chartState('CO_open'));
     const select = control('analyzer.range.preset') as HTMLSelectElement;
-    expect(select.value).toBe('BTN_open');
+    expect(select.value).toBe('CO_open');
     fireEvent.change(select, { target: { value: PRESETS[0]!.id } });
     expect(props.onApplyStartingPreset).toHaveBeenCalledWith(props.seat.id, PRESETS[0]!.id);
   });
 
-  it('shows Custom when the chart source does not match a preset', () => {
-    renderStarting(50, { seat: chartSeat(new Uint8Array(169)) });
-    expect((control('analyzer.range.preset') as HTMLSelectElement).value).toBe('');
+  it('uses the prior chart id rather than matching the weights', () => {
+    const props = renderStartingState(chartState('BTN_open'));
+    expect((control('analyzer.range.preset') as HTMLSelectElement).value).toBe('BTN_open');
+    expect(props.seat.prior.chartId).toBe('BTN_open');
   });
 });
 
@@ -119,7 +130,7 @@ describe('control: analyzer.range.prior-kind', () => {
   it('switches the starting range source', () => {
     const props = renderStarting();
     const buttons = controls('analyzer.range.prior-kind');
-    expect(buttons.map((button) => button.dataset.kind)).toEqual(['computed', 'chart', 'manual']);
+    expect(buttons.map((button) => button.dataset.kind)).toEqual(['model', 'chart', 'manual']);
     expect(buttons[0]).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(buttons[1]!);
     expect(props.onPriorKind).toHaveBeenCalledWith(props.seat.id, 'chart');
@@ -178,33 +189,34 @@ describe('control: analyzer.range.source', () => {
     const select = control('analyzer.range.source') as HTMLSelectElement;
     expect(select.value).toBe('carry');
     fireEvent.change(select, { target: { value: 'model' } });
-    expect(props.onSetSource).toHaveBeenCalledWith(props.action.id, 'model');
+    expect(props.onSetRange).toHaveBeenCalledWith(props.action.id, { kind: 'model' });
     fireEvent.change(select, { target: { value: 'preset' } });
-    expect(props.onSetSource).toHaveBeenCalledWith(
-      props.action.id,
-      'preset',
-      props.action.presetId ?? 'BTN_open',
-    );
+    expect(props.onSetRange).toHaveBeenCalledWith(props.action.id, {
+      kind: 'chart',
+      presetId: 'BTN_open',
+    });
   });
 
   it('pins the current posterior when switching to a manual range', () => {
     const props = renderAction();
     fireEvent.change(control('analyzer.range.source'), { target: { value: 'manual' } });
-    const call = props.onSetSource.mock.calls.at(-1)!;
+    const call = (props.onSetRange as unknown as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;
     expect(call[0]).toBe(props.action.id);
-    expect(call[1]).toBe('manual');
-    expect(call[2]).toBeUndefined();
-    expect(Array.from(call[3]!)).toEqual(Array.from(props.node.posterior));
+    expect(call[1]).toMatchObject({ kind: 'manual', value: { kind: 'holdem' } });
+    expect(Array.from(call[1].value.combos)).toEqual(Array.from(props.node.posterior));
   });
 });
 
 describe('control: analyzer.range.chart', () => {
   it('renders only for the chart source and dispatches the chosen chart', () => {
-    const props = renderAction({ source: 'preset', presetId: PRESETS[2]!.id });
+    const props = renderAction({ range: { kind: 'chart', presetId: PRESETS[2]!.id } });
     const chart = control('analyzer.range.chart') as HTMLSelectElement;
     expect(chart.value).toBe(PRESETS[2]!.id);
     fireEvent.change(chart, { target: { value: PRESETS[3]!.id } });
-    expect(props.onSetSource).toHaveBeenCalledWith(props.action.id, 'preset', PRESETS[3]!.id);
+    expect(props.onSetRange).toHaveBeenCalledWith(props.action.id, {
+      kind: 'chart',
+      presetId: PRESETS[3]!.id,
+    });
   });
 
   it('is absent for a non-chart source', () => {
@@ -280,7 +292,7 @@ describe('control: analyzer.range.selected-cell', () => {
     fireEvent.pointerDown(cell, { button: 0 });
     expect(cell).toHaveAttribute('aria-selected', 'true');
     const beforeBackground = cell.style.background;
-    props.onPaintStarting.mockClear();
+    (props.onPaintStarting as unknown as ReturnType<typeof vi.fn>).mockClear();
 
     fireEvent.change(slider, { target: { value: '90' } });
 
@@ -298,7 +310,7 @@ describe('control: analyzer.range.selected-cell', () => {
   });
 });
 
-describe('control: analyzer.range.grid', () => {
+describe('control: range.grid.cell', () => {
   it('paints the starting range from a grid cell with the active brush', () => {
     const props = renderStarting(50);
     const cells = controls('range.grid.cell');
@@ -311,12 +323,24 @@ describe('control: analyzer.range.grid', () => {
 
   it('is read-only for a carried posterior and emits nothing', () => {
     const props = renderAction();
-    const grid = control('analyzer.range.grid');
-    expect(grid.querySelector('[role="grid"]')).toHaveAttribute('aria-readonly', 'true');
-    const cell = controls('range.grid.cell')[0]!;
+    expect(document.querySelector('[role="grid"]')).toHaveAttribute('aria-readonly', 'true');
+    const cell = controls('range.grid.manual-cell')[0]!;
     fireEvent.click(cell);
     expect(props.onPaintStarting).not.toHaveBeenCalled();
     expect(props.onPaintManual).not.toHaveBeenCalled();
+  });
+});
+
+describe('control: range.grid.manual-cell', () => {
+  it('paints a manually pinned posterior range', () => {
+    const props = renderAction({
+      range: { kind: 'manual', value: { kind: 'holdem', combos: new Float32Array(1326) } },
+    });
+    const cells = controls('range.grid.manual-cell');
+    expect(cells).toHaveLength(169);
+    const classId = Number(cells[0]!.dataset.classId);
+    fireEvent.click(cells[0]!);
+    expect(props.onPaintManual).toHaveBeenCalledWith(props.action.id, [classId], 50);
   });
 });
 

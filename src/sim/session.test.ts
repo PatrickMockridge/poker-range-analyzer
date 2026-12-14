@@ -119,7 +119,10 @@ describe('simulator session', () => {
     saveHistory(history, storage);
     const loaded = loadHistory(storage);
     expect(loaded).toHaveLength(SIM_HISTORY_CAP);
-    expect(loaded[0].seats[0].startingRange).toBeInstanceOf(Uint8Array);
+    expect(loaded[0].seats[0].range.variant).toBe('holdem');
+    if (loaded[0].seats[0].range.variant === 'holdem') {
+      expect(loaded[0].seats[0].range.weights).toBeInstanceOf(Uint8Array);
+    }
     storage.setItem(SIM_HISTORY_KEY, '{not json');
     expect(loadHistory(storage)).toEqual([]);
     storage.setItem(SIM_HISTORY_KEY, JSON.stringify([{ id: 'bad' }]));

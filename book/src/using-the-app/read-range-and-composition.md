@@ -23,11 +23,13 @@ together: the grid gives detail, composition gives the summary.
 6. Warnings call out degenerate assumptions, such as a range with no value hands or a board that
    removes most of a range.
 7. On **Coverage**, choose the question you want to ask with
-   <span class="ui" data-control="coverage.metric">Metric</span>: how often the next card
-   improves the range, makes two pair or better, makes a pair or better, or completes a draw.
-   Hold'em and Omaha show a 13×4 card grid for the next board card; draw shows replacement cards.
-   The table repeats the exact shares, and a sampled Omaha or draw run states how many combos it
-   used. A running job can be stopped with
+   <span class="ui" data-control="coverage.metric">Metric</span>. Hold'em offers Improve, Two
+   pair+, Pair+, and Strong draw; Omaha offers High two pair+, High pair+, Two-way, Low made,
+   and High/low draw; draw offers Improve, Two pair+, Pair+, and Complete draw. Hold'em and Omaha
+   show the 52 cards as four suit rows by thirteen rank columns for the next board card; draw
+   shows replacement cards. Coverage uses the selected action node when one is selected, otherwise
+   the current range. The table repeats the exact shares with one column per metric, and a sampled
+   run states how many combos it used. A running job in any game can be stopped with
    <span class="ui" data-control="coverage.cancel">Cancel</span>.
 
 <figure class="screenshot">
@@ -46,14 +48,16 @@ computed from it.
 For Omaha the four buckets split high and low. For draw the draw tab also shows the public
 draw-count distribution, so you can compare the hands that drew zero, one, two, or three cards.
 
-Coverage is a second projection of the same range. For each unseen card, the app re-evaluates
-every weighted combo with that card added and sums the mass that improves, makes a strong hand,
-makes a pair, or completes a draw. The board-connection row answers the reverse question: how
-much of the range already holds each board rank and suit. Draw has no public board, so its
+Coverage is a second projection of the selected range node. For each unseen candidate card, the
+app re-evaluates every weighted combo with that card added and sums the mass that improves,
+makes a strong hand, makes a pair, or improves a draw (Hold'em/Omaha) or completes the draw
+(5-card draw). The board-connection row answers the reverse question: how much of the range
+already holds each board rank and suit, shown as explicit text. Draw has no public board, so its
 Coverage tab asks which replacement card improves the range. Omaha is stride-sampled and says so.
+All three games use the same background coverage job, so Cancel behaves the same everywhere.
 
 <figure class="screenshot">
-  <img src="../images/app/09-coverage-tab.png" alt="The Coverage tab showing a 13-by-4 grid of next cards coloured by how often they improve the range." />
+  <img src="../images/app/09-coverage-tab.png" alt="The Coverage tab showing the 52 next cards in four suit rows by thirteen rank columns, coloured by how often they improve the range." />
   <figcaption>Coverage. Each of the 52 cards shows the share of the current range that improves, makes a strong hand, or connects with the board; the table repeats the exact numbers.</figcaption>
 </figure>
 

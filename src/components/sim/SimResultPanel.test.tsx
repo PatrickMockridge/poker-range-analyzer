@@ -35,18 +35,18 @@ describe('control: sim.result.review-revealed', () => {
   });
 });
 
-describe('control: sim.result.next', () => {
+describe('control: sim.next-hand', () => {
   it('requests the next hand', () => {
     const props = renderResult();
-    fireEvent.click(control('sim.result.next'));
+    fireEvent.click(control('sim.next-hand'));
     expect(props.onNext).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('control: sim.result.new-session', () => {
+describe('control: sim.setup.toggle (result)', () => {
   it('requests a new session', () => {
     const props = renderResult();
-    fireEvent.click(control('sim.result.new-session'));
+    fireEvent.click(control('sim.setup.toggle'));
     expect(props.onNewSession).toHaveBeenCalledTimes(1);
   });
 });

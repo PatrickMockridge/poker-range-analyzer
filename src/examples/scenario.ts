@@ -1,12 +1,12 @@
 import { formatCard, parseCards, type Card } from '../engine/cards';
 import { DEFAULT_PROFILES, type PolicyProfile } from '../engine/belief/policy';
+import { assignPositions } from '../engine/hand/positions';
 import { replayHand } from '../engine/hand/replay';
-import type { ActionRecord, BoardState, RangeSource } from '../engine/hand/types';
+import type { ActionRangeState, ActionRecord, BoardState } from '../engine/hand/types';
 import { parseRange } from '../engine/notation';
-import { emptyRange } from '../engine/range';
 import { parseVariantRange } from '../engine/variant/notation';
 import { variantSpec } from '../engine/variant/registry';
-import type { FixedLimitConfig, VariantRange } from '../engine/variant/types';
+import type { FixedLimitConfig } from '../engine/variant/types';
 import type {
   AnalyzerSeatState,
   AnalyzerState,
@@ -14,6 +14,7 @@ import type {
   Precision,
 } from '../state/analyzerReducer';
 import { toHandState } from '../state/analyzerReducer';
+import { defaultPriorFor, type RangeValue } from '../state/prior';
 import type { ScenarioDefinition, ScenarioSeat } from './types';
 
 export interface ScenarioCompileResult {
@@ -43,7 +44,10 @@ export const ANALYZER_TABS: readonly AnalyzerTab[] = [
 ];
 const PRECISIONS: readonly Precision[] = ['fast', 'standard', 'precise'];
 
-function defaultSource(street: ActionRecord['street'], kind: ActionRecord['kind']): RangeSource {
+function defaultSource(
+  street: ActionRecord['street'],
+  kind: ActionRecord['kind'],
+): 'carry' | 'model' {
   return street === 'preflop' || street === 'predraw' || street === 'draw' || kind === 'draw'
     ? 'carry'
     : 'model';
@@ -70,14 +74,14 @@ function parseSeatRange(
   errors: string[],
   warnings: string[],
   index: number,
-): { startingRange: Uint8Array; variantRange: VariantRange | null } {
+): RangeValue {
   if (variant === 'holdem') {
     const parsed = parseRange(seat.range);
     for (const error of parsed.errors) {
       errors.push(`seat ${index + 1} range: ${error.message} (${error.text})`);
     }
     warnings.push(...parsed.warnings.map((warning) => `seat ${index + 1}: ${warning}`));
-    return { startingRange: parsed.weights, variantRange: null };
+    return { variant: 'holdem', weights: parsed.weights };
   }
 
   const parsed = parseVariantRange(seat.range, variant, holeSize);
@@ -85,7 +89,7 @@ function parseSeatRange(
     errors.push(`seat ${index + 1} range: ${error.message} (${error.token})`);
   }
   warnings.push(...parsed.warnings.map((warning) => `seat ${index + 1}: ${warning}`));
-  return { startingRange: emptyRange(), variantRange: parsed.range };
+  return { variant, range: parsed.range };
 }
 
 /**
@@ -159,8 +163,16 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
     if (board.river !== null) addCard(board.river, 'board river');
   }
 
+  const positions = (() => {
+    try {
+      return assignPositions(def.seats.length, def.buttonSeatId);
+    } catch {
+      return def.seats.map(() => 'BTN' as const);
+    }
+  })();
   const seats: AnalyzerSeatState[] = def.seats.map((seat, index) => {
     const parsedRange = parseSeatRange(seat, def.variant, spec.holeCards, errors, warnings, index);
+    const defaultPrior = defaultPriorFor(def.variant, positions[index]!);
     if (!DEFAULT_PROFILES.has(seat.profileId)) {
       errors.push(`seat ${index + 1}: unknown profile "${seat.profileId}"`);
     }
@@ -207,9 +219,7 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
       id: index,
       label: seat.label ?? (index === 0 ? 'You' : `Opponent ${index}`),
       stack: Math.max(0, Math.floor(seat.stack)),
-      prior: { kind: 'scenario' },
-      startingRange: parsedRange.startingRange,
-      variantRange: parsedRange.variantRange,
+      prior: { ...defaultPrior, basis: 'scenario', weights: parsedRange },
       profileId: seat.profileId,
       fixedHand,
       revealedHand,
@@ -249,6 +259,10 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
       errors.push(`action ${id}: draw details only apply to a draw action`);
     }
 
+    const range: ActionRangeState =
+      (action.source ?? defaultSource(action.street, action.kind)) === 'model'
+        ? { kind: 'model' }
+        : { kind: 'carry' };
     return {
       id,
       street: action.street,
@@ -256,7 +270,7 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
       kind: action.kind,
       amount: action.amount ?? 0,
       raiseTo: action.raiseTo,
-      source: action.source ?? defaultSource(action.street, action.kind),
+      range,
       draw: action.draw
         ? {
             discardCount: action.draw.discardCount,
@@ -273,10 +287,11 @@ export function compileScenario(def: ScenarioDefinition): ScenarioCompileResult 
 
   for (const [index, seat] of seats.entries()) {
     if (seat.fixedHand) continue;
+    const weights = seat.prior.weights;
     const empty =
       def.variant === 'holdem'
-        ? !seat.startingRange.some((weight) => weight > 0)
-        : (seat.variantRange?.entries.length ?? 0) === 0;
+        ? !(weights && weights.variant === 'holdem' && weights.weights.some((weight) => weight > 0))
+        : !(weights && weights.variant !== 'holdem' && weights.range.entries.length > 0);
     if (empty) errors.push(`seat ${index + 1}: range is empty`);
   }
 

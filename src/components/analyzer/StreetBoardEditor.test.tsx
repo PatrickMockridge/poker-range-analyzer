@@ -17,7 +17,7 @@ const FULL_BOARD = { flop: FLOP, turn: TURN, river: RIVER };
 
 async function pickBoardCard(user: User, controlId: string, label: string): Promise<void> {
   await user.click(control(controlId));
-  const card = controls('card-picker.card').find(
+  const card = controls('analyzer.board.choose-card').find(
     (entry) => entry.getAttribute('aria-label') === label,
   );
   if (!card) throw new Error(`Missing card button: ${label}`);
@@ -44,13 +44,22 @@ describe('control: analyzer.board.add-flop', () => {
     render(<StreetBoardEditor board={EMPTY_BOARD} used={new Set()} onChange={onChange} />);
 
     await user.click(control('analyzer.board.add-flop'));
-    const cards = controls('card-picker.card');
+    const cards = controls('analyzer.board.choose-card');
     expect(cards).toHaveLength(52);
     const ace = cards.find((entry) => entry.getAttribute('aria-label') === 'A♠');
     if (!ace) throw new Error('Missing card button: A♠');
     await user.click(ace);
 
     expect(onChange).toHaveBeenCalledWith({ flop: [parseCard('As')], turn: null, river: null });
+  });
+});
+
+describe('control: analyzer.board.choose-card', () => {
+  it('renders the 52 card buttons for the open picker', async () => {
+    const user = userEvent.setup();
+    render(<StreetBoardEditor board={EMPTY_BOARD} used={new Set()} onChange={vi.fn()} />);
+    await user.click(control('analyzer.board.add-flop'));
+    expect(controls('analyzer.board.choose-card')).toHaveLength(52);
   });
 });
 

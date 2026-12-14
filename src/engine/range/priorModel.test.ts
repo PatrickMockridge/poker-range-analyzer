@@ -7,7 +7,7 @@ const holdem = (
   position: Parameters<typeof deriveHoldemPrior>[0]['position'],
   action: 'open' | 'defend' | '3bet',
   stackBb = 50,
-) => deriveHoldemPrior({ variant: 'holdem', position, action, vs: 'BTN', stackBb, players: 6 });
+) => deriveHoldemPrior({ variant: 'holdem', position, action, vs: 'BTN', stackBb });
 
 describe('L-PRIOR computed Hold’em priors', () => {
   it('calibrates the default opening ranges to their charts with mixed frequencies', () => {
@@ -49,7 +49,6 @@ describe('L-PRIOR computed Hold’em priors', () => {
       position: 'BTN',
       action: 'open',
       stackBb: 100,
-      players: 6,
     });
     expect(omaha.range.entries.length).toBeGreaterThan(0);
     expect(omaha.meta.mixed).toBeGreaterThan(0);
@@ -60,7 +59,6 @@ describe('L-PRIOR computed Hold’em priors', () => {
       position: 'BTN',
       action: 'open',
       stackBb: 100,
-      players: 5,
     });
     expect(draw.meta.mixed).toBeGreaterThan(0);
     expect(draw.meta.combos).toBeNull();

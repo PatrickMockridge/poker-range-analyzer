@@ -54,9 +54,34 @@ export interface ControlSpec {
   readonly projection: string;
   readonly dispatches: readonly string[];
   readonly localState?: string;
+  /** Non-state effect invoked imperatively (clipboard, download, worker cancel, link). */
+  readonly command?: string;
+  /** User job answered by this control family (`U-PURPOSE`). */
+  readonly purpose?: string;
+  /** When the family is rendered and when it is available. */
+  readonly visibility?: string;
+  /** Why this family is not redundant with another family. */
+  readonly justification?: string;
   /** Sliders only: registered ids that must visibly change when this control moves. */
   readonly response?: readonly string[];
   readonly clauses: readonly string[];
+  readonly tests: readonly TestLocator[];
+}
+
+export interface ControlIntent {
+  readonly purpose: string;
+  readonly visibility: string;
+  readonly justification: string;
+}
+
+/** A non-reducer local cell declared by `U-LOCAL`. */
+export interface LocalCellSpec {
+  readonly id: string;
+  readonly file: string;
+  readonly cell: string;
+  readonly kind: 'state' | 'ref';
+  readonly reset: string;
+  readonly purpose: string;
   readonly tests: readonly TestLocator[];
 }
 

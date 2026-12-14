@@ -4,7 +4,8 @@
 
 - **Computed priors are a heuristic baseline, not GTO.** The computed opening range uses a
   chart-calibrated class order, threshold, and mix band. It is deterministic and transparent, but
-  it is not a solver output. The Chart source and Manual editing are the escape hatches.
+  it is not a solver output. The Chart basis derives a tapered frequency-weighted range from a
+  chart's support; Manual editing is the escape hatch for an explicit range.
 - **Profiles are assumptions, not GTO.** The six built-in profiles are behavioral archetypes.
   The trust slider and manual range pinning are the escape hatches.
 - **Independent beliefs.** Each seat is conditioned on its own actions and public cards; the
@@ -26,8 +27,9 @@
 - Draw coverage is a replacement-card improvement view. There is no public board in 5-card draw,
   so the 52-card grid answers "which replacement card improves this range?", not "which board
   card comes next?".
-- Coverage excludes board cards and known fixed/revealed hands. Folded players' unseen cards are
-  ignored, consistent with the rest of the model.
+- Coverage excludes board cards, known fixed/revealed hands, and discards/replacements from
+  candidate cards. The selected seat's own fixed hand is treated as its range, not as a range
+  blocker. Folded players' unseen cards are ignored, consistent with the rest of the model.
 - The strong/pair/draw/air shares use the existing made-hand categories; a "strong draw" is a
   flush draw, open-ended straight draw, or double gutshot. Top-pair and overpair are folded into
   the pair share.
@@ -53,6 +55,8 @@
 
 - **Engine-driven, not GTO.** NPCs use the six behavioral profiles, conditioned ranges, and
   the one-street equity/EV kernels. Difficulty changes information and noise, not a solver.
+- **Simulator starting ranges are computed model priors.** Each hand starts seats from the
+  default `PriorState` model basis (never a hand-painted or saved chart override).
 - **One-street decisions.** Advanced/pro estimate fold equity; they do not plan future
   streets, re-raises, or ICM.
 - **Five-card draw is 5-max in the simulator** because the engine treats discards as dead and

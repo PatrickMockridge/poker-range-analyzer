@@ -1,20 +1,23 @@
 import type { Position } from '../engine/hand/types';
 import { parseRange } from '../engine/notation';
 import { presetRange } from '../engine/presets';
-import { deriveHoldemPrior, deriveVariantPrior, type PriorMeta } from '../engine/range/priorModel';
-import type { RangeWeights } from '../engine/range';
 import {
-  variantPresetAsRange,
-  variantPresetById,
-  variantPresetsFor,
-} from '../engine/variant/presets';
+  deriveChartPrior,
+  deriveHoldemPrior,
+  derivePrior,
+  deriveVariantPrior,
+  type PriorInputs,
+  type PriorMeta,
+} from '../engine/range/priorModel';
+import type { RangeWeights } from '../engine/range';
+import { variantPresetAsRange, variantPresetsFor } from '../engine/variant/presets';
 import type { VariantId, VariantRange } from '../engine/variant/types';
-import type { PriorSpec } from './prior';
+import { chartPresetIdFor, type PriorState, type RangeValue } from './prior';
 
 /**
  * Fallback Hold'em range string for new seats and missing position presets.
  *
- * Design: a fixed literal keeps default seat construction deterministic and independent of
+ * Design: a fixed literal keeps fallback chart construction deterministic and independent of
  * preset availability.
  *
  * @spec L-SEAT, L-PROFILE
@@ -22,10 +25,7 @@ import type { PriorSpec } from './prior';
 export const DEFAULT_NEW_SEAT_RANGE = '22+,A2s+,K9s+,QTs+,JTs,T9s,98s,ATo+,KJo+';
 
 /**
- * Position-based Hold'em starting range used by the analyzer and simulator.
- *
- * Design: deterministic per position, falling back to a fixed default when the preset is missing
- * so seat setup never fails or varies between runs.
+ * Position-based Hold'em chart used by fallback paths and tests.
  *
  * @spec L-SEAT, L-PROFILE
  */
@@ -52,10 +52,7 @@ export function holdemRangeFor(position: Position): RangeWeights {
 }
 
 /**
- * Position-based Omaha/draw starting range used by the analyzer and simulator.
- *
- * Design: deterministic per variant and position, choosing a fixed fallback preset when the exact
- * id is absent; Hold'em returns null because it uses the 169-class range instead.
+ * Position-based variant chart used by fallback paths and tests.
  *
  * @spec L-SEAT, L-PROFILE
  */
@@ -74,104 +71,95 @@ export function variantRangeFor(variant: VariantId, position: Position): Variant
   return preset ? variantPresetAsRange(preset) : null;
 }
 
-/**
- * Resolve the weights for a seat from its prior provenance.
- *
- * Design: computed priors are a pure function of position, role, and stack-in-BB; chart priors
- * use the named chart; manual and scenario priors keep the stored weights. The resolved output
- * is what the belief engine already consumes, so `L-PROJ` and the math pipeline are unchanged.
- *
- * @spec L-PRIOR, L-PROJ
- */
-export function resolveSeatPrior({
+function priorInputs({
   variant,
-  seat,
+  prior,
   position,
+  stack,
   bigBlind,
-  players,
 }: {
   variant: VariantId;
-  seat: {
-    prior: PriorSpec;
-    stack: number;
-    startingRange: RangeWeights;
-    variantRange: VariantRange | null;
-  };
+  prior: PriorState;
   position: Position;
+  stack: number;
   bigBlind: number;
-  players: number;
-}): { startingRange: RangeWeights; variantRange: VariantRange | null } {
-  const prior = seat.prior;
-  if (prior.kind === 'manual' || prior.kind === 'scenario') {
-    return { startingRange: seat.startingRange, variantRange: seat.variantRange };
-  }
-
-  const stackBb = seat.stack / Math.max(1, bigBlind);
-  const inputs = {
+}): PriorInputs {
+  return {
     variant,
     position,
-    action: prior.kind === 'computed' ? prior.action : ('open' as const),
-    vs: prior.kind === 'computed' ? prior.vs : undefined,
-    stackBb,
-    players,
+    action: prior.action,
+    vs: prior.vs,
+    stackBb: stack / Math.max(1, bigBlind),
   };
-
-  if (prior.kind === 'computed') {
-    if (variant === 'holdem') {
-      const derived = deriveHoldemPrior(inputs);
-      return { startingRange: derived.weights, variantRange: null };
-    }
-    const derived = deriveVariantPrior(inputs);
-    return { startingRange: seat.startingRange, variantRange: derived.range };
-  }
-
-  if (variant === 'holdem') {
-    try {
-      return { startingRange: presetRange(prior.presetId), variantRange: null };
-    } catch {
-      return { startingRange: holdemRangeFor(position), variantRange: null };
-    }
-  }
-
-  const preset = variantPresetById(prior.presetId);
-  if (preset && preset.variant === variant) {
-    return { startingRange: seat.startingRange, variantRange: variantPresetAsRange(preset) };
-  }
-  return { startingRange: seat.startingRange, variantRange: variantRangeFor(variant, position) };
 }
 
 /**
- * Metadata for the UI summary of a computed prior.
+ * Derive the one canonical range value for a seat's prior state.
  *
- * Design: the meta is recomputed from the same pure inputs as the resolver; chart, manual, and
- * scenario priors have no computed meta.
+ * Design: this is the only producer of starting-range weights. `toHandState` and UI selectors
+ * call it; no resolved range is stored on the seat (`L-ONE`, `L-PRIOR`, `L-PROJ`).
  *
- * @spec L-PRIOR
+ * @spec L-ONE, L-PRIOR, L-PROJ
  */
-export function seatPriorMeta({
+export function resolvePriorRange({
   variant,
-  seat,
+  prior,
   position,
+  stack,
   bigBlind,
-  players,
 }: {
   variant: VariantId;
-  seat: {
-    prior: PriorSpec;
-    stack: number;
-  };
+  prior: PriorState;
   position: Position;
+  stack: number;
   bigBlind: number;
-  players: number;
+}): RangeValue {
+  if (prior.basis === 'manual' || prior.basis === 'scenario') {
+    if (prior.weights && prior.weights.variant === variant) return prior.weights;
+    const inputs = priorInputs({ variant, prior, position, stack, bigBlind });
+    return variant === 'holdem'
+      ? { variant: 'holdem', weights: deriveHoldemPrior(inputs).weights }
+      : { variant, range: deriveVariantPrior(inputs).range };
+  }
+
+  const inputs = priorInputs({ variant, prior, position, stack, bigBlind });
+  if (prior.basis === 'chart') {
+    const chartId = prior.chartId ?? chartPresetIdFor(variant, position);
+    const derived = deriveChartPrior(inputs, chartId);
+    return variant === 'holdem'
+      ? { variant: 'holdem', weights: (derived as { weights: RangeWeights }).weights }
+      : { variant, range: (derived as { range: VariantRange }).range };
+  }
+
+  const derived = derivePrior(inputs);
+  return variant === 'holdem'
+    ? { variant: 'holdem', weights: (derived as { weights: RangeWeights }).weights }
+    : { variant, range: (derived as { range: VariantRange }).range };
+}
+
+/**
+ * Metadata for the prior summary. Manual and scenario priors have no computed meta.
+ *
+ * @spec L-ONE, L-PRIOR
+ */
+export function resolvePriorMeta({
+  variant,
+  prior,
+  position,
+  stack,
+  bigBlind,
+}: {
+  variant: VariantId;
+  prior: PriorState;
+  position: Position;
+  stack: number;
+  bigBlind: number;
 }): PriorMeta | null {
-  if (seat.prior.kind !== 'computed') return null;
-  const inputs = {
-    variant,
-    position,
-    action: seat.prior.action,
-    vs: seat.prior.vs,
-    stackBb: seat.stack / Math.max(1, bigBlind),
-    players,
-  };
+  if (prior.basis === 'manual' || prior.basis === 'scenario') return null;
+  const inputs = priorInputs({ variant, prior, position, stack, bigBlind });
+  if (prior.basis === 'chart') {
+    const chartId = prior.chartId ?? chartPresetIdFor(variant, position);
+    return deriveChartPrior(inputs, chartId).meta;
+  }
   return variant === 'holdem' ? deriveHoldemPrior(inputs).meta : deriveVariantPrior(inputs).meta;
 }

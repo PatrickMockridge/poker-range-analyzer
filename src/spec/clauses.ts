@@ -22,7 +22,7 @@ const PRIOR_LAWS = 'src/state/computedPrior.laws.test.ts';
 const analyzer = (id: string, contains = id): TestLocator => t(ANALYZER_LAWS, contains);
 
 /**
- * The 49 normative clauses.
+ * The 51 normative clauses.
  *
  * Design: each clause mirrors one `### <ID> · <title>` heading in `docs/state-management.md`.
  * The traceability audit compares the two sets in both directions, so a clause without prose or
@@ -46,7 +46,7 @@ export const CLAUSES: readonly SpecClause[] = [
     calculus: 'lambda',
     title: 'Actions are a discriminated sum',
     statement: 'Each action is a constructor of a payload sum; the runtime tuples enumerate them.',
-    invariants: ['38 analyzer constructors', '13 simulator constructors', '6 job constructors'],
+    invariants: ['42 analyzer constructors', '13 simulator constructors', '6 job constructors'],
     tests: [analyzer('L-ACTION')],
   },
   {
@@ -176,14 +176,29 @@ export const CLAUSES: readonly SpecClause[] = [
     calculus: 'lambda',
     title: 'Computed starting ranges',
     statement:
-      'Every seat carries an explicit prior source; computed priors are pure position/role/stack functions and re-resolve on structural edits, while manual, chart, and scenario priors are preserved.',
+      'Every seat has one PriorState; weights are derived from its basis and inputs, chart and model sources are frequency-weighted, and switching basis never discards role, versus, chart, or manual inputs.',
     invariants: [
-      'computed prior is deterministic',
-      'add/remove seat, button, stack, blinds, and variant re-resolve computed priors',
-      'manual, chart, and scenario priors are preserved',
+      'computed and chart priors are deterministic and frequency-weighted',
+      'derived ranges follow position, stack, blinds, and variant without stored copies',
+      'manual and scenario weights are preserved',
+      'basis switching never discards the other prior inputs',
       'added seats are position-aware',
     ],
     tests: [t(PRIOR_LAWS, 'L-PRIOR')],
+  },
+  {
+    id: 'L-ONE',
+    calculus: 'lambda',
+    title: 'One canonical state per concept',
+    statement:
+      'Each concept has one canonical state field or discriminated value; derived values are selectors and UI projections, and no parallel fields, caches, snapshots, or local copies of domain data are permitted.',
+    invariants: [
+      'weights are derived by selectors, not stored on seats',
+      'action ranges are one discriminated value',
+      'switching basis is one field transition with no memory object',
+      'coverage has one result state, not a worker result plus a local fallback',
+    ],
+    tests: [t(PRIOR_LAWS, 'L-ONE')],
   },
   {
     id: 'L-VARIANT',
@@ -387,6 +402,19 @@ export const CLAUSES: readonly SpecClause[] = [
     tests: [t(TRACE_TEST, 'U-CONTROL')],
   },
   {
+    id: 'U-PURPOSE',
+    calculus: 'ui',
+    title: 'Every control states its user job',
+    statement:
+      'Every interactive control family declares its purpose, visibility, and non-redundancy justification; no two families claim the same purpose or justification.',
+    invariants: [
+      'purpose, visibility, and justification are non-empty for every family',
+      'purpose and justification strings are unique across families',
+      'intent rows match interactive manifest rows exactly',
+    ],
+    tests: [t(TRACE_TEST, 'U-PURPOSE')],
+  },
+  {
     id: 'U-OUTPUT',
     calculus: 'ui',
     title: 'Every output is a projection',
@@ -399,8 +427,12 @@ export const CLAUSES: readonly SpecClause[] = [
     calculus: 'ui',
     title: 'Every interaction has one declared transition',
     statement:
-      'A control dispatches exactly one declared action or updates one declared local cell.',
-    invariants: ['handler payload matches the manifest', 'no undeclared state writes'],
+      'A control dispatches exactly one declared action, updates one declared local cell, or invokes one declared command; a family never declares two transition categories.',
+    invariants: [
+      'handler wiring resolves to the declared transition',
+      'no control declares both a dispatch and a local cell or command',
+      'no undeclared state writes',
+    ],
     tests: [t(TRACE_TEST, 'U-DISPATCH'), t(ENTRY_TEST, 'U-DISPATCH')],
   },
   {
@@ -419,7 +451,11 @@ export const CLAUSES: readonly SpecClause[] = [
     calculus: 'ui',
     title: 'Local cells are declared',
     statement: 'Every non-reducer cell is declared with an owner, reset rule, and test.',
-    invariants: ['manifest localState entries match source useState/useRef'],
+    invariants: [
+      'LOCAL_CELLS entries match source useState/useRef in both directions',
+      'every localState reference names a declared cell',
+      'reset rule and purpose are non-empty',
+    ],
     tests: [t(TRACE_TEST, 'U-LOCAL')],
   },
   {

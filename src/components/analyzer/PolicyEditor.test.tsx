@@ -17,9 +17,6 @@ function PolicyHarness() {
       state={state}
       seat={seat}
       profile={profile}
-      onProfileChange={(seatId, profileId) =>
-        setState((prev) => analyzerReducer(prev, { type: 'SET_PROFILE', seatId, profileId }))
-      }
       onProfileField={(profileId, bucket, field, value) =>
         setState((prev) =>
           analyzerReducer(prev, { type: 'SET_PROFILE_FIELD', profileId, bucket, field, value }),
@@ -38,23 +35,12 @@ function renderPolicy() {
     state,
     seat,
     profile,
-    onProfileChange: vi.fn(),
     onProfileField: vi.fn(),
     onTrust: vi.fn(),
   };
   render(<PolicyEditor {...props} />);
   return { ...props, state };
 }
-
-describe('control: policy.profile', () => {
-  it('projects the seat profile and dispatches the chosen profile', () => {
-    const props = renderPolicy();
-    const select = control('policy.profile') as HTMLSelectElement;
-    expect(select.value).toBe('balanced');
-    fireEvent.change(select, { target: { value: 'lag' } });
-    expect(props.onProfileChange).toHaveBeenCalledWith(props.seat.id, 'lag');
-  });
-});
 
 describe('control: policy.trust', () => {
   it('projects the trust value and dispatches the normalized slider value', () => {

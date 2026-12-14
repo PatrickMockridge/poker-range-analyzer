@@ -36,7 +36,7 @@ describe('simulator controller plan', () => {
       seatId: 0,
       kind: 'check',
       amount: 0,
-      source: 'carry',
+      range: { kind: 'carry' },
     };
     const hand = { ...session.hand!, actions: [bad] };
     expect(deriveReplay(hand).errors.length).toBeGreaterThan(0);

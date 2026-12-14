@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-14T09:45:12.596Z",
-  "appTree": "c5053d41eb8ba6890733afd64d39a621d2fcd32f",
+  "capturedAt": "2026-12-14T12:03:57.516Z",
+  "appTree": "3b9fce4ff7a6a593999c9064fcdb3698489af2f0",
   "dirty": false,
   "viewport": {
     "width": 1440,
@@ -17,7 +17,7 @@
       "caption": "Hand setup and the Book button",
       "width": 2880,
       "height": 2000,
-      "sha256": "dbf43870f55ee14814ffdf98d604c459eb8692bef1f704e3759290569d9d1271"
+      "sha256": "b8eeb701e076894538db93eac66a5a4ff6279eb3f785ea179acefff8b640bd8d"
     },
     {
       "file": "02-seat-strip.png",
@@ -57,7 +57,7 @@
       "caption": "Profile frequencies, the trust slider, and the live response chart",
       "width": 2880,
       "height": 2000,
-      "sha256": "68081c47abd9b16b6ae8630d462bcd4d13763a4f5c871f8933084f00f5cd3477"
+      "sha256": "d2ad232127187afac2e3e2fdb38560dcc8235ead35edc362a5463e51f4a968d3"
     },
     {
       "file": "06-equity-tab.png",
@@ -67,7 +67,7 @@
       "caption": "Equity and side-pot results after a run",
       "width": 2880,
       "height": 2000,
-      "sha256": "b46e6281ecec0e47b1aed20aa57e2d733048c23c6b1954d72a15d3ce59b598cd"
+      "sha256": "3748451c67260db0a1c9918a4b43ee4f1d53eeda9a2448610c660c1602000c33"
     },
     {
       "file": "07-ev-tab.png",
@@ -77,7 +77,7 @@
       "caption": "EV candidates, fold equity, and required equity after a run",
       "width": 2880,
       "height": 2000,
-      "sha256": "5f50a3d8255a2b3c1398a2eb5fa89e2cebbc3c3192c92d29dc026c7df66be0c3"
+      "sha256": "6af44c9c26a2a39670433217d58a0694862bc7d4a6c250be9355d4cc22b12c9f"
     },
     {
       "file": "08-pots-tab.png",
@@ -97,7 +97,7 @@
       "caption": "Coverage: how the range connects with the next card",
       "width": 2880,
       "height": 2000,
-      "sha256": "f42dbac4d4e19010cee9584bf5d98cbce02830965273e1caf1b7ef6d6db639a3"
+      "sha256": "d4a61bc39b9e53d7cf4190b6efe506afc448c408718f33f352bf4f4cc8357a42"
     }
   ]
 }

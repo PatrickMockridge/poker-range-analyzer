@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { toHandState } from './analyzerReducer';
 import { flopState } from '../test/fixtures/analyzer';
 import { parseSpot, serializeSpot } from './spotFormat';
 
@@ -16,7 +17,9 @@ describe('spot format', () => {
     expect(parsed.ui.seed).toBe(42);
     expect(parsed.ui.precision).toBe('fast');
     expect(parsed.trust).toBeCloseTo(0.6);
-    expect(parsed.seats[0]!.startingRange).toEqual(state.seats[0]!.startingRange);
+    expect(toHandState(parsed).seats[0]!.startingRange).toEqual(
+      toHandState(state).seats[0]!.startingRange,
+    );
     expect(parsed.seats[0]!.prior).toEqual(state.seats[0]!.prior);
     expect(parsed.seats[1]!.prior).toEqual(state.seats[1]!.prior);
 
@@ -34,19 +37,41 @@ describe('spot format', () => {
       schemaVersion: number;
       seats: Array<Record<string, unknown>>;
     };
+    const hand = toHandState(state);
     file.schemaVersion = 1;
-    for (const seat of file.seats) delete seat.prior;
+    for (const [index, seat] of file.seats.entries()) {
+      seat.startingRange = Array.from(hand.seats[index]!.startingRange);
+      seat.variantRange = hand.seats[index]!.variantRange ?? null;
+      delete seat.prior;
+    }
     const parsed = parseSpot(JSON.stringify(file));
-    expect(parsed.seats[0]!.prior).toEqual({ kind: 'manual' });
-    expect(parsed.seats[0]!.startingRange).toEqual(state.seats[0]!.startingRange);
+    expect(parsed.seats[0]!.prior.basis).toBe('manual');
+    expect(toHandState(parsed).seats[0]!.startingRange).toEqual(hand.seats[0]!.startingRange);
   });
 
-  it('rejects an invalid v2 prior', () => {
+  it('loads a v2 computed prior as model state', () => {
+    const state = flopState();
+    const file = JSON.parse(serializeSpot(state)) as {
+      schemaVersion: number;
+      seats: Array<Record<string, unknown>>;
+    };
+    const hand = toHandState(state);
+    file.schemaVersion = 2;
+    for (const [index, seat] of file.seats.entries()) {
+      seat.startingRange = Array.from(hand.seats[index]!.startingRange);
+      seat.variantRange = hand.seats[index]!.variantRange ?? null;
+      seat.prior = { kind: 'computed', action: '3bet', vs: 'SB' };
+    }
+    const parsed = parseSpot(JSON.stringify(file));
+    expect(parsed.seats[0]!.prior).toMatchObject({ basis: 'model', action: '3bet', vs: 'SB' });
+  });
+
+  it('rejects an invalid v3 prior', () => {
     const state = flopState();
     const file = JSON.parse(serializeSpot(state)) as {
       seats: Array<Record<string, unknown>>;
     };
-    file.seats[0]!.prior = { kind: 'bogus' };
+    file.seats[0]!.prior = { basis: 'bogus' };
     expect(() => parseSpot(JSON.stringify(file))).toThrow('invalid prior');
   });
 
@@ -69,7 +94,7 @@ describe('spot format', () => {
       seatId: 0,
       kind: 'bet',
       amount: 20,
-      source: 'carry',
+      range: { kind: 'carry' },
     });
     expect(() => parseSpot(JSON.stringify(file))).toThrow();
   });

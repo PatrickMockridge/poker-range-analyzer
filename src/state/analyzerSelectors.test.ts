@@ -4,6 +4,8 @@ import { parseCards } from '../engine/cards';
 import { analyzerReducer, createInitialAnalyzerState } from './analyzerReducer';
 import {
   selectConditioning,
+  selectCoverageLabel,
+  selectCoverageNode,
   selectReplay,
   selectSelectedNode,
   selectSelectedTimeline,
@@ -33,7 +35,7 @@ function flopHand() {
     seatId: 1,
     kind: 'bet',
     amount: 30,
-    source: 'model',
+    range: { kind: 'model' },
   });
   return state;
 }
@@ -63,6 +65,25 @@ describe('analyzer selectors', () => {
     expect(node!.compositionAfter.equivalentCombos).toBeLessThan(
       node!.compositionBefore.equivalentCombos,
     );
+  });
+
+  it('selects coverage only for the explicitly selected action node', () => {
+    let state = flopHand();
+    const cache = new BoardFeatureCache();
+    const derive = (next: typeof state) => {
+      const { replay } = selectReplay(next);
+      const conditioning = selectConditioning(next, replay, cache);
+      return selectSelectedTimeline(next, conditioning);
+    };
+    const timeline = derive(state);
+    const firstId = timeline!.nodes.find((node) => node.actionId !== null)!.actionId!;
+    state = analyzerReducer(state, { type: 'SELECT_ACTION', actionId: firstId });
+    expect(selectCoverageNode(state, timeline)?.actionId).toBe(firstId);
+    expect(selectCoverageLabel(state, timeline, 'You')).toBe(`You · after action #${firstId}`);
+
+    const cleared = analyzerReducer(state, { type: 'SELECT_ACTION', actionId: null });
+    expect(selectCoverageNode(cleared, timeline)).toBeNull();
+    expect(selectCoverageLabel(cleared, timeline, 'You')).toBe('You · current range');
   });
 
   it('returns the starting node when no action is selected', () => {

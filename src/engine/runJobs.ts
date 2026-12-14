@@ -286,8 +286,14 @@ export async function runCoverageJob(
   const started = Date.now();
   hooks.onProgress?.({ done: 0, total: 1, elapsedMs: 0 });
   if (hooks.isCancelled?.()) throw new CancelledError();
-  const dead = new UsedCards();
-  for (const card of config.dead) dead.add(card);
+  const candidates = new UsedCards();
+  const range = new UsedCards();
+  const self = new Set(config.selfCards);
+  for (const card of config.dead) {
+    candidates.add(card);
+    if (!self.has(card)) range.add(card);
+  }
+  const dead = { candidates, range };
   let result: CoverageResult;
   if (config.variant === 'holdem') {
     result = holdemCoverage(config.dense ?? new Float32Array(1326), config.board, dead);

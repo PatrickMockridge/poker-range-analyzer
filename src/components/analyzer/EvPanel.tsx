@@ -51,6 +51,7 @@ export function EvPanel({
   const { decision, hint } = buildDecision(state, replay);
   const heroLabel =
     decision !== null ? (state.seats[decision.heroId]?.label ?? `Seat ${decision.heroId}`) : null;
+  const heroSeat = decision !== null ? state.seats[decision.heroId] : state.seats[0];
   const running = jobState.status === 'running';
   const result = isEvReport(jobState.result) ? jobState.result : null;
   const liveSeats = replay.seats.filter((seat) => !seat.folded);
@@ -76,9 +77,7 @@ export function EvPanel({
     <div className="ev-panel">
       <div className="inspector-subhead">
         <div>
-          <h3>
-            {decision && decision.heroId !== 0 ? `EV for ${heroLabel}` : 'Your EV and fold equity'}
-          </h3>
+          <h3>{decision ? `EV for ${heroLabel}` : 'Candidate EV'}</h3>
           <p className="muted small">
             One-street showdown model: opponents may only fold or call. Future betting and re-raises
             are excluded.
@@ -232,10 +231,10 @@ export function EvPanel({
             <span className="badge">{result.trials.toLocaleString()} trials</span>
             <span className="badge">{elapsed(result.elapsedMs)}</span>
             <span className="badge">seed {result.seed}</span>
-            {state.seats[0].fixedHand ? (
-              <span className="badge">your exact hand</span>
+            {heroSeat?.fixedHand ? (
+              <span className="badge">{heroLabel} · exact hand</span>
             ) : (
-              <span className="badge">averaged over your range</span>
+              <span className="badge">{heroLabel} · averaged over range</span>
             )}
             {stale && <span className="badge warn">Inputs changed — rerun</span>}
           </div>
@@ -270,8 +269,8 @@ export function EvPanel({
 
       {!result && !running && (
         <p className="muted small" data-output-id="analyzer.ev.empty">
-          Run EV when it is your turn. Fold equity comes from the selected opponents&apos; profiles
-          and their sampled hands.
+          Run EV when a player is to act. Fold equity comes from the selected opponents&apos;
+          profiles and their sampled hands.
         </p>
       )}
     </div>

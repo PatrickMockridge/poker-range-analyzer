@@ -45,9 +45,11 @@ S = Variant × Betting × FixedLimit × Seat[2..10] × ButtonSeatId
   × ProfileMap × Trust × UI × NextActionId × Brush
   × SetupOpen × LoadedExample × ScenarioNonce
 
-Seat  = Id × Label × Stack × Prior × Range169 × VariantRange? × ProfileId
-      × FixedHand? × RevealedHand?
-Prior = {computed, action, vs?} | {chart, presetId} | manual | scenario
+Seat  = Id × Label × Stack × Prior × ProfileId × FixedHand? × RevealedHand?
+Prior = {basis, action, vs?, chartId, weights?}
+      basis ∈ {model, chart, manual, scenario}
+      weights = RangeValue? (only manual/scenario)
+RangeValue = {holdem, weights} | {variant, range}
 Board = Flop[≤3] × Turn? × River?        (Turn ⇒ |Flop| = 3; River ⇒ Turn ≠ null)
 UI    = SeatId × ActionId? × Tab × GridMode × RangeDisplayMode × CoverageMetric × Precision
 ```
@@ -57,7 +59,7 @@ The simulator state has the same shape around `SimSession = SessionId × Config 
 
 ### L-ACTION · Actions are a discriminated sum
 
-Each action is a constructor of a sum type with a payload product. The analyzer has 38
+Each action is a constructor of a sum type with a payload product. The analyzer has 42
 constructors (`SET_VARIANT` through `LOAD_SCENARIO`); the simulator has 13 (`START_SESSION`
 through `SET_ERROR`); the job cell has 6 (`JOB_START` through `JOB_RESET`). The runtime tuples
 `ANALYZER_ACTION_TYPES`, `SIM_ACTION_TYPES`, and `JOB_ACTION_TYPES` are checked for exhaustiveness
@@ -179,21 +181,32 @@ fields. UI actions never change belief-relevant fields.
 sum to one. `SET_PROFILE` requires an existing seat and an existing profile id. Editing a profile
 does not rewrite existing action sources; it changes how the same line is conditioned.
 
+### L-ONE · One canonical state per concept
+
+Each concept has one canonical state representation. A seat's starting range is one `PriorState`
+record; resolved weights are derived by `resolvePriorRange` and projected through `toHandState`,
+never stored as a parallel `startingRange` or `variantRange` field. Source inputs (role, versus,
+chart id, manual weights) are fields of the same record, so changing `basis` never needs a memory
+object or snapshot. Action ranges, coverage results, coverage metrics, and the simulator hand
+range are each one discriminated value or one state cell; derived display values are selectors.
+
 ### L-PRIOR · Computed starting ranges
 
-Every seat carries an explicit prior source: `computed`, `chart`, `manual`, or `scenario`.
-`computed` priors are a pure function of variant, position, preflop role, versus-position, and
-stack-in-BB; they never read a clock or randomness. Adding or removing a seat, changing the
-button, changing the stack or blinds, or switching variant re-resolves every `computed` seat.
-`manual`, `chart`, and `scenario` priors keep their stored weights across those edits. Added
-seats are position-aware. Painting or importing a starting range converts it to `manual`;
-applying a chart converts it to `chart`.
+Every seat has one `PriorState` with `basis` (`model`, `chart`, `manual`, or `scenario`),
+`action`, optional `vs`, `chartId`, and one `RangeValue` used only for manual/scenario. Model and
+chart priors are pure functions of variant, position, role, chart id, and stack-in-BB; both are
+frequency-weighted (Chart uses the exact authored support with the same boundary taper, preserving
+authored `:NN` weights). Changing the button, stack, blinds, or variant changes the derived range
+without rewriting the prior state. Switching basis preserves role, versus, chart id, and manual
+weights. Added seats are position-aware. Painting or importing sets basis `manual`; choosing a
+chart sets basis `chart`.
 
 ### L-VARIANT · Variant replacement
 
-Switching variant is a replacement event: it assigns position-based starting ranges for the new
-variant, clears fixed hands and revealed cards, clears the board and actions, resets the action id
-counter and UI selections, opens setup, clears `loadedExample`, and increments `scenarioNonce`.
+Switching variant is a replacement event: it resets each seat's prior to a default position-based
+computed model state for the new variant, clears fixed hands and revealed cards, clears the board
+and actions, resets the action id counter, UI selections, and coverage metric, opens setup, clears
+`loadedExample`, and increments `scenarioNonce`.
 Switching to the current variant is the identity.
 
 ### L-LOAD · Scenario load
@@ -393,19 +406,24 @@ of `Φ_t` or an event producer into `Φ_t`. The control manifest and its tests a
 
 ## Process-local and ephemeral state
 
-`U-LOCAL` requires every cell that is not in a reducer to be declared in the manifest with an
-owner, a reset rule, and a test. The accepted cells are:
+`U-LOCAL` requires every cell that is not in a reducer to be declared in
+`src/spec/localCells.ts` with an owner file, cell name, reset rule, and test. The audit scans
+every live `useState` and `useRef` declaration and compares the two directions, so an undeclared
+cell fails the suite:
 
-- the `jobReducer` cell in each `useEquityWorker` instance (equity and EV), reset by the
-  `scenarioNonce` effect and by `JOB_RESET`;
+- the `jobReducer` cell in each `useEquityWorker` instance (equity, EV, and coverage), reset by
+  the `scenarioNonce` effect and by `JOB_RESET`; the worker client handle is a declared ref;
 - draft inputs that commit through one action (action amount and source, range notation text,
-  simulator setup draft, pending hero cards, draw selection, card-picker visibility);
+  simulator setup draft, pending hero cards, draw selection, card popover open, builder ranks);
 - the range-grid selection (`RangeInspector.selectedClassId`), reset when the seat, action,
   grid mode, or editability changes;
 - navigation/presentation state (`App.mode`, review context, simulator setup panel open), which
-  is tested through the DOM integration test.
+  is tested through the DOM integration test;
+- imperative DOM and effect refs (focus targets, click-outside roots, painting refs, the coverage
+  signature guard).
 
-No other local state is permitted without a manifest entry.
+No other local state is permitted without a `LOCAL_CELLS` entry. The manifest `localState`
+field on a control must name one of these cells.
 
 ## User-interface and meta clauses
 
@@ -414,6 +432,12 @@ No other local state is permitted without a manifest entry.
 Every rendered interactive family has exactly one manifest row, and every manifest row names a
 component that contains the family id. The audit compares the two directions.
 
+### U-PURPOSE · Every control states its user job
+
+Every interactive control family carries a purpose, visibility, and justification in
+`src/spec/intent.ts`. The audit rejects missing or trivial entries, duplicate purpose strings,
+duplicate justification strings, and intent rows that do not match an interactive manifest row.
+
 ### U-OUTPUT · Every output is a projection
 
 Every display/output region carries a stable `data-output-id`, renders only the projection named
@@ -421,26 +445,35 @@ in its manifest row, and has a test that derives its expected text from a fixtur
 
 ### U-DISPATCH · Every interaction has one declared transition
 
-A control dispatches exactly one declared domain/job action or updates exactly one declared local
-cell. Handlers may not write undeclared state.
+A control family declares exactly one transition category: one domain/job action, one declared
+local cell, or one declared command (clipboard, download, theme store, worker cancel, link
+navigation). A family never declares two categories. The `U-DISPATCH` audit resolves JSX handler
+expressions through local functions, callback props, hooks, and component propagation and checks
+that each rendered occurrence reaches its declared action, updates its declared local cell, or
+invokes its declared command.
 
 ### U-DISABLED · Disabled states follow legality
 
-A control is disabled exactly when its declared precondition fails; a disabled control dispatches
-nothing. Alternate fixtures exercise both sides of each precondition.
+A control that claims `U-DISABLED` renders an explicit `disabled` attribute in every occurrence;
+the audit fails a declaration without a disabled attribute in source, and tests exercise both
+sides of the precondition.
 
 ### U-LOCAL · Local cells are declared
 
-Every non-reducer cell (draft input, open popover, navigation) is declared in the manifest with an
-owner, reset rule, and a component test.
+Every non-reducer cell (draft input, open popover, navigation, imperative ref) is declared in
+`src/spec/localCells.ts` with an owner, reset rule, purpose, and component test. The audit
+compares `LOCAL_CELLS` with every `useState`/`useRef` in the live source in both directions.
 
 ### U-COVERAGE · Coverage is a projection of range and board
 
-The Coverage tab is a pure projection of the selected seat's current range, the board, and the
-known dead cards. Every candidate card carries its exact shares in its accessible label and in a
-table view; colour is a secondary encoding. Hold'em and Omaha cover the next board card; draw
-covers each replacement card and never claims a public board. Sampled Omaha/draw results state
-both the used and total active-combo counts.
+The Coverage tab is a pure projection of one coverage job result. The job uses the selected
+action node's posterior when an action is selected and falls back to the current range otherwise.
+The selected seat's fixed hand blocks candidate cards but is not removed from its own range
+blockers. Every candidate card carries its exact shares in its accessible label and in a table
+view with unique column headers; colour is a secondary encoding. All three games use the same
+worker job path (one result, progress, error, and cancel state). Hold'em and Omaha cover the next
+board card; draw covers each replacement card and never claims a public board. Sampled results
+state both the used and total active-combo counts.
 
 ### U-RESPONSE · Every slider changes what the user sees
 
@@ -479,21 +512,26 @@ unreachable. Unreachable files are neither documented nor tested as live control
 
 The registry lives in `src/spec/`:
 
-| File                   | Contents                                                                 |
-| ---------------------- | ------------------------------------------------------------------------ |
-| `types.ts`             | Clause, control, test-locator, internal-process, and legacy-unused types |
-| `clauses.ts`           | The 49 clauses, statements, invariants, and test locators                |
-| `controls.ts`          | Control/output families, internal processes, and the legacy allowlist    |
-| `traceability.test.ts` | Bidirectional audits (`T-DOC`, `T-MANIFEST`, `T-ACTIONS`, `T-ORPHAN`)    |
-| `docstrings.test.ts`   | `@spec`/`@control` and purity scan (`T-DOCSTRING`)                       |
+| File                   | Contents                                                                  |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `types.ts`             | Clause, control, test-locator, internal-process, and legacy-unused types  |
+| `clauses.ts`           | The 51 clauses, statements, invariants, and test locators                 |
+| `controls.ts`          | Control/output families, internal processes, and the legacy allowlist     |
+| `intent.ts`            | Purpose, visibility, and justification for every interactive family       |
+| `localCells.ts`        | Every declared local `useState`/`useRef` cell with owner and reset rule   |
+| `wiring.ts`            | Babel-AST handler wiring resolution for `U-DISPATCH` and `U-DISABLED`     |
+| `traceability.test.ts` | Bidirectional audits (`T-DOC`, `T-MANIFEST`, `T-ACTIONS`, `U-*`, `L-ONE`) |
+| `docstrings.test.ts`   | `@spec`/`@control` and purity scan (`T-DOCSTRING`)                        |
 
 Each control family has a stable id, a `data-control-id` (or `data-output-id` for displays), a
 state projection, the actions or local cells it dispatches, the clauses it satisfies, and a test
 locator. Multiplicity is separate: the range grid is one family with 169 cells, the card picker is
 one family with 52 cards, and a frequency editor is one family with 16 sliders.
 
-The audit is deliberately source-based: it uses narrow regular expressions, not a TypeScript AST.
-It fails with a list of missing or orphaned ids. Run it with `npx vitest run src/spec`.
+The audit combines source attribute scans with a Babel JSX/TypeScript parse of the live
+components: `wiring.ts` resolves event handlers through local functions, props, hooks, and
+component prop propagation to check declared transitions. It fails with a list of missing,
+orphaned, or unwired ids. Run it with `npx vitest run src/spec`.
 
 ## Testing the specification
 

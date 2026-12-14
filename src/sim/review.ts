@@ -16,12 +16,13 @@ const VARIANT_LABEL: Record<SimHandSummary['table']['variant'], string> = {
 };
 
 function seatRange(hand: SimHandSummary, seatId: number): string {
-  const seat = hand.seats[seatId];
+  const seat = hand.seats[seatId]!;
   if (hand.table.variant === 'holdem') {
-    return seat.rangeNotation || formatRange(seat.startingRange) || DEFAULT_NEW_SEAT_RANGE;
+    return seat.range.variant === 'holdem'
+      ? formatRange(seat.range.weights) || DEFAULT_NEW_SEAT_RANGE
+      : DEFAULT_NEW_SEAT_RANGE;
   }
-  if (seat.rangeNotation) return seat.rangeNotation;
-  if (seat.variantRange) return formatVariantRange(seat.variantRange);
+  if (seat.range.variant !== 'holdem') return formatVariantRange(seat.range.range);
   const fallback = variantPresetsFor(hand.table.variant)[0];
   return fallback?.notation ?? DEFAULT_NEW_SEAT_RANGE;
 }
@@ -65,7 +66,7 @@ function reviewActions(hand: SimHandSummary): ScenarioAction[] {
           ? undefined
           : action.amount,
       raiseTo: action.raiseTo,
-      source: action.source === 'model' ? 'model' : 'carry',
+      source: action.range.kind === 'model' ? 'model' : 'carry',
       draw: action.draw
         ? {
             discardCount: action.draw.discardCount,

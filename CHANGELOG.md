@@ -16,6 +16,23 @@
 
 ### User interface
 
+- One canonical state per concept (`L-ONE`): one `PriorState` per seat with derived weights,
+  one `ActionRangeState` union per action, one coverage job cell for all games, and one
+  `RangeValue` per simulator seat.
+- Chart is analogue, like Computed: it keeps the authored chart support and `:NN` weights and
+  applies the same boundary taper, for starting priors and action Chart sources. Source switches
+  preserve role, versus, chart id, and manual weights.
+- Coverage uses the selected action node's posterior, splits candidate blockers from range
+  blockers so a fixed hand no longer zeroes its own range, validates and resets the metric per
+  variant, uses table semantics with unique per-variant columns, and removes the separate
+  Hold'em sync path and wall-clock fallback.
+- Added `L-ONE` and `U-PURPOSE`; made `U-DISPATCH`, `U-LOCAL`, `U-DISABLED`, multiplicity, and
+  projection audits real (source attribute + Babel AST handler wiring, `LOCAL_CELLS` scan, intent
+  table). Corrected manifest drift, removed phantom/duplicate control families, and merged
+  simulator setup/next-hand families.
+- EV badge and copy are keyed to the acting seat; Equity confidence headers read `±95% CI (pp)`;
+  profile assignment lives only in Hand setup; spot schema v3 adds `PriorState` and action range
+  unions with v1/v2 migration.
 - The opening range is now computed by default: a chart-calibrated, frequency-weighted prior
   from position, preflop role, and stack depth, with mixed boundary frequencies.
 - Added Computed / Chart / Manual starting-range sources, a preflop-role selector, a

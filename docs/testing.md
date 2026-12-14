@@ -18,14 +18,18 @@ thresholds are 85/80 for engine and simulator, 90/85 for state and workers, and 
 
 ## State specification and conformance
 
-[State management](state-management.md) defines 49 clauses (λ, simulator, π, UI/meta). The
+[State management](state-management.md) defines 51 clauses (λ, simulator, π, UI/meta). The
 registry in `src/spec/` is executable:
 
 - `clauses.ts` maps each clause to statements, invariants, and test locators;
 - `controls.ts` maps every live control/output family to its projection, actions/local cell,
-  clauses, and test;
+  clauses, and test; `intent.ts` adds purpose, visibility, and justification for every
+  interactive family; `localCells.ts` declares every non-reducer `useState`/`useRef` cell;
+- `wiring.ts` parses live JSX/TSX to resolve handlers through local functions, props, hooks, and
+  component propagation for the `U-DISPATCH` and `U-DISABLED` audits;
 - `traceability.test.ts` checks doc headings ↔ clauses, manifest ↔ source attributes, manifest ↔
-  `control: <id>` tests, action tuples ↔ declared dispatches/tests, and live-tree reachability;
+  `control: <id>` tests, action tuples ↔ declared dispatches/tests, one-state invariants,
+  multiplicity, projections, declared local cells, and live-tree reachability;
 - `docstrings.test.ts` checks `@spec`/`@control` tags and the purity scan;
 - law suites cover reducer determinism, rejection-as-identity, folds, nonce, projection, chip and
   card conservation, merge commutativity/associativity, fake-worker interleavings, and the
@@ -186,7 +190,7 @@ A typical verification pass:
 10. From Part III, follow a manual step and confirm the tab/setup land where the step says.
 11. Open a drill; confirm `?example=<drill-id>&tab=ev&setup=0` loads and the answer matches the
     generated include. Check the simulator link opens `?mode=sim`.
-12. Click all six inspector tabs; confirm the question changes and arrow keys move tabs.
+12. Click all seven inspector tabs; confirm the question changes and arrow keys move tabs.
 13. Run equity and EV; confirm the headline agrees with the leader/best row and flags a close
     EV margin.
 14. Confirm existing chapter URLs still work (`part-1-foundations/...`, `examples/...`).

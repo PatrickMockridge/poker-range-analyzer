@@ -133,6 +133,7 @@ export interface SerializedCoverageConfig {
   variant: VariantId;
   board: number[];
   dead: number[];
+  selfCards: number[];
   /** Dense Hold'em belief. */
   belief?: number[];
   /** Sparse Omaha/draw belief. */
@@ -219,6 +220,7 @@ export function toCoverageConfig(config: SerializedCoverageConfig): CoverageJobC
     variant: config.variant,
     board: config.board as Card[],
     dead: config.dead as Card[],
+    selfCards: config.selfCards as Card[],
     dense: config.belief ? Float32Array.from(config.belief) : undefined,
     sparse: config.sparse
       ? {

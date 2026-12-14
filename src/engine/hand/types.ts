@@ -8,6 +8,33 @@ export type Street = HoldemStreet | DrawStreet;
 export type ActionKind = 'check' | 'bet' | 'call' | 'raise' | 'fold' | 'draw';
 export type RangeSource = 'carry' | 'preset' | 'model' | 'manual';
 
+/**
+ * One canonical range value: Hold'em class weights or a variant range.
+ *
+ * @spec L-ONE, L-PRIOR
+ */
+export type RangeValue =
+  | { variant: 'holdem'; weights: RangeWeights }
+  | { variant: 'omaha-hilo' | 'five-card-draw'; range: VariantRange };
+
+/** The manual action override: Hold'em per-combo belief or a variant range. */
+export type ActionManualValue =
+  | { kind: 'holdem'; combos: Float32Array }
+  | { kind: 'omaha-hilo' | 'five-card-draw'; range: VariantRange };
+
+/**
+ * One canonical range source for an action.
+ *
+ * Design: kind replaces the old parallel source/presetId/manualRange/manualVariantRange fields.
+ *
+ * @spec L-ONE
+ */
+export type ActionRangeState =
+  | { kind: 'carry' }
+  | { kind: 'model' }
+  | { kind: 'chart'; presetId: string }
+  | { kind: 'manual'; value: ActionManualValue };
+
 export type Position = 'BTN' | 'SB' | 'BB' | 'UTG' | 'UTG1' | 'UTG2' | 'MP' | 'MP1' | 'HJ' | 'CO';
 
 export interface Seat {
@@ -33,12 +60,8 @@ export interface ActionRecord {
   amount: number;
   /** Total street commitment after a raise. */
   raiseTo?: number;
-  source: RangeSource;
-  presetId?: string;
-  /** Hold'em per-combo belief override; replaces the posterior at this node. */
-  manualRange?: Float32Array;
-  /** Variant (Omaha/draw) belief override; replaces the posterior at this node. */
-  manualVariantRange?: VariantRange;
+  /** One canonical range source for this action. */
+  range: ActionRangeState;
   /** Draw-exchange record (5-card draw). `discardCount` is public. */
   draw?: {
     discardCount: number;

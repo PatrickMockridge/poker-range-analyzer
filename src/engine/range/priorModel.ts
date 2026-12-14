@@ -15,15 +15,18 @@ export interface PriorInputs {
   vs?: Position;
   /** Effective stack in big blinds. Bucketed to 20-BB steps before use. */
   stackBb: number;
-  players: number;
 }
 
 export interface PriorMeta {
   modelVersion: 1;
-  /** Order-position threshold in 0..1 (1 = strongest classes). */
+  /** Whether the support came from the model threshold or an authored chart support. */
+  basis: 'model' | 'chart';
+  /** Model: order-position threshold. Chart: order position of the support core boundary. */
   threshold: number;
-  /** Width of the mixed band in order-position units. */
+  /** Model: mix-band width. Chart/variant: fraction of the support in the taper. */
   band: number;
+  /** Fraction of the support held at full weight (chart and variant taper). */
+  core?: number;
   /** Effective combos in the derived range; null when the caller expands a sparse variant. */
   combos: number | null;
   /** Number of entries with a partial weight. */
@@ -205,7 +208,70 @@ export function deriveHoldemPrior(input: PriorInputs): HoldemPriorResult {
   }
   return {
     weights,
-    meta: { modelVersion: 1, threshold, band, combos, mixed },
+    meta: { modelVersion: 1, basis: 'model', threshold, band, combos, mixed },
+  };
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function chartCoreFraction(stackBb: number): number {
+  return clamp(0.6 - 0.05 * stackShift(stackBb), 0.35, 0.85);
+}
+
+/**
+ * Derive a frequency-weighted Hold'em range from an authored chart's exact support.
+ *
+ * Design: the chart decides which classes are in the range; the same boundary taper used by the
+ * variant model turns the weakest part of that support into partial weights. Authored `:NN`
+ * weights are preserved. This removes the binary 100/0 Chart source while keeping the chart's
+ * exact support. Pure and deterministic (`L-PRIOR`).
+ *
+ * @spec L-PRIOR
+ */
+export function deriveHoldemChartPrior(
+  input: PriorInputs,
+  chartId?: string | null,
+): HoldemPriorResult {
+  const presetId = chartId && PRESETS_BY_ID.has(chartId) ? chartId : resolveHoldemPreset(input);
+  const base = presetRange(presetId);
+  const supported: Array<{ id: number; position: number; authored: number }> = [];
+  for (let id = 0; id < CLASS_COUNT; id++) {
+    const authored = base[id]!;
+    if (authored > 0) supported.push({ id, position: CLASS_ORDER[id]!, authored });
+  }
+  supported.sort((a, b) => b.position - a.position || a.id - b.id);
+  const total = supported.length;
+  const coreFraction = chartCoreFraction(input.stackBb);
+  const core = Math.max(1, Math.floor(total * coreFraction));
+  const weights = new Uint8Array(CLASS_COUNT);
+  let combos = 0;
+  let mixed = 0;
+  for (let index = 0; index < total; index++) {
+    const entry = supported[index]!;
+    let taper = 1;
+    if (index >= core && total > core) {
+      const x = (index - core + 1) / (total - core);
+      taper = 1 - 0.75 * smoothstep(x);
+    }
+    const weight = Math.max(1, Math.min(100, Math.round(entry.authored * taper)));
+    weights[entry.id] = weight;
+    combos += (weight / 100) * classComboCount(entry.id);
+    if (weight < 100) mixed += 1;
+  }
+  const boundary = supported[Math.min(core, total - 1)];
+  return {
+    weights,
+    meta: {
+      modelVersion: 1,
+      basis: 'chart',
+      threshold: boundary?.position ?? 0,
+      band: 1 - coreFraction,
+      core: coreFraction,
+      combos,
+      mixed,
+    },
   };
 }
 
@@ -219,27 +285,24 @@ function variantEntries(preset: (typeof VARIANT_PRESETS)[number]): VariantRange 
   return range;
 }
 
-/**
- * Derive a frequency-weighted variant range from the variant chart's pattern support.
- *
- * Design: the variant charts are tiered and nearly nested. Keep the source chart's support and
- * mix its weakest tier (40..100) so the range is frequency-weighted rather than binary. This is
- * a chart-calibrated baseline, not a solver. Pure and deterministic (`L-PRIOR`).
- *
- * @spec L-PRIOR
- */
-export function deriveVariantPrior(input: PriorInputs): VariantPriorResult {
+function taperVariantPreset(
+  input: PriorInputs,
+  presetId: string,
+  basis: 'model' | 'chart',
+): VariantPriorResult {
   if (input.variant === 'holdem') {
     throw new Error("deriveVariantPrior does not handle Hold'em");
   }
-  const presetId = resolveVariantPreset(input);
-  const preset = VARIANT_PRESETS_BY_ID.get(presetId)!;
-  const base = variantEntries(preset);
-  const entries = base.entries.filter(
+  const preset = VARIANT_PRESETS_BY_ID.get(presetId);
+  if (!preset || preset.variant !== input.variant) {
+    throw new Error(`Unknown variant preset for ${input.variant}: ${presetId}`);
+  }
+  const entries = variantEntries(preset).entries.filter(
     (entry): entry is VariantPatternEntry => entry.kind === 'pattern',
   );
   const total = entries.length;
-  const core = Math.max(1, Math.floor(total * 0.6));
+  const coreFraction = chartCoreFraction(input.stackBb);
+  const core = Math.max(1, Math.floor(total * coreFraction));
   const mixedEntries: VariantPatternEntry[] = entries.map((entry, index) => {
     if (index < core || total === core) return { ...entry, weight: 100 };
     const x = (index - core + 1) / (total - core);
@@ -251,8 +314,10 @@ export function deriveVariantPrior(input: PriorInputs): VariantPriorResult {
     range,
     meta: {
       modelVersion: 1,
-      threshold: 0.6,
-      band: 0.4,
+      basis,
+      threshold: coreFraction,
+      band: 1 - coreFraction,
+      core: coreFraction,
       combos: null,
       mixed: mixedEntries.filter((entry) => entry.weight < 100).length,
     },
@@ -260,10 +325,51 @@ export function deriveVariantPrior(input: PriorInputs): VariantPriorResult {
 }
 
 /**
- * Derive a prior for any supported variant.
+ * Derive a frequency-weighted variant range from the variant chart's pattern support.
+ *
+ * Design: keep the source chart's support and taper its weakest patterns; stack depth adjusts how
+ * much of the support is tapered. Pure and deterministic (`L-PRIOR`).
+ *
+ * @spec L-PRIOR
+ */
+export function deriveVariantPrior(input: PriorInputs): VariantPriorResult {
+  return taperVariantPreset(input, resolveVariantPreset(input), 'model');
+}
+
+/**
+ * Derive a frequency-weighted variant range from a named chart's exact support.
+ *
+ * @spec L-PRIOR
+ */
+export function deriveVariantChartPrior(
+  input: PriorInputs,
+  chartId?: string | null,
+): VariantPriorResult {
+  const preset = chartId ? VARIANT_PRESETS_BY_ID.get(chartId) : undefined;
+  const presetId =
+    preset && preset.variant === input.variant ? preset.id : resolveVariantPreset(input);
+  return taperVariantPreset(input, presetId, 'chart');
+}
+
+/**
+ * Derive a prior from the model for any supported variant.
  *
  * @spec L-PRIOR
  */
 export function derivePrior(input: PriorInputs): HoldemPriorResult | VariantPriorResult {
   return input.variant === 'holdem' ? deriveHoldemPrior(input) : deriveVariantPrior(input);
+}
+
+/**
+ * Derive a frequency-weighted prior from an authored chart's exact support.
+ *
+ * @spec L-PRIOR
+ */
+export function deriveChartPrior(
+  input: PriorInputs,
+  chartId?: string | null,
+): HoldemPriorResult | VariantPriorResult {
+  return input.variant === 'holdem'
+    ? deriveHoldemChartPrior(input, chartId)
+    : deriveVariantChartPrior(input, chartId);
 }

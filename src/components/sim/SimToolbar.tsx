@@ -9,8 +9,8 @@ import type { SimAction, SimSession } from '../../sim/types';
  *
  * @spec U-CONTROL, U-DISPATCH, U-DISABLED, S-CTRL, S-BUTTON
  * @control sim.toolbar.autoplay, sim.toolbar.speed, sim.toolbar.show-hands,
- * sim.toolbar.history, sim.toolbar.next, sim.toolbar.new-session,
- * sim.toolbar.dismiss-error, sim.toolbar.badges, sim.toolbar.error
+ * sim.toolbar.history, sim.next-hand, sim.toolbar.dismiss-error, sim.toolbar.badges,
+ * sim.toolbar.error
  */
 export function SimToolbar({
   state,
@@ -78,7 +78,7 @@ export function SimToolbar({
         <button
           type="button"
           className="button small"
-          data-control-id="sim.toolbar.next"
+          data-control-id="sim.next-hand"
           disabled={!canNext}
           onClick={() => dispatch({ type: 'NEXT_HAND' })}
         >
@@ -87,7 +87,7 @@ export function SimToolbar({
         <button
           type="button"
           className="button ghost small"
-          data-control-id="sim.toolbar.new-session"
+          data-control-id="sim.setup.toggle"
           onClick={onOpenSetup}
         >
           New session

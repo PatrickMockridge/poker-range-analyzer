@@ -2,7 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import type { DrawBeliefNode } from '../../engine/belief/conditioningDraw';
 import type { VariantBeliefNode } from '../../engine/belief/conditioningVariant';
 import { formatCard, RANK_CHARS } from '../../engine/cards';
-import type { ActionRecord, Position, RangeSource } from '../../engine/hand/types';
+import type {
+  ActionRangeState,
+  ActionRecord,
+  Position,
+  RangeSource,
+} from '../../engine/hand/types';
+import { rangeSourceOf } from '../../engine/hand/actionRange';
 import type { PriorAction } from '../../engine/range/priorModel';
 import { comboCardsOf, comboCountFor } from '../../engine/variant/combinadics';
 import {
@@ -31,8 +37,15 @@ import {
   type VariantRangeEntry,
 } from '../../engine/variant/types';
 import type { AnalyzerSeatState, AnalyzerState } from '../../state/analyzerReducer';
-import { seatPriorMeta } from '../../state/rangeDefaults';
-import { PRIOR_KINDS, ROLE_OPTIONS, positionLabel, roleLabel, roleValue } from './priorOptions';
+import { resolvePriorMeta } from '../../state/rangeDefaults';
+import {
+  PRIOR_BASES,
+  PRIOR_BASE_LABELS,
+  ROLE_OPTIONS,
+  positionLabel,
+  roleLabel,
+  roleValue,
+} from './priorOptions';
 
 type AnyNode = VariantBeliefNode | DrawBeliefNode;
 
@@ -97,43 +110,43 @@ function shapeDisplay(holeSize: number, shape: string): string {
 export function VariantRangePanel({
   state,
   seat,
+  variantRange,
   action,
   node,
   onSetStartingRange,
   onApplyPreset,
-  onSetSource,
-  onSetManualRange,
+  onSetRange,
   position = 'BTN',
   bigBlind = 20,
-  players = 2,
   onPriorKind = () => undefined,
   onPriorRole = () => undefined,
 }: {
   state: AnalyzerState;
   seat: AnalyzerSeatState;
+  variantRange: VariantRange | null;
   action: ActionRecord | null;
   node: AnyNode | null;
   onSetStartingRange: (seatId: number, range: VariantRange) => void;
   onApplyPreset: (seatId: number, presetId: string) => void;
-  onSetSource: (
-    actionId: number,
-    source: RangeSource,
-    presetId?: string,
-    range?: VariantRange,
-  ) => void;
-  onSetManualRange: (actionId: number, range: VariantRange | undefined) => void;
+  onSetRange: (actionId: number, range: ActionRangeState) => void;
   position?: Position;
   bigBlind?: number;
-  players?: number;
-  onPriorKind?: (seatId: number, kind: 'computed' | 'chart' | 'manual') => void;
+  onPriorKind?: (seatId: number, basis: 'model' | 'chart' | 'manual') => void;
   onPriorRole?: (seatId: number, action: PriorAction, vs?: Position) => void;
 }) {
   const starting = action === null;
   const presets = variantPresetsFor(state.variant);
   const holeSize = holeSizeFor(state);
   const priorMeta = useMemo(
-    () => seatPriorMeta({ variant: state.variant, seat, position, bigBlind, players }),
-    [state.variant, seat, position, bigBlind, players],
+    () =>
+      resolvePriorMeta({
+        variant: state.variant,
+        prior: seat.prior,
+        position,
+        stack: seat.stack,
+        bigBlind,
+      }),
+    [state.variant, seat.prior, seat.stack, position, bigBlind],
   );
   const stackBb = Math.round(seat.stack / Math.max(1, bigBlind));
   const [notation, setNotation] = useState('');
@@ -152,21 +165,21 @@ export function VariantRangePanel({
   }, [seat.id, starting, holeSize]);
 
   useEffect(() => {
-    setNotation(seat.variantRange ? formatVariantRange(seat.variantRange) : '');
-  }, [seat.id, seat.variantRange]);
+    setNotation(variantRange ? formatVariantRange(variantRange) : '');
+  }, [seat.id, variantRange]);
 
   const expanded = useMemo(() => {
-    if (!seat.variantRange) return null;
+    if (!variantRange) return null;
     try {
-      return expandVariantRange(seat.variantRange, holeSize);
+      return expandVariantRange(variantRange, holeSize);
     } catch {
       return null;
     }
-  }, [seat.variantRange, holeSize]);
+  }, [variantRange, holeSize]);
 
   const rows = useMemo(() => {
-    if (!seat.variantRange) return [];
-    return seat.variantRange.entries.map((entry, index) => {
+    if (!variantRange) return [];
+    return variantRange.entries.map((entry, index) => {
       if (entry.kind === 'pattern') {
         let combos = 0;
         try {
@@ -200,7 +213,7 @@ export function VariantRangePanel({
         combos: null as number | null,
       };
     });
-  }, [seat.variantRange, holeSize]);
+  }, [variantRange, holeSize]);
 
   const patternRows = rows.filter((row) => row.entry.kind !== 'combo');
   const pins = rows.filter((row) => row.entry.kind === 'combo');
@@ -269,27 +282,33 @@ export function VariantRangePanel({
     if (target === 'starting') {
       onSetStartingRange(seat.id, parsed.range);
     } else if (action) {
-      onSetManualRange(action.id, parsed.range);
+      onSetRange(action.id, {
+        kind: 'manual',
+        value: {
+          kind: state.variant === 'holdem' ? 'omaha-hilo' : state.variant,
+          range: parsed.range,
+        },
+      });
     }
   };
 
   const setRowWeight = (index: number, weight: number): void => {
-    if (!seat.variantRange) return;
-    const entries: VariantRangeEntry[] = seat.variantRange.entries.map((entry, rowIndex) =>
+    if (!variantRange) return;
+    const entries: VariantRangeEntry[] = variantRange.entries.map((entry, rowIndex) =>
       rowIndex === index ? { ...entry, weight } : entry,
     );
-    onSetStartingRange(seat.id, { variant: seat.variantRange.variant, entries });
+    onSetStartingRange(seat.id, { variant: variantRange.variant, entries });
   };
 
   const removeRow = (index: number): void => {
-    if (!seat.variantRange) return;
-    const entries = seat.variantRange.entries.filter((_, rowIndex) => rowIndex !== index);
-    onSetStartingRange(seat.id, { variant: seat.variantRange.variant, entries });
+    if (!variantRange) return;
+    const entries = variantRange.entries.filter((_, rowIndex) => rowIndex !== index);
+    onSetStartingRange(seat.id, { variant: variantRange.variant, entries });
   };
 
   const addPattern = (): void => {
     if (!builderPattern || builderPreview.error) return;
-    const current = seat.variantRange ?? { variant: state.variant, entries: [] };
+    const current = variantRange ?? { variant: state.variant, entries: [] };
     const key = patternEntryKey(builderPattern, builderShape || undefined);
     const existing = current.entries.findIndex(
       (entry) => entry.kind === 'pattern' && patternEntryKey(entry.pattern, entry.shape) === key,
@@ -333,7 +352,13 @@ export function VariantRangePanel({
         });
       }
     }
-    onSetManualRange(action.id, { variant: state.variant, entries });
+    onSetRange(action.id, {
+      kind: 'manual',
+      value: {
+        kind: state.variant === 'holdem' ? 'omaha-hilo' : state.variant,
+        range: { variant: state.variant, entries },
+      },
+    });
   };
 
   if (starting) {
@@ -367,21 +392,27 @@ export function VariantRangePanel({
 
         <div className="range-prior">
           <div className="segmented" role="group" aria-label="Starting range source">
-            {PRIOR_KINDS.map((kind) => (
+            {(seat.prior.basis === 'scenario'
+              ? ([...PRIOR_BASES, 'scenario'] as const)
+              : PRIOR_BASES
+            ).map((basis) => (
               <button
-                key={kind}
+                key={basis}
                 type="button"
-                className={seat.prior.kind === kind ? 'active' : ''}
-                aria-pressed={seat.prior.kind === kind}
+                className={seat.prior.basis === basis ? 'active' : ''}
+                aria-pressed={seat.prior.basis === basis}
                 data-control-id="variant.range.prior-kind"
-                data-kind={kind}
-                onClick={() => onPriorKind(seat.id, kind)}
+                data-kind={basis}
+                disabled={basis === 'scenario'}
+                onClick={() => {
+                  if (basis !== 'scenario') onPriorKind(seat.id, basis);
+                }}
               >
-                {kind === 'computed' ? 'Computed' : kind === 'chart' ? 'Chart' : 'Manual'}
+                {PRIOR_BASE_LABELS[basis]}
               </button>
             ))}
           </div>
-          {seat.prior.kind === 'computed' && (
+          {seat.prior.basis === 'model' && (
             <label className="field">
               <span className="field-label">Preflop role</span>
               <select
@@ -401,33 +432,48 @@ export function VariantRangePanel({
               </select>
             </label>
           )}
-          {seat.prior.kind === 'computed' && priorMeta && (
+          {seat.prior.basis === 'model' && priorMeta && (
             <div className="prior-summary">
               <span className="badge source-computed" data-output-id="variant.range.prior-summary">
                 Computed · {positionLabel(position)} {roleLabel(seat.prior)} · {stackBb} BB · model
                 v1
               </span>
               <span className="muted small" data-output-id="variant.range.prior-mix">
-                threshold {priorMeta.threshold.toFixed(2)} · band {priorMeta.band.toFixed(2)} ·{' '}
-                {priorMeta.mixed} mixed patterns
+                core {Math.round((priorMeta.core ?? priorMeta.threshold) * 100)}% · taper{' '}
+                {Math.round(priorMeta.band * 100)}% · {priorMeta.mixed} mixed patterns
               </span>
             </div>
           )}
-          {seat.prior.kind === 'scenario' && (
+          {seat.prior.basis === 'chart' && priorMeta && (
+            <div className="prior-summary">
+              <span className="badge source-computed" data-output-id="variant.range.prior-summary">
+                Chart ·{' '}
+                {presets.find((preset) => preset.id === seat.prior.chartId)?.label ??
+                  seat.prior.chartId ??
+                  'default chart'}{' '}
+                · exact support, tapered · {stackBb} BB · model v1
+              </span>
+              <span className="muted small" data-output-id="variant.range.prior-mix">
+                core {Math.round((priorMeta.core ?? priorMeta.threshold) * 100)}% · taper{' '}
+                {Math.round(priorMeta.band * 100)}% · {priorMeta.mixed} mixed patterns
+              </span>
+            </div>
+          )}
+          {seat.prior.basis === 'scenario' && (
             <p className="muted small" data-output-id="variant.range.prior-summary">
-              Scenario range: explicit pattern weights from the loaded example.
+              Scenario range: explicit pattern weights from a loaded scenario or review.
             </p>
           )}
         </div>
 
         <div className="range-toolbar">
-          {seat.prior.kind === 'chart' && (
+          {seat.prior.basis === 'chart' && (
             <label className="field">
               <span className="field-label">Preset</span>
               <select
                 className="select"
                 data-control-id="variant.range.preset"
-                value={seat.prior.kind === 'chart' ? seat.prior.presetId : ''}
+                value={seat.prior.chartId ?? ''}
                 onChange={(event) => {
                   const presetId = event.target.value;
                   if (presetId) onApplyPreset(seat.id, presetId);
@@ -447,9 +493,9 @@ export function VariantRangePanel({
           </span>
         </div>
         <p className="muted small" data-output-id="variant.range.preset-note">
-          {seat.prior.kind === 'chart'
+          {seat.prior.basis === 'chart'
             ? 'Choosing a preset replaces the current range; editing a row below makes it manual.'
-            : 'The source buttons choose between a computed baseline, an exact chart, and your manual edits.'}
+            : 'The source buttons choose between a computed baseline, a tapered chart, and your manual edits.'}
         </p>
 
         <section className="pattern-builder">
@@ -674,7 +720,7 @@ export function VariantRangePanel({
     );
   }
 
-  const source = action?.source ?? 'carry';
+  const source = action ? rangeSourceOf(action.range) : 'carry';
   return (
     <div className="variant-range-panel">
       <div className="inspector-subhead">
@@ -703,8 +749,15 @@ export function VariantRangePanel({
               if (!action) return;
               const next = event.target.value as RangeSource;
               if (next === 'manual') pinPosterior();
-              else if (next === 'preset') onSetSource(action.id, 'preset', presets[0]?.id);
-              else onSetSource(action.id, next);
+              else if (next === 'preset') {
+                onSetRange(action.id, {
+                  kind: 'chart',
+                  presetId:
+                    action.range.kind === 'chart' ? action.range.presetId : (presets[0]?.id ?? ''),
+                });
+              } else {
+                onSetRange(action.id, { kind: next === 'model' ? 'model' : 'carry' });
+              }
             }}
           >
             <option value="model">Model (profile)</option>
@@ -719,8 +772,12 @@ export function VariantRangePanel({
             <select
               className="select compact"
               data-control-id="variant.range.chart"
-              value={action?.presetId ?? presets[0]?.id ?? ''}
-              onChange={(event) => action && onSetSource(action.id, 'preset', event.target.value)}
+              value={
+                action?.range.kind === 'chart' ? action.range.presetId : (presets[0]?.id ?? '')
+              }
+              onChange={(event) =>
+                action && onSetRange(action.id, { kind: 'chart', presetId: event.target.value })
+              }
             >
               {presets.map((preset) => (
                 <option key={preset.id} value={preset.id}>
@@ -786,7 +843,7 @@ export function VariantRangePanel({
               type="button"
               className="button ghost small"
               data-control-id="variant.range.clear-pin"
-              onClick={() => action && onSetManualRange(action.id, undefined)}
+              onClick={() => action && onSetRange(action.id, { kind: 'carry' })}
             >
               Clear pin
             </button>

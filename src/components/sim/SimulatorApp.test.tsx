@@ -29,7 +29,7 @@ function errorState(): SimSession {
     seatId: 1,
     kind: 'check',
     amount: 0,
-    source: 'model',
+    range: { kind: 'model' },
   };
   return {
     ...base,

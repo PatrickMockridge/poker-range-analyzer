@@ -12,9 +12,9 @@ import type {
   Replay,
   Street,
 } from '../../engine/hand/types';
-import type { RangeWeights } from '../../engine/range';
+import type { RangeValue } from '../../state/prior';
 import type { Rng } from '../../engine/rng';
-import type { SparseBelief, VariantRange } from '../../engine/variant/types';
+import type { SparseBelief } from '../../engine/variant/types';
 import type { SimChoice, SimPrecision, SimStyle, Difficulty } from '../types';
 
 export interface SimEngineContext {
@@ -33,8 +33,7 @@ export interface SimPublicSeat {
   folded: boolean;
   allIn: boolean;
   profileId: string;
-  startingRange: RangeWeights;
-  variantRange: VariantRange | null;
+  range: RangeValue;
 }
 
 export interface SimPublicView {

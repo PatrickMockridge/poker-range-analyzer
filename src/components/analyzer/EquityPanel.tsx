@@ -166,7 +166,7 @@ export function EquityPanel({
                 <th>Chips</th>
                 {!multiPot && <th>Win</th>}
                 {!multiPot && <th>Tie</th>}
-                <th>±95%</th>
+                <th>±95% CI (pp)</th>
               </tr>
             </thead>
             <tbody>

@@ -3,7 +3,14 @@ import { bettingRulesOf, betUnitForStreet } from '../../engine/hand/betting';
 import { firstToActOnNewStreet, getLegalActions } from '../../engine/hand/replay';
 import { nextStreet as nextStreetOf } from '../../engine/hand/positions';
 import { variantSpec } from '../../engine/variant/registry';
-import type { ActionKind, LegalAction, RangeSource, Replay, Street } from '../../engine/hand/types';
+import type {
+  ActionKind,
+  ActionRangeState,
+  LegalAction,
+  RangeSource,
+  Replay,
+  Street,
+} from '../../engine/hand/types';
 import { PRESETS } from '../../engine/presets';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 import { toHandState } from '../../state/analyzerReducer';
@@ -29,8 +36,7 @@ export interface AddedAction {
   kind: ActionKind;
   amount?: number;
   raiseTo?: number;
-  source: RangeSource;
-  presetId?: string;
+  range: ActionRangeState;
 }
 
 /**
@@ -227,14 +233,17 @@ export function ActionEntry({
   );
 
   const add = (kind: ActionKind, fields: { amount?: number; raiseTo?: number } = {}): void => {
+    const range: ActionRangeState =
+      source === 'preset'
+        ? { kind: 'chart', presetId }
+        : { kind: source === 'model' ? 'model' : 'carry' };
     onAdd({
       street: targetStreet!,
       seatId: targetSeatId!,
       kind,
       amount: fields.amount,
       raiseTo: fields.raiseTo,
-      source,
-      presetId: source === 'preset' ? presetId : undefined,
+      range,
     });
     setAmount(0);
     setRaiseTo(0);

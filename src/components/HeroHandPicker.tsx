@@ -11,7 +11,8 @@ import { CardView } from './CardView';
  * `SET_HERO_HAND` event commits them (`U-LOCAL`). Slots depend on the variant (2/4/5).
  *
  * @spec U-CONTROL, U-DISPATCH, U-LOCAL, L-SEAT
- * @control hero.pick-card, hero.remove-card, hero.unlock, hero.cards, hero.post-draw-cards
+ * @control hero.pick-card, hero.choose-card, hero.replace-card, hero.remove-card,
+ * hero.unlock, hero.cards, hero.post-draw-cards
  */
 export function HeroHandPicker({
   hand,
@@ -34,6 +35,12 @@ export function HeroHandPicker({
     setPending((current) => current.slice(0, slots));
   }, [slots]);
 
+  useEffect(() => {
+    if (hand !== null || pending.length !== slots) return;
+    onChange(pending);
+    setPending([]);
+  }, [hand, pending, slots, onChange]);
+
   const localUsed = new Set([...used, ...pending]);
   const shown: Array<Card | null> = hand
     ? Array.from({ length: slots }, (_, index) => hand[index] ?? null)
@@ -52,13 +59,7 @@ export function HeroHandPicker({
     const next: Array<Card | undefined> = pending.slice();
     while (next.length < slot) next.push(undefined);
     next[slot] = card;
-    const compact = next.filter((entry): entry is Card => entry !== undefined);
-    if (compact.length === slots) {
-      onChange(compact);
-      setPending([]);
-    } else {
-      setPending(compact);
-    }
+    setPending(next.filter((entry): entry is Card => entry !== undefined));
   };
 
   const remove = (slot: number): void => {
@@ -92,6 +93,7 @@ export function HeroHandPicker({
               onPick={(picked) => pick(slot, picked)}
               label={`Pick card ${slot + 1}`}
               controlId="hero.pick-card"
+              cardControlId={hand ? 'hero.replace-card' : 'hero.choose-card'}
             />
           ),
         )}

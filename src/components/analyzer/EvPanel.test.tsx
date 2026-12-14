@@ -198,7 +198,7 @@ describe('control: analyzer.ev.meta', () => {
     expect(meta).toHaveTextContent(`${evResult.trials.toLocaleString()} trials`);
     expect(meta).toHaveTextContent('1.23 s');
     expect(meta).toHaveTextContent('seed 7');
-    expect(meta).toHaveTextContent('averaged over your range');
+    expect(meta).toHaveTextContent('averaged over range');
     expect(meta).not.toHaveTextContent('Inputs changed');
   });
 
@@ -241,6 +241,6 @@ describe('control: analyzer.ev.footer', () => {
 describe('control: analyzer.ev.empty', () => {
   it('prompts for a run before any result exists', () => {
     renderPanel();
-    expect(output('analyzer.ev.empty')).toHaveTextContent('Run EV when it is your turn.');
+    expect(output('analyzer.ev.empty')).toHaveTextContent('Run EV when a player is to act.');
   });
 });

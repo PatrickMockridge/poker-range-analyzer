@@ -22,13 +22,15 @@ function enabledCards(root: HTMLElement | null): HTMLButtonElement[] {
 /**
  * Popover card picker with 52 rank/suit buttons.
  *
- * Design: the host supplies `controlId` for the trigger family (hero, board, draw) while every
- * card button shares the `card-picker.card` family, so multiplicity is one manifest row and a
- * looped test. Open state is a local draft cell (`U-LOCAL`). The panel is a modal dialog:
- * initial focus, Escape, a Tab trap, focus return, and arrow-key movement over the cards.
+ * Design: the host supplies `controlId` for the trigger family and `cardControlId` for its
+ * card-button family, so each host declares exactly its own transition. Open state is one
+ * local cell (`CardPicker.open`, `U-LOCAL`). The panel is a modal dialog: initial focus,
+ * Escape, a Tab trap, focus return, and arrow-key movement over the cards.
  *
  * @spec U-CONTROL, U-DISPATCH, U-LOCAL
- * @control card-picker.trigger, card-picker.card
+ * @control hero.pick-card, hero.choose-card, hero.replace-card, analyzer.board.add-flop,
+ * analyzer.board.add-turn, analyzer.board.add-river, analyzer.board.choose-card,
+ * variant.entry.replacement-pick, variant.entry.choose-card
  */
 export function CardPicker({
   used,
@@ -36,12 +38,14 @@ export function CardPicker({
   label,
   disabled = false,
   controlId = 'card-picker.trigger',
+  cardControlId = 'card-picker.card',
 }: {
   used: ReadonlySet<Card>;
   onPick: (card: Card) => void;
   label: string;
   disabled?: boolean;
   controlId?: string;
+  cardControlId?: string;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -139,7 +143,7 @@ export function CardPicker({
                     className={`picker-card suit-${suit}`}
                     disabled={unavailable}
                     aria-label={`${RANK_CHARS[rank]}${SUIT_SYMBOLS[suit]}`}
-                    data-control-id="card-picker.card"
+                    data-control-id={cardControlId}
                     data-card={card}
                     onClick={() => {
                       onPick(card);

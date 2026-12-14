@@ -209,8 +209,7 @@ export function npcInputFor(
       folded: seat.folded,
       allIn: seat.allIn,
       profileId: hand.seats[seat.id].style,
-      startingRange: hand.seats[seat.id].startingRange,
-      variantRange: hand.seats[seat.id].variantRange,
+      range: hand.seats[seat.id].range,
     })),
     actions: hand.actions,
   };

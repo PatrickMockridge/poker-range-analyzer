@@ -31,7 +31,7 @@ const act = (
   seatId,
   kind,
   amount: 0,
-  source: 'carry',
+  range: { kind: 'carry' },
   ...fields,
 });
 
@@ -169,7 +169,7 @@ describe('5-card draw conditioning', () => {
       ...preDraw(),
       act('draw', 1, 'draw', { draw: { discardCount: 3 } }),
       act('draw', 0, 'draw', { draw: { discardCount: 3 } }),
-      act('postdraw', 1, 'bet', { amount: 40, source: 'model' }),
+      act('postdraw', 1, 'bet', { amount: 40, range: { kind: 'model' } }),
     ];
     const hand = makeHand([seat(0, 'AAK**, KKQ**'), seat(1, 'QQJ**, JJT**')], actions);
     const { replay, errors } = replayHand(hand);

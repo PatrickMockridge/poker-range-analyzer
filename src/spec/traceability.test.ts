@@ -1,4 +1,4 @@
-// @spec T-DOC T-MANIFEST T-ACTIONS T-ORPHAN U-CONTROL U-OUTPUT U-DISPATCH U-LOCAL U-RESPONSE
+// @spec T-DOC T-MANIFEST T-ACTIONS T-ORPHAN U-CONTROL U-PURPOSE U-OUTPUT U-DISPATCH U-DISABLED U-LOCAL U-RESPONSE L-ONE
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -7,6 +7,9 @@ import { JOB_ACTION_TYPES } from '../state/jobReducer';
 import { SIM_ACTION_TYPES } from '../sim/types';
 import { CLAUSES, CLAUSE_IDS } from './clauses';
 import { CONTROLS, CONTROL_IDS, INTERNAL_PROCESSES, LEGACY_UNUSED } from './controls';
+import { CONTROL_INTENT } from './intent';
+import { LOCAL_CELLS, LOCAL_CELL_IDS } from './localCells';
+import { analyzeWiring } from './wiring';
 
 const ROOT = process.cwd();
 const LEGACY = new Set(LEGACY_UNUSED.map((entry) => entry.file));
@@ -116,10 +119,30 @@ describe('spec traceability', () => {
           failures.push(`${control.id}: missing component ${component}`);
           continue;
         }
-        if (read(component).includes(control.id)) found = true;
+        const text = read(component);
+        if (control.kind === 'output' || control.kind === 'display') {
+          if (
+            text.includes(`data-output-id="${control.id}"`) ||
+            (text.includes('data-output-id={') &&
+              (text.includes(`'${control.id}'`) || text.includes(`"${control.id}"`)))
+          ) {
+            found = true;
+          }
+        } else if (
+          text.includes(`data-control-id="${control.id}"`) ||
+          text.includes(`controlId="${control.id}"`) ||
+          text.includes(`cardControlId="${control.id}"`) ||
+          text.includes(`removeControlId="${control.id}"`) ||
+          text.includes(`'${control.id}'`) ||
+          text.includes(`"${control.id}"`)
+        ) {
+          found = true;
+        }
       }
       if (!found) {
-        failures.push(`${control.id}: not found in ${control.components.join(', ')}`);
+        failures.push(
+          `${control.id}: rendered attribute not found in ${control.components.join(', ')}`,
+        );
       }
     }
     for (const file of components) {
@@ -128,6 +151,312 @@ describe('spec traceability', () => {
         if (!CONTROL_IDS.has(match[1]!)) failures.push(`${file}: orphan id ${match[1]}`);
       }
     }
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+
+  it('U-PURPOSE every interactive family states its purpose, visibility, and justification', () => {
+    const failures: string[] = [];
+    const interactive = CONTROLS.filter(
+      (control) => control.kind !== 'output' && control.kind !== 'display',
+    );
+    const seenIds = new Set<string>();
+    const purposes = new Map<string, string>();
+    const justifications = new Map<string, string>();
+    for (const control of CONTROLS) {
+      if (seenIds.has(control.id)) failures.push(`duplicate manifest id ${control.id}`);
+      seenIds.add(control.id);
+    }
+    for (const control of interactive) {
+      for (const field of ['purpose', 'visibility', 'justification'] as const) {
+        const value = control[field];
+        if (!value || value.trim().length < 10) {
+          failures.push(`${control.id}: missing or trivial ${field}`);
+        }
+      }
+      if (control.purpose) {
+        const prior = purposes.get(control.purpose);
+        if (prior) failures.push(`${control.id}: duplicates purpose of ${prior}`);
+        else purposes.set(control.purpose, control.id);
+      }
+      if (control.justification) {
+        const prior = justifications.get(control.justification);
+        if (prior) failures.push(`${control.id}: duplicates justification of ${prior}`);
+        else justifications.set(control.justification, control.id);
+      }
+    }
+    const interactiveIds = new Set(interactive.map((control) => control.id));
+    for (const id of Object.keys(CONTROL_INTENT)) {
+      if (!interactiveIds.has(id)) failures.push(`intent row ${id} is not an interactive control`);
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+
+  it('U-DISPATCH verifies manifest transitions and handler wiring in source', () => {
+    const failures: string[] = [];
+    const interactive = CONTROLS.filter(
+      (control) => control.kind !== 'output' && control.kind !== 'display',
+    );
+    for (const control of CONTROLS) {
+      const isInteractive = control.kind !== 'output' && control.kind !== 'display';
+      const categories =
+        Number(control.dispatches.length > 0) +
+        Number(Boolean(control.localState)) +
+        Number(Boolean(control.command));
+      if (isInteractive) {
+        if (categories !== 1) {
+          failures.push(`${control.id}: declares ${categories} transition categories`);
+        }
+        if (control.dispatches.length > 1) {
+          failures.push(`${control.id}: declares ${control.dispatches.length} dispatches`);
+        }
+      } else if (categories !== 0) {
+        failures.push(`${control.id}: output declares a transition`);
+      }
+      if (control.localState && !LOCAL_CELL_IDS.has(control.localState)) {
+        failures.push(
+          `${control.id}: localState ${control.localState} is not declared in LOCAL_CELLS`,
+        );
+      }
+    }
+
+    const wiring = analyzeWiring([...liveComponents(), 'src/App.tsx']);
+    const commandWitnesses: Record<string, string[]> = {
+      'theme.select': ['setThemeChoice'],
+      'clipboard.write': ['writeText'],
+      'spot.download': ['download'],
+      'worker.cancel': ['cancel'],
+    };
+    for (const control of interactive) {
+      const occurrences = wiring.occurrences.get(control.id) ?? [];
+      if (occurrences.length === 0) {
+        failures.push(`${control.id}: no rendered occurrence found in source`);
+        continue;
+      }
+      for (const occurrence of occurrences) {
+        const where = `${control.id} at ${occurrence.context}`;
+        if (control.dispatches.length > 0) {
+          for (const action of control.dispatches) {
+            if (!occurrence.actions.has(action)) {
+              failures.push(
+                `${where}: handler does not resolve to ${action} (got ${
+                  [...occurrence.actions].join(', ') || 'none'
+                })`,
+              );
+            }
+          }
+        }
+        if (control.localState) {
+          if (control.kind === 'card-picker' && control.localState === 'CardPicker.open') {
+            const picker = read('src/components/CardPicker.tsx');
+            if (!picker.includes('setOpen') || !picker.includes('data-control-id={controlId}')) {
+              failures.push(`${where}: CardPicker trigger does not wire CardPicker.open`);
+            }
+            continue;
+          }
+          const cell = control.localState.split('.').pop()!;
+          const setter = `set${cell.charAt(0).toUpperCase()}${cell.slice(1)}`;
+          if (!occurrence.setters.has(setter)) {
+            failures.push(
+              `${where}: handler does not update ${control.localState} (expected ${setter}, got ${
+                [...occurrence.setters].join(', ') || 'none'
+              })`,
+            );
+          }
+        }
+        if (control.command && control.command !== 'navigate') {
+          const witnesses = commandWitnesses[control.command] ?? [];
+          const tokens = [...occurrence.tokens].join(' ').toLowerCase();
+          if (!witnesses.some((witness) => tokens.includes(witness.toLowerCase()))) {
+            failures.push(
+              `${where}: handler does not resolve to command ${control.command} (tokens: ${
+                [...occurrence.tokens].slice(0, 12).join(', ') || 'none'
+              })`,
+            );
+          }
+        }
+        if (control.kind === 'link' && control.command === 'navigate') {
+          const text = read(occurrence.file);
+          if (!text.includes(`data-control-id="${control.id}"`) || !text.includes('href=')) {
+            failures.push(`${where}: link is not rendered as an anchor with href`);
+          }
+        }
+      }
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+
+  it('U-DISABLED controls that claim disabling render a disabled attribute', () => {
+    const failures: string[] = [];
+    const disabled = CONTROLS.filter(
+      (control) =>
+        control.kind !== 'output' &&
+        control.kind !== 'display' &&
+        control.clauses.includes('U-DISABLED'),
+    );
+    const wiring = analyzeWiring([...liveComponents(), 'src/App.tsx']);
+    for (const control of disabled) {
+      const occurrences = wiring.occurrences.get(control.id) ?? [];
+      if (occurrences.length === 0) {
+        failures.push(`${control.id}: no rendered occurrence found`);
+        continue;
+      }
+      for (const occurrence of occurrences) {
+        if (!occurrence.hasDisabled) {
+          failures.push(
+            `${control.id} at ${occurrence.context}: claims U-DISABLED without disabled`,
+          );
+        }
+      }
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+
+  it('U-LOCAL declares every live useState/useRef cell and every localState reference', () => {
+    const failures: string[] = [];
+    const scope = [
+      ...liveComponents(),
+      'src/App.tsx',
+      'src/hooks/useEquityWorker.ts',
+      'src/hooks/useSimController.ts',
+      'src/components/analyzer/VariantApp.tsx',
+      'src/examples/useExampleLoader.ts',
+    ];
+    const files = [...new Set(scope)].filter((file) => existsSync(join(ROOT, file)));
+    const sourceCells = new Set<string>();
+    for (const file of files) {
+      const text = read(file);
+      for (const match of text.matchAll(/const\s*\[\s*(\w+)\s*,\s*\w+\s*\]\s*=\s*useState/g)) {
+        sourceCells.add(`${file}::${match[1]}`);
+      }
+      for (const match of text.matchAll(/const\s+(\w+)\s*=\s*useRef/g)) {
+        sourceCells.add(`${file}::${match[1]}`);
+      }
+    }
+    const declared = new Set<string>();
+    for (const cell of LOCAL_CELLS) {
+      declared.add(`${cell.file}::${cell.cell}`);
+      if (!existsSync(join(ROOT, cell.file))) {
+        failures.push(`${cell.id}: missing owner ${cell.file}`);
+        continue;
+      }
+      if (cell.kind === 'state') {
+        if (!new RegExp(`const\\s*\\[\\s*${cell.cell}\\s*,`).test(read(cell.file))) {
+          failures.push(`${cell.id}: useState cell ${cell.cell} not found in ${cell.file}`);
+        }
+      } else if (!new RegExp(`const\\s+${cell.cell}\\s*=\\s*useRef`).test(read(cell.file))) {
+        failures.push(`${cell.id}: useRef cell ${cell.cell} not found in ${cell.file}`);
+      }
+      if (!cell.reset.trim()) failures.push(`${cell.id}: missing reset rule`);
+      if (!cell.purpose.trim()) failures.push(`${cell.id}: missing purpose`);
+      if (cell.tests.length === 0) failures.push(`${cell.id}: missing test locator`);
+      for (const locator of cell.tests) {
+        if (!existsSync(join(ROOT, locator.file))) {
+          failures.push(`${cell.id}: missing test file ${locator.file}`);
+        }
+      }
+    }
+    for (const key of sourceCells) {
+      if (!declared.has(key))
+        failures.push(`${key}: live state/ref cell is not declared in LOCAL_CELLS`);
+    }
+    for (const key of declared) {
+      if (!sourceCells.has(key))
+        failures.push(`${key}: declared local cell is not a live state/ref`);
+    }
+    for (const control of CONTROLS) {
+      if (control.localState && !LOCAL_CELL_IDS.has(control.localState)) {
+        failures.push(`${control.id}: localState ${control.localState} is undeclared`);
+      }
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+
+  it('T-MULTIPLICITY validates declared instance counts and tabs', () => {
+    const failures: string[] = [];
+    for (const control of CONTROLS) {
+      if (control.multiplicity !== undefined && !control.multiplicity.trim()) {
+        failures.push(`${control.id}: empty multiplicity`);
+      }
+      const match = control.multiplicity?.match(/^(\d+)\s+(.+)$/);
+      if (match) {
+        const count = Number(match[1]);
+        if (!Number.isInteger(count) || count <= 0) {
+          failures.push(`${control.id}: invalid multiplicity ${control.multiplicity}`);
+        }
+        if (/tabs?$/.test(match[2]!)) {
+          const file = control.components[0]!;
+          const text = read(file);
+          const tabs = text.match(/const TABS[^=]*=\s*\[([\s\S]*?)\];/);
+          const actual = tabs ? (tabs[1]!.match(/\{\s*id:/g) ?? []).length : -1;
+          if (actual !== count) {
+            failures.push(`${control.id}: declares ${count} tabs but ${file} renders ${actual}`);
+          }
+        }
+      }
+      if (control.kind === 'range-grid' && !control.multiplicity) {
+        failures.push(`${control.id}: range-grid lacks multiplicity`);
+      }
+      if (control.kind === 'slider' && !control.multiplicity && control.id === 'policy.frequency') {
+        failures.push(`${control.id}: frequency slider family lacks multiplicity`);
+      }
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+
+  it('T-PROJECTION rejects empty or ghost-state projections', () => {
+    const failures: string[] = [];
+    const ghost =
+      /\b(startingRange|variantRange|manualRange|manualVariantRange|priorSource|priorMemory|coverageFallback)\b/;
+    for (const control of CONTROLS) {
+      if (!control.projection.trim()) failures.push(`${control.id}: empty projection`);
+      if (ghost.test(control.projection)) {
+        failures.push(`${control.id}: projection names ghost state: ${control.projection}`);
+      }
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+
+  it('L-ONE keeps one canonical state field per concept in reducer and component source', () => {
+    const failures: string[] = [];
+    const seatState = read('src/state/analyzerReducer.ts').match(
+      /export interface AnalyzerSeatState \{[\s\S]*?\n\}/,
+    );
+    if (!seatState) failures.push('AnalyzerSeatState interface not found');
+    else if (/\b(startingRange|variantRange)\b/.test(seatState[0])) {
+      failures.push('AnalyzerSeatState stores resolved weights alongside PriorState');
+    }
+    const simSeat = read('src/sim/types.ts').match(
+      /export interface SimHandSeat[^{]*\{[\s\S]*?\n\}/,
+    );
+    if (!simSeat) failures.push('SimHandSeat interface not found');
+    else if (/\b(startingRange|variantRange|rangeNotation)\b/.test(simSeat[0])) {
+      failures.push('SimHandSeat stores parallel range fields');
+    }
+    const actionRecord = read('src/engine/hand/types.ts').match(
+      /export interface ActionRecord \{[\s\S]*?\n\}/,
+    );
+    if (!actionRecord) failures.push('ActionRecord interface not found');
+    else if (/^\s*(source|presetId|manualRange|manualVariantRange)\??:/m.test(actionRecord[0])) {
+      failures.push('ActionRecord stores parallel range-source fields');
+    }
+    const forbidden = ['priorMemory', 'matchingPreset', 'coverageFallback'];
+    for (const file of [...liveComponents(), 'src/App.tsx', 'src/state/prior.ts']) {
+      const text = read(file);
+      for (const token of forbidden) {
+        if (text.includes(token)) failures.push(`${file}: contains ghost state token ${token}`);
+      }
+    }
+    const variantApp = read('src/components/analyzer/VariantApp.tsx');
+    for (const file of ['src/App.tsx', 'src/components/analyzer/VariantApp.tsx']) {
+      const text = read(file);
+      if (
+        text.includes('setTimeout') &&
+        /coverage/i.test(text.match(/setTimeout[\s\S]{0,200}/)?.[0] ?? '')
+      ) {
+        failures.push(`${file}: timer-based coverage fallback remains`);
+      }
+    }
+    void variantApp;
     expect(failures, failures.join('\n')).toEqual([]);
   });
 

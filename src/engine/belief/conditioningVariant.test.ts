@@ -32,7 +32,7 @@ const act = (
   seatId,
   kind,
   amount: 0,
-  source: 'carry',
+  range: { kind: 'carry' },
   ...fields,
 });
 
@@ -57,7 +57,7 @@ describe('Omaha conditioning', () => {
       act('preflop', 0, 'call', { amount: 10 }),
       act('preflop', 1, 'check'),
       act('flop', 1, 'check'),
-      act('flop', 0, 'bet', { amount: 40, source: 'model' }),
+      act('flop', 0, 'bet', { amount: 40, range: { kind: 'model' } }),
     ];
     const hand = makeHand([seat(0, 'AA**, 76**/rainbow'), seat(1, 'KK**, QQ**')], actions, {
       flop: parseCards('Ah Kd Qc'),
@@ -102,8 +102,7 @@ describe('Omaha conditioning', () => {
     const actions = [
       act('preflop', 0, 'call', {
         amount: 10,
-        source: 'preset',
-        presetId: 'omaha_UTG_open',
+        range: { kind: 'chart', presetId: 'omaha_UTG_open' },
       }),
       act('preflop', 1, 'check'),
     ];

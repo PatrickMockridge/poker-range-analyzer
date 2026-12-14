@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useMemo, useRef, type KeyboardEvent } from 'react';
 import type { Bucket } from '../../engine/belief/buckets';
 import type {
   BeliefNode,
@@ -6,8 +6,8 @@ import type {
   SeatBeliefTimeline,
 } from '../../engine/belief/conditioning';
 import type { PolicyProfile } from '../../engine/belief/policy';
-import type { ActionRecord, Position, RangeSource, Replay } from '../../engine/hand/types';
-import type { RangeWeights } from '../../engine/range';
+import type { ActionRangeState, ActionRecord, Position, Replay } from '../../engine/hand/types';
+import { emptyRange, type RangeWeights } from '../../engine/range';
 import type { WorkerJobState } from '../../hooks/useEquityWorker';
 import type {
   AnalyzerSeatState,
@@ -17,6 +17,7 @@ import type {
   RangeDisplayMode,
 } from '../../state/analyzerReducer';
 import type { SerializedEvConfig, SerializedSidePotConfig } from '../../workers/protocol';
+import { resolvePriorRange } from '../../state/rangeDefaults';
 import type { CoverageResult } from '../../engine/coverage/types';
 import { CompositionPanel } from './CompositionPanel';
 import { CoveragePanel } from './CoveragePanel';
@@ -76,18 +77,18 @@ export function Inspector({
   onPaintStarting,
   onImportStarting,
   onApplyStartingPreset,
-  onSetSource,
+  onSetRange,
   onPaintManual,
   onPriorKind,
   onPriorRole,
   onDisplayMode,
   coverage,
+  coverageRangeLabel,
   coverageStatus,
   coverageProgress,
   coverageError,
   onCoverageMetric,
   onCoverageCancel,
-  onProfileChange,
   onProfileField,
   onTrust,
   onRunEquity,
@@ -112,17 +113,13 @@ export function Inspector({
   onPaintStarting: (seatId: number, classIds: number[], weight: number) => void;
   onImportStarting: (seatId: number, weights: RangeWeights) => void;
   onApplyStartingPreset: (seatId: number, presetId: string) => void;
-  onSetSource: (
-    actionId: number,
-    source: RangeSource,
-    presetId?: string,
-    manualRange?: Float32Array,
-  ) => void;
+  onSetRange: (actionId: number, range: ActionRangeState) => void;
   onPaintManual: (actionId: number, classIds: number[], weight: number) => void;
-  onPriorKind: (seatId: number, kind: 'computed' | 'chart' | 'manual') => void;
+  onPriorKind: (seatId: number, basis: 'model' | 'chart' | 'manual') => void;
   onPriorRole: (seatId: number, action: 'open' | 'defend' | '3bet', vs?: Position) => void;
   onDisplayMode: (mode: RangeDisplayMode) => void;
   coverage: CoverageResult | null;
+  coverageRangeLabel?: string;
   coverageStatus: 'idle' | 'running' | 'done' | 'error' | 'cancelled';
   coverageProgress: { done: number; total: number } | null;
   coverageError: string | null;
@@ -130,7 +127,6 @@ export function Inspector({
     metric: 'improve' | 'strong' | 'pairPlus' | 'draw' | 'twoWay' | 'lowMade',
   ) => void;
   onCoverageCancel: () => void;
-  onProfileChange: (seatId: number, profileId: string) => void;
   onProfileField: (
     profileId: string,
     bucket: Bucket,
@@ -144,6 +140,17 @@ export function Inspector({
   onCancelEv: () => void;
 }) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const position = replay.seats[seat.id]?.position ?? 'BTN';
+  const startingRange = useMemo(() => {
+    const value = resolvePriorRange({
+      variant: state.variant,
+      prior: seat.prior,
+      position,
+      stack: seat.stack,
+      bigBlind: state.bigBlind,
+    });
+    return value.variant === 'holdem' ? value.weights : emptyRange();
+  }, [state.variant, seat.prior, seat.stack, position, state.bigBlind]);
   const tabRef =
     (index: number) =>
     (node: HTMLButtonElement | null): void => {
@@ -199,6 +206,7 @@ export function Inspector({
         {state.ui.tab === 'range' && (
           <RangeInspector
             seat={seat}
+            startingRange={startingRange}
             action={action}
             node={node}
             timeline={timeline}
@@ -209,12 +217,11 @@ export function Inspector({
             onPaintStarting={onPaintStarting}
             onImportStarting={onImportStarting}
             onApplyStartingPreset={onApplyStartingPreset}
-            onSetSource={onSetSource}
+            onSetRange={onSetRange}
             onPaintManual={onPaintManual}
             variant={state.variant}
-            position={replay.seats[seat.id]?.position ?? 'BTN'}
+            position={position}
             bigBlind={state.bigBlind}
-            players={state.seats.length}
             displayMode={state.ui.rangeDisplayMode}
             onPriorKind={onPriorKind}
             onPriorRole={onPriorRole}
@@ -229,7 +236,6 @@ export function Inspector({
             state={state}
             seat={seat}
             profile={profile}
-            onProfileChange={onProfileChange}
             onProfileField={onProfileField}
             onTrust={onTrust}
           />
@@ -267,7 +273,7 @@ export function Inspector({
             metric={state.ui.coverageMetric}
             onMetric={onCoverageMetric}
             onCancel={onCoverageCancel}
-            rangeLabel={`${seat.label} · current range`}
+            rangeLabel={coverageRangeLabel ?? `${seat.label} · current range`}
           />
         )}
       </div>

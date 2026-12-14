@@ -8,20 +8,19 @@ const GRID_RANKS = RANKS_DESC.map((rank) => RANK_CHARS[rank]);
 
 function formatShare(percent: number): string {
   if (percent <= 0) return '0%';
-  if (percent < 1) return `${percent.toFixed(1)}%`;
   return `${percent.toFixed(1)}%`;
 }
 
 /**
  * 13x13 weighted range grid.
  *
- * Design: one button per class (169 cells). Painting emits `PAINT_STARTING` or `PAINT_MANUAL`
- * through `onPaint`; a read-only grid emits nothing. A selected cell can preview the current
- * brush weight without changing the stored range. Painting state is refs, not state
- * (`U-DISABLED`, `U-LOCAL`, `U-RESPONSE`).
+ * Design: one button per class (169 cells). The host selects the control family and paint
+ * transition (`range.grid.cell` → `PAINT_STARTING`, `range.grid.manual-cell` → `PAINT_MANUAL`);
+ * a read-only grid emits nothing. A selected cell can preview the current brush weight without
+ * changing the stored range. Painting state is refs, not state (`U-LOCAL`, `U-RESPONSE`).
  *
- * @spec U-CONTROL, U-DISPATCH, U-DISABLED, U-LOCAL, U-RESPONSE
- * @control range.grid.cell, range.grid.weight, range.grid.share
+ * @spec U-CONTROL, U-DISPATCH, U-LOCAL, U-RESPONSE
+ * @control range.grid.cell, range.grid.manual-cell, range.grid.weight, range.grid.share
  */
 export function RangeGrid({
   weights,
@@ -33,6 +32,7 @@ export function RangeGrid({
   onSelect,
   shares,
   displayMode = 'frequency',
+  controlId = 'range.grid.cell',
 }: {
   weights: ArrayLike<number>;
   brush: number;
@@ -44,6 +44,7 @@ export function RangeGrid({
   /** Share of range mass per class, 0..1. */
   shares?: ArrayLike<number>;
   displayMode?: RangeDisplayMode;
+  controlId?: string;
 }) {
   let maxShare = 0;
   if (shares) {
@@ -129,7 +130,7 @@ export function RangeGrid({
                   style={{ background: colors.background, color: colors.color }}
                   aria-label={ariaLabel}
                   aria-selected={selected || undefined}
-                  data-control-id="range.grid.cell"
+                  data-control-id={controlId}
                   data-class-id={id}
                   data-preview-weight={preview ?? undefined}
                   onPointerDown={(event) => {

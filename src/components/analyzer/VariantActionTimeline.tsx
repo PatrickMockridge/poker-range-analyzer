@@ -1,4 +1,5 @@
 import { streetLabel } from '../../engine/hand/positions';
+import { rangeSourceOf } from '../../engine/hand/actionRange';
 import { visibleBoard } from '../../engine/hand/replay';
 import type { ActionRecord, Replay, Street } from '../../engine/hand/types';
 import { variantSpec } from '../../engine/variant/registry';
@@ -170,10 +171,10 @@ export function VariantActionTimeline({
                         </span>
                       )}
                       <span
-                        className={`badge tiny source-${action.source}`}
-                        title={SOURCE_TITLES[action.source]}
+                        className={`badge tiny source-${rangeSourceOf(action.range)}`}
+                        title={SOURCE_TITLES[rangeSourceOf(action.range)]}
                       >
-                        {SOURCE_LABELS[action.source] ?? action.source}
+                        {SOURCE_LABELS[rangeSourceOf(action.range)] ?? rangeSourceOf(action.range)}
                       </span>
                       {composition && (
                         <MiniComposition

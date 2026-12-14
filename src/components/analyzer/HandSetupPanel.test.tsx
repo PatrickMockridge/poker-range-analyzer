@@ -174,16 +174,6 @@ describe('control: analyzer.setup.button', () => {
   });
 });
 
-describe('control: analyzer.setup.edit-seat', () => {
-  it('renders one edit affordance per seat and selects that seat', () => {
-    const props = renderPanel();
-    const edits = controls('analyzer.setup.edit-seat');
-    expect(edits).toHaveLength(2);
-    fireEvent.click(edits[1]!);
-    expect(props.onEditStartingRange).toHaveBeenCalledWith(1);
-  });
-});
-
 describe('control: analyzer.setup.stack', () => {
   it('projects each stack and dispatches the edited seat stack', () => {
     const props = renderPanel();

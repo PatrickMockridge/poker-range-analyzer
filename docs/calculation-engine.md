@@ -46,15 +46,15 @@ many cores are available. See
 
 ## Coverage job
 
-`src/engine/coverage/` exposes exact Hold'em coverage and sampled Omaha/draw coverage. Hold'em
-runs synchronously in the main thread because 52 hypothetical feature tables cost tens of
-milliseconds. Omaha and draw run through the `coverage` worker job: the range is stride-sampled
-to a bounded number of active combos, the request carries the sparse ids and weights, and the
-result reports both the used and total combo counts. Coverage is one shot, not Monte Carlo;
-progress is coarse (start/end) and cancellation is cooperative between jobs. The worker protocol
-adds `SerializedCoverageConfig` and `toCoverageConfig`, and the client keeps coverage unsharded.
-If the worker does not answer within a short grace period, the Coverage tab computes a
-500-combo synchronous fallback so the view remains usable when workers are unavailable.
+`src/engine/coverage/` exposes exact Hold'em coverage and stride-sampled Omaha/draw coverage.
+All three games run through the single `coverage` worker job: Hold'em sends dense class/combo
+weights, variants send sparse ids and weights, and each request carries both dead-card sets
+(`dead` excluding the selected seat's `selfCards` from range blockers while still blocking
+candidates). The result reports the used and total combo counts when sampled. Coverage is one
+shot, not Monte Carlo; progress is coarse (start/end), cancellation is cooperative, and there
+is no local synchronous fallback racing the worker result. The worker protocol adds
+`SerializedCoverageConfig`, including `selfCards`, and `toCoverageConfig`; the client keeps
+coverage unsharded.
 
 ## Equivalence
 

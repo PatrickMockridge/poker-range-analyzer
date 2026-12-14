@@ -2,13 +2,8 @@ import type { Card } from '../engine/cards';
 import type { BoardState, ActionRecord, Position } from '../engine/hand/types';
 import type { PotLayer } from '../engine/hand/types';
 import type { LayerSettlement } from '../engine/hand/settlement';
-import type { RangeWeights } from '../engine/range';
-import type {
-  BettingStructure,
-  FixedLimitConfig,
-  VariantId,
-  VariantRange,
-} from '../engine/variant/types';
+import type { RangeValue } from '../state/prior';
+import type { BettingStructure, FixedLimitConfig, VariantId } from '../engine/variant/types';
 
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'pro';
 export type SimStyle = 'balanced' | 'tight' | 'lag' | 'passive' | 'station' | 'bluffy';
@@ -86,9 +81,7 @@ export interface SimHandSeat extends SimSeatConfig {
   id: number;
   stack: number;
   position: Position;
-  startingRange: RangeWeights;
-  variantRange: VariantRange | null;
-  rangeNotation: string;
+  range: RangeValue;
 }
 
 export interface SimDeal {

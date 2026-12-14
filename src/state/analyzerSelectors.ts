@@ -74,6 +74,38 @@ export function selectSelectedTimeline(
 }
 
 /**
+ * Return exactly the node for the selected action, or null when none is selected.
+ *
+ * Design: coverage must match the node the user selected, not the inspector's fallback node.
+ *
+ * @spec L-PROJ, U-COVERAGE, L-DET
+ */
+export function selectCoverageNode<T extends { actionId: number | null }>(
+  state: AnalyzerState,
+  timeline: { nodes: readonly T[] } | null,
+): T | null {
+  if (!timeline || state.ui.selectedActionId === null) return null;
+  return timeline.nodes.find((node) => node.actionId === state.ui.selectedActionId) ?? null;
+}
+
+/**
+ * Describe which range coverage is computed for: the selected action or the current range.
+ *
+ * Design: one label selector shared by the Hold'em and variant coverage panels so both name
+ * the same selected node or fallback consistently.
+ *
+ * @spec L-PROJ, U-COVERAGE, L-DET
+ */
+export function selectCoverageLabel<T extends { actionId: number | null }>(
+  state: AnalyzerState,
+  timeline: { nodes: readonly T[] } | null,
+  seatLabel: string,
+): string {
+  const node = selectCoverageNode(state, timeline);
+  return node ? `${seatLabel} · after action #${node.actionId}` : `${seatLabel} · current range`;
+}
+
+/**
  * Return the belief node for the selected action, falling back to the first or last node.
  *
  * Design: a pure projection whose fallback order keeps the inspector populated even when the

@@ -43,9 +43,9 @@ EV result from the previous hand is ignored.
 The URL changes to the example query (plus any presentation overrides from the link), so a
 reload reproduces the same hand.
 
-## The six inspector tabs
+## The seven inspector tabs
 
-The right column answers six different questions about the same hand.
+The right column answers seven different questions about the same hand.
 
 | Tab         | Question it answers                                          |
 | ----------- | ------------------------------------------------------------ |
@@ -55,6 +55,7 @@ The right column answers six different questions about the same hand.
 | Equity      | How often does each player win, and how does the pot settle? |
 | EV          | What is each legal action worth on this street?              |
 | Pots        | How are contributions, side pots, and returns built?         |
+| Coverage    | Which cards improve or connect with the selected range?      |
 
 Each tab shows its question in the app, so the manual and the tool stay in the same
 vocabulary. Part III has one task chapter for each of these, in order.
@@ -69,8 +70,8 @@ Then change the appearance and confirm the data colors and card faces stay legib
 
 - **Typing an example id into the page path.** Examples are selected by the `example` query
   parameter or the picker, not by a file path.
-- **Expecting a slow job to survive a new hand.** Loading a scenario cancels equity and EV work
-  from the previous scenario by generation.
+- **Expecting a slow job to survive a new hand.** Loading a scenario cancels equity, EV, and
+  coverage work from the previous scenario by generation.
 - **Changing precision after a run.** The result already on screen was produced at the old
   precision; rerun to apply the new one.
 

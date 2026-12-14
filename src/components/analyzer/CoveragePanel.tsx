@@ -36,6 +36,34 @@ function metricValue(cell: CoverageCell, metric: CoverageMetric): number {
   return cell.shares.lowMade ?? 0;
 }
 
+interface TableColumn {
+  key: CoverageMetric;
+  label: string;
+  value: (cell: CoverageCell) => number;
+}
+
+const TABLE_COLUMNS: Record<VariantId, TableColumn[]> = {
+  holdem: [
+    { key: 'improve', label: 'Improve', value: (cell) => cell.shares.improve },
+    { key: 'strong', label: 'Two pair+', value: (cell) => cell.shares.strong },
+    { key: 'pairPlus', label: 'Pair+', value: (cell) => cell.shares.pairPlus },
+    { key: 'draw', label: 'Strong draw', value: (cell) => cell.shares.draw },
+  ],
+  'omaha-hilo': [
+    { key: 'strong', label: 'High two pair+', value: (cell) => cell.shares.strong },
+    { key: 'pairPlus', label: 'High pair+', value: (cell) => cell.shares.pairPlus },
+    { key: 'twoWay', label: 'Two-way', value: (cell) => cell.shares.twoWay ?? 0 },
+    { key: 'lowMade', label: 'Low made', value: (cell) => cell.shares.lowMade ?? 0 },
+    { key: 'draw', label: 'High/low draw', value: (cell) => cell.shares.draw },
+  ],
+  'five-card-draw': [
+    { key: 'improve', label: 'Improve', value: (cell) => cell.shares.improve },
+    { key: 'strong', label: 'Two pair+', value: (cell) => cell.shares.strong },
+    { key: 'pairPlus', label: 'Pair+', value: (cell) => cell.shares.pairPlus },
+    { key: 'draw', label: 'Complete draw', value: (cell) => cell.shares.completeDraw ?? 0 },
+  ],
+};
+
 /**
  * Coverage tab: how the selected range connects with the next board card (Hold'em/Omaha) or
  * each replacement card (5-card draw).
@@ -83,6 +111,8 @@ export function CoveragePanel({
     .slice()
     .sort((a, b) => metricValue(b, selectedMetric) - metricValue(a, selectedMetric))
     .slice(0, 10);
+  const columns = TABLE_COLUMNS[variant];
+  const hasCells = coverage !== null && coverage.cells.length > 0;
   const isDraw = variant === 'five-card-draw';
 
   return (
@@ -113,13 +143,17 @@ export function CoveragePanel({
         </label>
       </div>
 
-      <p className="muted small" data-output-id="coverage.summary">
-        Range: {rangeLabel} · {available.length} cards · showing {metricLabel}
-      </p>
-      <p className="muted small" data-output-id="coverage.legend">
-        Colour intensity tracks the selected metric; the percentage is printed in every cell. Hover
-        or use the table for the full breakdown.
-      </p>
+      {hasCells && (
+        <>
+          <p className="muted small" data-output-id="coverage.summary">
+            Range: {rangeLabel} · {available.length} cards · showing {metricLabel}
+          </p>
+          <p className="muted small" data-output-id="coverage.legend">
+            Colour intensity tracks the selected metric; the percentage is printed in every
+            available cell. Use the table for the exact breakdown.
+          </p>
+        </>
+      )}
 
       {status === 'running' && (
         <div className="coverage-progress">
@@ -176,7 +210,7 @@ export function CoveragePanel({
         <>
           <div
             className="coverage-grid"
-            role="grid"
+            role="table"
             aria-label={`Coverage for ${metricLabel}`}
             data-output-id="coverage.grid"
           >
@@ -202,7 +236,7 @@ export function CoveragePanel({
                   return (
                     <div
                       key={card}
-                      role="gridcell"
+                      role="cell"
                       className={`coverage-card${cell?.available ? '' : ' unavailable'}`}
                       style={
                         colors ? { background: colors.background, color: colors.color } : undefined
@@ -217,6 +251,9 @@ export function CoveragePanel({
                       data-strong={(cell?.shares.strong ?? 0).toFixed(4)}
                       data-pair-plus={(cell?.shares.pairPlus ?? 0).toFixed(4)}
                       data-draw={(cell?.shares.draw ?? 0).toFixed(4)}
+                      data-two-way={(cell?.shares.twoWay ?? 0).toFixed(4)}
+                      data-low-made={(cell?.shares.lowMade ?? 0).toFixed(4)}
+                      data-complete-draw={(cell?.shares.completeDraw ?? 0).toFixed(4)}
                     >
                       <span className="coverage-rank">{RANK_CHARS[rank]}</span>
                       {cell?.available && (
@@ -232,27 +269,25 @@ export function CoveragePanel({
           <div className="coverage-table-scroll">
             <table className="data-table" data-output-id="coverage.table">
               <caption className="visually-hidden">
-                Top cards by {metricLabel}; exact shares of the current range.
+                Top cards sorted by {metricLabel}; exact shares of the current range.
               </caption>
               <thead>
                 <tr>
                   <th>Card</th>
-                  <th>{metricLabel}</th>
-                  <th>Improve</th>
-                  <th>Strong</th>
-                  <th>Pair+</th>
-                  <th>Draw</th>
+                  {columns.map((column) => (
+                    <th key={column.key} data-metric={column.key}>
+                      {column.label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {ranked.map((cell) => (
                   <tr key={cell.card}>
                     <td>{cardLabel(cell.card)}</td>
-                    <td>{pct(metricValue(cell, selectedMetric))}</td>
-                    <td>{pct(cell.shares.improve)}</td>
-                    <td>{pct(cell.shares.strong)}</td>
-                    <td>{pct(cell.shares.pairPlus)}</td>
-                    <td>{pct(cell.shares.draw)}</td>
+                    {columns.map((column) => (
+                      <td key={column.key}>{pct(column.value(cell))}</td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
@@ -270,6 +305,9 @@ export function CoveragePanel({
               {pct(entry.suitMatch, 0)}
             </span>
           ))}
+          <span className="muted small">
+            rank / suit = share of the range already holding that rank or suit
+          </span>
         </div>
       )}
 

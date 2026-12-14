@@ -4,6 +4,7 @@ import { boardSizeForStreet } from '../../engine/hand/positions';
 import { firstActionOnStreet, getLegalActions, nextActorContext } from '../../engine/hand/replay';
 import type {
   ActionKind,
+  ActionRangeState,
   ActionRecord,
   LegalAction,
   RangeSource,
@@ -24,8 +25,7 @@ export interface AddedVariantAction {
   kind: ActionKind;
   amount?: number;
   raiseTo?: number;
-  source?: RangeSource;
-  presetId?: string;
+  range: ActionRangeState;
   draw?: ActionRecord['draw'];
 }
 
@@ -74,7 +74,8 @@ function quickSizes(min: number, max: number, pot: number, toCall = 0): number[]
  * variant.entry.bet-input, variant.entry.bet-confirm, variant.entry.raise-size,
  * variant.entry.raise-input, variant.entry.raise-confirm, variant.entry.draw-stand,
  * variant.entry.draw-count, variant.entry.discard-toggle,
- * variant.entry.replacement-pick, variant.entry.draw-exact, variant.entry.draw-hidden,
+ * variant.entry.replacement-pick, variant.entry.choose-card,
+ * variant.entry.remove-replacement, variant.entry.draw-exact, variant.entry.draw-hidden,
  * variant.entry.draw-error, variant.entry.head
  */
 export function VariantActionEntry({
@@ -230,7 +231,7 @@ export function VariantActionEntry({
         seatId: targetSeat,
         kind: 'draw',
         amount: 0,
-        source: 'carry',
+        range: { kind: 'carry' },
         draw: {
           discardCount,
           discards: mode === 'count' ? undefined : discards.slice(),
@@ -325,7 +326,7 @@ export function VariantActionEntry({
                       <CardView
                         key={index}
                         card={replacements[index]}
-                        removeControlId="variant.entry.replacement-pick"
+                        removeControlId="variant.entry.remove-replacement"
                         removeLabel={`Remove replacement ${cardLabel(replacements[index]!)}`}
                         onRemove={() => {
                           setDrawError(null);
@@ -339,6 +340,7 @@ export function VariantActionEntry({
                         key={index}
                         used={used}
                         controlId="variant.entry.replacement-pick"
+                        cardControlId="variant.entry.choose-card"
                         label={`Replacement ${index + 1}`}
                         onPick={(card) => {
                           setDrawError(null);
@@ -390,16 +392,22 @@ export function VariantActionEntry({
   const raise = legal.find((entry) => entry.kind === 'raise');
   const pot = replay.contributions.reduce((sum, chips) => sum + chips, 0);
   const actor = replay.seats[targetSeat];
-  const add = (kind: ActionKind, amount?: number, raiseTo?: number): void =>
+  const add = (kind: ActionKind, amount?: number, raiseTo?: number): void => {
+    const range: ActionRangeState =
+      kind === 'draw'
+        ? { kind: 'carry' }
+        : source === 'preset'
+          ? { kind: 'chart', presetId }
+          : { kind: source === 'model' ? 'model' : 'carry' };
     onAdd({
       street: anticipated,
       seatId: targetSeat,
       kind,
       amount,
       raiseTo,
-      source: source === 'preset' ? 'preset' : source,
-      presetId: source === 'preset' ? presetId : undefined,
+      range,
     });
+  };
 
   return (
     <section className="panel action-entry">

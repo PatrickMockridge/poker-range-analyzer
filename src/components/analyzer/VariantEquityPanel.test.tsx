@@ -150,7 +150,7 @@ describe('control: variant.equity.pending-note', () => {
         seatId: 1,
         kind: 'draw',
         amount: 0,
-        source: 'carry',
+        range: { kind: 'carry' },
         draw: { discardCount: 0 },
       },
       {
@@ -159,7 +159,7 @@ describe('control: variant.equity.pending-note', () => {
         seatId: 0,
         kind: 'draw',
         amount: 0,
-        source: 'carry',
+        range: { kind: 'carry' },
         draw: { discardCount: 0 },
       },
     ) as AnalyzerState;
@@ -260,7 +260,7 @@ describe('control: variant.equity.table', () => {
       'Scoop',
       'Quartered',
       'Chips',
-      '±95%',
+      '±95% CI (pp)',
     ]);
     const rows = table.querySelectorAll('tbody tr');
     expect(rows).toHaveLength(2);

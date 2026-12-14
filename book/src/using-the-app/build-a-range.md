@@ -16,12 +16,13 @@ at an action.
 1. Choose <span class="ui" data-control="analyzer.range.grid-mode">Prior</span> to see the
    range before the selected action, or <span class="ui" data-control="analyzer.range.grid-mode">Posterior</span>
    to see it after.
-2. The <span class="ui" data-control="analyzer.range.grid">grid</span> shows one weighted cell
+2. The <span class="ui" data-control="range.grid.manual-cell">grid</span> shows one weighted cell
    per starting hand class. The notation below it lists the combos behind the class.
 3. Choose the starting-range source with
    <span class="ui" data-control="analyzer.range.prior-kind">Computed / Chart / Manual</span>.
    **Computed** derives a frequency-weighted range from the seat's position, preflop role, and
-   stack; **Chart** applies one of the ten-handed baselines; **Manual** lets you paint or import.
+   stack; **Chart** derives a frequency-weighted range from one of the ten-handed baselines'
+   exact support with a boundary taper; **Manual** lets you paint or import.
    With Computed selected, set the role with
    <span class="ui" data-control="analyzer.range.prior-role">Preflop role</span>.
 4. Switch the grid between inclusion weight and share of range with
@@ -49,7 +50,8 @@ at an action.
    **Model** reweights by the profile, **Carry** keeps the previous range, **Chart** applies a
    preset, and **Pinned range** keeps a manual edit.
 2. When the source is Chart, choose the chart with
-   <span class="ui" data-control="analyzer.range.chart">Chart</span>.
+   <span class="ui" data-control="analyzer.range.chart">Chart</span>. Chart widths are
+   frequency-weighted from the chart support with a boundary taper, not binary 100/0.
 
 ### Import and export notation
 
@@ -113,10 +115,12 @@ position, preflop role, and stack-in-big-blinds to set a threshold and a mix ban
 frequency for every class. Classes above the band are 100, classes inside it are partial, and
 classes below it are 0. The summary reports the threshold, band, and full/mixed/off counts; the
 combo line reports the weighted combos and the share of all 1326 combos. Changing the role,
-button, stack, or blinds re-resolves the computed prior. Choosing **Chart** applies an exact
-baseline and reveals the chart selector; painting or importing switches the source to **Manual**
-and keeps the computed range one click away. The source buttons are the only switch: the chart
-selector is absent unless Chart is active.
+button, stack, or blinds re-derives the computed prior without rewriting stored inputs. Choosing
+**Chart** reveals the chart selector and derives a frequency-weighted range from the chosen
+baseline's support with the same taper as Computed (authored `:NN` weights are preserved), so
+Chart is analogue too. Painting or importing switches the source to **Manual** while keeping the
+role, versus, chart id, and manual range in the one prior state; switching back restores them.
+The source buttons are the only switch: the chart selector is absent unless Chart is active.
 
 The grid's percentage is an **inclusion weight**, not a share of the range. A cell reading 100%
 means the class is always included; the Share display shows how much of the range that class is.

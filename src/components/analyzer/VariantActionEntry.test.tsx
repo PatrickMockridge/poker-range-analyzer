@@ -39,7 +39,7 @@ function drawState(): AnalyzerState {
       seatId: 1,
       kind: 'draw',
       amount: 0,
-      source: 'carry',
+      range: { kind: 'carry' },
       draw: { discardCount: 0 },
     },
   ) as AnalyzerState;
@@ -70,7 +70,11 @@ describe('control: variant.entry.source', () => {
     fireEvent.change(source, { target: { value: 'model' } });
     expect(source.value).toBe('model');
     fireEvent.click(control('variant.entry.call'));
-    expect(payload(props.onAdd)).toMatchObject({ source: 'model', kind: 'call', seatId: 0 });
+    expect(payload(props.onAdd)).toMatchObject({
+      range: { kind: 'model' },
+      kind: 'call',
+      seatId: 0,
+    });
   });
 });
 
@@ -83,8 +87,7 @@ describe('control: variant.entry.chart', () => {
     fireEvent.change(chart, { target: { value: PRESETS[1]!.id } });
     fireEvent.click(control('variant.entry.call'));
     expect(payload(props.onAdd)).toMatchObject({
-      source: 'preset',
-      presetId: PRESETS[1]!.id,
+      range: { kind: 'chart', presetId: PRESETS[1]!.id },
     });
   });
 });
@@ -97,7 +100,7 @@ describe('control: variant.entry.fold', () => {
       street: 'preflop',
       seatId: 0,
       kind: 'fold',
-      source: 'carry',
+      range: { kind: 'carry' },
     });
   });
 });
@@ -110,7 +113,7 @@ describe('control: variant.entry.check', () => {
       street: 'preflop',
       seatId: 1,
       kind: 'check',
-      source: 'carry',
+      range: { kind: 'carry' },
     });
   });
 });
@@ -233,7 +236,7 @@ describe('control: variant.entry.draw-stand', () => {
       seatId: 0,
       kind: 'draw',
       amount: 0,
-      source: 'carry',
+      range: { kind: 'carry' },
       draw: { discardCount: 0 },
     });
   });
@@ -290,7 +293,7 @@ describe('control: variant.entry.replacement-pick', () => {
     const props = renderEntry(drawState());
     fireEvent.click(controls('variant.entry.discard-toggle')[0]!);
     fireEvent.click(control('variant.entry.replacement-pick'));
-    const cards = controls('card-picker.card');
+    const cards = controls('variant.entry.choose-card');
     expect(cards.length).toBeGreaterThan(0);
     const available = cards.find((card) => !(card as HTMLButtonElement).disabled);
     fireEvent.click(available!);
@@ -298,6 +301,30 @@ describe('control: variant.entry.replacement-pick', () => {
     const draw = payload(props.onAdd).draw;
     expect(draw?.discards).toHaveLength(1);
     expect(draw?.replacements).toHaveLength(1);
+  });
+});
+
+describe('control: variant.entry.choose-card', () => {
+  it('stages a replacement card from the 52-card picker', () => {
+    renderEntry(drawState());
+    fireEvent.click(controls('variant.entry.discard-toggle')[0]!);
+    fireEvent.click(control('variant.entry.replacement-pick'));
+    expect(controls('variant.entry.choose-card').length).toBeGreaterThan(0);
+  });
+});
+
+describe('control: variant.entry.remove-replacement', () => {
+  it('removes a staged replacement card', () => {
+    renderEntry(drawState());
+    fireEvent.click(controls('variant.entry.discard-toggle')[0]!);
+    fireEvent.click(control('variant.entry.replacement-pick'));
+    const available = controls('variant.entry.choose-card').find(
+      (card) => !(card as HTMLButtonElement).disabled,
+    )!;
+    fireEvent.click(available);
+    const remove = controls('variant.entry.remove-replacement')[0]!;
+    fireEvent.click(remove);
+    expect(controls('variant.entry.remove-replacement')).toHaveLength(0);
   });
 });
 
@@ -309,7 +336,7 @@ describe('control: variant.entry.draw-exact', () => {
     expect(props.onAdd).not.toHaveBeenCalled();
 
     fireEvent.click(control('variant.entry.replacement-pick'));
-    const available = controls('card-picker.card').find(
+    const available = controls('variant.entry.choose-card').find(
       (card) => !(card as HTMLButtonElement).disabled,
     );
     fireEvent.click(available!);
@@ -329,7 +356,7 @@ describe('control: variant.entry.draw-hidden', () => {
     fireEvent.click(controls('variant.entry.discard-toggle')[0]!);
     fireEvent.click(controls('variant.entry.discard-toggle')[1]!);
     fireEvent.click(control('variant.entry.replacement-pick'));
-    const available = controls('card-picker.card').find(
+    const available = controls('variant.entry.choose-card').find(
       (card) => !(card as HTMLButtonElement).disabled,
     );
     fireEvent.click(available!);

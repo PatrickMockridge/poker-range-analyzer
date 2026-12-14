@@ -26,30 +26,30 @@ the board, and the hero's cards. Everything here changes the state the rest of t
 
 ### Build the seats
 
-1. Select a player with <span class="ui" data-control="analyzer.setup.edit-seat">Player</span>;
-   the Range tab opens that seat's starting range. There is no rename control.
-2. Change a stack with <span class="ui" data-control="analyzer.setup.stack">Stack</span>.
-3. Choose an opponent model with <span class="ui" data-control="analyzer.setup.profile">Profile</span>.
+1. Change a stack with <span class="ui" data-control="analyzer.setup.stack">Stack</span>.
+2. Choose an opponent model with <span class="ui" data-control="analyzer.setup.profile">Profile</span>.
    The profiles are descriptions, not solvers: balanced, tight, lag, passive, station, and
-   bluffy.
-4. Open the same starting-range editor directly with
+   bluffy. Profile assignment lives here once; the Profile tab shows the assigned profile and
+   edits its frequencies.
+3. Open a seat's starting-range editor with
    <span class="ui" data-control="analyzer.setup.edit-range">Edit range</span>. The starting-range
-   column labels the source (**Computed**, **Chart**, or **Manual**). A newly added seat receives
-   a computed prior for its assigned position; changing the button, stack, or blinds re-resolves
-   computed priors, while manual and chart ranges keep their weights.
-5. Remove a seat with <span class="ui" data-control="analyzer.setup.remove-seat">Remove</span>, or
+   column labels the source (**Computed**, **Chart**, **Manual**, or **Scenario**). A newly added
+   seat receives a computed prior for its assigned position; changing the button, stack, or
+   blinds re-derives computed priors, while manual, chart, and scenario inputs are preserved in
+   the single prior state.
+4. Remove a seat with <span class="ui" data-control="analyzer.setup.remove-seat">Remove</span>, or
    add one with <span class="ui" data-control="analyzer.setup.add-seat">+ Add player</span>.
-6. In the seat strip above the table, select the acting or focused seat with
+5. In the seat strip above the table, select the acting or focused seat with
    <span class="ui" data-control="analyzer.seat.select">seat</span>, add a player with
    <span class="ui" data-control="analyzer.seat.add">+ Add player</span>, or remove one with
    <span class="ui" data-control="analyzer.seat.remove">remove</span>. The variant analyzers use
    <span class="ui" data-control="variant.seat.select">seat select</span>,
    <span class="ui" data-control="variant.seat.add">add seat</span>, and
    <span class="ui" data-control="variant.seat.remove">remove seat</span>.
-7. Start over with <span class="ui" data-control="analyzer.setup.clear-actions">Clear action line</span>
+6. Start over with <span class="ui" data-control="analyzer.setup.clear-actions">Clear action line</span>
    (keep the table) or <span class="ui" data-control="analyzer.setup.reset">Reset</span> (return
    to the default hand).
-8. Save or reopen a complete spot with
+7. Save or reopen a complete spot with
    <span class="ui" data-control="analyzer.spot.export">Export spot</span> and
    <span class="ui" data-control="analyzer.spot.import">Import spot</span>. The file is versioned
    JSON; import validates the spot before replacing the table.
@@ -60,12 +60,15 @@ the board, and the hero's cards. Everything here changes the state the rest of t
    loaded scenario may pin the hero's hand; press <span class="ui" data-control="hero.unlock">Unlock</span>
    to edit it, and <span class="ui" data-control="hero.remove-card">remove</span> a card you no
    longer want.
-2. The card popover opens from <span class="ui" data-control="card-picker.trigger">a card slot</span>.
-   Choose any of the 52 cards with <span class="ui" data-control="card-picker.card">card</span>.
-   Cards already used elsewhere are disabled.
+2. The card popover opens from the slot trigger. Choose any of the 52 cards with
+   <span class="ui" data-control="hero.choose-card">card</span> while completing an empty hand;
+   when a partially locked hand still has empty slots, choosing a card uses
+   <span class="ui" data-control="hero.replace-card">replace card</span>. Cards already used
+   elsewhere are disabled.
 3. Deal the board with <span class="ui" data-control="analyzer.board.add-flop">Add flop</span>,
    <span class="ui" data-control="analyzer.board.add-turn">Add turn</span>, and
-   <span class="ui" data-control="analyzer.board.add-river">Add river</span>. Remove a card with
+   <span class="ui" data-control="analyzer.board.add-river">Add river</span>. Choose a board card
+   with <span class="ui" data-control="analyzer.board.choose-card">card</span>, remove one with
    <span class="ui" data-control="analyzer.board.remove-card">remove card</span>, or clear the
    board with <span class="ui" data-control="analyzer.board.clear">Clear</span>.
 

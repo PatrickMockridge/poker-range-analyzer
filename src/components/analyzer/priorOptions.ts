@@ -1,8 +1,15 @@
 import type { Position } from '../../engine/hand/types';
 import type { PriorAction } from '../../engine/range/priorModel';
-import type { PriorSpec } from '../../state/prior';
+import type { PriorState } from '../../state/prior';
 
-export const PRIOR_KINDS = ['computed', 'chart', 'manual'] as const;
+export const PRIOR_BASES = ['model', 'chart', 'manual'] as const;
+
+export const PRIOR_BASE_LABELS: Record<PriorState['basis'], string> = {
+  model: 'Computed',
+  chart: 'Chart',
+  manual: 'Manual',
+  scenario: 'Scenario',
+};
 
 export const ROLE_OPTIONS: Array<{
   value: string;
@@ -17,13 +24,11 @@ export const ROLE_OPTIONS: Array<{
   { value: '3bet:SB', action: '3bet', vs: 'SB', label: '3-bet vs SB' },
 ];
 
-export function roleValue(prior: PriorSpec): string {
-  if (prior.kind !== 'computed') return 'open';
-  return prior.vs ? `${prior.action}:${prior.vs}` : prior.action;
+export function roleValue(prior: PriorState): string {
+  return prior.action === 'open' ? 'open' : `${prior.action}:${prior.vs ?? 'BTN'}`;
 }
 
-export function roleLabel(prior: PriorSpec): string {
-  if (prior.kind !== 'computed') return '';
+export function roleLabel(prior: PriorState): string {
   const option = ROLE_OPTIONS.find((entry) => entry.value === roleValue(prior));
   return option?.label ?? prior.action;
 }

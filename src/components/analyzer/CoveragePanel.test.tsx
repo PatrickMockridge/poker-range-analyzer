@@ -5,7 +5,7 @@ import { classWeightsToComboWeights } from '../../engine/belief/comboRange';
 import { parseCards } from '../../engine/cards';
 import { drawCoverage } from '../../engine/coverage/draw';
 import { holdemCoverage } from '../../engine/coverage/holdem';
-import type { CoverageResult } from '../../engine/coverage/types';
+import type { CoverageDeadCards, CoverageResult } from '../../engine/coverage/types';
 import { emptyRange } from '../../engine/range';
 import { UsedCards } from '../../engine/sampling';
 import { comboRank } from '../../engine/variant/combinadics';
@@ -13,10 +13,14 @@ import type { SparseBelief } from '../../engine/variant/types';
 import { control, outputs } from '../../test/dom';
 import { CoveragePanel } from './CoveragePanel';
 
-function dead(cards: string): UsedCards {
-  const used = new UsedCards();
-  for (const card of parseCards(cards)) used.add(card);
-  return used;
+function dead(cards: string): CoverageDeadCards {
+  const candidates = new UsedCards();
+  const range = new UsedCards();
+  for (const card of parseCards(cards)) {
+    candidates.add(card);
+    range.add(card);
+  }
+  return { candidates, range };
 }
 
 function holdemResult(): CoverageResult {
@@ -35,7 +39,7 @@ function drawResult(): CoverageResult {
     comboIds: Uint32Array.from([comboRank(parseCards('Ah Kh Qh Jh 2c'))]),
     weights: Float32Array.from([100]),
   };
-  return drawCoverage(belief, new UsedCards());
+  return drawCoverage(belief, dead(''));
 }
 
 function renderPanel(result: CoverageResult | null, overrides: Record<string, unknown> = {}) {
@@ -93,7 +97,7 @@ describe('control: coverage.grid', () => {
   it('renders the role grid', () => {
     renderPanel(holdemResult());
     expect(outputs('coverage.grid')).toHaveLength(1);
-    expect(outputs('coverage.grid')[0]).toHaveAttribute('role', 'grid');
+    expect(outputs('coverage.grid')[0]).toHaveAttribute('role', 'table');
   });
 });
 
@@ -114,10 +118,13 @@ describe('control: coverage.legend', () => {
 });
 
 describe('control: coverage.table', () => {
-  it('repeats the exact shares in a table', () => {
+  it('repeats the exact shares with non-overlapping headers', () => {
     renderPanel(holdemResult());
-    expect(outputs('coverage.table')[0]).toHaveTextContent('Card');
-    expect(outputs('coverage.table')[0]).toHaveTextContent('Improve');
+    const table = outputs('coverage.table')[0]!;
+    expect(table).toHaveTextContent('Card');
+    expect(table).toHaveTextContent('Improve');
+    const headers = [...table.querySelectorAll('thead th')].map((node) => node.textContent);
+    expect(new Set(headers).size).toBe(headers.length);
   });
 });
 
@@ -153,7 +160,7 @@ describe('control: coverage.error', () => {
 
 describe('control: coverage.empty', () => {
   it('asks for a flop before covering', () => {
-    renderPanel(holdemCoverage(new Float32Array(1326), [], new UsedCards()));
+    renderPanel(holdemCoverage(new Float32Array(1326), [], dead('')));
     expect(outputs('coverage.empty')[0]).toHaveTextContent('flop');
   });
 });

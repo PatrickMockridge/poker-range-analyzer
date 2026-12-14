@@ -1,3 +1,6 @@
+import type { VariantRange } from '../engine/variant/types';
+import type { RangeValue } from '../state/prior';
+import { variantRangeFor } from '../state/rangeDefaults';
 import { maxSimSeats } from './deal';
 import { createDefaultTableConfig } from './defaults';
 import { startHand } from './machine';
@@ -284,16 +287,46 @@ function isSummary(value: unknown): value is SimHandSummary {
   );
 }
 
+function holdemWeights(value: unknown): RangeValue {
+  if (value instanceof Uint8Array) return { variant: 'holdem', weights: value };
+  const values = Array.isArray(value)
+    ? value
+    : Object.values((value ?? {}) as Record<string, number>);
+  return { variant: 'holdem', weights: Uint8Array.from(values as number[]) };
+}
+
+function reviveRange(value: unknown): RangeValue | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const record = value as Record<string, unknown>;
+  if (record.variant === 'holdem') return holdemWeights(record.weights);
+  if (
+    (record.variant === 'omaha-hilo' || record.variant === 'five-card-draw') &&
+    record.range !== undefined
+  ) {
+    return { variant: record.variant, range: record.range as VariantRange };
+  }
+  return null;
+}
+
 function reviveSummary(entry: SimHandSummary): SimHandSummary {
   return {
     ...entry,
     seats: entry.seats.map((seat) => {
-      const raw = seat.startingRange as unknown;
-      if (raw instanceof Uint8Array) return seat;
-      const values = Array.isArray(raw)
-        ? raw
-        : Object.values((raw ?? {}) as Record<string, number>);
-      return { ...seat, startingRange: Uint8Array.from(values as number[]) };
+      const raw = seat as unknown as Record<string, unknown>;
+      const revived = reviveRange(raw.range);
+      if (revived) return { ...seat, range: revived };
+      if (entry.table.variant === 'holdem') {
+        return { ...seat, range: holdemWeights(raw.startingRange) };
+      }
+      const variant = entry.table.variant;
+      const legacy = raw.variantRange as VariantRange | null | undefined;
+      return {
+        ...seat,
+        range: {
+          variant,
+          range: legacy ?? variantRangeFor(variant, seat.position) ?? { variant, entries: [] },
+        },
+      };
     }),
   };
 }

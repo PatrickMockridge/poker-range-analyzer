@@ -34,10 +34,13 @@ as the chart at 100 big blinds; stack depth shifts the threshold and band slight
 transparent baseline, not a solver, and the Range tab labels it `model v1` and shows the
 threshold, band, full/mixed/off counts, combos, and share of all 1326 combos.
 
-The Chart source still applies an exact baseline. Manual editing (painting or notation) switches
-the seat to a manual prior and leaves the computed model one click away. Changes to the button,
-stack, blinds, seat count, or variant re-resolve computed priors; manual, chart, and scenario
-priors keep the weights you gave them. That is the `L-PRIOR` guarantee.
+The Chart basis is analogue too: it keeps the chart's exact support, preserves authored `:NN`
+weights, and applies a boundary taper so the strongest supported classes are full and the edge
+of the support is partial. There is no binary 100/0 Chart range. Manual editing (painting or
+notation) switches the seat to a manual prior while keeping the role, versus, chart id, and
+manual weights in the same `PriorState` record, so switching back restores them. Changes to the
+button, stack, blinds, seat count, or variant re-derive the range from the current inputs rather
+than rewriting stored copies. That is the `L-PRIOR` and `L-ONE` guarantee.
 
 Charts are useful because they encode a baseline. If the button opens with a known range, the
 action line can use that chart instead of asking the model to infer it. Manual pins are the

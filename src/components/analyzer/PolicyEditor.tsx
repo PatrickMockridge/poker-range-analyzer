@@ -16,29 +16,29 @@ const FIELDS: readonly { field: PolicyField; label: string }[] = [
 ];
 
 /**
- * Betting-profile editor: profile choice, trust, and sixteen frequency sliders.
+ * Betting-profile editor: trust and sixteen frequency sliders.
  *
- * Design: a pure projection of the selected profile. Frequency edits clamp and normalize in
- * the reducer (`L-PROFILE`); trust is an analyzer UI value (`L-UI`). The response chart shows
- * the raw profile frequency and the weight retained after the trust blend, so every frequency
- * and trust slider has a rendered response in the same tab (`U-RESPONSE`).
+ * Design: a pure projection of the selected profile. Profile assignment lives once in Hand
+ * setup (`analyzer.setup.profile`); this panel edits the frequencies of the assigned profile.
+ * Frequency edits clamp and normalize in the reducer (`L-PROFILE`); trust is an analyzer UI
+ * value (`L-UI`). The response chart shows the raw profile frequency and the weight retained
+ * after the trust blend, so every frequency and trust slider has a rendered response in the
+ * same tab (`U-RESPONSE`).
  *
  * @spec U-CONTROL, U-DISPATCH, U-RESPONSE, L-PROFILE, L-UI
- * @control policy.profile, policy.trust, policy.frequency, policy.trust-readout,
- * policy.response-chart, policy.frequency-readout, policy.description
+ * @control policy.trust, policy.frequency, policy.trust-readout, policy.response-chart,
+ * policy.frequency-readout, policy.description
  */
 export function PolicyEditor({
   state,
   seat,
   profile,
-  onProfileChange,
   onProfileField,
   onTrust,
 }: {
   state: AnalyzerState;
   seat: AnalyzerSeatState;
   profile: PolicyProfile;
-  onProfileChange: (seatId: number, profileId: string) => void;
   onProfileField: (
     profileId: string,
     bucket: Bucket,
@@ -84,21 +84,10 @@ export function PolicyEditor({
       </div>
 
       <div className="policy-controls">
-        <label className="field">
+        <span className="field">
           <span className="field-label">{seat.label}&apos;s profile</span>
-          <select
-            className="select"
-            data-control-id="policy.profile"
-            value={seat.profileId}
-            onChange={(event) => onProfileChange(seat.id, event.target.value)}
-          >
-            {Object.values(state.profiles).map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {entry.label}
-              </option>
-            ))}
-          </select>
-        </label>
+          <span className="badge">{profile.label}</span>
+        </span>
         <label className="field trust-field">
           <span className="field-label">
             Trust the model (

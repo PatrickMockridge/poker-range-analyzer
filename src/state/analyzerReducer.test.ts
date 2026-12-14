@@ -8,6 +8,10 @@ import {
 } from './analyzerReducer';
 
 const initial = (): AnalyzerState => createInitialAnalyzerState();
+const rangeOf = (state: AnalyzerState, seatId: number) =>
+  toHandState(state).seats[seatId]!.startingRange;
+const variantOf = (state: AnalyzerState, seatId: number) =>
+  toHandState(state).seats[seatId]!.variantRange ?? null;
 
 describe('analyzer reducer', () => {
   it('starts with two players, a collapsed setup, and ten-handed starting ranges', () => {
@@ -60,7 +64,7 @@ describe('analyzer reducer', () => {
     });
     expect(state.actions[0]).toMatchObject({
       id: 1,
-      source: 'carry',
+      range: { kind: 'carry' },
       amount: 10,
     });
     expect(state.ui.selectedActionId).toBe(1);
@@ -73,7 +77,7 @@ describe('analyzer reducer', () => {
       kind: 'bet',
       amount: 30,
     });
-    expect(state.actions[1].source).toBe('model');
+    expect(state.actions[1].range).toEqual({ kind: 'model' });
     expect(state.ui.selectedActionId).toBe(2);
     expect(state.ui.selectedSeatId).toBe(1);
   });
@@ -148,7 +152,7 @@ describe('analyzer reducer', () => {
       classIds: [aa],
       weight: 25,
     });
-    expect(painted.seats[1].startingRange[aa]).toBe(25);
+    expect(rangeOf(painted, 1)[aa]).toBe(25);
 
     const weights = new Uint8Array(169);
     weights[aa] = 100;
@@ -157,20 +161,20 @@ describe('analyzer reducer', () => {
       seatId: 0,
       weights,
     });
-    expect(imported.seats[0].startingRange[aa]).toBe(100);
-    expect(imported.seats[0].startingRange[classIdFromRanks(11, 11, false)]).toBe(0);
+    expect(rangeOf(imported, 0)[aa]).toBe(100);
+    expect(rangeOf(imported, 0)[classIdFromRanks(11, 11, false)]).toBe(0);
 
     const preset = analyzerReducer(state, {
-      type: 'APPLY_STARTING_PRESET',
+      type: 'SET_PRIOR_CHART',
       seatId: 0,
-      presetId: 'UTG_open',
+      chartId: 'UTG_open',
     });
-    expect(preset.seats[0].startingRange[aa]).toBe(100);
+    expect(rangeOf(preset, 0)[aa]).toBe(100);
     expect(
       analyzerReducer(state, {
-        type: 'APPLY_STARTING_PRESET',
+        type: 'SET_PRIOR_CHART',
         seatId: 0,
-        presetId: 'nope',
+        chartId: 'nope',
       }),
     ).toBe(state);
   });
@@ -186,10 +190,9 @@ describe('analyzer reducer', () => {
     });
     const actionId = state.actions[0].id;
     state = analyzerReducer(state, {
-      type: 'SET_ACTION_SOURCE',
+      type: 'SET_ACTION_RANGE',
       actionId,
-      source: 'manual',
-      manualRange: new Float32Array(COMBO_COUNT),
+      range: { kind: 'manual', value: { kind: 'holdem', combos: new Float32Array(COMBO_COUNT) } },
     });
     const aa = classIdFromRanks(12, 12, false);
     state = analyzerReducer(state, {
@@ -199,23 +202,26 @@ describe('analyzer reducer', () => {
       weight: 50,
     });
     const action = state.actions[0];
-    expect(action.source).toBe('manual');
+    expect(action.range).toMatchObject({ kind: 'manual', value: { kind: 'holdem' } });
+    const combos =
+      action.range.kind === 'manual' && action.range.value.kind === 'holdem'
+        ? action.range.value.combos
+        : new Float32Array();
     let aaCombos = 0;
     for (let combo = 0; combo < COMBO_COUNT; combo++) {
       if (COMBO_CLASS[combo] === aa) {
-        expect(action.manualRange![combo]).toBe(50);
+        expect(combos[combo]).toBe(50);
         aaCombos++;
       }
     }
     expect(aaCombos).toBe(6);
 
     const model = analyzerReducer(state, {
-      type: 'SET_ACTION_SOURCE',
+      type: 'SET_ACTION_RANGE',
       actionId,
-      source: 'model',
+      range: { kind: 'model' },
     });
-    expect(model.actions[0].source).toBe('model');
-    expect(model.actions[0].manualRange).toBeUndefined();
+    expect(model.actions[0].range).toEqual({ kind: 'model' });
   });
 
   it('edits profiles with normalization and clamps UI values', () => {
@@ -240,6 +246,13 @@ describe('analyzer reducer', () => {
     expect(state.ui.rangeDisplayMode).toBe('share');
     state = analyzerReducer(state, { type: 'SET_COVERAGE_METRIC', metric: 'strong' });
     expect(state.ui.coverageMetric).toBe('strong');
+    expect(analyzerReducer(state, { type: 'SET_COVERAGE_METRIC', metric: 'twoWay' })).toBe(state);
+    state = analyzerReducer(state, { type: 'SET_COVERAGE_METRIC', metric: 'draw' });
+    const omaha = analyzerReducer(state, { type: 'SET_VARIANT', variant: 'omaha-hilo' });
+    expect(omaha.ui.coverageMetric).toBe('strong');
+    expect(
+      analyzerReducer(omaha, { type: 'SET_COVERAGE_METRIC', metric: 'twoWay' }).ui.coverageMetric,
+    ).toBe('twoWay');
   });
 
   it('changes seats, profiles, stacks, blinds, button, and fixed hands', () => {
@@ -299,8 +312,8 @@ describe('variant state', () => {
     expect(state.actions).toHaveLength(0);
     expect(state.board.flop).toHaveLength(0);
     expect(state.seats[0].fixedHand).toBeNull();
-    expect(state.seats[0].variantRange?.entries.length).toBeGreaterThan(0);
-    expect(state.seats[0].variantRange?.variant).toBe('omaha-hilo');
+    expect(variantOf(state, 0)?.entries.length).toBeGreaterThan(0);
+    expect(variantOf(state, 0)?.variant).toBe('omaha-hilo');
     expect(state.loadedExample).toBeNull();
     expect(state.scenarioNonce).toBe(1);
     expect(toHandState(state).variant).toBe('omaha-hilo');
@@ -320,7 +333,7 @@ describe('variant state', () => {
   it('stores variant patterns, ranges, and exact five-card hands', () => {
     let state = initial();
     state = analyzerReducer(state, { type: 'SET_VARIANT', variant: 'five-card-draw' });
-    const base = state.seats[0].variantRange!;
+    const base = variantOf(state, 0)!;
     state = analyzerReducer(state, {
       type: 'SET_VARIANT_RANGE',
       seatId: 0,
@@ -333,13 +346,13 @@ describe('variant state', () => {
         ],
       },
     });
-    expect(state.seats[0].variantRange?.entries).toEqual(
+    expect(variantOf(state, 0)?.entries).toEqual(
       expect.arrayContaining([
         { kind: 'pattern', pattern: 'AAK**', shape: '2,1,1,1', weight: 50 },
         { kind: 'pattern', pattern: 'QQ***', weight: 0 },
       ]),
     );
-    expect(state.seats[0].variantRange?.entries.slice(-2)).toEqual([
+    expect(variantOf(state, 0)?.entries.slice(-2)).toEqual([
       { kind: 'pattern', pattern: 'AAK**', shape: '2,1,1,1', weight: 50 },
       { kind: 'pattern', pattern: 'QQ***', weight: 0 },
     ]);

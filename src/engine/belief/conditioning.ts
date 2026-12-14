@@ -1,5 +1,6 @@
 import { COMBO_COUNT, comboIndexOf, type Card } from '../cards';
 import { visibleBoard } from '../hand/replay';
+import { rangeSourceOf } from '../hand/actionRange';
 import type {
   ActionContext,
   ActionRecord,
@@ -8,7 +9,7 @@ import type {
   Replay,
   Street,
 } from '../hand/types';
-import { presetRange } from '../presets';
+import { deriveChartPrior } from '../range/priorModel';
 import { UsedCards } from '../sampling';
 import { BUCKET, type Bucket } from './buckets';
 import {
@@ -255,33 +256,43 @@ export function conditionHand(options: ConditioningOptions): ConditioningResult 
     let posterior = prior;
     let likelihood: Float32Array | null = null;
     const nodeWarnings: string[] = [];
-    let source: RangeSource | 'starting' = action.source;
+    let source: RangeSource | 'starting' = rangeSourceOf(action.range);
 
     if (seat.fixedHand) {
       source = 'carry';
       nodeWarnings.push('Known hand; the observed action does not change it');
-    } else if (action.source === 'preset' && action.presetId) {
+    } else if (action.range.kind === 'chart') {
       try {
-        const preset = presetRange(action.presetId);
+        const derived = deriveChartPrior(
+          {
+            variant: 'holdem',
+            position: 'BTN',
+            action: 'open',
+            stackBb: seat.stack / Math.max(1, hand.bigBlind),
+          },
+          action.range.presetId,
+        );
+        if (!('weights' in derived)) throw new Error('Unknown preset');
         posterior = classWeightsToComboWeights(
-          preset,
+          derived.weights,
           deadFor(hand, visibleBoard(hand.board, action.street)),
         );
       } catch {
         source = 'carry';
         nodeWarnings.push('Unknown preset; range carried');
       }
-    } else if (action.source === 'manual' && action.manualRange) {
-      if (action.manualRange.length === COMBO_COUNT) {
-        posterior = filterDead(
-          action.manualRange,
-          deadFor(hand, visibleBoard(hand.board, action.street)),
-        );
+    } else if (action.range.kind === 'manual' && action.range.value.kind === 'holdem') {
+      const manual = action.range.value.combos;
+      if (manual.length === COMBO_COUNT) {
+        posterior = filterDead(manual, deadFor(hand, visibleBoard(hand.board, action.street)));
       } else {
         source = 'carry';
         nodeWarnings.push('Manual range has the wrong length; range carried');
       }
-    } else if (action.source === 'model') {
+    } else if (action.range.kind === 'manual') {
+      source = 'carry';
+      nodeWarnings.push("Variant manual range in a Hold'em hand; range carried");
+    } else if (action.range.kind === 'model') {
       const profile = profiles.get(seat.profileId) ?? defaultProfile();
       const choice = observedChoiceOf(action, context);
       const opponentBeliefs: Float32Array[] = [];

@@ -58,10 +58,10 @@ describe('control: sim.toolbar.history', () => {
   });
 });
 
-describe('control: sim.toolbar.next', () => {
+describe('control: sim.next-hand', () => {
   it('is disabled without a result and dispatches nothing', () => {
     const props = renderToolbar();
-    const next = control('sim.toolbar.next');
+    const next = control('sim.next-hand');
     expect(next).toBeDisabled();
     fireEvent.click(next);
     expect(props.dispatch).not.toHaveBeenCalled();
@@ -70,17 +70,17 @@ describe('control: sim.toolbar.next', () => {
   it('is enabled after the hand settles', () => {
     const settled = settleSession(simSession());
     const props = renderToolbar(settled);
-    const next = control('sim.toolbar.next');
+    const next = control('sim.next-hand');
     expect(next).toBeEnabled();
     fireEvent.click(next);
     expect(props.dispatch).toHaveBeenCalledWith({ type: 'NEXT_HAND' });
   });
 });
 
-describe('control: sim.toolbar.new-session', () => {
+describe('control: sim.setup.toggle (toolbar)', () => {
   it('opens the setup panel', () => {
     const props = renderToolbar();
-    fireEvent.click(control('sim.toolbar.new-session'));
+    fireEvent.click(control('sim.setup.toggle'));
     expect(props.onOpenSetup).toHaveBeenCalledTimes(1);
   });
 });

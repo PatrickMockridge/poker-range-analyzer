@@ -8,8 +8,8 @@ import { CardView } from '../CardView';
  * conversion; Next hand requires the result (`S-BUTTON`); New session opens setup.
  *
  * @spec U-CONTROL, U-OUTPUT, U-DISPATCH, S-CHIPS, S-BUTTON, L-REVEAL
- * @control sim.result.review-hidden, sim.result.review-revealed, sim.result.next,
- * sim.result.new-session, sim.result.heading, sim.result.net, sim.result.pots,
+ * @control sim.result.review-hidden, sim.result.review-revealed, sim.next-hand,
+ * sim.result.heading, sim.result.net, sim.result.pots,
  * sim.result.showdown, sim.result.footer
  */
 export function SimResultPanel({
@@ -60,7 +60,7 @@ export function SimResultPanel({
           <button
             type="button"
             className="button primary small"
-            data-control-id="sim.result.next"
+            data-control-id="sim.next-hand"
             onClick={onNext}
           >
             Next hand
@@ -68,7 +68,7 @@ export function SimResultPanel({
           <button
             type="button"
             className="button ghost small"
-            data-control-id="sim.result.new-session"
+            data-control-id="sim.setup.toggle"
             onClick={onNewSession}
           >
             New session

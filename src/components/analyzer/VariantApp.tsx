@@ -15,16 +15,14 @@ import type { DrawComposition } from '../../engine/belief/conditioningDraw';
 import { defaultProfile } from '../../engine/belief/policy';
 import type { Card } from '../../engine/cards';
 import { nextActorContext, replayHand } from '../../engine/hand/replay';
-import { UsedCards } from '../../engine/sampling';
-import { drawCoverage } from '../../engine/coverage/draw';
-import { omahaCoverage } from '../../engine/coverage/omaha';
 import type { CoverageResult } from '../../engine/coverage/types';
-import { variantPresetAsRange, variantPresetById } from '../../engine/variant/presets';
+import { variantPresetById } from '../../engine/variant/presets';
 import { variantSpec } from '../../engine/variant/registry';
 import type { SparseBelief } from '../../engine/variant/types';
 import { useEquityWorker } from '../../hooks/useEquityWorker';
 import type { AnalyzerAction, AnalyzerState } from '../../state/analyzerReducer';
 import { toHandState } from '../../state/analyzerReducer';
+import { selectCoverageLabel, selectCoverageNode } from '../../state/analyzerSelectors';
 import type { VariantEquityResult } from '../../engine/equity/variantEquity';
 import { HandSetupPanel } from './HandSetupPanel';
 import { HeroHandPicker } from '../HeroHandPicker';
@@ -227,62 +225,93 @@ export function VariantApp({
         variant: state.variant,
         betting: state.betting,
         fixedLimit: state.fixedLimit,
-        actions: state.actions.map((action) => ({
+        actions: state.actions.map(({ range, ...action }) => ({
           ...action,
-          manualRange: action.manualRange ? Array.from(action.manualRange) : null,
+          range:
+            range.kind === 'manual' && range.value.kind === 'holdem'
+              ? {
+                  kind: 'manual',
+                  value: { kind: 'holdem', combos: Array.from(range.value.combos) },
+                }
+              : range,
         })),
         board: state.board,
-        seats: state.seats.map((seat) => ({
-          range: seat.startingRange,
-          variantRange: seat.variantRange,
-          fixed: seat.fixedHand,
-          revealed: seat.revealedHand,
+        seats: hand.seats.map((seat, index) => ({
+          range: Array.from(seat.startingRange),
+          variantRange: seat.variantRange ?? null,
+          prior: state.seats[index]?.prior,
+          fixed: state.seats[index]?.fixedHand,
+          revealed: state.seats[index]?.revealedHand,
           profile: seat.profileId,
           stack: seat.stack,
         })),
         trust: state.trust,
         profiles: state.profiles,
       }),
-    [state],
+    [state, hand],
   );
 
   const selectedSeat = state.seats[state.ui.selectedSeatId];
   const timelines = omahaConditioning?.seats ?? drawConditioning?.seats ?? [];
   const timeline = timelines.find((entry) => entry.seatId === state.ui.selectedSeatId) ?? null;
 
+  const selectedCoverageNode = selectCoverageNode<VariantBeliefNode | DrawBeliefNode>(
+    state,
+    timeline,
+  );
+  const coverageBelief =
+    selectedCoverageNode?.posterior ?? (selectedSeat ? (beliefs[selectedSeat.id] ?? null) : null);
+  const coverageRangeLabel = selectCoverageLabel<VariantBeliefNode | DrawBeliefNode>(
+    state,
+    timeline,
+    selectedSeat?.label ?? 'Seat',
+  );
+
   const coverageRun = coverageWorker.runCoverage;
-  const coverageCancel = coverageWorker.cancel;
-  const [coverageFallback, setCoverageFallback] = useState<CoverageResult | null>(null);
-  const coverageWorkerResult = coverageWorker.state.result as CoverageResult | null;
   const coverageSignature = useMemo(() => {
-    if (!selectedSeat || state.ui.tab !== 'coverage') return '';
-    const belief = beliefs[selectedSeat.id];
+    if (!selectedSeat || state.ui.tab !== 'coverage' || !coverageBelief) return '';
     return JSON.stringify({
       variant: state.variant,
       nonce: state.scenarioNonce,
       board,
-      comboIds: belief ? Array.from(belief.comboIds) : [],
-      weights: belief ? Array.from(belief.weights) : [],
+      comboIds: Array.from(coverageBelief.comboIds),
+      weights: Array.from(coverageBelief.weights),
       dead: [...used],
+      self: selectedSeat.fixedHand ?? [],
+      action: selectedCoverageNode?.actionId ?? null,
     });
-  }, [selectedSeat, state.ui.tab, state.variant, state.scenarioNonce, board, beliefs, used]);
+  }, [
+    selectedSeat,
+    state.ui.tab,
+    state.variant,
+    state.scenarioNonce,
+    board,
+    coverageBelief,
+    used,
+    selectedCoverageNode,
+  ]);
   const coverageKeyRef = useRef('');
   useEffect(() => {
-    if (!selectedSeat || state.ui.tab !== 'coverage' || coverageSignature === '') return;
+    if (
+      !selectedSeat ||
+      state.ui.tab !== 'coverage' ||
+      coverageSignature === '' ||
+      !coverageBelief
+    ) {
+      return;
+    }
     if (coverageKeyRef.current === coverageSignature) return;
-    const belief = beliefs[selectedSeat.id];
-    if (!belief) return;
     coverageKeyRef.current = coverageSignature;
-    setCoverageFallback(null);
     coverageRun(
       {
         variant: state.variant,
         board,
         dead: [...used],
+        selfCards: selectedSeat.fixedHand ?? [],
         sparse: {
-          comboIds: Array.from(belief.comboIds),
-          weights: Array.from(belief.weights),
-          holeSize: belief.holeSize,
+          comboIds: Array.from(coverageBelief.comboIds),
+          weights: Array.from(coverageBelief.weights),
+          holeSize: coverageBelief.holeSize,
         },
         sampleLimit: 2000,
         trials: 1,
@@ -294,64 +323,20 @@ export function VariantApp({
     selectedSeat,
     state.ui.tab,
     state.variant,
-    state.scenarioNonce,
     board,
     used,
-    beliefs,
+    coverageBelief,
     coverageSignature,
     coverageRun,
   ]);
-  // The fallback keeps the Coverage tab usable when a worker is slow or unavailable. It runs
-  // after a short grace period and uses a smaller deterministic sample.
-  useEffect(() => {
-    if (state.ui.tab !== 'coverage' || !selectedSeat) return;
-    if (coverageFallback || coverageWorkerResult) return;
-    if (coverageWorker.state.status !== 'running') return;
-    const belief = beliefs[selectedSeat.id];
-    if (!belief) return;
-    const beliefCopy = {
-      holeSize: belief.holeSize,
-      comboIds: belief.comboIds.slice(),
-      weights: belief.weights.slice(),
-    };
-    const boardCopy = board.slice();
-    const dead = new UsedCards();
-    for (const card of used) dead.add(card);
-    const timer = window.setTimeout(() => {
-      setCoverageFallback(
-        state.variant === 'omaha-hilo'
-          ? omahaCoverage(beliefCopy, boardCopy, dead, 500)
-          : drawCoverage(beliefCopy, dead, 500),
-      );
-      coverageCancel();
-    }, 2500);
-    return () => window.clearTimeout(timer);
-  }, [
-    state.ui.tab,
-    selectedSeat,
-    beliefs,
-    board,
-    used,
-    state.variant,
-    coverageFallback,
-    coverageWorkerResult,
-    coverageWorker.state.status,
-    coverageCancel,
-  ]);
-  const coverageResult = coverageWorkerResult ?? coverageFallback;
-  const coverageStatus = coverageResult ? ('done' as const) : coverageWorker.state.status;
-  const coverageProgress =
-    coverageResult || !coverageWorker.state.progress
-      ? null
-      : {
-          done: coverageWorker.state.progress.done,
-          total: coverageWorker.state.progress.total,
-        };
-  const coverageError = coverageResult ? null : (coverageWorker.state.error?.message ?? null);
-  const cancelCoverage = (): void => {
-    setCoverageFallback(null);
-    coverageCancel();
-  };
+  const coverageResult = coverageWorker.state.result as CoverageResult | null;
+  const coverageProgress = coverageWorker.state.progress
+    ? {
+        done: coverageWorker.state.progress.done,
+        total: coverageWorker.state.progress.total,
+      }
+    : null;
+  const coverageError = coverageWorker.state.error?.message ?? null;
   const node: VariantBeliefNode | DrawBeliefNode | null = timeline
     ? state.ui.selectedActionId === null
       ? (timeline.nodes[0] ?? null)
@@ -373,8 +358,7 @@ export function VariantApp({
       kind: added.kind,
       amount: added.amount,
       raiseTo: added.raiseTo,
-      source: added.source,
-      presetId: added.presetId,
+      range: added.range,
       draw: added.draw,
     });
     const seatLabel = state.seats[added.seatId]?.label ?? `Seat ${added.seatId}`;
@@ -498,33 +482,23 @@ export function VariantApp({
               onApplyStartingPreset={(seatId, presetId) => {
                 const preset = variantPresetById(presetId);
                 if (preset) {
-                  dispatch({
-                    type: 'SET_VARIANT_RANGE',
-                    seatId,
-                    range: variantPresetAsRange(preset),
-                    presetId,
-                  });
+                  dispatch({ type: 'SET_PRIOR_CHART', seatId, chartId: presetId });
                 }
               }}
-              onSetSource={(actionId, source, presetId) =>
-                dispatch({ type: 'SET_ACTION_SOURCE', actionId, source, presetId })
+              onSetRange={(actionId, range) =>
+                dispatch({ type: 'SET_ACTION_RANGE', actionId, range })
               }
-              onSetManualRange={(actionId, range) =>
-                dispatch({ type: 'SET_ACTION_MANUAL_VARIANT_RANGE', actionId, range })
-              }
-              onPriorKind={(seatId, kind) => dispatch({ type: 'SET_PRIOR_KIND', seatId, kind })}
+              onPriorKind={(seatId, basis) => dispatch({ type: 'SET_PRIOR_BASIS', seatId, basis })}
               onPriorRole={(seatId, role, vs) =>
                 dispatch({ type: 'SET_PRIOR_ROLE', seatId, action: role, vs })
               }
               coverage={coverageResult}
-              coverageStatus={coverageStatus}
+              coverageRangeLabel={coverageRangeLabel}
+              coverageStatus={coverageWorker.state.status}
               coverageProgress={coverageProgress}
               coverageError={coverageError}
               onCoverageMetric={(metric) => dispatch({ type: 'SET_COVERAGE_METRIC', metric })}
-              onCoverageCancel={cancelCoverage}
-              onProfileChange={(seatId, profileId) =>
-                dispatch({ type: 'SET_PROFILE', seatId, profileId })
-              }
+              onCoverageCancel={coverageWorker.cancel}
               onProfileField={(profileId, bucket, field, value) =>
                 dispatch({ type: 'SET_PROFILE_FIELD', profileId, bucket, field, value })
               }

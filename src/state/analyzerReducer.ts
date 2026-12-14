@@ -3,16 +3,14 @@ import { DEFAULT_PROFILES, normalizeProfile, type PolicyProfile } from '../engin
 import { COMBO_CLASS, COMBO_COUNT, type Card } from '../engine/cards';
 import { assignPositions } from '../engine/hand/positions';
 import type { Position } from '../engine/hand/types';
-import { parseRange } from '../engine/notation';
-import { presetRange } from '../engine/presets';
-import { cloneRange, setClass } from '../engine/range';
+import { cloneRange, emptyRange, setClass } from '../engine/range';
 import type { RangeWeights } from '../engine/range';
 import type {
   ActionKind,
+  ActionRangeState,
   ActionRecord,
   BoardState,
   HandState,
-  RangeSource,
   Street,
 } from '../engine/hand/types';
 import { variantSpec } from '../engine/variant/registry';
@@ -22,8 +20,14 @@ import type {
   VariantId,
   VariantRange,
 } from '../engine/variant/types';
-import { chartPresetIdFor, defaultPriorFor, type PriorSpec } from './prior';
-import { DEFAULT_NEW_SEAT_RANGE, resolveSeatPrior } from './rangeDefaults';
+import {
+  chartPresetIdFor,
+  defaultPriorFor,
+  isChartIdFor,
+  type PriorBasis,
+  type PriorState,
+} from './prior';
+import { resolvePriorRange } from './rangeDefaults';
 
 export type AnalyzerTab =
   'range' | 'composition' | 'policy' | 'equity' | 'ev' | 'pots' | 'coverage';
@@ -32,16 +36,22 @@ export type Precision = 'fast' | 'standard' | 'precise';
 export type RangeDisplayMode = 'frequency' | 'share';
 export type CoverageMetric = 'improve' | 'strong' | 'pairPlus' | 'draw' | 'twoWay' | 'lowMade';
 
+const COVERAGE_METRICS: Record<VariantId, readonly CoverageMetric[]> = {
+  holdem: ['improve', 'strong', 'pairPlus', 'draw'],
+  'omaha-hilo': ['strong', 'pairPlus', 'twoWay', 'lowMade', 'draw'],
+  'five-card-draw': ['improve', 'strong', 'pairPlus', 'draw'],
+};
+
+function defaultCoverageMetric(variant: VariantId): CoverageMetric {
+  return COVERAGE_METRICS[variant][0]!;
+}
+
 export interface AnalyzerSeatState {
   id: number;
   label: string;
   stack: number;
-  /** Where the starting range came from; resolved weights are stored below. */
-  prior: PriorSpec;
-  /** Hold'em 169-class starting range. */
-  startingRange: RangeWeights;
-  /** Omaha/draw class/combo starting range. */
-  variantRange: VariantRange | null;
+  /** The single canonical prior state; weights are derived by selectors. */
+  prior: PriorState;
   profileId: string;
   fixedHand: Card[] | null;
   /** Display-only cards revealed in a simulated-hand review; never a belief pin. */
@@ -93,12 +103,7 @@ export type AnalyzerAction =
   | { type: 'SET_STACK'; seatId: number; stack: number }
   | { type: 'SET_HERO_HAND'; hand: Card[] | null }
   | { type: 'SET_SEAT_HAND'; seatId: number; hand: Card[] | null }
-  | { type: 'SET_VARIANT_RANGE'; seatId: number; range: VariantRange; presetId?: string }
-  | {
-      type: 'SET_ACTION_MANUAL_VARIANT_RANGE';
-      actionId: number;
-      range: VariantRange | undefined;
-    }
+  | { type: 'SET_VARIANT_RANGE'; seatId: number; range: VariantRange }
   | { type: 'SET_BLIND'; field: 'smallBlind' | 'bigBlind' | 'ante'; value: number }
   | { type: 'SET_BUTTON'; seatId: number }
   | { type: 'SET_BOARD'; board: BoardState }
@@ -112,27 +117,17 @@ export type AnalyzerAction =
       kind: ActionKind;
       amount?: number;
       raiseTo?: number;
-      source?: RangeSource;
-      presetId?: string;
-      manualRange?: Float32Array;
-      manualVariantRange?: VariantRange;
+      range?: ActionRangeState;
       draw?: ActionRecord['draw'];
     }
   | { type: 'TRUNCATE_FROM'; actionId: number }
   | { type: 'UNDO_ACTION' }
-  | {
-      type: 'SET_ACTION_SOURCE';
-      actionId: number;
-      source: RangeSource;
-      presetId?: string;
-      manualRange?: Float32Array;
-      manualVariantRange?: VariantRange;
-    }
+  | { type: 'SET_ACTION_RANGE'; actionId: number; range: ActionRangeState }
   | { type: 'PAINT_MANUAL'; actionId: number; classIds: number[]; weight: number }
   | { type: 'PAINT_STARTING'; seatId: number; classIds: number[]; weight: number }
   | { type: 'SET_STARTING_RANGE'; seatId: number; weights: RangeWeights }
-  | { type: 'APPLY_STARTING_PRESET'; seatId: number; presetId: string }
-  | { type: 'SET_PRIOR_KIND'; seatId: number; kind: 'computed' | 'chart' | 'manual' }
+  | { type: 'SET_PRIOR_BASIS'; seatId: number; basis: Exclude<PriorBasis, 'scenario'> }
+  | { type: 'SET_PRIOR_CHART'; seatId: number; chartId: string }
   | {
       type: 'SET_PRIOR_ROLE';
       seatId: number;
@@ -167,14 +162,12 @@ function defaultProfiles(): Record<string, PolicyProfile> {
   return Object.fromEntries(DEFAULT_PROFILES) as Record<string, PolicyProfile>;
 }
 
-function newSeat(id: number): AnalyzerSeatState {
+function newSeat(id: number, variant: VariantId, position: Position): AnalyzerSeatState {
   return {
     id,
     label: id === 0 ? 'You' : `Opponent ${id}`,
     stack: 1000,
-    prior: { kind: 'computed', action: 'open' },
-    startingRange: parseRange(DEFAULT_NEW_SEAT_RANGE).weights,
-    variantRange: null,
+    prior: defaultPriorFor(variant, position),
     profileId: 'balanced',
     fixedHand: null,
     revealedHand: null,
@@ -190,27 +183,21 @@ function positionsFor(seatCount: number, buttonSeatId: number): Position[] {
   }
 }
 
-function resolveSeats(
-  seats: AnalyzerSeatState[],
-  variant: VariantId,
-  buttonSeatId: number,
-  bigBlind: number,
-): AnalyzerSeatState[] {
-  const positions = positionsFor(seats.length, buttonSeatId);
-  return seats.map((seat, index) => {
-    const resolved = resolveSeatPrior({
-      variant,
-      seat,
-      position: positions[index]!,
-      bigBlind,
-      players: seats.length,
-    });
-    return {
-      ...seat,
-      startingRange: resolved.startingRange,
-      variantRange: resolved.variantRange,
-    };
-  });
+function cloneActionRange(range: ActionRangeState): ActionRangeState {
+  if (range.kind !== 'manual') return range;
+  if (range.value.kind === 'holdem') {
+    return { kind: 'manual', value: { kind: 'holdem', combos: range.value.combos.slice() } };
+  }
+  return {
+    kind: 'manual',
+    value: {
+      kind: range.value.kind,
+      range: {
+        variant: range.value.range.variant,
+        entries: range.value.range.entries.map((entry) => ({ ...entry })),
+      },
+    },
+  };
 }
 
 function defaultFixedLimit(bigBlind: number): FixedLimitConfig {
@@ -234,35 +221,16 @@ function relabel(seats: AnalyzerSeatState[]): AnalyzerSeatState[] {
  * @spec L-REDUCE, L-DET
  */
 export function createInitialAnalyzerState(): AnalyzerState {
+  const positions = positionsFor(2, 0);
   const seats: AnalyzerSeatState[] = relabel([
-    {
-      id: 0,
-      label: 'You',
-      stack: 1000,
-      prior: { kind: 'computed', action: 'open' },
-      startingRange: presetRange('BTN_open'),
-      variantRange: null,
-      profileId: 'balanced',
-      fixedHand: null,
-      revealedHand: null,
-    },
-    {
-      id: 1,
-      label: 'Opponent 1',
-      stack: 1000,
-      prior: { kind: 'computed', action: 'defend', vs: 'BTN' },
-      startingRange: presetRange('BB_defend_vs_BTN'),
-      variantRange: null,
-      profileId: 'balanced',
-      fixedHand: null,
-      revealedHand: null,
-    },
+    newSeat(0, 'holdem', positions[0]!),
+    newSeat(1, 'holdem', positions[1]!),
   ]);
   return {
     variant: 'holdem',
     betting: 'no-limit',
     fixedLimit: defaultFixedLimit(20),
-    seats: resolveSeats(seats, 'holdem', 0, 20),
+    seats,
     buttonSeatId: 0,
     smallBlind: 10,
     bigBlind: 20,
@@ -298,19 +266,29 @@ export function createInitialAnalyzerState(): AnalyzerState {
  * @spec L-PROJ
  */
 export function toHandState(state: AnalyzerState): HandState {
+  const positions = positionsFor(state.seats.length, state.buttonSeatId);
   return {
     variant: state.variant,
     betting: state.betting,
     fixedLimit: state.fixedLimit,
-    seats: state.seats.map((seat) => ({
-      id: seat.id,
-      label: seat.label,
-      stack: seat.stack,
-      startingRange: seat.startingRange,
-      variantRange: seat.variantRange ?? undefined,
-      profileId: seat.profileId,
-      fixedHand: seat.fixedHand ?? undefined,
-    })),
+    seats: state.seats.map((seat, index) => {
+      const range = resolvePriorRange({
+        variant: state.variant,
+        prior: seat.prior,
+        position: positions[index]!,
+        stack: seat.stack,
+        bigBlind: state.bigBlind,
+      });
+      return {
+        id: seat.id,
+        label: seat.label,
+        stack: seat.stack,
+        startingRange: range.variant === 'holdem' ? range.weights : emptyRange(),
+        variantRange: range.variant === 'holdem' ? undefined : range.range,
+        profileId: seat.profileId,
+        fixedHand: seat.fixedHand ?? undefined,
+      };
+    }),
     buttonSeatId: state.buttonSeatId,
     smallBlind: state.smallBlind,
     bigBlind: state.bigBlind,
@@ -393,17 +371,16 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
       const positions = positionsFor(seatsForVariant.length, buttonSeatId);
       const resetSeats = seatsForVariant.map((seat, index) => ({
         ...seat,
-        prior: defaultPriorFor(positions[index]!),
+        prior: defaultPriorFor(action.variant, positions[index]!),
         fixedHand: null,
         revealedHand: null,
       }));
-      const seats = resolveSeats(resetSeats, action.variant, buttonSeatId, state.bigBlind);
       return {
         ...state,
         variant: action.variant,
         betting: spec.defaultStructure,
         fixedLimit: defaultFixedLimit(state.bigBlind),
-        seats,
+        seats: resetSeats,
         buttonSeatId,
         board: { flop: [], turn: null, river: null },
         actions: [],
@@ -414,6 +391,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
           selectedActionId: null,
           tab: 'range',
           gridMode: 'posterior',
+          coverageMetric: defaultCoverageMetric(action.variant),
         },
         setupOpen: true,
         loadedExample: null,
@@ -439,14 +417,16 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
     }
     case 'ADD_SEAT': {
       if (state.seats.length >= variantSpec(state.variant).maxPlayers) return state;
-      const seats = relabel([...state.seats, newSeat(state.seats.length)]);
+      const seats = relabel([...state.seats, newSeat(state.seats.length, state.variant, 'BTN')]);
       const positions = positionsFor(seats.length, state.buttonSeatId);
       const last = seats.length - 1;
-      seats[last] = { ...seats[last]!, prior: defaultPriorFor(positions[last]!) };
-      const resolved = resolveSeats(seats, state.variant, state.buttonSeatId, state.bigBlind);
+      seats[last] = {
+        ...seats[last]!,
+        prior: defaultPriorFor(state.variant, positions[last]!),
+      };
       return {
         ...state,
-        seats: resolved,
+        seats,
         ui: { ...state.ui, selectedSeatId: last, selectedActionId: null },
       };
     }
@@ -456,7 +436,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
       const buttonSeatId = Math.min(state.buttonSeatId, seats.length - 1);
       return {
         ...state,
-        seats: resolveSeats(seats, state.variant, buttonSeatId, state.bigBlind),
+        seats,
         actions: [],
         nextActionId: state.nextActionId,
         buttonSeatId,
@@ -470,19 +450,10 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
     case 'SET_STACK': {
       if (!state.seats[action.seatId]) return state;
       const seats = state.seats.slice();
-      const updated = {
+      seats[action.seatId] = {
         ...seats[action.seatId]!,
         stack: Math.max(0, Math.floor(action.stack) || 0),
       };
-      const positions = positionsFor(seats.length, state.buttonSeatId);
-      const resolved = resolveSeatPrior({
-        variant: state.variant,
-        seat: updated,
-        position: positions[action.seatId]!,
-        bigBlind: state.bigBlind,
-        players: seats.length,
-      });
-      seats[action.seatId] = { ...updated, ...resolved };
       return { ...state, seats };
     }
     case 'SET_HERO_HAND': {
@@ -508,46 +479,33 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
     case 'SET_VARIANT_RANGE': {
       const seats = state.seats.slice();
       const seat = seats[action.seatId];
-      if (!seat || action.range.variant !== state.variant) return state;
+      if (!seat || state.variant === 'holdem' || action.range.variant !== state.variant) {
+        return state;
+      }
+      const range: VariantRange = {
+        variant: action.range.variant,
+        entries: action.range.entries.map((entry) => ({ ...entry })),
+      };
       seats[action.seatId] = {
         ...seat,
-        prior: action.presetId ? { kind: 'chart', presetId: action.presetId } : { kind: 'manual' },
-        variantRange: {
-          variant: action.range.variant,
-          entries: action.range.entries.map((entry) => ({ ...entry })),
+        prior: {
+          ...seat.prior,
+          basis: 'manual',
+          weights: { variant: state.variant, range },
         },
       };
       return { ...state, seats };
-    }
-    case 'SET_ACTION_MANUAL_VARIANT_RANGE': {
-      const actions = state.actions.slice();
-      const index = actions.findIndex((entry) => entry.id === action.actionId);
-      if (index < 0) return state;
-      actions[index] = {
-        ...actions[index],
-        source: action.range ? 'manual' : 'carry',
-        manualVariantRange: action.range,
-      };
-      return { ...state, actions };
     }
     case 'SET_BLIND': {
       const value = Math.max(0, Math.floor(action.value) || 0);
       if (action.field !== 'ante' && value <= 0) return state;
       const next = { ...state, [action.field]: value };
       if (action.field === 'bigBlind') next.fixedLimit = defaultFixedLimit(value);
-      const bigBlind = action.field === 'bigBlind' ? value : state.bigBlind;
-      return {
-        ...next,
-        seats: resolveSeats(state.seats, state.variant, state.buttonSeatId, bigBlind),
-      };
+      return next;
     }
     case 'SET_BUTTON':
       return action.seatId >= 0 && action.seatId < state.seats.length
-        ? {
-            ...state,
-            buttonSeatId: action.seatId,
-            seats: resolveSeats(state.seats, state.variant, action.seatId, state.bigBlind),
-          }
+        ? { ...state, buttonSeatId: action.seatId }
         : state;
     case 'SET_BOARD':
       return boardIsWellFormed(action.board) ? { ...state, board: action.board } : state;
@@ -570,6 +528,11 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
       return { ...state, board: { flop: [], turn: null, river: null } };
     case 'ADD_ACTION': {
       if (!state.seats[action.seatId]) return state;
+      const range: ActionRangeState =
+        action.range ??
+        (action.street === 'preflop' || action.street === 'predraw' || action.kind === 'draw'
+          ? { kind: 'carry' }
+          : { kind: 'model' });
       const actionRecord: ActionRecord = {
         id: state.nextActionId,
         street: action.street,
@@ -577,14 +540,7 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
         kind: action.kind,
         amount: action.amount ?? 0,
         raiseTo: action.raiseTo,
-        source:
-          action.source ??
-          (action.street === 'preflop' || action.street === 'predraw' || action.kind === 'draw'
-            ? 'carry'
-            : 'model'),
-        presetId: action.presetId,
-        manualRange: action.manualRange,
-        manualVariantRange: action.manualVariantRange,
+        range: cloneActionRange(range),
         draw: action.draw,
       };
       return {
@@ -625,129 +581,131 @@ export function analyzerReducer(state: AnalyzerState, action: AnalyzerAction): A
         },
       };
     }
-    case 'SET_ACTION_SOURCE': {
+    case 'SET_ACTION_RANGE': {
       const actions = state.actions.slice();
       const index = actions.findIndex((entry) => entry.id === action.actionId);
       if (index < 0) return state;
-      actions[index] = {
-        ...actions[index],
-        source: action.source,
-        presetId: action.presetId,
-        manualRange:
-          action.source === 'manual'
-            ? (action.manualRange ?? actions[index].manualRange)
-            : undefined,
-        manualVariantRange:
-          action.source === 'manual'
-            ? (action.manualVariantRange ?? actions[index].manualVariantRange)
-            : undefined,
-      };
+      actions[index] = { ...actions[index], range: cloneActionRange(action.range) };
       return { ...state, actions };
     }
     case 'PAINT_MANUAL': {
       const actions = state.actions.slice();
       const index = actions.findIndex((entry) => entry.id === action.actionId);
       if (index < 0) return state;
+      const current = actions[index].range;
       const weights =
-        actions[index].manualRange && actions[index].manualRange.length === COMBO_COUNT
-          ? actions[index].manualRange.slice()
+        current.kind === 'manual' &&
+        current.value.kind === 'holdem' &&
+        current.value.combos.length === COMBO_COUNT
+          ? current.value.combos.slice()
           : new Float32Array(COMBO_COUNT);
       for (const classId of action.classIds) {
         for (let combo = 0; combo < COMBO_COUNT; combo++) {
           if (COMBO_CLASS[combo] === classId) weights[combo] = action.weight;
         }
       }
-      actions[index] = { ...actions[index], source: 'manual', manualRange: weights };
+      actions[index] = {
+        ...actions[index],
+        range: { kind: 'manual', value: { kind: 'holdem', combos: weights } },
+      };
       return { ...state, actions };
     }
     case 'PAINT_STARTING': {
       const seats = state.seats.slice();
       const seat = seats[action.seatId];
-      if (!seat) return state;
-      const weights = cloneRange(seat.startingRange);
+      if (!seat || state.variant !== 'holdem') return state;
+      const positions = positionsFor(seats.length, state.buttonSeatId);
+      const current = resolvePriorRange({
+        variant: state.variant,
+        prior: seat.prior,
+        position: positions[action.seatId]!,
+        stack: seat.stack,
+        bigBlind: state.bigBlind,
+      });
+      const weights = cloneRange(current.variant === 'holdem' ? current.weights : emptyRange());
       for (const classId of action.classIds) setClass(weights, classId, action.weight);
       seats[action.seatId] = {
         ...seat,
-        prior: { kind: 'manual' },
-        startingRange: weights,
+        prior: {
+          ...seat.prior,
+          basis: 'manual',
+          weights: { variant: 'holdem', weights },
+        },
       };
       return { ...state, seats };
     }
     case 'SET_STARTING_RANGE': {
       const seats = state.seats.slice();
       const seat = seats[action.seatId];
-      if (!seat) return state;
+      if (!seat || state.variant !== 'holdem') return state;
       seats[action.seatId] = {
         ...seat,
-        prior: { kind: 'manual' },
-        startingRange: new Uint8Array(action.weights),
+        prior: {
+          ...seat.prior,
+          basis: 'manual',
+          weights: { variant: 'holdem', weights: new Uint8Array(action.weights) },
+        },
       };
       return { ...state, seats };
     }
-    case 'APPLY_STARTING_PRESET': {
+    case 'SET_PRIOR_BASIS': {
       const seats = state.seats.slice();
       const seat = seats[action.seatId];
-      if (!seat) return state;
-      try {
-        seats[action.seatId] = {
-          ...seat,
-          prior: { kind: 'chart', presetId: action.presetId },
-          startingRange: presetRange(action.presetId),
-        };
-      } catch {
-        return state;
-      }
-      return { ...state, seats };
-    }
-    case 'SET_PRIOR_KIND': {
-      const seats = state.seats.slice();
-      const seat = seats[action.seatId];
-      if (!seat) return state;
+      if (!seat || seat.prior.basis === action.basis) return state;
       const positions = positionsFor(seats.length, state.buttonSeatId);
       const position = positions[action.seatId]!;
-      const prior: PriorSpec =
-        action.kind === 'manual'
-          ? { kind: 'manual' }
-          : action.kind === 'chart'
-            ? { kind: 'chart', presetId: chartPresetIdFor(state.variant, position) }
-            : seat.prior.kind === 'computed'
-              ? seat.prior
-              : defaultPriorFor(position);
-      const updated = { ...seat, prior };
-      const resolved = resolveSeatPrior({
-        variant: state.variant,
-        seat: updated,
-        position,
-        bigBlind: state.bigBlind,
-        players: seats.length,
-      });
-      seats[action.seatId] = { ...updated, ...resolved };
+      let weights = seat.prior.weights;
+      if (action.basis === 'manual' && !weights) {
+        weights = resolvePriorRange({
+          variant: state.variant,
+          prior: seat.prior,
+          position,
+          stack: seat.stack,
+          bigBlind: state.bigBlind,
+        });
+      }
+      const chartId =
+        action.basis === 'chart' && !seat.prior.chartId
+          ? chartPresetIdFor(state.variant, position)
+          : seat.prior.chartId;
+      seats[action.seatId] = {
+        ...seat,
+        prior: { ...seat.prior, basis: action.basis, chartId, weights },
+      };
+      return { ...state, seats };
+    }
+    case 'SET_PRIOR_CHART': {
+      const seats = state.seats.slice();
+      const seat = seats[action.seatId];
+      if (!seat || !isChartIdFor(state.variant, action.chartId)) return state;
+      seats[action.seatId] = {
+        ...seat,
+        prior: { ...seat.prior, basis: 'chart', chartId: action.chartId },
+      };
       return { ...state, seats };
     }
     case 'SET_PRIOR_ROLE': {
       const seats = state.seats.slice();
       const seat = seats[action.seatId];
       if (!seat) return state;
-      const positions = positionsFor(seats.length, state.buttonSeatId);
-      const position = positions[action.seatId]!;
-      const updated = {
-        ...seat,
-        prior: { kind: 'computed' as const, action: action.action, vs: action.vs },
+      const prior: PriorState = {
+        ...seat.prior,
+        basis: 'model',
+        action: action.action,
+        ...(action.action === 'open'
+          ? { vs: undefined }
+          : { vs: action.vs ?? seat.prior.vs ?? 'BTN' }),
       };
-      const resolved = resolveSeatPrior({
-        variant: state.variant,
-        seat: updated,
-        position,
-        bigBlind: state.bigBlind,
-        players: seats.length,
-      });
-      seats[action.seatId] = { ...updated, ...resolved };
+      if (prior.vs === undefined) delete prior.vs;
+      seats[action.seatId] = { ...seat, prior };
       return { ...state, seats };
     }
     case 'SET_RANGE_DISPLAY_MODE':
       return { ...state, ui: { ...state.ui, rangeDisplayMode: action.mode } };
     case 'SET_COVERAGE_METRIC':
-      return { ...state, ui: { ...state.ui, coverageMetric: action.metric } };
+      return COVERAGE_METRICS[state.variant].includes(action.metric)
+        ? { ...state, ui: { ...state.ui, coverageMetric: action.metric } }
+        : state;
     case 'SET_PROFILE': {
       const seats = state.seats.slice();
       if (!seats[action.seatId] || !state.profiles[action.profileId]) return state;
@@ -861,7 +819,6 @@ export const ANALYZER_ACTION_TYPES = [
   'SET_HERO_HAND',
   'SET_SEAT_HAND',
   'SET_VARIANT_RANGE',
-  'SET_ACTION_MANUAL_VARIANT_RANGE',
   'SET_BLIND',
   'SET_BUTTON',
   'SET_BOARD',
@@ -871,12 +828,12 @@ export const ANALYZER_ACTION_TYPES = [
   'ADD_ACTION',
   'TRUNCATE_FROM',
   'UNDO_ACTION',
-  'SET_ACTION_SOURCE',
+  'SET_ACTION_RANGE',
   'PAINT_MANUAL',
   'PAINT_STARTING',
   'SET_STARTING_RANGE',
-  'APPLY_STARTING_PRESET',
-  'SET_PRIOR_KIND',
+  'SET_PRIOR_BASIS',
+  'SET_PRIOR_CHART',
   'SET_PRIOR_ROLE',
   'SET_RANGE_DISPLAY_MODE',
   'SET_COVERAGE_METRIC',

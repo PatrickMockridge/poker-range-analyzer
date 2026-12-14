@@ -60,7 +60,7 @@ function wf(state: AnalyzerState): boolean {
   if (state.brush < 0 || state.brush > 100 || !Number.isInteger(state.brush)) return false;
 
   for (const seat of seats) {
-    if (seat.variantRange && seat.variantRange.variant !== state.variant) return false;
+    if (seat.prior.weights && seat.prior.weights.variant !== state.variant) return false;
   }
   for (const profile of Object.values(state.profiles)) {
     for (const facing of Object.values(profile.facingFreq)) {
@@ -109,7 +109,7 @@ function generatedActions(state: AnalyzerState, rand: () => number): AnalyzerAct
           street: 'preflop',
           seatId: seatId(),
           kind: 'check',
-          source: 'carry',
+          range: { kind: 'carry' },
         });
         break;
       case 8:
@@ -181,7 +181,7 @@ describe('analyzer reducer laws', () => {
 
   it('L-ACTION exposes every constructor once', () => {
     expect(new Set(ANALYZER_ACTION_TYPES).size).toBe(ANALYZER_ACTION_TYPES.length);
-    expect(ANALYZER_ACTION_TYPES).toHaveLength(43);
+    expect(ANALYZER_ACTION_TYPES).toHaveLength(42);
   });
 
   it('L-REDUCE is deterministic and does not mutate its input', () => {
@@ -421,7 +421,7 @@ describe('analyzer reducer laws', () => {
     expect(omaha.actions).toHaveLength(0);
     expect(omaha.board.flop).toHaveLength(0);
     expect(omaha.seats.every((seat) => seat.fixedHand === null)).toBe(true);
-    expect(omaha.seats[0].variantRange?.variant).toBe('omaha-hilo');
+    expect(toHandState(omaha).seats[0].variantRange?.variant).toBe('omaha-hilo');
     expect(omaha.scenarioNonce).toBe(1);
     expect(omaha.loadedExample).toBeNull();
     expect(toHandState(omaha).variant).toBe('omaha-hilo');

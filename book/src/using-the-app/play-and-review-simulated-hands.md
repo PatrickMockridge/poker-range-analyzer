@@ -39,9 +39,9 @@ and the URL becomes `?mode=sim`.
    engine act for you, or leave it off and act yourself.
 2. Control the pace with <span class="ui" data-control="sim.toolbar.speed">Speed</span>.
 3. Toggle opponent cards with <span class="ui" data-control="sim.toolbar.show-hands">Show cards / Hide cards</span>.
-4. Use <span class="ui" data-control="sim.toolbar.next">Next hand</span> after a result, or
-   <span class="ui" data-control="sim.toolbar.new-session">New session</span> to reset the
-   stacks and seat settings.
+4. Use <span class="ui" data-control="sim.next-hand">Next hand</span> after a result, or
+   <span class="ui" data-control="sim.setup.toggle">New session</span> to reset the stacks and
+   seat settings.
 5. If a session error appears, read it and press
    <span class="ui" data-control="sim.toolbar.dismiss-error">Dismiss</span>.
 
@@ -81,8 +81,8 @@ In 5-card draw, the hero chooses discards after the predraw betting.
    review.
 3. Press <span class="ui" data-control="sim.result.review-revealed">Review revealed</span> to
    open the same hand with the opponent cards shown as display-only cards.
-4. Use <span class="ui" data-control="sim.result.next">Next hand</span> or
-   <span class="ui" data-control="sim.result.new-session">New session</span>.
+4. Use <span class="ui" data-control="sim.next-hand">Next hand</span> or
+   <span class="ui" data-control="sim.setup.toggle">New session</span>.
 
 ## History
 
@@ -109,7 +109,9 @@ do for a book scenario. The difference is that you built the hand by playing it.
 The simulator is a second reducer over a seeded session. It deals from the seed, asks the
 engine for each opponent's action, and converts the completed hand into a validated review
 scenario. The review path compiles that scenario and loads it like any other example, so the
-analyzer never needs a second state model.
+analyzer never needs a second state model. Each simulated hand starts every seat from the
+computed model prior for its variant and position; simulator hands do not use hand-painted,
+chart, or saved manual prior overrides.
 
 The hidden review is the teaching mode: you see the action line, the board, and the ranges, but
 not the cards. Reveal is a separate display-only state that the equity and belief engines ignore.

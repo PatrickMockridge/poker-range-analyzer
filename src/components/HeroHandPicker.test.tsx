@@ -13,7 +13,7 @@ const KD = makeCard(11, 1);
 const QH = makeCard(10, 2);
 
 function cardButton(label: string): HTMLElement {
-  const card = controls('card-picker.card').find(
+  const card = controls('hero.choose-card').find(
     (entry) => entry.getAttribute('aria-label') === label,
   );
   if (!card) throw new Error(`Missing card button: ${label}`);
@@ -34,7 +34,7 @@ describe('control: hero.pick-card', () => {
     expect(controls('hero.pick-card')).toHaveLength(2);
 
     await user.click(control('hero.pick-card'));
-    expect(controls('card-picker.card')).toHaveLength(52);
+    expect(controls('hero.choose-card')).toHaveLength(52);
     await user.click(cardButton('A♠'));
     expect(onChange).not.toHaveBeenCalled();
 
@@ -51,6 +51,39 @@ describe('control: hero.pick-card', () => {
     await user.click(control('hero.pick-card'));
     expect(cardButton('A♠')).toBeDisabled();
     expect(cardButton('2♣')).not.toBeDisabled();
+  });
+});
+
+describe('control: hero.choose-card', () => {
+  it('stages a card while the empty hand is incomplete', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<HeroHandPicker hand={null} used={new Set()} onChange={onChange} slots={2} />);
+    await user.click(control('hero.pick-card'));
+    expect(controls('hero.choose-card')).toHaveLength(52);
+    const ace = controls('hero.choose-card').find(
+      (entry) => entry.getAttribute('aria-label') === 'A♠',
+    );
+    await user.click(ace!);
+    expect(controls('hero.choose-card')).toHaveLength(0);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('control: hero.replace-card', () => {
+  it('replaces a slot when a partially locked hand has empty slots', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <HeroHandPicker hand={[AS, KD]} used={new Set([AS, KD])} onChange={onChange} slots={4} />,
+    );
+    await user.click(control('hero.pick-card'));
+    expect(controls('hero.replace-card')).toHaveLength(52);
+    const queen = controls('hero.replace-card').find(
+      (entry) => entry.getAttribute('aria-label') === 'Q♥',
+    );
+    await user.click(queen!);
+    expect(onChange).toHaveBeenCalledWith([AS, KD, QH]);
   });
 });
 

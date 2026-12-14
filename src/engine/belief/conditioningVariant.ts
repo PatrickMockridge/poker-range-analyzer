@@ -1,4 +1,5 @@
 import { visibleBoard } from '../hand/replay';
+import { rangeSourceOf } from '../hand/actionRange';
 import type {
   ActionContext,
   ActionRecord,
@@ -9,7 +10,7 @@ import type {
 } from '../hand/types';
 import { UsedCards } from '../sampling';
 import { comboCardsOf, comboRank } from '../variant/combinadics';
-import { variantPresetRange } from '../variant/presets';
+import { deriveChartPrior } from '../range/priorModel';
 import {
   blendSparse,
   cloneSparse,
@@ -166,32 +167,45 @@ export function conditionVariantHand(
     let posterior = prior;
     let likelihood: Float32Array | null = null;
     const nodeWarnings: string[] = [];
-    let source: RangeSource | 'starting' = action.source;
+    let source: RangeSource | 'starting' = rangeSourceOf(action.range);
 
     if (seat.fixedHand) {
       source = 'carry';
       nodeWarnings.push('Known hand; the observed action does not change it');
-    } else if (action.source === 'preset' && action.presetId) {
+    } else if (action.range.kind === 'chart') {
       try {
+        const derived = deriveChartPrior(
+          {
+            variant: hand.variant === 'omaha-hilo' ? 'omaha-hilo' : 'five-card-draw',
+            position: 'BTN',
+            action: 'open',
+            stackBb: seat.stack / Math.max(1, hand.bigBlind),
+          },
+          action.range.presetId,
+        );
+        if (!('range' in derived)) throw new Error('Unknown variant preset');
         posterior = filterSparseDead(
-          variantPresetRange(action.presetId),
+          expandVariantRange(derived.range, holeSize),
           deadFor(hand, action.street),
         );
       } catch {
         source = 'carry';
         nodeWarnings.push('Unknown variant preset; range carried');
       }
-    } else if (action.source === 'manual' && action.manualVariantRange) {
+    } else if (action.range.kind === 'manual' && action.range.value.kind !== 'holdem') {
       try {
         posterior = filterSparseDead(
-          expandVariantRange(action.manualVariantRange, holeSize),
+          expandVariantRange(action.range.value.range, holeSize),
           deadFor(hand, action.street),
         );
       } catch {
         source = 'carry';
         nodeWarnings.push('Manual variant range is invalid; range carried');
       }
-    } else if (action.source === 'model') {
+    } else if (action.range.kind === 'manual') {
+      source = 'carry';
+      nodeWarnings.push("Hold'em manual range in a variant hand; range carried");
+    } else if (action.range.kind === 'model') {
       const profile = profiles.get(seat.profileId) ?? defaultProfile();
       const choice = observedChoiceOf(action, context);
       const opponentBeliefs: SparseBelief[] = [];

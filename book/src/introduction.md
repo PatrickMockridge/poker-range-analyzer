@@ -105,7 +105,7 @@ everything in this book.
 
 ## What the analyzer shows
 
-The app has six inspector tabs. They answer six different questions:
+The app has seven inspector tabs. They answer seven different questions:
 
 | Tab         | Question                                                                                    |
 | ----------- | ------------------------------------------------------------------------------------------- |
@@ -115,6 +115,7 @@ The app has six inspector tabs. They answer six different questions:
 | Equity      | If the ranges went to showdown, how often does each player win and how does the pot settle? |
 | EV          | What is each legal action worth on this street, including fold equity?                      |
 | Pots        | Where did the chips go: main pot, side pots, returns, and dead money?                       |
+| Coverage    | Which next or replacement cards improve or connect with this range?                         |
 
 Each tab shows its question in the app, so you can read the tool and the book in the same
 vocabulary. [Part III](using-the-app/open-and-load.md) is the task-by-task manual.

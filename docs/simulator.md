@@ -86,7 +86,8 @@ seed, action count, and seat. Auto-play with the same seed and hero policy is re
 `ScenarioDefinition`:
 
 - action line and sources (`model` for betting, `carry` for draws);
-- starting ranges stored at the start of the hand;
+- starting ranges stored as one canonical `RangeValue` per seat, derived from the default
+  computed `PriorState` for the hand's variant and position;
 - hero's exact hole cards;
 - board truncated to the final street for a fold, or all five cards for a showdown/all-in runout;
 - focus on the last action, posterior range view.

@@ -1,4 +1,5 @@
 import type { ActionRecord, Replay, Street } from '../../engine/hand/types';
+import { rangeSourceOf } from '../../engine/hand/actionRange';
 import { streetLabel } from '../../engine/hand/positions';
 import type { SimHand } from '../../sim/types';
 
@@ -64,7 +65,9 @@ export function SimActionLog({ hand, replay }: { hand: SimHand; replay: Replay }
                       {hand.seats[action.seatId]?.label ?? `Seat ${action.seatId}`}
                     </span>
                     <span>{actionText(action)}</span>
-                    <span className={`source-${action.source}`}>{action.source}</span>
+                    <span className={`source-${rangeSourceOf(action.range)}`}>
+                      {rangeSourceOf(action.range)}
+                    </span>
                     {context && <span className="muted small">pot {context.potBefore}</span>}
                   </div>
                 );

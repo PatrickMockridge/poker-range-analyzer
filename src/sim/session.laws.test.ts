@@ -141,7 +141,10 @@ describe('simulator session laws', () => {
     saveHistory(history, storage);
     const loaded = loadHistory(storage);
     expect(loaded).toHaveLength(SIM_HISTORY_CAP);
-    expect(loaded[0].seats[0].startingRange).toBeInstanceOf(Uint8Array);
+    expect(loaded[0].seats[0].range.variant).toBe('holdem');
+    if (loaded[0].seats[0].range.variant === 'holdem') {
+      expect(loaded[0].seats[0].range.weights).toBeInstanceOf(Uint8Array);
+    }
   });
 
   it('S-DET uses the injected environment for ids and saved times', () => {

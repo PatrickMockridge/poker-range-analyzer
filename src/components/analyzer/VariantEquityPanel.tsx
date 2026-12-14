@@ -173,7 +173,7 @@ export function VariantEquityPanel({
                 {result.hiLo && <th>Scoop</th>}
                 {result.hiLo && <th>Quartered</th>}
                 <th>Chips</th>
-                <th>±95%</th>
+                <th>±95% CI (pp)</th>
               </tr>
             </thead>
             <tbody>

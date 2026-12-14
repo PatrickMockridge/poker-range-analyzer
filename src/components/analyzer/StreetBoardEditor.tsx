@@ -12,7 +12,8 @@ import { CardView } from '../CardView';
  *
  * @spec U-CONTROL, U-DISPATCH, L-BOARD
  * @control analyzer.board.clear, analyzer.board.add-flop, analyzer.board.add-turn,
- * analyzer.board.add-river, analyzer.board.remove-card, analyzer.board.street
+ * analyzer.board.add-river, analyzer.board.choose-card, analyzer.board.remove-card,
+ * analyzer.board.street
  */
 export function StreetBoardEditor({
   board,
@@ -74,6 +75,7 @@ export function StreetBoardEditor({
                 used={used}
                 onPick={addFlop}
                 controlId="analyzer.board.add-flop"
+                cardControlId="analyzer.board.choose-card"
                 label={board.flop.length === 0 ? 'Add flop' : 'Add card'}
               />
             )}
@@ -94,6 +96,7 @@ export function StreetBoardEditor({
                 used={used}
                 onPick={(card) => onChange({ ...board, turn: card })}
                 controlId="analyzer.board.add-turn"
+                cardControlId="analyzer.board.choose-card"
                 label="Add turn"
               />
             ) : (
@@ -116,6 +119,7 @@ export function StreetBoardEditor({
                 used={used}
                 onPick={(card) => onChange({ ...board, river: card })}
                 controlId="analyzer.board.add-river"
+                cardControlId="analyzer.board.choose-card"
                 label="Add river"
               />
             ) : (

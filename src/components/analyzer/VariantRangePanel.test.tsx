@@ -6,7 +6,7 @@ import { conditionVariantHand } from '../../engine/belief/conditioningVariant';
 import type { ActionRecord } from '../../engine/hand/types';
 import { replayHand } from '../../engine/hand/replay';
 import { formatVariantRange } from '../../engine/variant/notation';
-import { variantPresetAsRange, variantPresetsFor } from '../../engine/variant/presets';
+import { variantPresetsFor } from '../../engine/variant/presets';
 import type { VariantRangeEntry } from '../../engine/variant/types';
 import type { AnalyzerState } from '../../state/analyzerReducer';
 import { toHandState } from '../../state/analyzerReducer';
@@ -27,7 +27,7 @@ function actionView() {
     seatId: 0,
     kind: 'call',
     amount: 10,
-    source: 'carry',
+    range: { kind: 'carry' },
   });
   const hand = toHandState(state);
   const { replay } = replayHand(hand);
@@ -46,8 +46,7 @@ function callbacks() {
   return {
     onSetStartingRange: vi.fn(),
     onApplyPreset: vi.fn(),
-    onSetSource: vi.fn(),
-    onSetManualRange: vi.fn(),
+    onSetRange: vi.fn(),
     onPriorKind: vi.fn(),
     onPriorRole: vi.fn(),
   };
@@ -61,10 +60,21 @@ function omahaWith(entries: VariantRangeEntry[]): AnalyzerState {
   });
 }
 
+function variantRangeOf(state: AnalyzerState) {
+  return toHandState(state).seats[0]!.variantRange ?? null;
+}
+
 function renderStarting(state: AnalyzerState = omahaStarting()) {
   const props = callbacks();
   render(
-    <VariantRangePanel state={state} seat={state.seats[0]!} action={null} node={null} {...props} />,
+    <VariantRangePanel
+      state={state}
+      seat={state.seats[0]!}
+      variantRange={variantRangeOf(state)}
+      action={null}
+      node={null}
+      {...props}
+    />,
   );
   return props;
 }
@@ -73,7 +83,7 @@ describe('control: variant.range.prior-kind', () => {
   it('switches the computed variant prior source', () => {
     const props = renderStarting();
     const buttons = controls('variant.range.prior-kind');
-    expect(buttons.map((button) => button.dataset.kind)).toEqual(['computed', 'chart', 'manual']);
+    expect(buttons.map((button) => button.dataset.kind)).toEqual(['model', 'chart', 'manual']);
     fireEvent.click(buttons[1]!);
     expect(props.onPriorKind).toHaveBeenCalledWith(0, 'chart');
   });
@@ -98,9 +108,9 @@ describe('control: variant.range.prior-summary', () => {
 });
 
 describe('control: variant.range.prior-mix', () => {
-  it('renders threshold, band, and mixed patterns', () => {
+  it('renders the support taper and mixed patterns', () => {
     renderStarting();
-    expect(output('variant.range.prior-mix')).toHaveTextContent('threshold');
+    expect(output('variant.range.prior-mix')).toHaveTextContent('core');
     expect(output('variant.range.prior-mix')).toHaveTextContent('mixed patterns');
   });
 });
@@ -111,14 +121,14 @@ function VariantHarness({ initial }: { initial: AnalyzerState }) {
     <VariantRangePanel
       state={state}
       seat={state.seats[0]!}
+      variantRange={variantRangeOf(state)}
       action={null}
       node={null}
       onSetStartingRange={(seatId, range) =>
         setState((prev) => apply(prev, { type: 'SET_VARIANT_RANGE', seatId, range }))
       }
       onApplyPreset={() => undefined}
-      onSetSource={() => undefined}
-      onSetManualRange={() => undefined}
+      onSetRange={() => undefined}
     />
   );
 }
@@ -131,6 +141,7 @@ function renderAction(actionOverride?: ActionRecord) {
     <VariantRangePanel
       state={view.state}
       seat={view.state.seats[0]!}
+      variantRange={variantRangeOf(view.state)}
       action={action}
       node={view.node}
       {...props}
@@ -141,12 +152,11 @@ function renderAction(actionOverride?: ActionRecord) {
 
 function omahaChart(): AnalyzerState {
   const preset = PRESETS[0]!;
-  return apply(omahaStarting(), {
-    type: 'SET_VARIANT_RANGE',
-    seatId: 0,
-    range: variantPresetAsRange(preset),
-    presetId: preset.id,
-  });
+  return apply(
+    omahaStarting(),
+    { type: 'SET_PRIOR_BASIS', seatId: 0, basis: 'chart' },
+    { type: 'SET_PRIOR_CHART', seatId: 0, chartId: preset.id },
+  );
 }
 
 describe('control: variant.range.preset', () => {
@@ -181,7 +191,7 @@ describe('control: variant.range.notation', () => {
     const state = omahaStarting();
     renderStarting(state);
     const notation = control('variant.range.notation') as HTMLTextAreaElement;
-    expect(notation.value).toBe(formatVariantRange(state.seats[0]!.variantRange!));
+    expect(notation.value).toBe(formatVariantRange(variantRangeOf(state)!));
     fireEvent.change(notation, { target: { value: 'AA**' } });
     expect(notation.value).toBe('AA**');
   });
@@ -213,11 +223,11 @@ describe('control: variant.range.pattern-weight', () => {
     const [seatId, range] = props.onSetStartingRange.mock.calls[0]!;
     expect(seatId).toBe(0);
     expect(range.entries[index]).toMatchObject({ weight: 55 });
-    expect(range.entries).toHaveLength(omahaStarting().seats[0]!.variantRange!.entries.length);
+    expect(range.entries).toHaveLength(variantRangeOf(omahaStarting())!.entries.length);
   });
 
   it('keeps a zero-weight row visible and editable', () => {
-    const base = omahaStarting().seats[0]!.variantRange!;
+    const base = variantRangeOf(omahaStarting())!;
     renderStarting(omahaWith([...base.entries, { kind: 'pattern', pattern: 'KK**', weight: 0 }]));
     const sliders = controls('variant.range.pattern-weight') as HTMLInputElement[];
     const zero = sliders.find((slider) => slider.value === '0');
@@ -260,7 +270,7 @@ describe('control: variant.range.rank-shares', () => {
 describe('control: variant.range.remove-pattern', () => {
   it('removes one row and leaves the others in order', () => {
     const props = renderStarting();
-    const original = omahaStarting().seats[0]!.variantRange!.entries;
+    const original = variantRangeOf(omahaStarting())!.entries;
     const remove = controls('variant.range.remove-pattern')[0] as HTMLButtonElement;
     const index = Number(remove.dataset.entryIndex);
     fireEvent.click(remove);
@@ -341,11 +351,11 @@ describe('control: variant.range.add-pattern', () => {
 
 describe('control: variant.range.source', () => {
   it('dispatches a non-manual source change for the selected action', () => {
-    const { action, onSetSource } = renderAction();
+    const { action, onSetRange } = renderAction();
     const source = control('variant.range.source') as HTMLSelectElement;
     expect(source.value).toBe('carry');
     fireEvent.change(source, { target: { value: 'model' } });
-    expect(onSetSource).toHaveBeenCalledWith(action.id, 'model');
+    expect(onSetRange).toHaveBeenCalledWith(action.id, { kind: 'model' });
   });
 });
 
@@ -354,24 +364,27 @@ describe('control: variant.range.chart', () => {
     const view = actionView();
     const action: ActionRecord = {
       ...view.action,
-      source: 'preset',
-      presetId: PRESETS[0]!.id,
+      range: { kind: 'chart', presetId: PRESETS[0]!.id },
     };
     const props = renderAction(action);
     const chart = control('variant.range.chart') as HTMLSelectElement;
     expect(chart.value).toBe(PRESETS[0]!.id);
     fireEvent.change(chart, { target: { value: PRESETS[1]!.id } });
-    expect(props.onSetSource).toHaveBeenCalledWith(action.id, 'preset', PRESETS[1]!.id);
+    expect(props.onSetRange).toHaveBeenCalledWith(action.id, {
+      kind: 'chart',
+      presetId: PRESETS[1]!.id,
+    });
   });
 });
 
 describe('control: variant.range.pin', () => {
   it('pins the posterior combos as a manual variant range', () => {
-    const { action, onSetManualRange } = renderAction();
+    const { action, onSetRange } = renderAction();
     fireEvent.click(control('variant.range.pin'));
-    expect(onSetManualRange).toHaveBeenCalledTimes(1);
-    const [actionId, range] = onSetManualRange.mock.calls[0]!;
+    expect(onSetRange).toHaveBeenCalledTimes(1);
+    const [actionId, value] = onSetRange.mock.calls[0]!;
     expect(actionId).toBe(action.id);
+    const range = value.value.range;
     expect(range.variant).toBe('omaha-hilo');
     expect(range.entries.length).toBeGreaterThan(0);
     expect(range.entries.every((entry: VariantRangeEntry) => entry.kind === 'combo')).toBe(true);
@@ -383,31 +396,32 @@ describe('control: variant.range.pin', () => {
 
 describe('control: variant.range.clear-pin', () => {
   it('clears the manual range for the selected action', () => {
-    const { action, onSetManualRange } = renderAction();
+    const { action, onSetRange } = renderAction();
     fireEvent.click(control('variant.range.clear-pin'));
-    expect(onSetManualRange).toHaveBeenCalledWith(action.id, undefined);
+    expect(onSetRange).toHaveBeenCalledWith(action.id, { kind: 'carry' });
   });
 });
 
 describe('control: variant.range.manual-notation', () => {
   it('keeps the manual draft local until applied', () => {
-    const { onSetManualRange } = renderAction();
+    const { onSetRange } = renderAction();
     const manual = control('variant.range.manual-notation') as HTMLTextAreaElement;
     expect(manual.value).toBe('');
     fireEvent.change(manual, { target: { value: 'AA**' } });
     expect(manual.value).toBe('AA**');
-    expect(onSetManualRange).not.toHaveBeenCalled();
+    expect(onSetRange).not.toHaveBeenCalled();
   });
 });
 
 describe('control: variant.range.apply-manual', () => {
   it('sets the parsed manual range on the selected action', () => {
-    const { action, onSetManualRange } = renderAction();
+    const { action, onSetRange } = renderAction();
     fireEvent.change(control('variant.range.manual-notation'), { target: { value: 'AA**' } });
     fireEvent.click(control('variant.range.apply-manual'));
-    expect(onSetManualRange).toHaveBeenCalledTimes(1);
-    const [actionId, range] = onSetManualRange.mock.calls[0]!;
+    expect(onSetRange).toHaveBeenCalledTimes(1);
+    const [actionId, value] = onSetRange.mock.calls[0]!;
     expect(actionId).toBe(action.id);
+    const range = value.value.range;
     expect(range.variant).toBe('omaha-hilo');
     expect(range.entries.length).toBeGreaterThan(0);
   });

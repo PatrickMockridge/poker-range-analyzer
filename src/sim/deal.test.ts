@@ -88,9 +88,7 @@ describe('deterministic dealing', () => {
         id,
         stack: seat.startingStack,
         position: 'BTN' as const,
-        startingRange: new Uint8Array(169),
-        variantRange: null,
-        rangeNotation: '',
+        range: { variant: 'holdem', weights: new Uint8Array(169) },
       })),
     } as unknown as SimHand;
     const { replacements, nextCursor } = drawReplacements(hand, 0, draws);

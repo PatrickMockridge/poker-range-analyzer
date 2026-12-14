@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { comboIndexOf, parseCard, parseCards } from '../cards';
 import { replayHand } from '../hand/replay';
-import type {
-  ActionKind,
-  ActionRecord,
-  BoardState,
-  HandState,
-  RangeSource,
-  Seat,
-  Street,
-} from '../hand/types';
+import type { ActionKind, ActionRecord, BoardState, HandState, Seat, Street } from '../hand/types';
 import { parseRange } from '../notation';
 import { emptyRange } from '../range';
 import { BUCKET } from './buckets';
@@ -45,7 +37,7 @@ const act = (
   seatId,
   kind,
   amount: 0,
-  source: 'carry',
+  range: { kind: 'carry' },
   ...fields,
 });
 
@@ -80,7 +72,7 @@ describe('action conditioning', () => {
         act('preflop', 1, 'check'),
         act('flop', 1, 'bet', {
           amount: 30,
-          source: 'model' as RangeSource,
+          range: { kind: 'model' },
         }),
       ],
       flopBoard,
@@ -104,12 +96,12 @@ describe('action conditioning', () => {
     const preflop = [act('preflop', 0, 'call', { amount: 10 }), act('preflop', 1, 'check')];
     const betHand = makeHand(
       base,
-      [...preflop, act('flop', 1, 'bet', { amount: 30, source: 'model' })],
+      [...preflop, act('flop', 1, 'bet', { amount: 30, range: { kind: 'model' } })],
       flopBoard,
     );
     const checkHand = makeHand(
       base,
-      [...preflop, act('flop', 1, 'check', { source: 'model' })],
+      [...preflop, act('flop', 1, 'check', { range: { kind: 'model' } })],
       flopBoard,
     );
     const bet = condition(betHand).seats[1].nodes[2].compositionAfter;
@@ -124,9 +116,9 @@ describe('action conditioning', () => {
       [
         act('preflop', 0, 'call', { amount: 10 }),
         act('preflop', 1, 'check'),
-        act('flop', 1, 'bet', { amount: 30, source: 'model' }),
+        act('flop', 1, 'bet', { amount: 30, range: { kind: 'model' } }),
         act('flop', 0, 'call', { amount: 30 }),
-        act('turn', 1, 'check', { source: 'model' }),
+        act('turn', 1, 'check', { range: { kind: 'model' } }),
       ],
       { ...flopBoard, turn: parseCard('5d') },
     );
@@ -147,8 +139,7 @@ describe('action conditioning', () => {
         act('preflop', 1, 'check'),
         act('flop', 1, 'bet', {
           amount: 30,
-          source: 'manual',
-          manualRange: manual,
+          range: { kind: 'manual', value: { kind: 'holdem', combos: manual } },
         }),
       ],
       flopBoard,
@@ -160,7 +151,7 @@ describe('action conditioning', () => {
     expect(shares[aaClass]).toBeCloseTo(1, 5);
   });
 
-  it('replaces the range with a preset', () => {
+  it('derives a frequency-weighted range from the chart support', () => {
     const hand = makeHand(
       [seat(0, 'You', RANGE), seat(1, 'Opponent 1', RANGE)],
       [
@@ -168,8 +159,7 @@ describe('action conditioning', () => {
         act('preflop', 1, 'check'),
         act('flop', 1, 'bet', {
           amount: 30,
-          source: 'preset',
-          presetId: 'UTG_open',
+          range: { kind: 'chart', presetId: 'UTG_open' },
         }),
       ],
       flopBoard,
@@ -179,6 +169,12 @@ describe('action conditioning', () => {
     const shares = classShares(node.posterior);
     expect(shares[classIdOf('AA')]).toBeGreaterThan(0);
     expect(node.compositionAfter.equivalentCombos).toBeGreaterThan(0);
+    const positive = new Set<number>();
+    for (let index = 0; index < node.posterior.length; index++) {
+      const weight = node.posterior[index]!;
+      if (weight > 0) positive.add(Math.round(weight * 1000));
+    }
+    expect(positive.size).toBeGreaterThan(2);
   });
 
   it('carries ranges unchanged when the source is carry', () => {
@@ -199,8 +195,8 @@ describe('action conditioning', () => {
       [
         act('preflop', 0, 'call', { amount: 10 }),
         act('preflop', 1, 'check'),
-        act('flop', 1, 'bet', { amount: 30, source: 'model' }),
-        act('flop', 0, 'fold', { source: 'model' }),
+        act('flop', 1, 'bet', { amount: 30, range: { kind: 'model' } }),
+        act('flop', 0, 'fold', { range: { kind: 'model' } }),
       ],
       flopBoard,
     );
@@ -249,7 +245,7 @@ describe('composition buckets', () => {
       [
         act('preflop', 0, 'call', { amount: 10 }),
         act('preflop', 1, 'check'),
-        act('flop', 1, 'bet', { amount: 30, source: 'model' }),
+        act('flop', 1, 'bet', { amount: 30, range: { kind: 'model' } }),
       ],
       flopBoard,
     );
